@@ -75,3 +75,83 @@ export function computeNutritionGoals({ sexo, idade, peso, altura, meta, weeklyG
   const satFat = Math.round((kcal * SAT_FAT_KCAL_SHARE) / 9);
   return { kcal, protein, carbs, fat, fiber, sodium: SODIUM_LIMIT_MG, sugar, satFat };
 }
+
+// ---- Metas próprias e dia de treino ------------------------------------------
+// Quem tem nutricionista (ou quer outro número) define as suas: ficam na conta
+// (user_metadata.nutritionGoalOverride) e valem no lugar da fórmula, campo a campo.
+// O que não for preenchido segue calculado, a partir das calorias e da proteína finais.
+export const GOAL_LIMITS = { kcal: [800, 8000], protein: [20, 500], carbs: [0, 1000], fat: [10, 400] };
+export const GOAL_FIELDS = ['kcal', 'protein', 'carbs', 'fat'];
+
+// Lê o que o usuário digitou ({ kcal: '2400', protein: '' ... }). Campo vazio vira "usar o calculado".
+// -> { value: { kcal?, protein?, carbs?, fat? } | null } ou { error: 'kcal' | ... }.
+export function cleanGoalOverride(input = {}) {
+  const value = {};
+  for (const key of GOAL_FIELDS) {
+    const raw = String(input[key] ?? '').trim().replace(',', '.');
+    if (raw === '') continue;
+    const n = Number(raw);
+    if (!inRange(n, GOAL_LIMITS[key])) return { error: key };
+    value[key] = Math.round(n);
+  }
+  return { value: Object.keys(value).length ? value : null };
+}
+
+// O que está guardado na conta, descartando o que vier torto.
+export function readGoalOverride(md = {}) {
+  const raw = md?.nutritionGoalOverride;
+  if (!raw || typeof raw !== 'object') return null;
+  const out = {};
+  for (const key of GOAL_FIELDS) {
+    const n = Number(raw[key]);
+    if (inRange(n, GOAL_LIMITS[key])) out[key] = Math.round(n);
+  }
+  return Object.keys(out).length ? out : null;
+}
+
+// Metas do dia: a fórmula, com os campos próprios por cima. Sem dados do corpo, só
+// há meta se as calorias foram definidas pela pessoa. { ...metas, custom: true } quando mexeu em algo.
+export function effectiveNutritionGoals(profile, override = null) {
+  const base = computeNutritionGoals(profile);
+  if (!override) return base;
+  const kcal = override.kcal ?? base?.kcal;
+  if (!kcal) return base;
+  const protein = override.protein ?? base?.protein ?? Math.round((kcal * 0.25) / 4);
+  const fat = override.fat ?? Math.round((kcal * FAT_KCAL_SHARE) / 9);
+  const carbs = override.carbs ?? Math.max(0, Math.round((kcal - protein * 4 - fat * 9) / 4));
+  return {
+    kcal, protein, carbs, fat,
+    fiber: Math.round((kcal / 1000) * FIBER_PER_1000_KCAL),
+    sodium: SODIUM_LIMIT_MG,
+    sugar: Math.round((kcal * SUGAR_KCAL_SHARE) / 4),
+    satFat: Math.round((kcal * SAT_FAT_KCAL_SHARE) / 9),
+    custom: true,
+  };
+}
+
+// Treino de hoje: metade das calorias queimadas (o gasto da fórmula já conta uma parte
+// dos treinos da semana) soma às calorias do dia, em múltiplos de 10 e até 600, e vai
+// para os carboidratos. 0 sem treino ou sem estimativa.
+export const TRAINING_BONUS_SHARE = 0.5;
+export const TRAINING_BONUS_MAX = 600;
+export function trainingKcalBonus(burnedKcal) {
+  const burned = Number(burnedKcal);
+  if (!(burned > 0)) return 0;
+  return Math.min(TRAINING_BONUS_MAX, Math.round((burned * TRAINING_BONUS_SHARE) / 10) * 10);
+}
+
+export function withTrainingBonus(goals, bonus) {
+  if (!goals || !(bonus > 0)) return goals;
+  return { ...goals, kcal: goals.kcal + bonus, carbs: goals.carbs + Math.round(bonus / 4), bonus };
+}
+
+// As calorias queimadas no treino do dia ficam no aparelho (a Nutrição lê de lá).
+const burnedKey = date => `workout_kcal_${date}`;
+export function saveWorkoutKcal(date, kcal) {
+  try {
+    if (kcal > 0) localStorage.setItem(burnedKey(date), String(Math.round(kcal)));
+  } catch { /* sem storage: só não entra o bônus */ }
+}
+export function readWorkoutKcal(date) {
+  try { return Number(localStorage.getItem(burnedKey(date))) || 0; } catch { return 0; }
+}

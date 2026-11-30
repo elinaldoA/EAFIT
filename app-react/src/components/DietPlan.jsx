@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { t, locale } from '../lib/i18n';
 import { parseDiet, sumItems, MAX_DIET_CHARS } from '../lib/dietImport';
+import { shoppingItems, shoppingLine, shoppingText, MAX_DAYS } from '../lib/shoppingList';
+import { sharePlanText } from '../lib/planShare';
 
 const fmt = n => n.toLocaleString(locale);
 const MAX_FILE_BYTES = 200 * 1024;
@@ -30,8 +32,10 @@ function MealList({ meals }) {
 
 // A dieta do aluno: importa de texto colado ou arquivo, mostra uma prévia para
 // conferir e, salva, registra cada refeição no dia com um toque.
-export default function DietPlan({ plan, onSave, onClear, onRegister, foods }) {
+export default function DietPlan({ plan, onSave, onClear, onRegister, foods, toast = () => {} }) {
   const [open, setOpen] = useState(false);
+  const [shopOpen, setShopOpen] = useState(false);
+  const [shopDays, setShopDays] = useState(7);
   const [text, setText] = useState('');
   const [preview, setPreview] = useState(null);
   const [error, setError] = useState('');
@@ -73,6 +77,18 @@ export default function DietPlan({ plan, onSave, onClear, onRegister, foods }) {
     close();
   }
 
+  async function handleShareList() {
+    const text = shoppingText(plan, shopDays);
+    if (!text) return;
+    try {
+      const how = await sharePlanText(text, t('Lista de compras'));
+      if (how === 'copied') toast(t('📋 Lista copiada'));
+    } catch (err) {
+      console.error('shoppingList:', err);
+      toast(t('⚠️ Não foi possível compartilhar a lista'));
+    }
+  }
+
   const unknown = preview ? preview.meals.reduce((n, m) => n + m.items.filter(i => i.unknown).length, 0) : 0;
   const estimated = preview ? preview.meals.some(m => m.items.some(i => i.estimated)) : false;
 
@@ -105,6 +121,25 @@ export default function DietPlan({ plan, onSave, onClear, onRegister, foods }) {
       )}
       {plan.length === 0 && !open && (
         <p className="dash-card__subtitle">{t('Tem uma dieta do nutricionista? Cole o texto ou envie um arquivo e registre cada refeição com um toque.')}</p>
+      )}
+
+      {shopOpen && plan.length > 0 && !open && (
+        <div className="diet-plan__shop">
+          <label className="field">
+            <span className="field__label">{t('Para quantos dias')}</span>
+            <select className="input input--sm" value={shopDays} onChange={e => setShopDays(Number(e.target.value))}>
+              {Array.from({ length: MAX_DAYS }, (_, i) => i + 1).map(n => <option key={n} value={n}>{n}</option>)}
+            </select>
+          </label>
+          <ul className="goal-meals__items">
+            {shoppingItems(plan, shopDays).map(it => (
+              <li key={it.label}><span aria-hidden="true">{it.icon}</span><span className="goal-meals__name">{shoppingLine(it)}</span></li>
+            ))}
+          </ul>
+          <div className="water-actions">
+            <button type="button" className="btn btn--primary btn--sm" onClick={handleShareList}>{t('📤 Compartilhar ou copiar a lista')}</button>
+          </div>
+        </div>
       )}
 
       {open && (
@@ -145,6 +180,9 @@ export default function DietPlan({ plan, onSave, onClear, onRegister, foods }) {
         <button type="button" className="link-btn" onClick={() => (open ? close() : setOpen(true))} aria-expanded={open}>
           {open ? t('Fechar') : plan.length ? t('Importar outra dieta') : t('Importar dieta')}
         </button>
+        {plan.length > 0 && !open && (
+          <button type="button" className="link-btn" onClick={() => setShopOpen(v => !v)} aria-expanded={shopOpen}>{shopOpen ? t('Fechar a lista') : t('🛒 Lista de compras')}</button>
+        )}
         {plan.length > 0 && !open && (
           <button type="button" className="link-btn water-actions__reset" onClick={onClear}>{t('Remover a dieta')}</button>
         )}

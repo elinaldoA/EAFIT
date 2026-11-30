@@ -166,6 +166,13 @@ button.kpi:hover { border-color: var(--border-2); }
 
 /* carteira */
 .roster-toolbar { display: flex; gap: var(--sp-2); }
+.past-day { margin-top: var(--sp-2); }
+.past-day__body, .saved-meals, .diet-plan__shop { display: flex; flex-direction: column; gap: var(--sp-2); }
+.saved-meals__chip { display: inline-flex; align-items: center; gap: 2px; }
+.saved-meals__form { display: flex; gap: var(--sp-2); flex-wrap: wrap; align-items: center; }
+.saved-meals__form .input { flex: 1; min-width: 8rem; }
+.goal-override { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); }
+.goal-override__field { display: flex; flex-direction: column; gap: 4px; }
 .session-ex--wrap { flex-wrap: wrap; }
 .session-ex__composer { flex: 1 1 100%; display: flex; flex-direction: column; gap: var(--sp-2); }
 .revenue__rows { display: flex; flex-direction: column; gap: 6px; }

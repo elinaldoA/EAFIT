@@ -1,5 +1,6 @@
 import { t } from './i18n';
 import { FOOD_DATABASE, portionOf } from '../data/foodDatabase';
+import { templateAllowed } from './dietRestrictions';
 
 // Refeições completas pensadas para cada meta principal, com as porções
 // recalculadas para o que falta no dia da pessoa. Cada modelo tem itens com um
@@ -332,12 +333,13 @@ export function trainingWindow(hour, trainingHour) {
 
 // Até `limit` refeições para esta refeição e esta meta, da que mais encaixa no
 // alvo para a que menos. Sem modelo da meta para essa refeição, usa os outros.
-export function suggestGoalMeals({ goals, totals, meal, meta, hour, trainingHour, limit = 3 }) {
+// restrictions: chaves de lib/dietRestrictions — refeição com algum item que viole fica de fora.
+export function suggestGoalMeals({ goals, totals, meal, meta, hour, trainingHour, limit = 3, restrictions = [] }) {
   const target = mealTarget({ goals, totals, meal, meta });
   if (!target) return { target: null, meals: [] };
   const m = metaOf(meta);
   const windowTag = trainingWindow(hour, trainingHour);
-  const forMeal = TEMPLATES.filter(tp => tp.meal === target.meal);
+  const forMeal = TEMPLATES.filter(tp => tp.meal === target.meal && templateAllowed(tp, restrictions));
   const pool = forMeal.filter(tp => tp.metas.includes(m));
   const list = (pool.length ? pool : forMeal).map(tp => {
     const fit = fitMeal(tp, target);

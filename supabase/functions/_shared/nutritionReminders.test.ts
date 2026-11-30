@@ -11,6 +11,14 @@ Deno.test('meta de proteína igual à do app (g/kg por objetivo)', () => {
   assertEquals(proteinGoal({ ...PERFIL, meta: undefined }), 112); // sem objetivo vale saúde
 });
 
+Deno.test('meta própria de proteína vale no lugar da fórmula, até sem o corpo preenchido', () => {
+  assertEquals(proteinGoal({ ...PERFIL, nutritionGoalOverride: { protein: 140 } }), 140);
+  assertEquals(proteinGoal({ nutritionGoalOverride: { protein: 140.4 } }), 140);
+  assertEquals(proteinGoal({ ...PERFIL, nutritionGoalOverride: { kcal: 2500 } }), 160); // só calorias: proteína segue a fórmula
+  assertEquals(proteinGoal({ ...PERFIL, nutritionGoalOverride: { protein: 5 } }), 160); // fora dos limites: ignora
+  assertEquals(proteinGoal({ ...PERFIL, nutritionGoalOverride: { protein: 'x' } }), 160);
+});
+
 Deno.test('sem perfil completo não há meta', () => {
   assertEquals(proteinGoal({}), null);
   assertEquals(proteinGoal({ ...PERFIL, sexo: undefined }), null);

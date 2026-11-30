@@ -23,7 +23,7 @@ import { focusFirstError } from '../lib/fieldErrors';
 import { imcInfo, metaProgress } from '../lib/profileCalc';
 import { WeeklyGoalSection, MacrosSection } from '../components/ProfileGoalsSection';
 import ProfileNutritionSection from '../components/ProfileNutritionSection';
-import { computeNutritionGoals, DEFAULT_META, nutritionProfile } from '../lib/nutritionGoals';
+import { computeNutritionGoals, effectiveNutritionGoals, readGoalOverride, DEFAULT_META, nutritionProfile } from '../lib/nutritionGoals';
 import ProfileSportSection from '../components/ProfileSportSection';
 import RunWaitlistCard from '../components/RunWaitlistCard';
 import { useSportModule } from '../hooks/useSportModule';
@@ -249,7 +249,8 @@ export default function PerfilPage({ active }) {
   // Sugestão do campo de água (vazio = calculada pelo peso salvo, como na aba Água).
   const suggestedWaterGoal = computedWaterGoalLiters(saved.peso) ?? DEFAULT_WATER_GOAL;
   const weeklyGoalNum = getWeeklyGoal(user);
-  const nutritionGoals = computeNutritionGoals(saved);
+  const calcGoals = computeNutritionGoals(saved);
+  const nutritionGoals = effectiveNutritionGoals(saved, readGoalOverride(md));
   const waterGoalLabel = decimal(getWaterGoalLiters(user));
   const savedImc = imcInfo(parseFloat(saved.peso), parseFloat(saved.altura));
   const fullName = [nome, sobrenome].filter(Boolean).join(' ');
@@ -310,7 +311,7 @@ export default function PerfilPage({ active }) {
                 onSave={handleSaveWaterGoal}
               />
               <div className="collapse__divider" />
-              <ProfileNutritionSection goals={nutritionGoals} />
+              <ProfileNutritionSection goals={nutritionGoals} calc={calcGoals} user={user} updateProfile={updateProfile} toast={toast} />
             </CollapsibleCard>
           </>
         ) : (

@@ -28,7 +28,7 @@ export default function MealLog({ entries, rest, onEdit, onDelete }) {
               <li key={e.id} className="meal-log__item">
                 <span className="meal-log__name"><span aria-hidden="true">{e.icon}</span> {e.label}</span>
                 <span className="meal-log__macros">{e.kcal} kcal · {e.g} g {t('prot')}</span>
-                <button type="button" className="meal-log__btn" aria-label={t('Editar "{name}"', { name: e.label })} onClick={() => onEdit(e)}>✎</button>
+                {onEdit && <button type="button" className="meal-log__btn" aria-label={t('Editar "{name}"', { name: e.label })} onClick={() => onEdit(e)}>✎</button>}
                 <button type="button" className="meal-log__btn" aria-label={t('Remover "{name}"', { name: e.label })} onClick={() => onDelete(e)}>×</button>
               </li>
             ))}

@@ -218,6 +218,11 @@ const RAW = [
   ['🍫', 'Chocolate branco', 25, [539, 5.9, 59.2, 32.1, 0.2, 90]],
   ['🍵', 'Chá verde (sem açúcar)', 200, [1, 0.2, 0, 0, 0, 1]],
   ['🍺', 'Cerveja sem álcool', 350, [37, 0.2, 8, 0, 0, 4]],
+  // Bebidas alcoólicas (USDA): as calorias vêm em boa parte do álcool (7 kcal/g), que não está nos macros.
+  ['🍷', 'Vinho tinto', 150, [85, 0.1, 2.6, 0, 0, 4]],
+  ['🥂', 'Vinho branco', 150, [82, 0.1, 2.6, 0, 0, 5]],
+  ['🍹', 'Caipirinha', 200, [85, 0, 8.5, 0, 0.1, 1]],
+  ['🥃', 'Destilado (vodka, whisky, gin)', 50, [231, 0, 0, 0, 0, 1]],
   ['🍛', 'Arroz com feijão', 180, [['Arroz, tipo 1, cozido', 100], ['Feijão, carioca, cozido', 80]]],
   ['🥩', 'Bife acebolado', 133, [
     ['Carne, bovina, contra-filé, sem gordura, grelhado', 100], ['Cebola, crua', 30], ['Óleo, de soja', 3],
@@ -344,6 +349,9 @@ function valuesOf(source) {
   return Object.fromEntries(NUTRIENTS.map((k, i) => [k, source[i]]));
 }
 
+// Bebidas com álcool: as calorias do álcool não aparecem nos macros (a conferência 4/4/9 não vale para elas).
+export const ALCOHOLIC = new Set(['Vinho tinto', 'Vinho branco', 'Caipirinha', 'Destilado (vodka, whisky, gin)', 'Cerveja, pilsen 2', 'Cana, aguardente 1']);
+
 // Pratos e preparos de valor aproximado (variam de receita para receita), além dos
 // montados por ingredientes: a busca mostra o selo "estimado".
 export const ESTIMATED_DISHES = new Set([
@@ -417,7 +425,7 @@ export const SUGAR_SAT = {
   'Coco ralado seco (sem açúcar)': [7.4, 57], 'Banana-passa': [47, 0.6], 'Noz-pecã': [4, 6.2],
   'Pasta de amêndoa': [4.4, 4.2], 'Amendoim japonês': [5, 5], 'Banha de porco': [0, 39], 'Molho barbecue': [34, 0.1],
   'Molho teriyaki': [14, 0], 'Creme de avelã com cacau': [56, 10.4], 'Batata palha': [0.5, 13],
-  'Chocolate branco': [59, 19], 'Chá verde (sem açúcar)': [0, 0], 'Cerveja sem álcool': [1.5, 0],
+  'Chocolate branco': [59, 19], 'Chá verde (sem açúcar)': [0, 0], 'Cerveja sem álcool': [1.5, 0], 'Vinho tinto': [0.6, 0], 'Vinho branco': [1, 0], 'Caipirinha': [8, 0], 'Destilado (vodka, whisky, gin)': [0, 0],
   'Arroz com feijão': [0.2, 0.1], 'Bife acebolado': [0.8, 2.2], 'Escondidinho de carne seca': [1.5, 3.2],
   'X-burguer': [3, 4.5], 'Sanduíche de atum': [3, 1.5], 'Salada de alface e tomate com azeite': [1.5, 0.7],
   'Vinagrete': [2.8, 0.8], 'Bowl de iogurte, aveia e banana': [5.5, 1.2], 'Poke de salmão': [2.5, 0.6],

@@ -2,7 +2,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, cleanup, within, act } from '@testing-library/react';
 
-const { mockToast, mockMarkPending, proteinLog, foods, weight } = vi.hoisted(() => ({
+const { mockToast, mockMarkPending, proteinLog, foods, weight, auth } = vi.hoisted(() => ({
+  auth: { meta: {}, updateProfile: vi.fn() },
   mockToast: vi.fn(),
   mockMarkPending: vi.fn(),
   proteinLog: {
@@ -17,7 +18,14 @@ const { mockToast, mockMarkPending, proteinLog, foods, weight } = vi.hoisted(() 
 }));
 
 vi.mock('../context/useAuth', () => ({
-  useAuth: () => ({ user: { id: 'u1', user_metadata: { peso: 70, altura: 175, idade: 30, sexo: 'M', meta: 'ganhar' } } }),
+  // O mesmo objeto enquanto a meta do teste não muda: um user novo a cada render refaria as buscas sem parar.
+  useAuth: () => {
+    if (auth.metaOf !== auth.meta) {
+      auth.metaOf = auth.meta;
+      auth.user = { id: 'u1', user_metadata: { peso: 70, altura: 175, idade: 30, sexo: 'M', meta: 'ganhar', ...auth.meta } };
+    }
+    return { user: auth.user, updateProfile: auth.updateProfile };
+  },
 }));
 vi.mock('../context/useToast', () => ({ useToast: () => mockToast }));
 vi.mock('../context/useWorkout', () => ({ useWorkout: () => ({ markPending: mockMarkPending }) }));
@@ -48,6 +56,8 @@ afterEach(cleanup);
 beforeEach(() => {
   vi.clearAllMocks();
   localStorage.clear();
+  auth.meta = {};
+  auth.updateProfile.mockResolvedValue({ error: null });
   proteinLog.fetchNutritionLog.mockResolvedValue(null);
   proteinLog.fetchProteinLogsRange.mockResolvedValue([]);
   proteinLog.upsertNutritionLog.mockResolvedValue(undefined);
@@ -56,6 +66,60 @@ beforeEach(() => {
   weight.fetchWeightLogs.mockResolvedValue([]);
   pastRows = [];
   vi.spyOn(console, 'error').mockImplementation(() => {});
+});
+
+describe('NutricaoPage — metas próprias, treino, minhas refeições e dia anterior', () => {
+  it('meta de calorias própria vale no lugar da calculada', async () => {
+    auth.meta = { nutritionGoalOverride: { kcal: 2000, protein: 150 } };
+    render(<NutricaoPage active />);
+    expect(await screen.findByText(/de 2.000 kcal/)).toBeTruthy();
+    expect(screen.getByText(/Faltam 150 g de proteína/)).toBeTruthy();
+  });
+
+  it('treino de hoje feito soma metade das calorias queimadas à meta do dia', async () => {
+    auth.meta = { nutritionGoalOverride: { kcal: 2000 } };
+    localStorage.setItem(`workout_kcal_${todayDate()}`, '300');
+    render(<NutricaoPage active />);
+    expect(await screen.findByText(/de 2.150 kcal/)).toBeTruthy();
+    expect(screen.getByText('🏋️ +150 kcal na meta de hoje pelo treino')).toBeTruthy();
+  });
+
+  it('sem treino hoje não há bônus', async () => {
+    auth.meta = { nutritionGoalOverride: { kcal: 2000 } };
+    render(<NutricaoPage active />);
+    await screen.findByText(/de 2.000 kcal/);
+    expect(screen.queryByText(/na meta de hoje pelo treino/)).toBeNull();
+  });
+
+  it('uma refeição salva entra inteira no diário com um toque', async () => {
+    auth.meta = { savedMeals: [{ id: 's1', name: 'Meu café', items: [
+      { label: 'Ovo cozido', icon: '🥚', g: 12, kcal: 150, carbs: 1, fat: 10 },
+      { label: 'Pão francês', icon: '🥖', g: 4, kcal: 150, carbs: 29, fat: 1 },
+    ] }] };
+    render(<NutricaoPage active />);
+    fireEvent.click(await screen.findByRole('button', { name: /Meu café · 300 kcal/ }));
+    expect(readLocalTotals()).toMatchObject({ protein: 16, kcal: 300, carbs: 30, fat: 11 });
+    expect(await screen.findAllByText(/Ovo cozido/)).not.toHaveLength(0);
+    expect(mockToast).toHaveBeenCalledWith('Meu café registrado');
+  });
+
+  it('guarda o que já está no diário como minha refeição, na conta', async () => {
+    render(<NutricaoPage active />);
+    await screen.findByText('Ovo');
+    await act(async () => { await new Promise(r => setTimeout(r, 0)); }); // deixa o diário do dia terminar de carregar
+    fireEvent.click(screen.getByText('Ovo'));
+    fireEvent.click(await screen.findByText(/💾 Salvar o .* de hoje como minha refeição/));
+    fireEvent.change(screen.getByLabelText('Nome da refeição'), { target: { value: 'Só o ovo' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar' }));
+    await waitFor(() => expect(auth.updateProfile).toHaveBeenCalledWith({ savedMeals: [expect.objectContaining({ name: 'Só o ovo', items: [expect.objectContaining({ label: 'Ovo' })] })] }));
+  });
+
+  it('"Registrar um dia anterior" abre o dia com o total que já estava lá', async () => {
+    proteinLog.fetchNutritionLog.mockImplementation(async (_u, date) => (date === todayDate() ? null : { protein: 80, kcal: 1900, carbs: 200, fat: 60 }));
+    render(<NutricaoPage active />);
+    fireEvent.click(await screen.findByText('📅 Registrar um dia anterior'));
+    expect(await screen.findByText(/Total do dia: 1.900 kcal · 80 g de proteína/)).toBeTruthy();
+  });
 });
 
 describe('NutricaoPage', () => {

@@ -11,7 +11,14 @@ import { parseLocalDate, toDateStr } from '../lib/utils';
 import { buildProteinSeries, proteinStats } from '../lib/proteinStats';
 import { fetchWeightLogs } from '../lib/weightLog';
 import { buildNutritionSeries, kcalWeekSummary, weightRatePerWeek, nutritionReading, estimateTdee } from '../lib/nutritionInsights';
-import { computeNutritionGoals, goalKcalFactor, MIN_KCAL, nutritionProfile } from '../lib/nutritionGoals';
+import {
+  computeNutritionGoals, goalKcalFactor, MIN_KCAL, nutritionProfile, effectiveNutritionGoals, readGoalOverride,
+  trainingKcalBonus, withTrainingBonus, readWorkoutKcal,
+} from '../lib/nutritionGoals';
+import { readRestrictions, filterFoods } from '../lib/dietRestrictions';
+import { readSavedMeals } from '../lib/savedMeals';
+import PastDayLog from '../components/PastDayLog';
+import SavedMeals from '../components/SavedMeals';
 import { fetchCustomFoods, createCustomFood, updateCustomFood, deleteCustomFood, restoreCustomFood, readCachedFoods } from '../lib/nutritionFoods';
 import { sortByUse, bumpUseCount, readUseCounts, MAX_CUSTOM_FOODS } from '../lib/foodShortcuts';
 import { MEALS, mealForHour, readCachedEntries, fetchEntries, fetchEntriesRange, addEntry, updateEntry, removeEntry } from '../lib/nutritionEntries';
@@ -62,11 +69,18 @@ function writeUndo(stack) {
 }
 
 export default function NutricaoPage({ active }) {
-  const { user } = useAuth();
+  const { user, updateProfile } = useAuth();
   const { markPending } = useWorkout();
   const toast = useToast();
   const profile = useMemo(() => nutritionProfile(user?.user_metadata), [user]);
-  const goals = useMemo(() => computeNutritionGoals(profile), [profile]);
+  // Metas: a fórmula com os campos que a pessoa definiu por cima (lib/nutritionGoals.js) e,
+  // no dia em que treinou, metade das calorias queimadas somada à meta de hoje.
+  const override = useMemo(() => readGoalOverride(user?.user_metadata), [user]);
+  const baseGoals = useMemo(() => effectiveNutritionGoals(profile, override), [profile, override]);
+  const trainingBonus = trainingKcalBonus(readWorkoutKcal(todayDate()));
+  const goals = useMemo(() => withTrainingBonus(baseGoals, trainingBonus), [baseGoals, trainingBonus]);
+  const restrictions = useMemo(() => readRestrictions(user?.user_metadata), [user]);
+  const savedMeals = useMemo(() => readSavedMeals(user?.user_metadata), [user]);
   const goalG = goals?.protein ?? 0;
 
   const [_tick, setTick] = useState(0);
@@ -153,7 +167,8 @@ export default function NutricaoPage({ active }) {
     return s;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [logs, totals.protein, totals.kcal, totals.carbs, totals.fat]);
-  const kcalGoal = goals?.kcal ?? 0;
+  // A semana e o gasto real comparam com a meta de base: o bônus do treino vale só no dia.
+  const kcalGoal = baseGoals?.kcal ?? 0;
   const week = useMemo(() => kcalWeekSummary(nSeries, kcalGoal), [nSeries, kcalGoal]);
   const weightRate = useMemo(() => weightRatePerWeek(weightLogs, todayDate()), [weightLogs]);
   const reading = nutritionReading(week, profile.meta, weightRate);
@@ -319,6 +334,19 @@ export default function NutricaoPage({ active }) {
     });
   }
 
+  // Minhas refeições (SavedMeals): a lista fica na conta.
+  async function handleSavedChange(list) {
+    const { error } = await updateProfile({ savedMeals: list });
+    if (error) toast(t('⚠️ Não foi possível salvar a refeição'));
+    else toast(t('✅ Minhas refeições atualizadas'));
+  }
+
+  // Dia anterior mexido (PastDayLog): o histórico da semana e da tela acompanha.
+  function handlePastChanged(date, next) {
+    const row = { log_date: date, amount_g: next.protein, kcal: next.kcal, carbs_g: next.carbs, fat_g: next.fat };
+    setLogs(ls => [...ls.filter(l => l.log_date !== date), row].sort((a, b) => a.log_date.localeCompare(b.log_date)));
+  }
+
   function handleEditFood(food) {
     setCustom({ name: food.label, g: String(food.g), kcal: String(food.kcal), carbs: String(food.carbs), fat: String(food.fat) });
     setEditingId(food.id);
@@ -416,9 +444,9 @@ export default function NutricaoPage({ active }) {
   // poucas calorias (lib/nutritionCoach suggestFoods) entre os atalhos.
   const closeLeft = goals ? { protein: remaining, kcal: goals.kcal - totals.kcal } : null;
   const closing = useMemo(
-    () => (closeLeft && now.getHours() >= CLOSE_FROM_HOUR && remaining >= CLOSE_MIN_PROTEIN ? suggestFoods(allFoods, closeLeft, 3) : []),
+    () => (closeLeft && now.getHours() >= CLOSE_FROM_HOUR && remaining >= CLOSE_MIN_PROTEIN ? suggestFoods(filterFoods(allFoods, restrictions), closeLeft, 3) : []),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [allFoods, remaining, totals.kcal, goals],
+    [allFoods, remaining, totals.kcal, goals, restrictions],
   );
   const habit = useMemo(() => mealHabit(pastEntries, meal, todayDate(), entries), [pastEntries, meal, entries]);
   // Só no fim do dia: antes disso as outras refeições ainda nem chegaram.
@@ -446,11 +474,11 @@ export default function NutricaoPage({ active }) {
     <section id="page-nutricao" className="page active">
       {goals ? (
         <NutritionDayCard
-          totals={totals} goals={goals} micros={micros}
+          totals={totals} goals={goals} micros={micros} bonus={trainingBonus}
           status={done ? t('Proteína batida! 🎉') : t('Faltam {g} g de proteína', { g: fmt(remaining) })}
           hint={dayHint}
         />
-      ) : <ProfileNutritionSection goals={goals} />}
+      ) : <ProfileNutritionSection goals={goals} calc={computeNutritionGoals(profile)} user={user} updateProfile={updateProfile} toast={toast} />}
 
       {goals && (
         <div className="section-group">
@@ -462,13 +490,14 @@ export default function NutricaoPage({ active }) {
             onAdd={foods => { const added = handleAddMany(foods); toast(t('Refeição registrada')); return added; }}
             onUndo={handleRemoveMany}
             habit={habit}
+            restrictions={restrictions}
           />
         </div>
       )}
 
       <div className="section-group">
         <div className="section-group__label">{t('Sua dieta')}</div>
-        <DietPlan foods={foodList} plan={plan} onSave={handleSavePlan} onClear={handleClearPlan} onRegister={handleRegisterPlanMeal} />
+        <DietPlan foods={foodList} plan={plan} onSave={handleSavePlan} onClear={handleClearPlan} onRegister={handleRegisterPlanMeal} toast={toast} />
       </div>
 
       <div className="section-group">
@@ -503,6 +532,13 @@ export default function NutricaoPage({ active }) {
               ))}
             </div>
           </div>
+        )}
+        {user && (
+          <SavedMeals
+            saved={savedMeals} entries={entries} meal={meal} mealName={MEAL_NAME[meal]()}
+            onAdd={(items, name) => { handleAddMany(items); toast(t('{name} registrado', { name })); }}
+            onChange={handleSavedChange}
+          />
         )}
         {repeatItems.length > 0 && (
           <div className="water-actions">
@@ -608,6 +644,7 @@ export default function NutricaoPage({ active }) {
           {fixOpen && (
             <DayFixForm todayTotals={totals} logs={logs} onSaveToday={handleFixToday} onSavePast={handleFixPast} />
           )}
+          {user && <PastDayLog user={user} today={todayDate()} foods={foodList} catalog={catalog} onChanged={handlePastChanged} toast={toast} />}
         </div>
       </div>
 

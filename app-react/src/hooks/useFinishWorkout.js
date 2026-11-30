@@ -6,6 +6,8 @@ import { postActivity } from '../lib/friends';
 import { coachSay, coachRecords, takeRecords, speechTime } from '../lib/coach';
 import { gatherExerciseDetails, countSets } from '../lib/workoutSets';
 import { buildWorkoutSummary } from '../lib/workoutSummary';
+import { saveWorkoutKcal } from '../lib/nutritionGoals';
+import { todayDate } from '../data/treinoData';
 import { t } from '../lib/i18n';
 
 // Quanto o toast "Treino finalizado" fica na tela (ToastContext) antes de a mensagem do envio entrar.
@@ -62,6 +64,8 @@ export function useFinishWorkout({ day, user, timer, checked, markDone, bump, on
     if (user) sendAfterFinish(saves);
     bump();
     const summary = buildSummary(accumulatedMs);
+    // A Nutrição soma metade das calorias queimadas à meta do dia (lib/nutritionGoals.js).
+    if (summary.kcal) saveWorkoutKcal(todayDate(), summary.kcal);
     coachSay('finish', { feitos: summary.weekDone, meta: summary.weekTotal }, { delayMs: 900 });
     // Depois do fecho, o treinador comenta os números do treino, os recordes e a semana.
     const minutes = Math.round(accumulatedMs / 60000);

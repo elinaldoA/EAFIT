@@ -18,6 +18,10 @@ const inRange = (v: number, [min, max]: readonly [number, number]) => Number.isF
 
 // Meta diária de proteína (g), ou null enquanto faltar sexo, idade, peso ou altura válidos.
 export function proteinGoal(meta: Record<string, unknown>): number | null {
+  // Meta própria (Perfil → Metas e nutrição): vale no lugar da fórmula. Mesmos limites do app.
+  const own = (meta.nutritionGoalOverride as { protein?: unknown } | undefined)?.protein;
+  const ownG = Number(own);
+  if (own !== undefined && own !== null && Number.isFinite(ownG) && ownG >= 20 && ownG <= 500) return Math.round(ownG);
   const age = parseFloat(String(meta.idade));
   const kg = parseFloat(String(meta.peso));
   const cm = parseFloat(String(meta.altura));

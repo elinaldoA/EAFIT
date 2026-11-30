@@ -2,6 +2,8 @@ import { isNative } from '../lib/native';
 import { getPushStatus, getLastPushFailure } from '../lib/nativePush';
 import { isReminderSupported, isIosSafariNotInstalled, sendNotification, isNotifyEnabled } from '../lib/notifications';
 import { exportSummaryCSV, exportBackupJSON, printReport } from '../lib/exportData';
+import { exportDiaryCSV } from '../lib/nutritionExport';
+import { todayDate } from '../data/treinoData';
 import { useEffect, useState } from 'react';
 import { getCoachPrefs, saveCoachPrefs, coachSample, coachStop } from '../lib/coach';
 import { listPtVoices } from '../lib/voice';
@@ -134,6 +136,7 @@ export function ExportSection({ exporting, onExport }) {
       <p className="profile-field__hint">{t('Baixe seus dados a qualquer momento — nenhuma biblioteca externa é usada, tudo é gerado no seu navegador.')}</p>
       <div className="export-actions">
         <button className="btn btn--outline btn--sm" disabled={exporting} onClick={() => onExport(exportSummaryCSV, t('o resumo (CSV)'))}>{t('📊 Resumo (CSV)')}</button>
+        <button className="btn btn--outline btn--sm" disabled={exporting} onClick={() => onExport(uid => exportDiaryCSV(uid, todayDate()), t('o diário alimentar (CSV)'))}>{t('🍽️ Diário alimentar (CSV)')}</button>
         <button className="btn btn--outline btn--sm" disabled={exporting} onClick={() => onExport(exportBackupJSON, t('o backup (JSON)'))}>{t('💾 Backup completo (JSON)')}</button>
         <button className="btn btn--outline btn--sm" disabled={exporting} onClick={() => onExport(printReport, t('o relatório'))}>{t('🖨️ Relatório para imprimir')}</button>
       </div>

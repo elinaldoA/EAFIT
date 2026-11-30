@@ -39,13 +39,13 @@ function habitOption(habit, target, meal) {
 // A próxima refeição, e só ela: quanto comer, o quê e um botão. A refeição
 // escolhida aqui é a mesma em que "Adicionar ao dia" registra. O objetivo e as
 // regras ficam num link fechado.
-export default function GoalMeals({ meta, goals, totals, meal, onMealChange, hour, trainingHour, onAdd, onUndo, habit }) {
+export default function GoalMeals({ meta, goals, totals, meal, onMealChange, hour, trainingHour, onAdd, onUndo, habit, restrictions = [] }) {
   const [pick, setPick] = useState(0);
   // Refeição recém-registrada: { meal, name, token } (token = o que onAdd devolveu, para desfazer).
   const [done, setDone] = useState(null);
   const [howOpen, setHowOpen] = useState(false);
   if (!goals) return null;
-  const { target, meals } = suggestGoalMeals({ goals, totals, meal, meta, hour, trainingHour });
+  const { target, meals } = suggestGoalMeals({ goals, totals, meal, meta, hour, trainingHour, restrictions });
   if (!target) return null;
 
   const options = [...meals];

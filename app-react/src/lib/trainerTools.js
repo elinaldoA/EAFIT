@@ -4,6 +4,9 @@ import { clientAttention } from './trainer';
 import { adherence, planStatus } from './trainerRoster';
 import { chargeState, METHOD_LABEL } from './trainerCharges';
 import { t, locale, decimal } from './i18n';
+import { toCsv, downloadCsv, CSV_SEP } from './csv';
+
+export { toCsv, downloadCsv, CSV_SEP };
 
 // Ferramentas do personal que só calculam em cima do que o app já carregou
 // (alunos, cobranças, aulas): aulas semanais, CSV da carteira e do financeiro,
@@ -28,24 +31,6 @@ export function recurringStarts(startsIso, weeks) {
 }
 
 // ---- CSV --------------------------------------------------------------------
-// Ponto e vírgula e BOM: é o que o Excel em português abre sem desconfigurar os acentos.
-export const CSV_SEP = ';';
-
-// Texto que começaria uma fórmula na planilha ganha um apóstrofo na frente.
-function csvCell(value) {
-  if (value === null || value === undefined) return '';
-  let s = typeof value === 'number' ? decimal(value) : String(value);
-  if (typeof value === 'string' && /^[=+\-@\t\r]/.test(s)) s = `'${s}`;
-  return /[";\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-}
-
-// columns: [{ label, get(row) }]
-export function toCsv(rows, columns) {
-  const lines = [columns.map(c => csvCell(c.label)).join(CSV_SEP)];
-  rows.forEach(r => lines.push(columns.map(c => csvCell(c.get(r))).join(CSV_SEP)));
-  return `\uFEFF${lines.join('\r\n')}\r\n`;
-}
-
 const dateOnly = v => (v ? String(v).slice(0, 10) : '');
 
 export function rosterCsv(roster, today) {
@@ -80,18 +65,6 @@ export function chargesCsv(charges, today) {
     { label: t('Forma'), get: c => (c.paidAt ? METHOD_LABEL[c.method] || c.method || '' : '') },
     { label: t('Observação'), get: c => c.note },
   ]);
-}
-
-export function downloadCsv(csv, fileName) {
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = fileName;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 
 export const csvFileName = (kind, today) => `eafit-${kind}-${today}.csv`;

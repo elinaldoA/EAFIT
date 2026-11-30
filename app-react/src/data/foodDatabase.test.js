@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import en from '../i18n/en';
-import { FOOD_DATABASE, ALL_FOODS, searchFoods, portionOf, fromTaco, foodsWithCatalog, SUGAR_SAT, ESTIMATED_DISHES } from './foodDatabase';
+import { FOOD_DATABASE, ALL_FOODS, searchFoods, portionOf, fromTaco, foodsWithCatalog, SUGAR_SAT, ESTIMATED_DISHES, ALCOHOLIC } from './foodDatabase';
 import { TACO_FOODS } from './tacoFoods';
 import { measuresFor } from './householdMeasures';
 
@@ -11,6 +11,8 @@ describe('foodDatabase', () => {
       expect(f.kcal).toBeGreaterThanOrEqual(0);
       // Calorias de 100 g não passam de ~900 e batem grosseiramente com os macros (4/4/9).
       const est = f.g * 4 + f.carbs * 4 + f.fat * 9;
+      // Bebida alcoólica: o álcool (7 kcal/g) não está nos macros.
+      if (ALCOHOLIC.has(f.ptName)) { expect(f.kcal, f.name).toBeGreaterThan(est); continue; }
       expect(Math.abs(est - f.kcal), f.name).toBeLessThan(Math.max(40, f.kcal * 0.35));
     }
   });

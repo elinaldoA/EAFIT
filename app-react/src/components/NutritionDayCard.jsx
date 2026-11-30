@@ -65,7 +65,7 @@ function Row({ k, label, value, text, goal, unit, note, limit = false, dot = fal
 // O dia inteiro num card: a pizza diz de onde vieram as calorias e as linhas
 // trazem cada nutriente contra a meta (sódio é teto, não alvo). micros só
 // conta os registros que trazem fibra/sódio (busca e TACO).
-export default function NutritionDayCard({ totals, goals, micros, status, hint }) {
+export default function NutritionDayCard({ totals, goals, micros, status, hint, bonus = 0 }) {
   const kcalFromMacros = Object.entries(KCAL_PER_G).reduce((s, [k, f]) => s + (totals[k] || 0) * f, 0);
   const macros = [
     { key: 'protein', label: t('Proteína'), value: totals.protein, goal: goals.protein },
@@ -92,6 +92,7 @@ export default function NutritionDayCard({ totals, goals, micros, status, hint }
             <div className="nutri-day__fill nutri-day__fill--kcal" style={{ width: `${kcalPct}%` }} />
           </div>
           <span className="nutri-day__status">{status}</span>
+          {bonus > 0 && <span className="nutri-day__hint">{t('🏋️ +{kcal} kcal na meta de hoje pelo treino', { kcal: fmt(bonus) })}</span>}
           {hint && <span className="nutri-day__hint">{hint}</span>}
         </div>
       </div>
