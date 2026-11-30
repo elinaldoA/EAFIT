@@ -6,11 +6,11 @@ do $$
 declare r record;
 begin
   if exists (select 1 from pg_extension where extname = 'pg_cron') then
-    perform cron.unschedule(jobid) from cron.job where jobname = 'close-arena-season';
+    perform cron.unschedule(jobid) from cron.job where jobname in ('close-arena-season', 'arena-next-boss');
   end if;
 
   for r in
-    select p.oid::regprocedure as sig
+    select p.oid::regprocedure::text as sig
     from pg_proc p join pg_namespace n on n.oid = p.pronamespace
     where n.nspname = 'public'
       and (p.proname like 'arena\_%' or p.proname in ('join_arena_ranking', 'leave_arena_ranking', 'ops_close_arena_season', 'ops_arena_next_boss'))
