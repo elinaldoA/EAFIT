@@ -82,7 +82,7 @@ describe('cleanProfile / summarizeBackup', () => {
   });
   it('conta o que há no arquivo, ignorando linhas tortas', () => {
     expect(summarizeBackup(BACKUP)).toEqual({
-      exportedAt: '2026-10-01', profile: true, workouts: 2, sets: 3, weights: 2, water: 1, protein: 1, entries: 3, measurements: 1, checkins: 2,
+      exportedAt: '2026-10-01', profile: true, workouts: 2, sets: 3, weights: 2, water: 1, protein: 1, entries: 3, measurements: 1, checkins: 2, sleep: 0,
     });
   });
 });

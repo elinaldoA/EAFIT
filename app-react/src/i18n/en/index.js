@@ -17,5 +17,6 @@ import hidratacao2 from './hidratacao2';
 import social2 from './social2';
 import corrida2 from './corrida2';
 import amigos3 from './amigos3';
+import sono from './sono';
 
-export default { ...components, ...libs, ...pages, ...dates, ...extra, ...trainer, ...tools, ...nutrition, ...run, ...treino, ...personal, ...nutricao2, ...hidratacao2, ...social2, ...corrida2, ...amigos3 };
+export default { ...components, ...libs, ...pages, ...dates, ...extra, ...trainer, ...tools, ...nutrition, ...run, ...treino, ...personal, ...nutricao2, ...hidratacao2, ...social2, ...corrida2, ...amigos3, ...sono };

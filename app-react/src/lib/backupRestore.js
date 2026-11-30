@@ -64,6 +64,7 @@ export function summarizeBackup(b) {
     entries: arr(b.nutritionEntries).filter(r => isDate(r.log_date) && r.name).length,
     measurements: arr(b.bodyMeasurements).filter(r => isDate(r.measured_on)).length,
     checkins: arr(b.dailyCheckins).filter(r => isDate(r.checkin_date)).length,
+    sleep: arr(b.sleepLogs).filter(r => isDate(r.sleep_date)).length,
   };
 }
 
@@ -144,6 +145,16 @@ export async function restoreBackup(userId, b, { updateProfile } = {}) {
       .filter(r => isDate(r.checkin_date) && level(r.energy) && level(r.sleep) && level(r.mood))
       .map(r => ({ user_id: userId, checkin_date: r.checkin_date, energy: level(r.energy), sleep: level(r.sleep), mood: level(r.mood) }));
     return insertAll('daily_checkins', rows, { onConflict: 'user_id,checkin_date', ignoreDuplicates: true });
+  });
+
+  await step('sleep', async () => {
+    const rows = arr(b.sleepLogs)
+      .filter(r => isDate(r.sleep_date) && num(r.minutes, 30, 1080) !== null)
+      .map(r => {
+        const q = num(r.quality, 1, 5);
+        return { user_id: userId, sleep_date: r.sleep_date, minutes: Math.round(num(r.minutes, 30, 1080)), quality: q === null ? null : Math.round(q) };
+      });
+    return insertAll('sleep_logs', rows, { onConflict: 'user_id,sleep_date', ignoreDuplicates: true });
   });
 
   await step('entries', async () => {

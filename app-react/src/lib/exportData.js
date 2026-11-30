@@ -11,6 +11,7 @@ import { fetchAllExerciseNotes } from './exerciseNotes';
 import { fetchAllMuscleRows } from './exerciseMuscles';
 import { fetchUnlockedAchievements } from './achievements';
 import { fetchMeasurements } from './bodyMeasurements';
+import { fetchSleep } from './sleep';
 import { fetchCheckins } from './checkin';
 import { fetchMyChallenges } from './challenges';
 import { fetchMyFriendProfile, fetchMyFriends } from './friends';
@@ -106,7 +107,7 @@ export async function gatherUserData(userId) {
   };
 
   const [
-    profile, workoutExercises, bodyMeasurements, dailyCheckins, challenges,
+    profile, workoutExercises, bodyMeasurements, dailyCheckins, sleepLogs, challenges,
     friendProfile, friends, feedback, notifications, trainer, trainerGoals, trainerMessages, appointments, charges, surveyAnswers, leagueResults,
     proteinLogs, customFoods, nutritionEntries, nutritionPlan, runs, runShoes, runComments, runClubs, exerciseNotes, exerciseMuscles,
   ] = await Promise.all([
@@ -114,6 +115,7 @@ export async function gatherUserData(userId) {
     safe('workoutExercises', () => fetchWorkoutExercises(workoutIds), []),
     safe('bodyMeasurements', () => fetchMeasurements(userId), []),
     safe('dailyCheckins', () => fetchCheckins(userId, EPOCH), []),
+    safe('sleepLogs', () => fetchSleep(userId), []),
     safe('challenges', fetchMyChallenges, []),
     safe('friendProfile', fetchMyFriendProfile, null),
     safe('friends', fetchMyFriends, []),
@@ -143,7 +145,7 @@ export async function gatherUserData(userId) {
     profile,
     workouts, exerciseSets, workoutExercises,
     workoutPlans: plans, planDays, planExercises,
-    weightLogs, bodyMeasurements, dailyCheckins, runs, runShoes, runComments, runClubs,
+    weightLogs, bodyMeasurements, dailyCheckins, sleepLogs, runs, runShoes, runComments, runClubs,
     progressPhotos: photos, waterLogs, proteinLogs, customFoods, nutritionEntries, nutritionPlan,
     discomfortReports, achievements, exerciseNotes, exerciseMuscles,
     challenges, friendProfile, friends,
