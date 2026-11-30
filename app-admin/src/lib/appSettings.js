@@ -12,6 +12,7 @@ export const KNOWN_FLAGS = [
   { key: 'amigos', label: 'Amigos e feed', hint: 'Aba Amigos do Dashboard (lista de amigos, ranking semanal e feed).' },
   { key: 'checkin_diario', label: 'Check-in diário', hint: 'Pergunta de energia, sono e humor na tela de Treino e o resumo em Dashboard → Corpo.' },
   { key: 'sono_recuperacao', label: 'Sono e recuperação', hint: 'Registro de horas dormidas, média e sono em falta da semana e dica de recuperação em Dashboard → Corpo.' },
+  { key: 'suplementos', label: 'Suplementos e medicamentos', hint: 'Card na aba Nutrição para cadastrar o que a pessoa toma, marcar as doses do dia e receber lembrete no horário.' },
   { key: 'medidas_corporais', label: 'Medidas corporais', hint: 'Registro de cintura, quadril, peito, braço e coxa em Dashboard → Corpo.' },
   { key: 'treino_rapido', label: 'Treino no tempo disponível', hint: '"Pouco tempo hoje?" no card do treino de hoje: enxuga o treino do dia para 20, 30 ou 45 min.' },
   { key: 'mobilidade', label: 'Mobilidade e alongamento', hint: 'Rotina guiada antes e depois do treino (no dia do treino) e alongamento no dia de descanso.' },

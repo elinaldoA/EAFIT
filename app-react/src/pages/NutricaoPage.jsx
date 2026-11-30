@@ -27,6 +27,9 @@ import FoodSearch from '../components/FoodSearch';
 import MealLog from '../components/MealLog';
 import NutritionDayCard from '../components/NutritionDayCard';
 import MicroCard from '../components/MicroCard';
+import Supplements from '../components/Supplements';
+import { useAppConfig } from '../context/useAppConfig';
+import { isFlagOn } from '../lib/appConfig';
 import DietPlan from '../components/DietPlan';
 import { fetchPlan, savePlan, readCachedPlan } from '../lib/nutritionPlan';
 import GoalMeals from '../components/GoalMeals';
@@ -71,6 +74,7 @@ function writeUndo(stack) {
 
 export default function NutricaoPage({ active }) {
   const { user, updateProfile } = useAuth();
+  const { config } = useAppConfig();
   const { markPending } = useWorkout();
   const toast = useToast();
   const profile = useMemo(() => nutritionProfile(user?.user_metadata), [user]);
@@ -482,6 +486,8 @@ export default function NutricaoPage({ active }) {
       ) : <ProfileNutritionSection goals={goals} calc={computeNutritionGoals(profile)} user={user} updateProfile={updateProfile} toast={toast} />}
 
       {goals && <MicroCard entries={entries} sexo={profile.sexo} idade={profile.idade} />}
+
+      {user && isFlagOn(config.flags, 'suplementos') && <Supplements userId={user.id} />}
 
       {goals && (
         <div className="section-group">

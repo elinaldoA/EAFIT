@@ -53,3 +53,38 @@ export async function sendNativeNotification(title, options = {}) {
     notifications: [{ id: 9000 + Math.floor(Math.random() * 99), title, body: options.body || '', isExactNotification: false }],
   });
 }
+
+// Lembretes de suplementos e medicamentos: um aviso diário por horário de cada
+// item, agendado no aparelho (funciona com o app fechado). Ids próprios, fora da
+// faixa da água (9100+). Cancela os antigos e agenda de novo a cada mudança.
+const SUPP_BASE_ID = 9300;
+const SUPP_MAX = 600;
+
+async function cancelNativeSupplementReminders() {
+  try {
+    const { notifications } = await LocalNotifications.getPending();
+    const mine = (notifications || []).filter(n => n.id >= SUPP_BASE_ID && n.id < SUPP_BASE_ID + SUPP_MAX).map(n => ({ id: n.id }));
+    if (mine.length) await LocalNotifications.cancel({ notifications: mine });
+  } catch { /* sem o plugin */ }
+}
+
+export async function scheduleNativeSupplementReminders(items = []) {
+  await cancelNativeSupplementReminders();
+  const notifications = [];
+  for (const item of items) {
+    for (const time of item.times || []) {
+      if (notifications.length >= SUPP_MAX) break;
+      const [hour, minute] = time.split(':').map(Number);
+      notifications.push({
+        id: SUPP_BASE_ID + notifications.length,
+        title: t('💊 Hora de tomar {name}', { name: item.name }),
+        body: item.dose ? t('Dose: {dose}. Marque como tomado no app.', { dose: item.dose }) : t('Marque como tomado no app.'),
+        isExactNotification: false,
+        schedule: { on: { hour, minute }, allowWhileIdle: true },
+      });
+    }
+  }
+  if (notifications.length) await LocalNotifications.schedule({ notifications });
+}
+
+export { cancelNativeSupplementReminders };

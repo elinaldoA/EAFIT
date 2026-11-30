@@ -1,10 +1,11 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { todayDate, waterStorageKey, getWaterGoalLiters } from '../data/treinoData';
 import { useAuth } from '../context/useAuth';
 import { sendNotification, isNotifyEnabled } from '../lib/notifications';
 import { isPushSupported } from '../lib/pushSubscriptions';
 import { isNative } from '../lib/native';
-import { scheduleNativeWaterReminders, cancelNativeWaterReminders } from '../lib/nativeReminders';
+import { scheduleNativeWaterReminders, cancelNativeWaterReminders, scheduleNativeSupplementReminders, cancelNativeSupplementReminders } from '../lib/nativeReminders';
+import { readCachedSupplements, fetchSupplementLogs, takenSet } from '../lib/supplements';
 import { registerNativePush } from '../lib/nativePush';
 
 import { t } from '../lib/i18n';
@@ -90,6 +91,56 @@ export default function ReminderScheduler() {
       else await scheduleNativeWaterReminders(waterTimesFor(readWaterPrefs({ waterFrom, waterTo })).filter(time => !isQuietAt({ quietFrom, quietTo }, time)));
     })().catch(err => console.error('lembretes no app:', err));
   }, [userId, waterOn, waterFrom, waterTo, quietFrom, quietTo]);
+
+  // Suplementos e medicamentos: a lista ativa fica em cópia local (lib/supplements.js)
+  // e é relida quando o card muda algo. No app Android os avisos são agendados no
+  // aparelho; no navegador disparam com o app aberto, no horário, se a dose ainda
+  // não foi marcada como tomada. Os horários são escolhidos pela pessoa, então o
+  // horário silencioso não os esconde.
+  const [supps, setSupps] = useState(readCachedSupplements);
+  useEffect(() => {
+    const reload = () => setSupps(readCachedSupplements());
+    window.addEventListener('supplements-changed', reload);
+    return () => window.removeEventListener('supplements-changed', reload);
+  }, []);
+
+  useEffect(() => {
+    if (!isNative() || !userId) return;
+    (async () => {
+      if (localStorage.getItem('reminders_enabled') !== 'true') { await cancelNativeSupplementReminders(); return; }
+      await scheduleNativeSupplementReminders(supps);
+    })().catch(err => console.error('lembretes de suplementos:', err));
+  }, [userId, supps]);
+
+  const suppNotifiedRef = useRef(new Set());
+  useEffect(() => {
+    if (isNative() || !userId || !supps.length) return undefined;
+    let busy = false;
+    async function check() {
+      if (busy || localStorage.getItem('reminders_enabled') !== 'true') return;
+      const now = new Date();
+      const current = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      const due = supps.filter(s => s.times.includes(current) && !suppNotifiedRef.current.has(`${todayDate()}|${s.id}|${current}`));
+      if (!due.length) return;
+      busy = true;
+      try {
+        const taken = takenSet(await fetchSupplementLogs(userId, todayDate()).catch(() => []));
+        for (const s of due) {
+          suppNotifiedRef.current.add(`${todayDate()}|${s.id}|${current}`);
+          if (taken.has(`${s.id}|${todayDate()}|${current}`)) continue;
+          sendNotification(t('💊 Hora de tomar {name}', { name: s.name }), {
+            body: s.dose ? t('Dose: {dose}. Marque como tomado no app.', { dose: s.dose }) : t('Marque como tomado no app.'),
+            tag: `supp-${todayDate()}-${s.id}-${current}`,
+          }).catch(err => console.error('sendNotification:', err));
+        }
+      } finally {
+        busy = false;
+      }
+    }
+    check();
+    const id = setInterval(check, 30000);
+    return () => clearInterval(id);
+  }, [userId, supps]);
 
   return null;
 }
