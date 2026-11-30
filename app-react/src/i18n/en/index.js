@@ -20,5 +20,6 @@ import amigos3 from './amigos3';
 import sono from './sono';
 import suplementos from './suplementos';
 import jejum from './jejum';
+import respiracao from './respiracao';
 
-export default { ...components, ...libs, ...pages, ...dates, ...extra, ...trainer, ...tools, ...nutrition, ...run, ...treino, ...personal, ...nutricao2, ...hidratacao2, ...social2, ...corrida2, ...amigos3, ...sono, ...suplementos, ...jejum };
+export default { ...components, ...libs, ...pages, ...dates, ...extra, ...trainer, ...tools, ...nutrition, ...run, ...treino, ...personal, ...nutricao2, ...hidratacao2, ...social2, ...corrida2, ...amigos3, ...sono, ...suplementos, ...jejum, ...respiracao };

@@ -7,6 +7,7 @@ import ProgressPhotos from './ProgressPhotos';
 import BodyMeasurements from './BodyMeasurements';
 import CheckinInsights from './CheckinInsights';
 import SleepRecovery from './SleepRecovery';
+import Breathing from './Breathing';
 import Skeleton from './Skeleton';
 import HealthConnectCard from './HealthConnectCard';
 import { t, decimal } from '../lib/i18n';
@@ -48,6 +49,7 @@ export default function DashCorpoTab({ userId, workouts, weightLogs, loadingPR, 
       )}
       {isFlagOn(config.flags, 'medidas_corporais') && <BodyMeasurements userId={userId} />}
       {isFlagOn(config.flags, 'sono_recuperacao') && <SleepRecovery userId={userId} workouts={workouts} />}
+      {isFlagOn(config.flags, 'respiracao') && <Breathing userId={userId} />}
       {isFlagOn(config.flags, 'checkin_diario') && <CheckinInsights userId={userId} trainedDates={trainedDates} />}
     </div>
   );

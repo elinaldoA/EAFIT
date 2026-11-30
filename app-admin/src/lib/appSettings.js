@@ -12,6 +12,7 @@ export const KNOWN_FLAGS = [
   { key: 'amigos', label: 'Amigos e feed', hint: 'Aba Amigos do Dashboard (lista de amigos, ranking semanal e feed).' },
   { key: 'checkin_diario', label: 'Check-in diário', hint: 'Pergunta de energia, sono e humor na tela de Treino e o resumo em Dashboard → Corpo.' },
   { key: 'sono_recuperacao', label: 'Sono e recuperação', hint: 'Registro de horas dormidas, média e sono em falta da semana e dica de recuperação em Dashboard → Corpo.' },
+  { key: 'respiracao', label: 'Respiração e relaxamento', hint: 'Sessões de respiração guiada (4-7-8, quadrada, equilibrada e pós-treino) em Dashboard → Corpo, com resumo da semana.' },
   { key: 'jejum', label: 'Jejum intermitente', hint: 'Cronômetro de jejum na aba Nutrição, com meta em horas, histórico, resumo de 30 dias e aviso quando a meta chega.' },
   { key: 'suplementos', label: 'Suplementos e medicamentos', hint: 'Card na aba Nutrição para cadastrar o que a pessoa toma, marcar as doses do dia e receber lembrete no horário.' },
   { key: 'medidas_corporais', label: 'Medidas corporais', hint: 'Registro de cintura, quadril, peito, braço e coxa em Dashboard → Corpo.' },

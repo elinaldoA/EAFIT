@@ -114,3 +114,15 @@ export function playHydrationSound() {
   } catch { /* som indisponível */ }
   vibratePattern([200, 100, 200]);
 }
+
+// Aviso suave de troca de fase na respiração guiada: nota mais aguda ao inspirar,
+// mais grave ao expirar e um toque curto ao segurar. Baixo de propósito, para
+// guiar sem tirar a pessoa do relaxamento.
+export function playBreathCue(phase) {
+  try {
+    const ctx = getAudioCtx();
+    const freq = phase === 0 ? 523.25 : phase === 2 ? 392 : 466.16;
+    tone(ctx, freq, ctx.currentTime, phase === 1 || phase === 3 ? 0.18 : 0.45, 0.08);
+  } catch { /* som indisponível */ }
+  vibratePattern([40]);
+}

@@ -300,3 +300,14 @@
 .goal-form__field { display: flex; flex-direction: column; gap: var(--sp-1); font-size: var(--fs-xs); color: var(--text-muted); }
 .goal-form__hint { margin: 0; font-size: var(--fs-xs); color: var(--text-dim); }
 .goal-form__actions { display: flex; justify-content: flex-end; gap: var(--sp-2); }
+
+/* Respiração guiada: o círculo cresce ao inspirar e encolhe ao expirar */
+.breath__stage { display: flex; align-items: center; justify-content: center; width: min(70vw, 280px); aspect-ratio: 1; margin: var(--sp-4) auto; }
+.breath__orb {
+  display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--primary) 55%, white), var(--primary));
+  box-shadow: 0 0 40px color-mix(in srgb, var(--primary) 35%, transparent);
+  transition-property: transform; transition-timing-function: ease-in-out;
+}
+.breath__count { font-size: 2.6rem; font-weight: 800; color: var(--on-primary); }
+@media (prefers-reduced-motion: reduce) { .breath__orb { transition-duration: 0s !important; } }

@@ -8,7 +8,7 @@ import { clearQueueMirror } from './syncQueue';
 
 const OWNER_KEY = 'eafit_data_owner';
 const PREFIXES = ['treino_', 'set_', 'carga_', 'profile_', 'warm_', 'hr_'];
-const EXACT = ['pendingSyncQueue', 'plan_cache', 'pr_best', 'dash_tab', 'reminders_enabled', 'coach_prefs', 'eafit_bio_lock', 'supplements_cache', 'fasting_cache', 'fasting_protocol', 'sleep_goal_min'];
+const EXACT = ['pendingSyncQueue', 'plan_cache', 'pr_best', 'dash_tab', 'reminders_enabled', 'coach_prefs', 'eafit_bio_lock', 'supplements_cache', 'fasting_cache', 'breath_prefs', 'fasting_protocol', 'sleep_goal_min'];
 
 function safe(fn) {
   try { return fn(); } catch { return undefined; }
