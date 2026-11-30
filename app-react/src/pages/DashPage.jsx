@@ -12,6 +12,7 @@ import Friends from '../components/Friends';
 import DashTreinosTab from '../components/DashTreinosTab';
 import DashRecordesTab from '../components/DashRecordesTab';
 import DashCorpoTab from '../components/DashCorpoTab';
+import DayGlance from '../components/DayGlance';
 import { addDays } from '../lib/pause';
 
 import { t } from '../lib/i18n';
@@ -136,6 +137,8 @@ export default function DashPage({ active }) {
           <span className="dash-kpi__label">{t('Conquistas')}</span>
         </div>
       </div>
+
+      <DayGlance user={user} workouts={workouts} weeklyGoal={weeklyGoal} weekDone={myWeek} />
 
       <div className="seg" role="tablist" aria-label={t('Seções da evolução')}>
         {tabs.map(t => (

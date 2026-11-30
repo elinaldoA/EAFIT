@@ -8,11 +8,11 @@ import { scheduleNativeWaterReminders, cancelNativeWaterReminders } from '../lib
 import { registerNativePush } from '../lib/nativePush';
 
 import { t } from '../lib/i18n';
+import { WATER_REMINDER_TIMES, readWaterPrefs, shouldRemindWater, waterTimesFor, trainedOn, effectiveWaterGoalMl } from '../lib/waterPlus';
 // Mantenha em sincronia com WATER_REMINDER_TIMES em
 // supabase/functions/send-reminders/index.ts — duplicado de propósito porque
 // este bundle (Vite) e a Edge Function (Deno) não compartilham módulos, mas
 // os dois precisam disparar no mesmo horário.
-const WATER_REMINDER_TIMES = ['09:00', '11:00', '13:00', '15:00', '17:00', '19:00', '21:00'];
 
 // Fires periodic browser notifications for water reminders while the tab
 // stays open. Skips checks entirely when the user has an active push
@@ -41,9 +41,10 @@ export default function ReminderScheduler() {
       if (WATER_REMINDER_TIMES.includes(current) && !waterNotifiedRef.current.has(current)
         && isNotifyEnabled(user?.user_metadata, 'notifyWater')) {
         waterNotifiedRef.current.add(current);
-        const goalMl = getWaterGoalLiters(user) * 1000;
+        const prefs = readWaterPrefs(user?.user_metadata);
+        const goalMl = effectiveWaterGoalMl(getWaterGoalLiters(user) * 1000, prefs, trainedOn(todayDate()));
         const currentMl = parseInt(localStorage.getItem(waterStorageKey()), 10) || 0;
-        if (currentMl < goalMl) {
+        if (shouldRemindWater(current, currentMl, goalMl, prefs)) {
           sendNotification(t('💧 Hora de beber água'), {
             body: t('Você bebeu {v1}L de {v2}L hoje.', { v1: (currentMl / 1000).toFixed(1), v2: (goalMl / 1000).toFixed(1) }),
             tag: `water-${todayDate()}-${current}`,
@@ -74,15 +75,17 @@ export default function ReminderScheduler() {
   // inclusive. Sem FCM, a água cai nos lembretes agendados no aparelho.
   const userId = user?.id;
   const waterOn = isNotifyEnabled(user?.user_metadata, 'notifyWater');
+  const waterFrom = user?.user_metadata?.waterFrom;
+  const waterTo = user?.user_metadata?.waterTo;
   useEffect(() => {
     if (!isNative() || !userId) return;
     (async () => {
       if (localStorage.getItem('reminders_enabled') !== 'true') { await cancelNativeWaterReminders(); return; }
       const token = await registerNativePush();
       if (token || !waterOn) await cancelNativeWaterReminders();
-      else await scheduleNativeWaterReminders();
+      else await scheduleNativeWaterReminders(waterTimesFor(readWaterPrefs({ waterFrom, waterTo })));
     })().catch(err => console.error('lembretes no app:', err));
-  }, [userId, waterOn]);
+  }, [userId, waterOn, waterFrom, waterTo]);
 
   return null;
 }

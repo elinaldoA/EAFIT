@@ -203,3 +203,85 @@ export async function fetchPreviousBests(userId, exerciseNames, beforeDate) {
     (data || []).map(r => ({ exercise_name: r.exercise_name, carga: r.carga, reps: r.reps, workout_date: r.workouts.workout_date }))
   );
 }
+
+// ---- Busca por exercício, visão do ano e comparação com o mês anterior ---------------------
+
+// Séries concluídas do exercício → uma linha por dia e exercício, com a melhor série
+// (maior carga; com a mesma carga, mais reps), as mais recentes primeiro.
+export function groupExerciseHits(rows) {
+  const byKey = new Map();
+  for (const r of rows || []) {
+    const date = r.workout_date;
+    if (!date) continue;
+    const key = `${date}|${r.exercise_name}`;
+    const carga = toNum(r.carga);
+    const reps = toNum(r.reps);
+    const cur = byKey.get(key) || { date, exercise: r.exercise_name, sets: 0, carga: null, reps: null };
+    cur.sets++;
+    if (carga !== null && (cur.carga === null || carga > cur.carga || (carga === cur.carga && (reps ?? 0) > (cur.reps ?? 0)))) {
+      cur.carga = carga; cur.reps = reps;
+    } else if (cur.carga === null && reps !== null && (cur.reps === null || reps > cur.reps)) {
+      cur.reps = reps;
+    }
+    byKey.set(key, cur);
+  }
+  return [...byKey.values()].sort((a, b) => b.date.localeCompare(a.date) || a.exercise.localeCompare(b.exercise));
+}
+
+export const MIN_SEARCH = 2;
+export const SEARCH_LIMIT = 120; // treinos, do mais recente para trás
+
+// Tira os curingas do ilike: o que a pessoa digita é texto, não padrão.
+export function likePattern(query) {
+  return `%${String(query || '').trim().replace(/[\\%_]/g, c => '\\' + c)}%`;
+}
+
+export async function searchExerciseHistory(userId, query) {
+  const q = String(query || '').trim();
+  if (q.length < MIN_SEARCH) return [];
+  const { data, error } = await db
+    .from('workouts')
+    .select('workout_date, exercise_sets!inner(exercise_name, carga, reps)')
+    .eq('user_id', userId)
+    .eq('exercise_sets.completed', true)
+    .ilike('exercise_sets.exercise_name', likePattern(q))
+    .order('workout_date', { ascending: false })
+    .limit(SEARCH_LIMIT);
+  if (error) throw error;
+  return groupExerciseHits((data || []).flatMap(w => (w.exercise_sets || []).map(s => ({ ...s, workout_date: w.workout_date }))));
+}
+
+// Treinos concluídos e tempo por mês do ano (12 posições). Só conta o que foi concluído.
+export function yearOverview(rows, year) {
+  const months = Array.from({ length: 12 }, () => ({ treinos: 0, seconds: 0 }));
+  for (const w of rows || []) {
+    if (!w.completed || !w.workout_date || Number(w.workout_date.slice(0, 4)) !== year) continue;
+    const m = Number(w.workout_date.slice(5, 7)) - 1;
+    if (m < 0 || m > 11) continue;
+    months[m].treinos++;
+    months[m].seconds += w.duration_seconds || 0;
+  }
+  return months;
+}
+
+export async function fetchYearOverview(userId, year) {
+  const { data, error } = await db
+    .from('workouts')
+    .select('workout_date, completed, duration_seconds')
+    .eq('user_id', userId)
+    .gte('workout_date', `${year}-01-01`)
+    .lte('workout_date', `${year}-12-31`);
+  if (error) throw error;
+  return yearOverview(data, year);
+}
+
+// Diferença do mês contra o anterior, por indicador. Sem mês anterior com treino, sem comparação.
+export function monthDeltas(cur, prev) {
+  if (!prev || !(prev.treinos > 0)) return null;
+  const out = {};
+  for (const k of ['treinos', 'seconds', 'sets', 'volume']) {
+    const diff = cur[k] - prev[k];
+    out[k] = { diff, pct: prev[k] > 0 ? Math.round((diff / prev[k]) * 100) : null };
+  }
+  return out;
+}

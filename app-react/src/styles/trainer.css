@@ -315,3 +315,28 @@ button.kpi:hover { border-color: var(--border-2); }
 .micro-card__row small { color: var(--text-dim); font-weight: 400; }
 .micro-card__track { height: 6px; border-radius: 3px; background: var(--surface-2, rgba(128,128,128,.2)); margin-top: 4px; overflow: hidden; }
 .micro-card__fill { height: 100%; background: var(--accent, #22c55e); }
+
+.day-glance__tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: var(--sp-2, 8px); }
+.glance-tile { display: flex; flex-direction: column; gap: 2px; padding: 10px; border-radius: 12px; background: var(--surface-2, rgba(128,128,128,.12)); }
+.glance-tile--done { outline: 1px solid var(--accent, #22c55e); }
+.glance-tile__icon { font-size: 18px; }
+.glance-tile__label, .glance-tile__goal { font-size: var(--fs-xs, 12px); color: var(--text-dim); }
+.glance-tile__value { font-size: var(--fs-md, 16px); }
+.glance-tile__track { height: 5px; border-radius: 3px; background: rgba(128,128,128,.25); overflow: hidden; margin-top: 4px; }
+.glance-tile__fill { height: 100%; background: var(--accent, #22c55e); }
+.water-tools { display: flex; flex-direction: column; gap: 6px; margin: var(--sp-2, 8px) 0; }
+.water-tools__row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.water-tools__row .input { flex: 1; min-width: 90px; }
+.water-settings { margin: var(--sp-3, 12px) 0; }
+.water-settings summary { cursor: pointer; font-weight: 600; }
+.stat-card__delta { font-size: var(--fs-xs, 12px); color: var(--accent, #22c55e); }
+.stat-card__delta--down { color: var(--danger, #ef4444); }
+.history-search { display: flex; flex-direction: column; gap: 8px; }
+.history-search__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; max-height: 280px; overflow: auto; }
+.history-search__item { display: flex; gap: 8px; justify-content: space-between; width: 100%; padding: 8px; border-radius: 8px; background: transparent; border: 0; color: inherit; text-align: left; cursor: pointer; }
+.history-search__date { color: var(--text-dim); font-size: var(--fs-xs, 12px); min-width: 84px; }
+.history-search__name { flex: 1; }
+.history-year__grid { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.history-year__month { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; padding: 6px 2px; border: 0; border-radius: 8px; background: transparent; color: inherit; cursor: pointer; }
+.history-year__bar { display: flex; align-items: flex-end; width: 100%; height: 56px; }
+.history-year__bar i { display: block; width: 100%; min-height: 3px; border-radius: 3px 3px 0 0; background: var(--accent, #22c55e); }

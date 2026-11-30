@@ -13,5 +13,6 @@ import run from './run';
 import treino from './treino';
 import personal from './personal';
 import nutricao2 from './nutricao2';
+import hidratacao2 from './hidratacao2';
 
-export default { ...components, ...libs, ...pages, ...dates, ...extra, ...trainer, ...tools, ...nutrition, ...run, ...treino, ...personal, ...nutricao2 };
+export default { ...components, ...libs, ...pages, ...dates, ...extra, ...trainer, ...tools, ...nutrition, ...run, ...treino, ...personal, ...nutricao2, ...hidratacao2 };

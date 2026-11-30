@@ -20,6 +20,7 @@ import { isRunner } from '../_shared/sport.ts';
 import {
   discomfortFollowupText, inactivityText, streakRiskText, waterText, weeklySummaryText, weightUpdateText,
 } from '../_shared/reminderTexts.ts';
+import { WATER_REMINDER_TIMES, readWaterPrefs, shouldRemindWater } from '../_shared/waterReminders.ts';
 import {
   DIARY_LOOKBACK_DAYS, MEAL_REMINDERS, NUTRITION_SUMMARY_TIME, PROTEIN_GAP_TIME,
   mealText, nutritionSummaryText, shouldRemindMeal, proteinGap, proteinGapText, proteinGoal, summarizeWeek,
@@ -35,11 +36,8 @@ webpush.setVapidDetails('mailto:contato.eafit@gmail.com', VAPID_PUBLIC_KEY, VAPI
 
 const supabase = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
 
-// Mantenha em sincronia com WATER_REMINDER_TIMES em
-// app-react/src/components/ReminderScheduler.jsx — duplicado de propósito
-// porque essa Edge Function (Deno) e o bundle do app (Vite) não compartilham
-// módulos, mas os dois precisam disparar no mesmo horário.
-const WATER_REMINDER_TIMES = ['09:00', '11:00', '13:00', '15:00', '17:00', '19:00', '21:00'];
+// Os horários da água e a janela/ritmo escolhidos pela pessoa vêm de _shared/waterReminders.ts,
+// duplicado de propósito em app-react/src/lib/waterPlus.js (Deno e Vite não compartilham módulos).
 const DEFAULT_MACRO_AGUA = 3.5;
 const DEFAULT_WEEKLY_GOAL = 5;
 
@@ -277,7 +275,7 @@ Deno.serve(async (req) => {
         .maybeSingle();
       const currentMl = waterLog?.amount_ml || 0;
       const goalMl = macroAgua * 1000;
-      if (currentMl < goalMl) {
+      if (shouldRemindWater(time, currentMl, goalMl, readWaterPrefs(meta))) {
         payloads.push({ ...waterText(lang, currentMl, goalMl), tag: `water-${date}-${time}` });
       }
     }

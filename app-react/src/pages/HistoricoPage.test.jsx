@@ -71,7 +71,8 @@ describe('HistoricoPage', () => {
     await screen.findByText(/Nenhum treino registrado em/);
     expect(screen.getByLabelText('Próximo mês').disabled).toBe(true);
     fireEvent.click(screen.getByLabelText('Mês anterior'));
-    await waitFor(() => expect(fetchMonthSessions).toHaveBeenCalledTimes(2));
+    // mês atual + mês anterior (comparação dos totais, reaproveitado ao voltar) + o anterior a esse
+    await waitFor(() => expect(fetchMonthSessions).toHaveBeenCalledTimes(3));
     expect(screen.getByLabelText('Próximo mês').disabled).toBe(false);
   });
 });

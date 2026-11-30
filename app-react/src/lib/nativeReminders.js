@@ -27,9 +27,10 @@ export async function cancelNativeWaterReminders() {
 
 // Repete todo dia nos horários da água. Cancela e agenda de novo, então é
 // seguro chamar a cada abertura do app (também reflete a troca de idioma).
-export async function scheduleNativeWaterReminders() {
+export async function scheduleNativeWaterReminders(times = WATER_TIMES) {
   await cancelNativeWaterReminders();
-  const notifications = WATER_TIMES.map((time, i) => {
+  const notifications = times.map((time) => {
+    const i = WATER_TIMES.indexOf(time);
     const [hour, minute] = time.split(':').map(Number);
     return {
       id: BASE_ID + i,

@@ -4,7 +4,8 @@ import { useAuth } from '../context/useAuth';
 import { useToast } from '../context/useToast';
 import { parseLocalDate, formatDuration } from '../lib/utils';
 import { RATING_OPTIONS } from '../lib/ratingOptions';
-import { MONTH_NAMES, buildMonthGrid, fetchMonthSessions, summarizeMonth, fmtVolume } from '../lib/workoutHistory';
+import { MONTH_NAMES, buildMonthGrid, fetchMonthSessions, summarizeMonth, fmtVolume, monthDeltas } from '../lib/workoutHistory';
+import { ExerciseSearch, YearView } from '../components/HistoryTools';
 import { getHolidays } from '../lib/holidays';
 import Skeleton from '../components/Skeleton';
 import SessionDetailModal from '../components/SessionDetailModal';
@@ -23,6 +24,16 @@ function fmtLongDate(dateStr) {
   return parseLocalDate(dateStr).toLocaleDateString(locale, { weekday: 'short', day: '2-digit', month: 'short' });
 }
 
+// ▲/▼ contra o mês anterior, em %.
+function Delta({ d }) {
+  if (!d || d.pct == null || d.diff === 0) return null;
+  return (
+    <span className={`stat-card__delta${d.diff < 0 ? ' stat-card__delta--down' : ''}`} title={t('contra o mês anterior')}>
+      {d.diff > 0 ? '▲' : '▼'} {Math.abs(d.pct)}%
+    </span>
+  );
+}
+
 export default function HistoricoPage() {
   const { user } = useAuth();
   const toast = useToast();
@@ -31,6 +42,9 @@ export default function HistoricoPage() {
   const [loading, setLoading] = useState(true);
   const [selectedDate, setSelectedDate] = useState(null);
   const [detail, setDetail] = useState(null);
+  const [view, setView] = useState('month');
+  const [yearCursor, setYearCursor] = useState(() => currentMonth().year);
+  const [prevStats, setPrevStats] = useState(null);
   // Meses já carregados nesta visita à aba: voltar/avançar entre meses não
   // repete a consulta. O mês atual nunca vai pro cache (ainda está mudando).
   const cacheRef = useRef(new Map());
@@ -75,10 +89,27 @@ export default function HistoricoPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, cacheKey]);
 
+  // Mês anterior, para comparar os totais (reaproveita o cache de meses já abertos).
+  useEffect(() => {
+    if (!user) return undefined;
+    let cancelled = false;
+    const d = new Date(cursor.year, cursor.month - 1, 1);
+    const key = `${d.getFullYear()}-${d.getMonth()}`;
+    const cached = cacheRef.current.get(key);
+    const done = list => { if (!cancelled) setPrevStats(summarizeMonth(list)); };
+    if (cached) { done(cached); return () => { cancelled = true; }; }
+    setPrevStats(null);
+    fetchMonthSessions(user.id, d.getFullYear(), d.getMonth())
+      .then(list => { cacheRef.current.set(key, list); done(list); })
+      .catch(() => { /* sem comparação */ });
+    return () => { cancelled = true; };
+  }, [user, cursor.year, cursor.month]);
+
   const byDate = useMemo(() => new Map(sessions.map(s => [s.date, s])), [sessions]);
   const weeks = useMemo(() => buildMonthGrid(cursor.year, cursor.month), [cursor]);
   const holidays = useMemo(() => getHolidays(cursor.year), [cursor.year]);
   const stats = useMemo(() => summarizeMonth(sessions), [sessions]);
+  const deltas = useMemo(() => monthDeltas(stats, prevStats), [stats, prevStats]);
   const visible = selectedDate ? sessions.filter(s => s.date === selectedDate) : sessions;
 
   function shiftMonth(delta) {
@@ -89,6 +120,21 @@ export default function HistoricoPage() {
     });
   }
 
+  // Vindo da busca: abre o mês do treino e destaca o dia.
+  function handlePickDate(date) {
+    const d = parseLocalDate(date);
+    setView('month');
+    setCursor({ year: d.getFullYear(), month: d.getMonth() });
+    setSelectedDate(date);
+    listRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function handlePickMonth(month) {
+    setSelectedDate(null);
+    setCursor({ year: yearCursor, month });
+    setView('month');
+  }
+
   function handleDayClick(date) {
     if (!byDate.has(date)) return;
     setSelectedDate(d => (d === date ? null : date));
@@ -97,6 +143,19 @@ export default function HistoricoPage() {
 
   return (
     <section id="page-historico" className="page active">
+      <div className="seg" role="tablist" aria-label={t('Período do histórico')}>
+        {[['month', t('Mês')], ['year', t('Ano')]].map(([key, label]) => (
+          <button key={key} type="button" role="tab" aria-selected={view === key}
+            className={`seg__btn${view === key ? ' seg__btn--active' : ''}`} onClick={() => setView(key)}>{label}</button>
+        ))}
+      </div>
+      {user && <ExerciseSearch userId={user.id} onPick={handlePickDate} />}
+
+      {view === 'year' && user && (
+        <YearView userId={user.id} year={yearCursor} onYear={setYearCursor} onPickMonth={handlePickMonth} maxYear={now.year} />
+      )}
+
+      {view === 'month' && (<>
       <div className="dash-card history-cal">
         <div className="history-cal__head">
           <button type="button" className="icon-btn" aria-label={t('Mês anterior')} onClick={() => shiftMonth(-1)}>‹</button>
@@ -139,10 +198,10 @@ export default function HistoricoPage() {
       </div>
 
       <div className="history-stats">
-        <div className="stat-card"><span className="stat-card__value">{stats.treinos}</span><span className="stat-card__label">{t('Treinos')}</span></div>
-        <div className="stat-card"><span className="stat-card__value">{stats.seconds ? formatDuration(stats.seconds * 1000) : '–'}</span><span className="stat-card__label">{t('Tempo total')}</span></div>
-        <div className="stat-card"><span className="stat-card__value">{stats.sets}</span><span className="stat-card__label">{t('Séries')}</span></div>
-        <div className="stat-card"><span className="stat-card__value">{stats.volume ? fmtVolume(stats.volume) : '–'}</span><span className="stat-card__label">{t('Volume')}</span></div>
+        <div className="stat-card"><span className="stat-card__value">{stats.treinos}</span><span className="stat-card__label">{t('Treinos')}</span><Delta d={deltas?.treinos} /></div>
+        <div className="stat-card"><span className="stat-card__value">{stats.seconds ? formatDuration(stats.seconds * 1000) : '–'}</span><span className="stat-card__label">{t('Tempo total')}</span><Delta d={deltas?.seconds} /></div>
+        <div className="stat-card"><span className="stat-card__value">{stats.sets}</span><span className="stat-card__label">{t('Séries')}</span><Delta d={deltas?.sets} /></div>
+        <div className="stat-card"><span className="stat-card__value">{stats.volume ? fmtVolume(stats.volume) : '–'}</span><span className="stat-card__label">{t('Volume')}</span><Delta d={deltas?.volume} /></div>
       </div>
 
       <div className="section-group" ref={listRef}>
@@ -198,6 +257,8 @@ export default function HistoricoPage() {
           </div>
         )}
       </div>
+
+      </>)}
 
       {detail && <SessionDetailModal session={detail} onClose={() => setDetail(null)} onSaved={reloadAfterEdit} />}
     </section>

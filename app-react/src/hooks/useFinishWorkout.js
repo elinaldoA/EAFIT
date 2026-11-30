@@ -7,6 +7,7 @@ import { coachSay, coachRecords, takeRecords, speechTime } from '../lib/coach';
 import { gatherExerciseDetails, countSets } from '../lib/workoutSets';
 import { buildWorkoutSummary } from '../lib/workoutSummary';
 import { saveWorkoutKcal } from '../lib/nutritionGoals';
+import { markTrained } from '../lib/waterPlus';
 import { todayDate } from '../data/treinoData';
 import { t } from '../lib/i18n';
 
@@ -66,6 +67,7 @@ export function useFinishWorkout({ day, user, timer, checked, markDone, bump, on
     const summary = buildSummary(accumulatedMs);
     // A Nutrição soma metade das calorias queimadas à meta do dia (lib/nutritionGoals.js).
     if (summary.kcal) saveWorkoutKcal(todayDate(), summary.kcal);
+    markTrained(todayDate()); // a Hidratação soma um extra à meta do dia de treino
     coachSay('finish', { feitos: summary.weekDone, meta: summary.weekTotal }, { delayMs: 900 });
     // Depois do fecho, o treinador comenta os números do treino, os recordes e a semana.
     const minutes = Math.round(accumulatedMs / 60000);
