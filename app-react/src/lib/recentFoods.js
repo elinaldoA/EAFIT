@@ -1,3 +1,4 @@
+import { cleanMicros } from './micronutrients';
 // Alimentos que a pessoa já registrou, para a busca oferecer antes de digitar.
 // `rows`: linhas de nutrition_entries dos últimos dias; `entries`: o diário de
 // hoje (já no formato da tela). Cada porção registrada ("Arroz 150g") conta como
@@ -10,6 +11,7 @@ const fromRow = r => ({
   ...(r.sodium_mg != null && { sodium: Number(r.sodium_mg) }),
   ...(r.sugar_g != null && { sugar: Number(r.sugar_g) }),
   ...(r.sat_fat_g != null && { satFat: Number(r.sat_fat_g) }),
+  ...(cleanMicros(r.micros) && { micros: cleanMicros(r.micros) }),
 });
 
 export function recentFoods(rows, entries = [], today, limit = 8) {

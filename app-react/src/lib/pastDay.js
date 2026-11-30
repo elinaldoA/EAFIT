@@ -42,7 +42,7 @@ export async function addToPastDay(userId, date, foods, meal, totals) {
   for (const f of foods) {
     await addEntry(userId, date, {
       icon: f.icon, label: f.label || 'Alimento', g: f.g, kcal: f.kcal, carbs: f.carbs, fat: f.fat,
-      fiber: f.fiber, sodium: f.sodium, sugar: f.sugar, satFat: f.satFat,
+      fiber: f.fiber, sodium: f.sodium, sugar: f.sugar, satFat: f.satFat, micros: f.micros,
     }, meal);
   }
   const next = applyFoods(totals, foods, 1);

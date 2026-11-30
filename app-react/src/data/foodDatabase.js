@@ -1,5 +1,6 @@
 import { t, lang } from '../lib/i18n';
 import { TACO_FOODS } from './tacoFoods';
+import { scaleMicros } from '../lib/micronutrients';
 
 // Base de alimentos para a busca da aba Nutrição, por 100 g; `portion` é a
 // quantidade em gramas que a busca sugere. Não substitui orientação de
@@ -575,5 +576,6 @@ export function portionOf(food, grams) {
     ...(Number.isFinite(food.sodium) && { sodium: Math.round(food.sodium * k) }),
     ...(Number.isFinite(food.sugar) && { sugar: r1(food.sugar * k) }),
     ...(Number.isFinite(food.satFat) && { satFat: r1(food.satFat * k) }),
+    ...(food.micros && { micros: scaleMicros(food.micros, k) }),
   };
 }

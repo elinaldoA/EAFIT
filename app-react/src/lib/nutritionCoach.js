@@ -1,4 +1,5 @@
 import { parseLocalDate, toDateStr } from './utils';
+import { scaleMicros, cleanMicros } from './micronutrients';
 
 // Quanto da meta do dia costuma estar comido em cada hora: o dia é feito de
 // refeições, não de uma reta. Pontos (hora, fração) interpolados entre si.
@@ -72,6 +73,7 @@ export function portionFood({ food, n }) {
     ...(food.sodium != null && { sodium: food.sodium * n }),
     ...(food.sugar != null && { sugar: Math.round(food.sugar * n * 10) / 10 }),
     ...(food.satFat != null && { satFat: Math.round(food.satFat * n * 10) / 10 }),
+    ...(food.micros && { micros: scaleMicros(food.micros, n) }),
   };
 }
 
@@ -82,6 +84,7 @@ const rowFood = r => ({
   ...(r.sodium_mg != null && { sodium: Number(r.sodium_mg) }),
   ...(r.sugar_g != null && { sugar: Number(r.sugar_g) }),
   ...(r.sat_fat_g != null && { satFat: Number(r.sat_fat_g) }),
+  ...(cleanMicros(r.micros) && { micros: cleanMicros(r.micros) }),
 });
 
 // O que a pessoa costuma comer nesta refeição, pelo diário dos últimos 14 dias

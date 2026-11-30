@@ -619,6 +619,8 @@ const RAW = [
   [14, "Noz, crua", 620, 14, 18.4, 59.4, 7.2, 5],
 ];
 
+import { microsOf } from './tacoMicros';
+
 export const TACO_FOODS = RAW.map(([cat, name, kcal, g, carbs, fat, fiber, sodium], i) => ({
-  id: `taco${i}`, icon: CATEGORIES[cat][0], name, kcal, g, carbs, fat, fiber, sodium, portion: CATEGORIES[cat][1], source: 'taco',
+  id: `taco${i}`, icon: CATEGORIES[cat][0], name, kcal, g, carbs, fat, fiber, sodium, portion: CATEGORIES[cat][1], source: 'taco', micros: microsOf(name),
 }));

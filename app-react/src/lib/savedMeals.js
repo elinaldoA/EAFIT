@@ -1,3 +1,4 @@
+import { cleanMicros } from './micronutrients';
 // "Minhas refeições": combos nomeados ("Meu café", "Marmita de frango") que se
 // registram de uma vez. Ficam na conta (user_metadata.savedMeals), com os
 // alimentos como estavam no diário quando foram salvos: não acompanham mudança
@@ -18,6 +19,8 @@ function cleanItem(f) {
     const v = optional(f[k]);
     if (v !== null) item[k] = v;
   }
+  const micros = cleanMicros(f.micros);
+  if (micros) item.micros = micros;
   return item;
 }
 

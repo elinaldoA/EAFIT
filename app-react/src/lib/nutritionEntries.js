@@ -1,5 +1,6 @@
 import { db } from './supabase';
 import { enqueue, queueSize } from './syncQueue';
+import { cleanMicros } from './micronutrients';
 
 // Diário por refeição: o detalhe de cada alimento do dia. Os totais continuam
 // em protein_logs (nutritionTotals/proteinLog); a tela mantém os dois juntos.
@@ -15,7 +16,7 @@ export function mealForHour(hour) {
   return 'ceia';
 }
 
-const COLS = 'id, log_date, meal, name, icon, protein_g, kcal, carbs_g, fat_g, fiber_g, sodium_mg, sugar_g, sat_fat_g';
+const COLS = 'id, log_date, meal, name, icon, protein_g, kcal, carbs_g, fat_g, fiber_g, sodium_mg, sugar_g, sat_fat_g, micros';
 const cacheKey = date => `nutricaoEntries_${date}`;
 
 export function entryFromRow(r) {
@@ -33,6 +34,7 @@ export function entryFromRow(r) {
     sodium: r.sodium_mg == null ? null : Number(r.sodium_mg),
     sugar: r.sugar_g == null ? null : Number(r.sugar_g),
     satFat: r.sat_fat_g == null ? null : Number(r.sat_fat_g),
+    ...(cleanMicros(r.micros) && { micros: cleanMicros(r.micros) }),
   };
 }
 
@@ -49,6 +51,7 @@ function rowFromEntry(userId, date, e) {
     protein_g: e.g || 0, kcal: e.kcal || 0, carbs_g: e.carbs || 0, fat_g: e.fat || 0,
     fiber_g: optional(e.fiber, 1), sodium_mg: optional(e.sodium),
     sugar_g: optional(e.sugar, 1), sat_fat_g: optional(e.satFat, 1),
+    micros: cleanMicros(e.micros),
   };
 }
 

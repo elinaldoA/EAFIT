@@ -308,3 +308,16 @@ button.kpi:hover { border-color: var(--border-2); }
 /* alimentação vista pelo personal */
 .nutri-days { list-style: none; margin: 4px 0 8px; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
 .nutri-days li { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+
+.micro-card summary { cursor: pointer; font-weight: 600; }
+.micro-card__rows { list-style: none; margin: 10px 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.micro-card__row { display: flex; justify-content: space-between; gap: 8px; font-size: var(--fs-sm, 14px); }
+.micro-card__row small { color: var(--text-dim); font-weight: 400; }
+.micro-card__track { height: 6px; border-radius: 3px; background: var(--surface-2, rgba(128,128,128,.2)); margin-top: 4px; overflow: hidden; }
+.micro-card__fill { height: 100
+.micro-card summary { cursor: pointer; font-weight: 600; }
+.micro-card__rows { list-style: none; margin: 10px 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.micro-card__row { display: flex; justify-content: space-between; gap: 8px; font-size: var(--fs-sm, 14px); }
+.micro-card__row small { color: var(--text-dim); font-weight: 400; }
+.micro-card__track { height: 6px; border-radius: 3px; background: var(--surface-2, rgba(128,128,128,.2)); margin-top: 4px; overflow: hidden; }
+.micro-card__fill { height: 100%; background: var(--accent, #22c55e); }

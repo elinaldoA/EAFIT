@@ -26,6 +26,7 @@ import { dayPace, mealHabit, proteinSpread, suggestedKcal, suggestFoods, portion
 import FoodSearch from '../components/FoodSearch';
 import MealLog from '../components/MealLog';
 import NutritionDayCard from '../components/NutritionDayCard';
+import MicroCard from '../components/MicroCard';
 import DietPlan from '../components/DietPlan';
 import { fetchPlan, savePlan, readCachedPlan } from '../lib/nutritionPlan';
 import GoalMeals from '../components/GoalMeals';
@@ -197,7 +198,7 @@ export default function NutricaoPage({ active }) {
       if (food.id) bumpUseCount(food.id);
       next = applyFood(next, food);
       const entryId = crypto.randomUUID();
-      if (user) addEntry(user.id, todayDate(), { icon: food.icon, label: food.label || t('Alimento'), g: food.g, kcal: food.kcal, carbs: food.carbs, fat: food.fat, fiber: food.fiber, sodium: food.sodium, sugar: food.sugar, satFat: food.satFat }, mealKey, entryId);
+      if (user) addEntry(user.id, todayDate(), { icon: food.icon, label: food.label || t('Alimento'), g: food.g, kcal: food.kcal, carbs: food.carbs, fat: food.fat, fiber: food.fiber, sodium: food.sodium, sugar: food.sugar, satFat: food.satFat, micros: food.micros }, mealKey, entryId);
       added.push({ ...food, entryId });
     }
     if (user) setEntries(readCachedEntries(todayDate()));
@@ -479,6 +480,8 @@ export default function NutricaoPage({ active }) {
           hint={dayHint}
         />
       ) : <ProfileNutritionSection goals={goals} calc={computeNutritionGoals(profile)} user={user} updateProfile={updateProfile} toast={toast} />}
+
+      {goals && <MicroCard entries={entries} sexo={profile.sexo} idade={profile.idade} />}
 
       {goals && (
         <div className="section-group">

@@ -1,6 +1,7 @@
 import { fetchEntriesRange } from './nutritionEntries';
 import { toCsv, downloadCsv } from './csv';
 import { t } from './i18n';
+import { MICRO_KEYS, MICRO_INFO } from './micronutrients';
 
 // Diário alimentar em CSV: uma linha por alimento registrado (data, refeição,
 // nome, calorias e macros, e fibra, sódio, açúcar e gordura saturada quando o
@@ -25,6 +26,7 @@ export function diaryCsv(rows) {
     { label: t('Sódio (mg)'), get: r => orNull(r.sodium_mg) },
     { label: t('Açúcares (g)'), get: r => orNull(r.sugar_g) },
     { label: t('Gordura saturada (g)'), get: r => orNull(r.sat_fat_g) },
+    ...MICRO_KEYS.map(k => ({ label: `${MICRO_INFO[k].label()} (${MICRO_INFO[k].unit})`, get: r => orNull(r.micros?.[k]) })),
   ]);
 }
 

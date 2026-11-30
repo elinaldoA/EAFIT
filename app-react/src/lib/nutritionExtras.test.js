@@ -152,7 +152,7 @@ describe('diário em CSV', () => {
     ]);
     const lines = csv.split('\r\n');
     expect(lines[0]).toContain('Data;Refeição;Alimento;Calorias (kcal)');
-    expect(lines[1]).toBe('2026-11-29;Café da manhã;Ovo cozido;155;12,6;1,1;10,6;0;124;;');
+    expect(lines[1]).toBe('2026-11-29;Café da manhã;Ovo cozido;155;12,6;1,1;10,6;0;124;;;;;;;;;;');
     expect(lines[2]).toContain('Outros;"Pão; ""bom"""');
   });
 });
