@@ -415,6 +415,33 @@ describe('AuthProvider', () => {
     expect(result.current.user).toBeNull();
   });
 
+  it('logoutEverywhere encerra as sessões de todos os aparelhos (escopo global) e limpa o usuário', async () => {
+    const { result } = renderHook(() => useAuth(), { wrapper });
+    await waitFor(() => expect(result.current.authLoading).toBe(false));
+    mockAuth.signInWithPassword.mockResolvedValue({ data: { user: { id: 'u1' } }, error: null });
+    await act(async () => { await result.current.login('a@b.com', 'segredo123'); });
+
+    mockAuth.signOut.mockResolvedValue({ error: null });
+    let res;
+    await act(async () => { res = await result.current.logoutEverywhere(); });
+    expect(mockAuth.signOut).toHaveBeenLastCalledWith({ scope: 'global' });
+    expect(res).toEqual({});
+    expect(result.current.user).toBeNull();
+  });
+
+  it('logoutEverywhere com erro mantém a sessão e devolve a mensagem', async () => {
+    const { result } = renderHook(() => useAuth(), { wrapper });
+    await waitFor(() => expect(result.current.authLoading).toBe(false));
+    mockAuth.signInWithPassword.mockResolvedValue({ data: { user: { id: 'u1' } }, error: null });
+    await act(async () => { await result.current.login('a@b.com', 'segredo123'); });
+
+    mockAuth.signOut.mockResolvedValue({ error: { message: 'boom' } });
+    let res;
+    await act(async () => { res = await result.current.logoutEverywhere(); });
+    expect(res.error).toBeTruthy();
+    expect(result.current.user).toEqual({ id: 'u1' });
+  });
+
   it('deleteAccount sem usuário logado retorna erro sem chamar a edge function', async () => {
     const { result } = renderHook(() => useAuth(), { wrapper });
     await waitFor(() => expect(result.current.authLoading).toBe(false));

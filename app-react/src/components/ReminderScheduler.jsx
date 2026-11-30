@@ -8,6 +8,7 @@ import { scheduleNativeWaterReminders, cancelNativeWaterReminders } from '../lib
 import { registerNativePush } from '../lib/nativePush';
 
 import { t } from '../lib/i18n';
+import { isQuietAt } from '../lib/quietHours';
 import { WATER_REMINDER_TIMES, readWaterPrefs, shouldRemindWater, waterTimesFor, trainedOn, effectiveWaterGoalMl } from '../lib/waterPlus';
 // Mantenha em sincronia com WATER_REMINDER_TIMES em
 // supabase/functions/send-reminders/index.ts — duplicado de propósito porque
@@ -39,6 +40,7 @@ export default function ReminderScheduler() {
       const current = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
 
       if (WATER_REMINDER_TIMES.includes(current) && !waterNotifiedRef.current.has(current)
+        && !isQuietAt(user?.user_metadata, current)
         && isNotifyEnabled(user?.user_metadata, 'notifyWater')) {
         waterNotifiedRef.current.add(current);
         const prefs = readWaterPrefs(user?.user_metadata);
@@ -77,15 +79,17 @@ export default function ReminderScheduler() {
   const waterOn = isNotifyEnabled(user?.user_metadata, 'notifyWater');
   const waterFrom = user?.user_metadata?.waterFrom;
   const waterTo = user?.user_metadata?.waterTo;
+  const quietFrom = user?.user_metadata?.quietFrom;
+  const quietTo = user?.user_metadata?.quietTo;
   useEffect(() => {
     if (!isNative() || !userId) return;
     (async () => {
       if (localStorage.getItem('reminders_enabled') !== 'true') { await cancelNativeWaterReminders(); return; }
       const token = await registerNativePush();
       if (token || !waterOn) await cancelNativeWaterReminders();
-      else await scheduleNativeWaterReminders(waterTimesFor(readWaterPrefs({ waterFrom, waterTo })));
+      else await scheduleNativeWaterReminders(waterTimesFor(readWaterPrefs({ waterFrom, waterTo })).filter(time => !isQuietAt({ quietFrom, quietTo }, time)));
     })().catch(err => console.error('lembretes no app:', err));
-  }, [userId, waterOn, waterFrom, waterTo]);
+  }, [userId, waterOn, waterFrom, waterTo, quietFrom, quietTo]);
 
   return null;
 }

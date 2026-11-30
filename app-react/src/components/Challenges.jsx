@@ -4,13 +4,13 @@ import { useToast } from '../context/useToast';
 import {
   DURATION_OPTIONS, TITLE_MAX, normalizeCode, validateChallenge, challengeStatus, daysLeft, addDaysStr,
   friendlyChallengeError, inviteText, fetchMyChallenges, createChallenge, joinChallenge, leaveChallenge,
-  fetchLeaderboard, fetchOfficialChallenges,
+  fetchLeaderboard, fetchOfficialChallenges, METRICS, METRIC_INFO, formatScore, teamProgress,
 } from '../lib/challenges';
 import { useDeferredRemoval } from '../lib/useDeferredRemoval';
 import Loading from './Loading';
 
-import { t, nDias, diasRestantes } from '../lib/i18n';
-export function Leaderboard({ id }) {
+import { t, diasRestantes } from '../lib/i18n';
+export function Leaderboard({ id, metric = 'dias' }) {
   const [rows, setRows] = useState(null);
   useEffect(() => {
     let active = true;
@@ -26,7 +26,7 @@ export function Leaderboard({ id }) {
       {rows.map((r, i) => (
         <li key={i} className={r.isMe ? 'challenge__row challenge__row--me' : 'challenge__row'}>
           <span>{r.rank}º {r.name}{r.isMe ? t('(você)') : ''}</span>
-          <strong>{nDias(r.score)}</strong>
+          <strong>{formatScore(metric, r.score)}</strong>
         </li>
       ))}
     </ol>
@@ -35,6 +35,21 @@ export function Leaderboard({ id }) {
 
 // Desafios com amigos (Dashboard → Treinos): cria ou entra por código; o placar
 // é de dias treinados no período.
+// Meta do grupo (opcional): o total de todos contra o número combinado.
+function TeamGoal({ c }) {
+  const pct = teamProgress(c);
+  if (pct === null) return null;
+  return (
+    <div className="challenge__team">
+      <span>{t('🤝 Meta do grupo: {a} de {b}', { a: formatScore(c.metric, c.teamTotal), b: formatScore(c.metric, c.teamGoal) })}</span>
+      <div className="glance-tile__track" role="progressbar" aria-label={t('Meta do grupo')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
+        <div className="glance-tile__fill" style={{ width: `${pct}%` }} />
+      </div>
+      {pct >= 100 && <strong>{t('🎉 Meta do grupo batida!')}</strong>}
+    </div>
+  );
+}
+
 export default function Challenges() {
   const toast = useToast();
   const [items, setItems] = useState(null);
@@ -43,6 +58,8 @@ export default function Challenges() {
   const [mode, setMode] = useState(null); // 'create' | 'join' | null
   const [title, setTitle] = useState('');
   const [days, setDays] = useState(7);
+  const [metric, setMetric] = useState('dias');
+  const [teamGoal, setTeamGoal] = useState('');
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -60,7 +77,7 @@ export default function Challenges() {
     setBusy(true); setError('');
     try {
       await fn();
-      setMode(null); setTitle(''); setCode('');
+      setMode(null); setTitle(''); setCode(''); setMetric('dias'); setTeamGoal('');
       toast(okMsg);
       await reload();
     } catch (err) {
@@ -71,9 +88,9 @@ export default function Challenges() {
   }
 
   function handleCreate() {
-    const check = validateChallenge(title, days);
+    const check = validateChallenge(title, days, { metric, teamGoal });
     if (!check.ok) { setError(check.error); return; }
-    run(() => createChallenge(check.title, today, addDaysStr(today, days - 1)), t('🏁 Desafio criado! Compartilhe o código.'));
+    run(() => createChallenge(check.title, today, addDaysStr(today, days - 1), { metric: check.metric, teamGoal: check.teamGoal }), t('🏁 Desafio criado! Compartilhe o código.'));
   }
 
   function handleJoin() {
@@ -150,7 +167,8 @@ export default function Challenges() {
             </button>
             {expanded && (
               <div className="challenge__body">
-                <Leaderboard id={c.id} />
+                <TeamGoal c={c} />
+                <Leaderboard id={c.id} metric={c.metric} />
                 <div className="challenge__actions">
                   {status !== 'encerrado' && (
                     <button type="button" className="btn btn--outline btn--sm" onClick={() => handleShare(c)}>{t('📤 Convidar · {invite_code}', { invite_code: c.invite_code })}</button>
@@ -172,6 +190,15 @@ export default function Challenges() {
           <select className="input input--sm" value={days} onChange={e => setDays(Number(e.target.value))} aria-label={t('Duração')}>
             {DURATION_OPTIONS.map(d => <option key={d} value={d}>{t('{d} dias, começando hoje', { d })}</option>)}
           </select>
+          <select className="input input--sm" value={metric} onChange={e => { setMetric(e.target.value); if (!METRIC_INFO[e.target.value].team) setTeamGoal(''); }} aria-label={t('O que o placar mede')}>
+            {METRICS.map(m => <option key={m} value={m}>{METRIC_INFO[m].label()}</option>)}
+          </select>
+          {METRIC_INFO[metric].team && (
+            <input
+              className="input input--sm" type="number" inputMode="numeric" min={1} value={teamGoal} onChange={e => setTeamGoal(e.target.value)}
+              placeholder={t('Meta do grupo (opcional, em {unit})', { unit: METRIC_INFO[metric].unit() })} aria-label={t('Meta do grupo')}
+            />
+          )}
           <button type="button" className="btn btn--primary btn--sm" disabled={busy} onClick={handleCreate}>{busy ? t('Criando…') : t('Criar desafio')}</button>
         </div>
       )}

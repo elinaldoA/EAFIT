@@ -15,6 +15,7 @@ import {
   applyWeeklyCap, isRuleDue, nowInSaoPaulo, pickRuleText, renderTemplate, weeklyCap, type EngagementRule,
 } from '../_shared/engagement.ts';
 import { loadLangs, trVars } from '../_shared/lang.ts';
+import { isQuietHour, type Quiet } from '../_shared/quietHours.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -100,10 +101,13 @@ Deno.serve(async (req) => {
       subsByUser.get(s.user_id)!.push(s);
     }
 
-    const langs = await loadLangs(supabase, list.map((c) => c.user_id));
+    const quietByUser = new Map<string, Quiet>();
+    const langs = await loadLangs(supabase, list.map((c) => c.user_id), quietByUser);
 
     let sentUsers = 0;
     for (const c of list) {
+      // Horário silencioso da pessoa (Perfil → Notificações): o incentivo não sai agora.
+      if (isQuietHour(quietByUser.get(c.user_id), hour)) continue;
       const lang = langs.get(c.user_id) ?? 'pt';
       const text = pickRuleText(rule, lang);
       // sem versão em inglês da regra, o texto sai em português (vars também)

@@ -19,7 +19,7 @@ describe('validateChallenge', () => {
     expect(validateChallenge('x'.repeat(51), 7).ok).toBe(false);
     expect(validateChallenge('Turma', 0).ok).toBe(false);
     expect(validateChallenge('Turma', 90).ok).toBe(false);
-    expect(validateChallenge('  Turma da firma ', 14)).toEqual({ ok: true, title: 'Turma da firma' });
+    expect(validateChallenge('  Turma da firma ', 14)).toEqual({ ok: true, title: 'Turma da firma', metric: 'dias', teamGoal: null });
   });
 });
 

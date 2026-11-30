@@ -1,15 +1,17 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useToast } from '../context/useToast';
+import { useAuth } from '../context/useAuth';
+import { formatScore } from '../lib/challenges';
 import { timeAgo } from '../lib/inbox';
 import {
-  REACTIONS, KIND_ICON, friendlyFriendError, normalizeFriendCode, shareFriendCode, weeklyRanking,
+  REACTIONS, KIND_ICON, RANK_PERIODS, RANK_METRICS, fetchFriendLeaderboard, rankScores, readShareKinds, syncShareKinds, friendlyFriendError, normalizeFriendCode, shareFriendCode, weeklyRanking,
   fetchMyFriendProfile, setShareActivity, requestFriend, respondFriend, removeFriendship,
   fetchMyFriends, fetchFeed, reactToEvent, REPORT_REASONS, reportFeedEvent,
 } from '../lib/friends';
 import { useDeferredRemoval } from '../lib/useDeferredRemoval';
 import Loading from './Loading';
 
-import { t, nDias } from '../lib/i18n';
+import { t } from '../lib/i18n';
 const REASON_LABELS = () => ({ ofensivo: t('Ofensivo'), spam: t('Spam'), falso: t('Informação falsa'), outro: t('Outro motivo') });
 
 function FeedItem({ ev, onReact, onReport }) {
@@ -63,9 +65,61 @@ function FeedItem({ ev, onReact, onReport }) {
   );
 }
 
+const PERIOD_LABEL = { semana: () => t('Semana (7 dias)'), mes: () => t('Mês') };
+const METRIC_LABEL = { dias: () => t('Dias treinados'), volume: () => t('Volume (kg)'), sequencia: () => t('Maior sequência') };
+
+// Ranking entre amigos. Semana + dias é o de sempre (vem da lista de amigos); as outras
+// combinações vêm da função nova do servidor e, sem ela, mostram um aviso.
+function FriendRanking({ ranking }) {
+  const [period, setPeriod] = useState('semana');
+  const [metric, setMetric] = useState('dias');
+  const [state, setState] = useState({ key: '', rows: null, failed: false });
+  const key = `${period}|${metric}`;
+  const classic = key === 'semana|dias';
+
+  useEffect(() => {
+    if (classic) return undefined;
+    let active = true;
+    fetchFriendLeaderboard(period, metric)
+      .then(rows => { if (active) setState({ key, rows: rankScores(rows), failed: false }); })
+      .catch(err => { console.error('fetchFriendLeaderboard:', err); if (active) setState({ key, rows: null, failed: true }); });
+    return () => { active = false; };
+  }, [classic, key, period, metric]);
+
+  const rows = classic ? ranking.map(r => ({ name: r.name, score: r.week, isMe: r.isMe, rank: r.rank })) : (state.key === key ? state.rows : null);
+  const failed = !classic && state.key === key && state.failed;
+
+  return (
+    <>
+      <div className="friends__label">{t('Ranking entre amigos')}</div>
+      <div className="water-tools__row">
+        <select className="input input--sm" value={period} onChange={e => setPeriod(e.target.value)} aria-label={t('Período do ranking')}>
+          {RANK_PERIODS.map(p => <option key={p} value={p}>{PERIOD_LABEL[p]()}</option>)}
+        </select>
+        <select className="input input--sm" value={metric} onChange={e => setMetric(e.target.value)} aria-label={t('O que o ranking mede')}>
+          {RANK_METRICS.map(m => <option key={m} value={m}>{METRIC_LABEL[m]()}</option>)}
+        </select>
+      </div>
+      {failed && <p className="dash-empty">{t('Esse ranking não está disponível agora.')}</p>}
+      {!failed && !rows && <Loading label={t('Carregando ranking…')} />}
+      {rows && (
+        <ol className="challenge__board">
+          {rows.map((r, i) => (
+            <li key={i} className={r.isMe ? 'challenge__row challenge__row--me' : 'challenge__row'}>
+              <span>{t('{rank}º {name}', { rank: r.rank, name: r.name })}</span><strong>{formatScore(metric, r.score)}</strong>
+            </li>
+          ))}
+        </ol>
+      )}
+    </>
+  );
+}
+
 // Dashboard → Amigos: código pessoal, pedidos, ranking semanal e feed com reações.
 export default function Friends({ myWeek }) {
   const toast = useToast();
+  const auth = useAuth();
+  const shareKinds = readShareKinds(auth?.user?.user_metadata);
   const [profile, setProfile] = useState(null);
   const [friends, setFriends] = useState(null);
   const [feed, setFeed] = useState(null);
@@ -145,6 +199,14 @@ export default function Friends({ myWeek }) {
     catch (err) { toast(`❌ ${friendlyFriendError(err)}`); }
   }
 
+  async function handleShareKind(kind, on) {
+    const next = { ...shareKinds, [kind]: on };
+    syncShareKinds({ friendShare: next });
+    const { error: err } = await auth.updateProfile({ friendShare: next });
+    if (err) { syncShareKinds({ friendShare: shareKinds }); toast(t('❌ Não foi possível salvar')); return; }
+    toast(on ? t('👀 Isso volta a aparecer para seus amigos') : t('🙈 Isso deixou de aparecer para seus amigos'));
+  }
+
   function handleToggleShare() {
     const next = !profile.share;
     act(() => setShareActivity(next), next ? t('👀 Seus amigos voltam a ver sua atividade') : t('🙈 Sua atividade ficou oculta'));
@@ -205,14 +267,7 @@ export default function Friends({ myWeek }) {
 
       {accepted.length > 0 && (
         <div className="friends__block">
-          <div className="friends__label">{t('Ranking da semana (dias treinados em 7 dias)')}</div>
-          <ol className="challenge__board">
-            {ranking.map((r, i) => (
-              <li key={i} className={r.isMe ? 'challenge__row challenge__row--me' : 'challenge__row'}>
-                <span>{t('{rank}º {name}', { rank: r.rank, name: r.name })}</span><strong>{nDias(r.week)}</strong>
-              </li>
-            ))}
-          </ol>
+          <FriendRanking ranking={ranking} />
           <details className="friends__manage">
             <summary>{t('Gerenciar amigos')}</summary>
             {accepted.map(f => (
@@ -241,6 +296,16 @@ export default function Friends({ myWeek }) {
           <input type="checkbox" checked={profile.share} onChange={handleToggleShare} />
           {t('Compartilhar minha atividade com os amigos')}
         </label>
+      )}
+      {profile?.share && auth?.updateProfile && (
+        <div className="friends__privacy friends__kinds">
+          {[['workouts', t('Treinos concluídos e sequência')], ['records', t('Recordes')]].map(([k, label]) => (
+            <label key={k}>
+              <input type="checkbox" checked={shareKinds[k]} onChange={e => handleShareKind(k, e.target.checked)} />
+              {label}
+            </label>
+          ))}
+        </div>
       )}
     </div>
   </>);

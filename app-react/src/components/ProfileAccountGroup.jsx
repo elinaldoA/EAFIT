@@ -7,7 +7,7 @@ import { t } from '../lib/i18n';
 // Grupo "Conta" do Perfil: trocar e-mail e senha, sair e apagar a conta. O
 // estado dos campos novos fica aqui; o que fala com a conta vem do useAuth.
 export default function ProfileAccountGroup({ user, toast }) {
-  const { updateEmail, updatePassword, deleteAccount } = useAuth();
+  const { updateEmail, updatePassword, deleteAccount, logoutEverywhere } = useAuth();
   const [newEmail, setNewEmail] = useState('');
   const [newPassword, setNewPassword] = useState('');
 
@@ -28,6 +28,11 @@ export default function ProfileAccountGroup({ user, toast }) {
     setNewPassword('');
   }
 
+  async function handleLogoutEverywhere() {
+    const { error } = await logoutEverywhere();
+    if (error) toast(`⚠️ ${error}`);
+  }
+
   async function handleDeleteAccount() {
     const { error } = await deleteAccount();
     if (error) toast(`⚠️ ${error}`);
@@ -40,7 +45,7 @@ export default function ProfileAccountGroup({ user, toast }) {
         user={user}
         newEmail={newEmail} setNewEmail={setNewEmail} onUpdateEmail={handleUpdateEmail}
         newPassword={newPassword} setNewPassword={setNewPassword} onUpdatePassword={handleUpdatePassword}
-        onDeleteAccount={handleDeleteAccount}
+        onDeleteAccount={handleDeleteAccount} onLogoutEverywhere={handleLogoutEverywhere}
       />
     </div>
   );

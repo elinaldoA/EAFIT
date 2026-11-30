@@ -122,7 +122,7 @@ describe('Challenges — criar e entrar', () => {
     fireEvent.change(screen.getByLabelText('Nome do desafio'), { target: { value: ' Treino da firma ' } });
     fireEvent.change(screen.getByLabelText('Duração'), { target: { value: '14' } });
     fireEvent.click(screen.getByRole('button', { name: 'Criar desafio' }));
-    await waitFor(() => expect(h.api.createChallenge).toHaveBeenCalledWith('Treino da firma', '2026-10-07', '2026-10-20'));
+    await waitFor(() => expect(h.api.createChallenge).toHaveBeenCalledWith('Treino da firma', '2026-10-07', '2026-10-20', { metric: 'dias', teamGoal: null }));
     expect(h.toast).toHaveBeenCalledWith('🏁 Desafio criado! Compartilhe o código.');
     expect(h.api.fetchMyChallenges).toHaveBeenCalledTimes(2);
   });

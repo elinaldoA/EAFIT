@@ -108,12 +108,51 @@ export async function reportFeedEvent(eventId, reason) {
 // Publica no feed dos amigos. Não bloqueia nem quebra o fluxo do treino: sem
 // internet ou com o compartilhamento desligado, simplesmente não aparece.
 export function postActivity(kind, title, detail = null) {
+  if (!canPost(kind)) return;
   db.rpc('post_activity', { p_kind: kind, p_title: title, p_detail: detail })
     .then(({ error }) => { if (error) console.error('post_activity:', error); })
     .catch(err => console.error('post_activity:', err));
 }
 
+// O que a pessoa deixa aparecer no feed (além do liga/desliga geral do servidor): treinos
+// concluídos (a sequência sai junto, o servidor a publica com o treino) e recordes. Fica na
+// conta (friendShare) e é copiada para o aparelho, que é quem decide antes de publicar.
+const SHARE_KEY = 'friend_share_kinds';
+export function readShareKinds(md = {}) {
+  const s = md?.friendShare;
+  return { workouts: s?.workouts !== false, records: s?.records !== false };
+}
+export function syncShareKinds(md) {
+  try { localStorage.setItem(SHARE_KEY, JSON.stringify(readShareKinds(md))); } catch { /* sem storage: vale o padrão */ }
+}
+function canPost(kind) {
+  let kinds = { workouts: true, records: true };
+  try { kinds = { ...kinds, ...JSON.parse(localStorage.getItem(SHARE_KEY) || '{}') }; } catch { /* valores padrão */ }
+  if (kind === 'treino' || kind === 'sequencia') return kinds.workouts !== false;
+  if (kind === 'recorde') return kinds.records !== false;
+  return true;
+}
+
 export const KIND_ICON = { treino: '✅', recorde: '🏆', sequencia: '🔥' };
+
+// Ranking por período e métrica (a partir da migration de métricas). Devolve [{ name, score, isMe }].
+export const RANK_PERIODS = ['semana', 'mes'];
+export const RANK_METRICS = ['dias', 'volume', 'sequencia'];
+export async function fetchFriendLeaderboard(period, metric) {
+  const { data, error } = await db.rpc('friend_leaderboard', { p_period: period, p_metric: metric });
+  if (error) throw error;
+  return (data || []).map(r => ({ name: r.lb_is_me ? t('Você') : r.lb_name, score: r.lb_score, isMe: r.lb_is_me }));
+}
+
+// Ordena e dá posição; empate divide a mesma posição.
+export function rankScores(rows) {
+  const sorted = [...rows].sort((a, b) => b.score - a.score || Number(b.isMe) - Number(a.isMe) || a.name.localeCompare(b.name));
+  let rank = 0;
+  return sorted.map((r, i) => {
+    if (i === 0 || r.score !== sorted[i - 1].score) rank = i + 1;
+    return { ...r, rank };
+  });
+}
 
 // Ranking semanal entre amigos: quem compartilha, por dias treinados; empate
 // divide a mesma posição. Inclui o próprio usuário (myWeek = seus dias).

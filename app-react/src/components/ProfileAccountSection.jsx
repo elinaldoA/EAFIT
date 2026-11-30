@@ -10,12 +10,13 @@ export default function ProfileAccountSection({
   user,
   newEmail, setNewEmail, onUpdateEmail,
   newPassword, setNewPassword, onUpdatePassword,
-  onDeleteAccount,
+  onDeleteAccount, onLogoutEverywhere,
 }) {
   const googleOnly = isGoogleOnly(user);
   const since = user?.created_at ? new Date(user.created_at) : null;
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleteConfirmText, setDeleteConfirmText] = useState('');
+  const [logoutAsk, setLogoutAsk] = useState(false);
 
   function handleConfirmDelete() {
     if (deleteConfirmText.trim().toUpperCase() !== DELETE_CONFIRM_WORD) return;
@@ -65,6 +66,18 @@ export default function ProfileAccountSection({
               </button>
             </div>
       </CollapsibleCard>
+
+      {onLogoutEverywhere && (!logoutAsk ? (
+        <button type="button" className="link-btn" onClick={() => setLogoutAsk(true)}>{t('🔒 Sair de todos os aparelhos')}</button>
+      ) : (
+        <div className="profile-field">
+          <p className="profile-field__hint m-0">{t('Encerra a sessão neste e em todos os outros aparelhos onde você entrou. Para voltar, é preciso entrar de novo em cada um.')}</p>
+          <div style={{ display: 'flex', gap: '8px' }}>
+            <button type="button" className="btn btn--primary btn--sm" onClick={onLogoutEverywhere}>{t('Sair de todos')}</button>
+            <button type="button" className="btn btn--outline btn--sm" onClick={() => setLogoutAsk(false)}>{t('Cancelar')}</button>
+          </div>
+        </div>
+      ))}
 
       {!deleteOpen ? (
         <button

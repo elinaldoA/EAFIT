@@ -8,6 +8,7 @@ import ProfileBiometricSection from './ProfileBiometricSection';
 import ProfileTrainerSection from './ProfileTrainerSection';
 import ProfileTrainerRequestSection from './ProfileTrainerRequestSection';
 import LanguageSwitch from './LanguageSwitch';
+import RestoreBackup from './RestoreBackup';
 import { NotificationsSection, ExportSection, CoachSection } from './ProfilePreferencesSection';
 import { useReminders } from '../hooks/useReminders';
 import { useSeason } from '../hooks/useSeason';
@@ -113,7 +114,7 @@ export default function ProfilePreferencesGroup({ user, updateProfile, toast, us
           </CollapsibleCard>
         )}
         <CollapsibleCard icon="💾" title={t('Exportar e backup')} summary={t('CSV, JSON ou relatório para imprimir')}>
-          <ExportSection exporting={exporting} onExport={handleExport} />
+          <ExportSection exporting={exporting} onExport={handleExport} restore={<RestoreBackup userId={user.id} updateProfile={updateProfile} toast={toast} />} />
         </CollapsibleCard>
       </CollapsibleCard>
     </div>

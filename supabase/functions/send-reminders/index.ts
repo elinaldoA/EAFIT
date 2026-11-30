@@ -21,6 +21,7 @@ import {
   discomfortFollowupText, inactivityText, streakRiskText, waterText, weeklySummaryText, weightUpdateText,
 } from '../_shared/reminderTexts.ts';
 import { WATER_REMINDER_TIMES, readWaterPrefs, shouldRemindWater } from '../_shared/waterReminders.ts';
+import { isQuietHour, readQuiet } from '../_shared/quietHours.ts';
 import {
   DIARY_LOOKBACK_DAYS, MEAL_REMINDERS, NUTRITION_SUMMARY_TIME, PROTEIN_GAP_TIME,
   mealText, nutritionSummaryText, shouldRemindMeal, proteinGap, proteinGapText, proteinGoal, summarizeWeek,
@@ -264,6 +265,9 @@ Deno.serve(async (req) => {
     const macroAgua = Number(meta.macroAgua) > 0 ? Number(meta.macroAgua) : DEFAULT_MACRO_AGUA;
     const userSubs = subs.filter((s) => s.user_id === userId);
     const lang = langOf(meta);
+
+    // Horário silencioso da pessoa (Perfil → Notificações): nenhum lembrete sai agora.
+    if (isQuietHour(readQuiet(meta), Number(time.slice(0, 2)))) continue;
 
     const payloads = [];
 

@@ -10,6 +10,7 @@ import { listPtVoices } from '../lib/voice';
 
 import { t } from '../lib/i18n';
 import { friendlyError } from '../lib/friendlyError';
+import { readQuiet } from '../lib/quietHours';
 const NOTIFY_PREFS = [
   { key: 'notifyEngagement', label: t('Lembretes e incentivos para treinar (treino do dia, meta semanal, plano vencendo)') },
   { key: 'notifyStreakRisk', label: t('Sequência em risco (à noite, se ainda não treinou hoje)') },
@@ -30,6 +31,37 @@ const NOTIFY_PREFS = [
 const RUN_NOTIFY_PREFS = [
   { key: 'notifyEngagement', label: t('Lembretes e incentivos para correr (resumo da semana de corrida e volta aos treinos)') },
 ];
+
+// Não perturbe: das X às Y os lembretes e incentivos automáticos não chegam (a hora final já libera).
+function QuietHoursField({ user, updateProfile, toast }) {
+  const q = readQuiet(user.user_metadata);
+  const md = user.user_metadata || {};
+  const from = q ? q.from : (md.quietFrom ?? '');
+  const to = q ? q.to : (md.quietTo ?? '');
+  const hours = Array.from({ length: 24 }, (_, h) => h);
+  const save = fields => updateProfile(fields).then(({ error }) => (error ? toast(`❌ ${friendlyError(error)}`) : toast(t('🌙 Horário silencioso salvo'))));
+  const pick = (key, value) => save({ [key]: value === '' ? null : Number(value) });
+  return (
+    <div className="profile-field">
+      <span className="profile-field__label">{t('🌙 Não perturbe')}</span>
+      <div className="water-tools__row">
+        <label>{t('das')}
+          <select className="input input--sm" value={String(from)} onChange={e => pick('quietFrom', e.target.value)}>
+            <option value="">{t('Desligado')}</option>
+            {hours.map(h => <option key={h} value={h}>{String(h).padStart(2, '0')}:00</option>)}
+          </select>
+        </label>
+        <label>{t('até as')}
+          <select className="input input--sm" value={String(to)} onChange={e => pick('quietTo', e.target.value)}>
+            <option value="">{t('Desligado')}</option>
+            {hours.map(h => <option key={h} value={h}>{String(h).padStart(2, '0')}:00</option>)}
+          </select>
+        </label>
+      </div>
+      <span className="profile-field__hint">{q ? t('Sem lembretes nem incentivos das {a}h às {b}h. Mensagens do seu personal continuam chegando.', { a: q.from, b: q.to }) : t('Escolha o início e o fim. Atravessa a meia-noite (ex.: das 22:00 até as 07:00).')}</span>
+    </div>
+  );
+}
 
 export function NotificationsSection({ user, updateProfile, toast, remindersEnabled, toggleReminders, running = false }) {
   const prefs = running ? RUN_NOTIFY_PREFS : NOTIFY_PREFS;
@@ -85,6 +117,8 @@ export function NotificationsSection({ user, updateProfile, toast, remindersEnab
       </div>
       )}
 
+      <QuietHoursField user={user} updateProfile={updateProfile} toast={toast} />
+
       {prefs.map(({ key, label }) => (
         <div className="profile-field profile-field--row" key={key}>
           <label className="profile-field__label" htmlFor={key}>{label}</label>
@@ -130,7 +164,7 @@ export function NotificationsSection({ user, updateProfile, toast, remindersEnab
   );
 }
 
-export function ExportSection({ exporting, onExport }) {
+export function ExportSection({ exporting, onExport, restore = null }) {
   return (
     <>
       <p className="profile-field__hint">{t('Baixe seus dados a qualquer momento — nenhuma biblioteca externa é usada, tudo é gerado no seu navegador.')}</p>
@@ -140,6 +174,7 @@ export function ExportSection({ exporting, onExport }) {
         <button className="btn btn--outline btn--sm" disabled={exporting} onClick={() => onExport(exportBackupJSON, t('o backup (JSON)'))}>{t('💾 Backup completo (JSON)')}</button>
         <button className="btn btn--outline btn--sm" disabled={exporting} onClick={() => onExport(printReport, t('o relatório'))}>{t('🖨️ Relatório para imprimir')}</button>
       </div>
+      {restore}
     </>
   );
 }

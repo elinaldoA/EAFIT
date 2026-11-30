@@ -3,6 +3,7 @@
 // ainda não abriu o app depois dessa mudança), vale português.
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
 import { exerciseNames, focoNames, focoParts } from './exerciseI18n.ts';
+import { readQuiet, type Quiet } from './quietHours.ts';
 
 export type Lang = 'pt' | 'en';
 
@@ -17,7 +18,8 @@ export function localeOf(lang: Lang): string {
 
 // Idioma de vários usuários de uma vez. Poucos ids: uma consulta por usuário
 // em paralelo; muitos: pagina o GoTrue uma vez só (evita rate limit).
-export async function loadLangs(admin: SupabaseClient, ids: string[]): Promise<Map<string, Lang>> {
+// `quiet` (opcional) recebe o horário silencioso de quem tem um, lido da mesma consulta.
+export async function loadLangs(admin: SupabaseClient, ids: string[], quiet?: Map<string, Quiet>): Promise<Map<string, Lang>> {
   const out = new Map<string, Lang>();
   const wanted = new Set(ids);
   if (!wanted.size) return out;
@@ -26,7 +28,11 @@ export async function loadLangs(admin: SupabaseClient, ids: string[]): Promise<M
     await Promise.all([...wanted].map(async (id) => {
       const { data, error } = await admin.auth.admin.getUserById(id);
       if (error) console.error('loadLangs getUserById error:', error.message);
-      else out.set(id, langOf(data.user?.user_metadata));
+      else {
+        out.set(id, langOf(data.user?.user_metadata));
+        const q = readQuiet(data.user?.user_metadata);
+        if (quiet && q) quiet.set(id, q);
+      }
     }));
     return out;
   }
@@ -37,7 +43,12 @@ export async function loadLangs(admin: SupabaseClient, ids: string[]): Promise<M
       console.error('loadLangs listUsers error:', error.message);
       break;
     }
-    for (const u of data.users) if (wanted.has(u.id)) out.set(u.id, langOf(u.user_metadata));
+    for (const u of data.users) {
+      if (!wanted.has(u.id)) continue;
+      out.set(u.id, langOf(u.user_metadata));
+      const q = readQuiet(u.user_metadata);
+      if (quiet && q) quiet.set(u.id, q);
+    }
     if (data.users.length < 1000) break;
   }
   return out;

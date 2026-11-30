@@ -8,6 +8,7 @@ import { isAdminAccount } from '../lib/adminGuard';
 import { isAccountDeactivated } from '../lib/accountStatus';
 import { takeEmailLink } from '../lib/emailLink';
 import { isNative } from '../lib/native';
+import { syncShareKinds } from '../lib/friends';
 import { WEB_APP_URL, parseAuthUrl, startNativeGoogleLogin, listenNativeAuthUrls, closeAuthBrowser } from '../lib/nativeAuth';
 import { pendingRef, clearRef } from '../lib/ambassadorRef';
 import { pendingAttribution, clearAttribution } from '../lib/attribution';
@@ -301,10 +302,22 @@ export function AuthProvider({ children }) {
     setRecoveryMode(false);
   }
 
+  // O aparelho decide o que publicar no feed dos amigos: mantém a escolha da conta em dia.
+  useEffect(() => { if (user) syncShareKinds(user.user_metadata); }, [user]);
+
   async function logout() {
     await db.auth.signOut();
     clearUserLocalData();
     setUser(null);
+  }
+
+  // Encerra a sessão em todos os aparelhos (escopo global do GoTrue), este inclusive.
+  async function logoutEverywhere() {
+    const { error } = await db.auth.signOut({ scope: 'global' });
+    if (error) return { error: translateAuthError(error) };
+    clearUserLocalData();
+    setUser(null);
+    return {};
   }
 
   async function updateProfile(fields) {
@@ -340,7 +353,7 @@ export function AuthProvider({ children }) {
   return (
     <AuthContext.Provider value={{
       user, authLoading, recoveryMode, linkError,
-      login, loginWithGoogle, signup, logout, requestPasswordReset, resendConfirmation, finishRecovery,
+      login, loginWithGoogle, signup, logout, logoutEverywhere, requestPasswordReset, resendConfirmation, finishRecovery,
       updateProfile, updateEmail, updatePassword, deleteAccount,
     }}>
       {children}
