@@ -96,7 +96,8 @@ export function recentStrip(client, today, n = STRIP_DAYS) {
 // R$ 150,00
 const moneyShort = cents => (cents / 100).toLocaleString(locale, { style: 'currency', currency: 'BRL' });
 
-export function buildActionQueue(roster, { replies = {}, overdue = {}, today }) {
+// renewals: renewalByClient() — mensalidades que acabam e o aluno ainda não tem a próxima.
+export function buildActionQueue(roster, { replies = {}, overdue = {}, renewals = {}, today }) {
   const out = [];
   for (const c of roster) {
     const reasons = [];
@@ -105,6 +106,13 @@ export function buildActionQueue(roster, { replies = {}, overdue = {}, today }) 
     if (c.pain7 > 0) reasons.push({ kind: 'dor', priority: 0, icon: '🩹', label: t('Relatou dor forte ou lesão') });
     if (replies[c.id] > 0) reasons.push({ kind: 'resposta', priority: 1, icon: '💬', label: t('{n} resposta(s) sem ler', { n: replies[c.id] }) });
     if (overdue[c.id]) reasons.push({ kind: 'cobranca', priority: 2, icon: '💰', label: t('Pagamento em atraso: {v1}', { v1: moneyShort(overdue[c.id].cents) }) });
+    if (renewals[c.id]) {
+      const r = renewals[c.id];
+      reasons.push({
+        kind: 'renovacao', priority: 3, icon: '🔁',
+        label: r.daysLeft < 0 ? t('{v1} terminou: renovar?', { v1: r.description }) : r.daysLeft === 0 ? t('{v1} termina hoje: renovar?', { v1: r.description }) : t('{v1} termina em {dias}: renovar?', { v1: r.description, dias: nDias(r.daysLeft) }),
+      });
+    }
     if (att.level === 'risco') reasons.push({ kind: 'sumido', priority: 1, icon: '🚨', label: att.label });
     if (!c.paused && plan.level === 'expired') reasons.push({ kind: 'plano', priority: 2, icon: '📋', label: t('Plano vencido'), renew: !!c.planByMe });
     if (!c.paused && c.chkN >= TIRED_MIN_CHECKINS
@@ -136,6 +144,7 @@ export function suggestMessage(client, reasons, overdue) {
     case 'parado': return t('Oi, {name}! Senti sua falta nos treinos. Está tudo bem? Se a rotina apertou, me avisa que a gente ajusta o plano.', { name });
     case 'cansaco': return t('Oi, {name}! Vi pelos seus check-ins que os últimos dias foram puxados. Quer que eu alivie o treino esta semana?', { name });
     case 'novo': return t('Boas-vindas, {name}! Quando puder, faça seu primeiro treino e me conta o que achou.', { name });
+    case 'renovacao': return t('Oi, {name}! Sua mensalidade está chegando ao fim. Quer renovar para continuarmos o acompanhamento? Me avisa que eu te mando os dados.', { name });
     case 'cobranca': return t('Oi, {name}! Passando para lembrar do pagamento em aberto ({v1}). Qualquer dúvida é só falar.', { name, v1: moneyShort(overdue?.cents || 0) });
     case 'plano': return t('Oi, {name}! Vou atualizar seu plano de treino. Tem algum objetivo novo ou algo que não está funcionando?', { name });
     default: return '';

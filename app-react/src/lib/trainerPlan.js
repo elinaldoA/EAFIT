@@ -143,6 +143,17 @@ export async function renewPlan(clientId) {
   return payload;
 }
 
+// Renova vários alunos de uma vez, um por um (cada renovação avisa o aluno). Um que falha
+// (sem prazo, sem plano) não impede os outros. `renew` existe para os testes.
+export async function renewPlans(clientIds, renew = renewPlan) {
+  const ok = [];
+  const failed = [];
+  for (const id of clientIds) {
+    try { await renew(id); ok.push(id); } catch (error) { failed.push({ id, error }); }
+  }
+  return { ok, failed };
+}
+
 // Copia foco e exercícios de um dia para outro (cria o dia se não existir e
 // substitui o conteúdo se já existir).
 export function copyDay(draft, fromDia, toDia) {

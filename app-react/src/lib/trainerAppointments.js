@@ -1,4 +1,5 @@
 import { db } from './supabase';
+import { recurringStarts } from './trainerTools';
 
 import { t, locale } from './i18n';
 export const DURATIONS = [30, 45, 60, 90, 120];
@@ -62,6 +63,31 @@ export async function createAppointment(clientId, { startsIso, duration, place, 
   });
   if (error) throw error;
   await pushToClient(clientId, t('Aula marcada'), t('{v1}{v2}. Confirme no app.', { v1: formatWhen(startsIso), v2: place ? ` · ${place}` : '' }));
+}
+
+// Aulas toda semana, no mesmo dia e hora, por `weeks` semanas. Cada aula é uma chamada
+// (o servidor valida horário e limite de cada uma); para na primeira que falhar e devolve
+// quantas ficaram criadas. O aluno recebe um aviso só, das aulas que existem de fato.
+export async function createAppointmentSeries(clientId, { startsIso, duration, place, note, weeks }) {
+  const starts = recurringStarts(startsIso, weeks);
+  let created = 0;
+  let failed = null;
+  for (const iso of starts) {
+    const { error } = await db.rpc('trainer_create_appointment', {
+      p_client: clientId, p_starts: iso, p_duration: duration, p_place: place || null, p_note: note || null,
+    });
+    if (error) { failed = error; break; }
+    created += 1;
+  }
+  if (created > 0) {
+    await pushToClient(
+      clientId, t('Aulas marcadas'),
+      created === 1
+        ? t('{v1}{v2}. Confirme no app.', { v1: formatWhen(starts[0]), v2: place ? ` · ${place}` : '' })
+        : t('{n} aulas, toda semana a partir de {v1}{v2}. Confirme no app.', { n: created, v1: formatWhen(starts[0]), v2: place ? ` · ${place}` : '' }),
+    );
+  }
+  return { created, failed, total: starts.length };
 }
 
 export async function cancelAppointment(appointment) {

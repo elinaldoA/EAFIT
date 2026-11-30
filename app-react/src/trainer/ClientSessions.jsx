@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { fmtDate } from '../lib/utils';
 import { buildSessions, formatSets, formatDurationMin, fetchClientSessions, progressionSuggestions } from '../lib/trainerInsights';
 import Loading from '../components/Loading';
+import MessageComposer from './MessageComposer';
 
 import { t, decimal, tEx } from '../lib/i18n';
 // Últimos treinos do aluno, série a série, com a evolução de carga em relação
@@ -9,6 +10,7 @@ import { t, decimal, tEx } from '../lib/i18n';
 export default function ClientSessions({ clientId }) {
   const [raw, setRaw] = useState(null);
   const [open, setOpen] = useState(null);
+  const [commenting, setCommenting] = useState(null); // `${sessão}|${exercício}` com a caixa de recado aberta
 
   useEffect(() => {
     let active = true;
@@ -69,12 +71,26 @@ export default function ClientSessions({ clientId }) {
                 {s.notes && <p className="session-note">📝 {s.notes}</p>}
                 <ul className="measure-deltas">
                   {s.exercises.map(e => (
-                    <li key={e.name} className="session-ex">
+                    <li key={e.name} className="session-ex session-ex--wrap">
                       <span><strong>{tEx(e.name)}</strong><small>{formatSets(e.sets)}</small></span>
                       {e.delta !== null && e.delta !== 0 && (
                         <span className={e.delta > 0 ? 'measure-deltas__down' : 'measure-deltas__up'}>
                           {e.delta > 0 ? '↑' : '↓'} {decimal(Math.abs(e.delta))} kg
                         </span>
+                      )}
+                      <button
+                        type="button" className="btn btn--ghost btn--sm" aria-expanded={commenting === `${s.id}|${e.name}`}
+                        aria-label={t('Comentar {nome} com o aluno', { nome: tEx(e.name) })}
+                        onClick={() => setCommenting(v => (v === `${s.id}|${e.name}` ? null : `${s.id}|${e.name}`))}
+                      >💬</button>
+                      {commenting === `${s.id}|${e.name}` && (
+                        <div className="session-ex__composer">
+                          <MessageComposer
+                            clientIds={[clientId]} label={t('Enviar comentário')}
+                            initialText={t('Sobre {nome} ({data}): ', { nome: tEx(e.name), data: fmtDate(s.date) })}
+                            onSent={() => setCommenting(null)}
+                          />
+                        </div>
                       )}
                     </li>
                   ))}

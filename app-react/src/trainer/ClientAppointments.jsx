@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useToast } from '../context/useToast';
 import {
-  DURATIONS, STATUS_LABEL, fetchTrainerAppointments, createAppointment, cancelAppointment,
+  DURATIONS, STATUS_LABEL, fetchTrainerAppointments, createAppointment, createAppointmentSeries, cancelAppointment,
   localInputToIso, formatWhen, friendlyAppointmentError,
 } from '../lib/trainerAppointments';
 
+import { SERIES_CHOICES } from '../lib/trainerTools';
 import { useDeferredRemoval } from '../lib/useDeferredRemoval';
 import { t } from '../lib/i18n';
 // Aulas marcadas com um aluno: o personal agenda (o aluno recebe notificação e
@@ -16,6 +17,7 @@ export default function ClientAppointments({ client }) {
   const [duration, setDuration] = useState(60);
   const [place, setPlace] = useState('');
   const [note, setNote] = useState('');
+  const [weeks, setWeeks] = useState(1); // 1 = só esta aula
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const removal = useDeferredRemoval();
@@ -33,6 +35,19 @@ export default function ClientAppointments({ client }) {
     if (!startsIso) { setError(t('Escolha a data e a hora.')); return; }
     setBusy(true); setError('');
     try {
+      if (weeks > 1) {
+        const r = await createAppointmentSeries(client.id, { startsIso, duration, place: place.trim(), note: note.trim(), weeks });
+        if (r.failed) {
+          // Parou no meio: o que foi criado fica e o aluno já foi avisado dessas.
+          setError(r.created ? t('Marquei {n} de {total} aulas. {motivo}', { n: r.created, total: r.total, motivo: friendlyAppointmentError(r.failed) }) : friendlyAppointmentError(r.failed));
+          if (r.created) load();
+          return;
+        }
+        setWhen(''); setPlace(''); setNote(''); setWeeks(1);
+        toast(t('📅 {n} aulas marcadas. O aluno foi avisado', { n: r.created }));
+        load();
+        return;
+      }
       await createAppointment(client.id, { startsIso, duration, place: place.trim(), note: note.trim() });
       setWhen(''); setPlace(''); setNote('');
       toast(t('📅 Aula marcada. O aluno foi avisado'));
@@ -85,11 +100,15 @@ export default function ClientAppointments({ client }) {
         <select className="input input--sm" aria-label={t('Duração')} value={duration} onChange={e => setDuration(Number(e.target.value))}>
           {DURATIONS.map(d => <option key={d} value={d}>{d} min</option>)}
         </select>
+        <select className="input input--sm" aria-label={t('Repetir')} value={weeks} onChange={e => setWeeks(Number(e.target.value))}>
+          <option value={1}>{t('Só esta aula')}</option>
+          {SERIES_CHOICES.map(n => <option key={n} value={n}>{t('Toda semana, {n} semanas', { n })}</option>)}
+        </select>
         <input className="input input--sm" aria-label={t('Local (opcional)')} placeholder={t('Local (opcional)')} maxLength={120} value={place} onChange={e => setPlace(e.target.value)} />
         <input className="input input--sm" aria-label={t('Observação (opcional)')} placeholder={t('Observação (opcional)')} maxLength={300} value={note} onChange={e => setNote(e.target.value)} />
         {error && <p className="profile-field__hint text-error" role="alert">{error}</p>}
         <button type="button" className="btn btn--primary btn--full" disabled={busy || !when} onClick={handleCreate}>
-          {busy ? t('Marcando…') : t('Marcar aula e avisar o aluno')}
+          {busy ? t('Marcando…') : weeks > 1 ? t('Marcar {n} aulas e avisar o aluno', { n: weeks }) : t('Marcar aula e avisar o aluno')}
         </button>
       </div>
     </div>

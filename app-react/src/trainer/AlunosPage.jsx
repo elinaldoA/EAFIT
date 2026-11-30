@@ -8,6 +8,7 @@ import {
 } from '../lib/trainerRoster';
 import { fetchUnreadReplies } from '../lib/trainerMessages';
 import { shareTrainerInvite } from '../lib/trainerInvite';
+import { rosterCsv, downloadCsv, csvFileName } from '../lib/trainerTools';
 import Skeleton from '../components/Skeleton';
 import MessageComposer from './MessageComposer';
 import ClientDetail from './ClientDetail';
@@ -32,6 +33,11 @@ export default function AlunosPage({ onClientsLoaded, openClient, onClientOpened
   const [bulkTag, setBulkTag] = useState('');
   const [busy, setBusy] = useState(false);
   const today = todayDate();
+
+  function handleExportCsv() {
+    downloadCsv(rosterCsv(list, today), csvFileName('alunos', today));
+    toast(t('📥 Lista de alunos baixada (CSV)'));
+  }
 
   const reload = useCallback(async () => {
     try {
@@ -115,6 +121,7 @@ export default function AlunosPage({ onClientsLoaded, openClient, onClientOpened
               type="search" className="input input--sm" placeholder={t('Buscar por nome, e-mail ou etiqueta')}
               aria-label={t('Buscar aluno')} value={query} onChange={e => setQuery(e.target.value)}
             />
+            <button type="button" className="btn btn--ghost btn--sm" onClick={handleExportCsv} aria-label={t('Exportar alunos em CSV')} title={t('Exportar alunos em CSV')}>📥</button>
             <select className="input input--sm roster-toolbar__sort" aria-label={t('Ordenar por')} value={sort} onChange={e => setSort(e.target.value)}>
               {SORTS.map(s => <option key={s.key} value={s.key}>{s.label}</option>)}
             </select>

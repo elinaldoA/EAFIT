@@ -77,6 +77,7 @@ describe('decimal', () => {
       './i18n.js',
       './coach.js', // fala do coach é só em português ("quarenta e dois vírgula cinco")
       '../trainer/ClientGoals.jsx', '../trainer/ClientProfileEdit.jsx', // valor de campo, lido de volta pelo formulário
+      './trainerTools.js', // valor preenchido no campo da cobrança, lido de volta por parseMoney
     ];
     const hits = Object.entries(sources).filter(([file, src]) => src.includes(".replace('.', ',')") && !allowed.includes(file)).map(([file]) => file);
     expect(hits).toEqual([]);

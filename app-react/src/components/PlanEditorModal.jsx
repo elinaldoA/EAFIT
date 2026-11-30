@@ -17,6 +17,10 @@ import ExerciseExtras from './ExerciseExtras';
 import PlanProgressionFields from './PlanProgressionFields';
 import { repeatedNames, isRepeatedName } from '../lib/planDuplicates';
 import { planToText, sharePlanText } from '../lib/planShare';
+import { buildSheetModel, renderSheetPdf, sheetFileName } from '../lib/planSheetPdf';
+import { shareOrDownloadPdf } from '../lib/trainerReport';
+import { getDisplayName } from '../lib/utils';
+import { todayDate } from '../data/treinoData';
 
 import { t } from '../lib/i18n';
 const WEEK_ORDER = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
@@ -312,6 +316,21 @@ export default function PlanEditorModal({ onClose }) {
     }
   }
 
+  // Ficha do plano aberto em PDF, para imprimir (lib/planSheetPdf.js).
+  async function handleSheetPdf() {
+    const plan = plans.find(p => p.id === selectedPlanId);
+    const model = buildSheetModel(days, { name: plan?.name, studentName: getDisplayName(user), dateLabel: fmtDate(todayDate()) });
+    if (!model.days.length) { toast(t('Este plano ainda não tem exercícios para compartilhar.')); return; }
+    try {
+      const blob = await renderSheetPdf(model);
+      const result = await shareOrDownloadPdf(blob, sheetFileName(plan?.name, todayDate()), plan?.name || t('Meu plano'));
+      if (result === 'downloaded') toast(t('📄 Ficha baixada'));
+    } catch (err) {
+      console.error('ficha:', err);
+      toast(t('❌ Não foi possível gerar a ficha'));
+    }
+  }
+
   async function handleSetActive(planId, weeks) {
     try {
       await setActivePlan(user.id, planId, weeks);
@@ -503,6 +522,7 @@ export default function PlanEditorModal({ onClose }) {
               </select>
 
               <button type="button" className="btn btn--ghost btn--sm" disabled={loadingDays || !days.length} onClick={handleSharePlan}>{t('📤 Compartilhar este plano')}</button>
+              <button type="button" className="btn btn--ghost btn--sm" disabled={loadingDays || !days.length} onClick={handleSheetPdf}>{t('📄 Ficha em PDF')}</button>
 
               <div className="plan-editor__daypills">
                 {WEEK_ORDER.map(d => (

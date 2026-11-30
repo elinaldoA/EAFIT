@@ -11,7 +11,8 @@ import { clientAttention, summarizeClient, fetchClientDetail, removeClient, frie
 import { initials, planStatus, weeklyCounts } from '../lib/trainerRoster';
 import LineChart from '../components/LineChart';
 import Skeleton from '../components/Skeleton';
-import { renewPlan, friendlyPlanError } from '../lib/trainerPlan';
+import { renewPlan, friendlyPlanError, fetchClientPlan } from '../lib/trainerPlan';
+import { buildSheetModel, renderSheetPdf, sheetFileName } from '../lib/planSheetPdf';
 import { buildReportModel, renderReportPdf, shareOrDownloadPdf, reportFileName, REPORT_PERIODS, DEFAULT_PERIOD } from '../lib/trainerReport';
 import PlanBuilder from './PlanBuilder';
 import ChatThread from '../components/ChatThread';
@@ -78,6 +79,7 @@ export default function ClientDetail({ client, onBack, onRemoved, initialTab }) 
   const [removing, setRemoving] = useState(false);
   const removal = useDeferredRemoval();
   const [reporting, setReporting] = useState(false);
+  const [sheeting, setSheeting] = useState(false);
   const [tab, setTab] = useState(TABS.some(x => x.key === initialTab) ? initialTab : 'resumo');
   const today = todayDate();
 
@@ -155,6 +157,24 @@ export default function ClientDetail({ client, onBack, onRemoved, initialTab }) 
       toast(t('❌ Não foi possível gerar o relatório'));
     } finally {
       setReporting(false);
+    }
+  }
+
+  // Ficha do plano ativo do aluno, para imprimir ou mandar (lib/planSheetPdf.js).
+  async function handleSheet() {
+    setSheeting(true);
+    try {
+      const plan = await fetchClientPlan(client.id);
+      const model = buildSheetModel(plan?.days, { name: plan?.name, trainerName, studentName: client.name, dateLabel: fmtDate(today) });
+      if (!model.days.length) { toast(t('O plano do aluno ainda não tem exercícios.')); return; }
+      const blob = await renderSheetPdf(model);
+      const result = await shareOrDownloadPdf(blob, sheetFileName(plan?.name || client.name, today), t('Ficha de {name}', { name: client.name }));
+      if (result === 'downloaded') toast(t('📄 Ficha baixada'));
+    } catch (err) {
+      console.error('ficha:', err);
+      toast(t('❌ Não foi possível gerar a ficha'));
+    } finally {
+      setSheeting(false);
     }
   }
 
@@ -359,6 +379,11 @@ export default function ClientDetail({ client, onBack, onRemoved, initialTab }) 
             <button type="button" className="btn btn--primary btn--sm" style={{ alignSelf: 'flex-start' }} onClick={() => setBuilding(true)}>
               📋 {detail.plan ? t('Editar / enviar novo treino') : t('Montar treino')}
             </button>
+            {detail.plan && (
+              <button type="button" className="btn btn--outline btn--sm" style={{ alignSelf: 'flex-start' }} disabled={sheeting} onClick={handleSheet}>
+                {sheeting ? t('Gerando…') : t('📄 Ficha de treino em PDF')}
+              </button>
+            )}
             {detail.plan && client.planByMe && !client.legacy && version === 0 && ['ending', 'expired'].includes(plan.level) && (
               <button type="button" className="btn btn--outline btn--sm" style={{ alignSelf: 'flex-start' }} disabled={renewing} onClick={handleRenew}>
                 {renewing ? t('Renovando…') : t('🔄 Renovar plano (mesmo treino, recomeça hoje)')}

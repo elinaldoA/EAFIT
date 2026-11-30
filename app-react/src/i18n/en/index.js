@@ -11,5 +11,6 @@ import tools from './tools';
 import nutrition from './nutrition';
 import run from './run';
 import treino from './treino';
+import personal from './personal';
 
-export default { ...components, ...libs, ...pages, ...dates, ...extra, ...trainer, ...tools, ...nutrition, ...run, ...treino };
+export default { ...components, ...libs, ...pages, ...dates, ...extra, ...trainer, ...tools, ...nutrition, ...run, ...treino, ...personal };

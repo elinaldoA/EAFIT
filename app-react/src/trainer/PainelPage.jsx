@@ -3,12 +3,15 @@ import { todayDate } from '../data/treinoData';
 import { useToast } from '../context/useToast';
 import { toDateStr } from '../lib/utils';
 import { fetchTrainerCode } from '../lib/trainer';
-import { renewPlan, friendlyPlanError } from '../lib/trainerPlan';
+import { renewPlan, renewPlans, friendlyPlanError } from '../lib/trainerPlan';
 import { fetchRoster, buildActionQueue, rosterKpis, initials, suggestMessage } from '../lib/trainerRoster';
 import { fetchUnreadReplies } from '../lib/trainerMessages';
 import { fetchTrainerAppointments, upcomingAppointments } from '../lib/trainerAppointments';
 import { fetchTrainerCharges, chargeSummary, overdueByClient, formatMoney } from '../lib/trainerCharges';
 import { trainerInviteLink, shareTrainerInvite, copyTrainerInviteLink, fetchInviteStats } from '../lib/trainerInvite';
+import { renewalByClient, chargesCsv, downloadCsv, csvFileName, appointmentsIcs, downloadIcs } from '../lib/trainerTools';
+import { renderInvitePoster, posterFileName, shareOrDownloadPng } from '../lib/trainerPoster';
+import RevenueCard from './RevenueCard';
 import Skeleton from '../components/Skeleton';
 import PartnerCampaignsCard from '../components/PartnerCampaignsCard';
 import MessageComposer from './MessageComposer';
@@ -40,7 +43,8 @@ export default function PainelPage({ userName, onOpenClient, onNavigate, onQueue
   const [showAll, setShowAll] = useState(false);
   const [composing, setComposing] = useState(null); // id do aluno com a caixa de recado aberta
   const [reload, setReload] = useState(0);
-  const [renewing, setRenewing] = useState(null);
+  const [renewing, setRenewing] = useState(null); // id do aluno, ou 'all' na renovação em lote
+  const [posterBusy, setPosterBusy] = useState(false);
   const removal = useDeferredRemoval();
   const today = todayDate();
 
@@ -59,7 +63,9 @@ export default function PainelPage({ userName, onOpenClient, onNavigate, onQueue
 
   const overdue = useMemo(() => overdueByClient(charges, today), [charges, today]);
   const billing = useMemo(() => chargeSummary(charges, today), [charges, today]);
-  const queue = useMemo(() => (roster ? buildActionQueue(roster, { replies, overdue, today }) : []), [roster, replies, overdue, today]);
+  const renewals = useMemo(() => renewalByClient(charges, today), [charges, today]);
+  const queue = useMemo(() => (roster ? buildActionQueue(roster, { replies, overdue, renewals, today }) : []), [roster, replies, overdue, renewals, today]);
+  const renewable = useMemo(() => queue.filter(q => q.reasons.some(r => r.renew)).map(q => q.client), [queue]);
   const kpis = useMemo(() => rosterKpis(roster || [], today), [roster, today]);
   const todayCount = appts.filter(a => toDateStr(new Date(a.starts)) === today).length;
 
@@ -84,6 +90,55 @@ export default function PainelPage({ userName, onOpenClient, onNavigate, onQueue
     toast(t('Renovando o plano de {name}…', { name: client.name }), 6000, {
       action: { label: t('Desfazer'), onClick: () => { removal.undo(id); setRenewing(null); } },
     });
+  }
+
+  // Renova todos de uma vez, com o mesmo desfazer de 6 s: só depois disso cada aluno
+  // é renovado (e avisado). Quem não puder (sem prazo no plano) fica de fora e é contado.
+  function handleRenewAll() {
+    const ids = renewable.map(c => c.id);
+    if (!ids.length) return;
+    setRenewing('all');
+    removal.schedule('renew_all', async () => {
+      try {
+        const { ok, failed } = await renewPlans(ids);
+        toast(failed.length
+          ? t('✅ {ok} planos renovados · {n} não deu para renovar (abra a ficha)', { ok: ok.length, n: failed.length })
+          : t('✅ {ok} planos renovados', { ok: ok.length }));
+        setReload(v => v + 1);
+      } finally {
+        setRenewing(null);
+      }
+    });
+    toast(t('Renovando {n} planos…', { n: ids.length }), 6000, {
+      action: { label: t('Desfazer'), onClick: () => { removal.undo('renew_all'); setRenewing(null); } },
+    });
+  }
+
+  function handleChargesCsv() {
+    downloadCsv(chargesCsv(charges, today), csvFileName('cobrancas', today));
+    toast(t('📥 Cobranças baixadas (CSV)'));
+  }
+
+  function handleAgendaIcs() {
+    const ics = appointmentsIcs(appts);
+    if (!ics) { toast(t('Nenhuma aula marcada para exportar.')); return; }
+    downloadIcs(ics);
+    toast(t('📅 Agenda baixada: abra o arquivo para adicionar ao seu calendário'));
+  }
+
+  // Cartaz com o QR do link de convite, para imprimir ou mandar (lib/trainerPoster.js).
+  async function handlePoster() {
+    setPosterBusy(true);
+    try {
+      const blob = await renderInvitePoster({ code, name: userName });
+      const result = await shareOrDownloadPng(blob, posterFileName(code), t('Treine comigo pelo EAFIT'));
+      if (result === 'downloaded') toast(t('🖼️ Cartaz baixado'));
+    } catch (err) {
+      console.error('cartaz:', err);
+      toast(t('❌ Não foi possível gerar o cartaz'));
+    } finally {
+      setPosterBusy(false);
+    }
   }
 
   async function handleShare() {
@@ -139,6 +194,11 @@ export default function PainelPage({ userName, onOpenClient, onNavigate, onQueue
             {queue.length > 0 && <span className="painel-count">{queue.length}</span>}
           </div>
           {queue.length === 0 && <p className="dash-empty">{t('Tudo em dia: ninguém parado, sem dor relatada e planos no prazo. 🎉')}</p>}
+          {renewable.length >= 2 && (
+            <button type="button" className="btn btn--primary btn--sm" style={{ alignSelf: 'flex-start' }} disabled={!!renewing} onClick={handleRenewAll}>
+              {renewing === 'all' ? t('Renovando…') : t('🔄 Renovar os {n} planos de uma vez', { n: renewable.length })}
+            </button>
+          )}
           {visibleQueue.map(({ client, reasons, priority }) => (
             <div key={client.id} className="action-item">
               <button type="button" className={`action-row action-row--p${Math.min(priority, 3)}`} onClick={() => onOpenClient(reasons.length === 1 && reasons[0].kind === 'cobranca' ? { ...client, openTab: 'cobranca' } : client)}>
@@ -152,7 +212,7 @@ export default function PainelPage({ userName, onOpenClient, onNavigate, onQueue
                 <span className="action-row__go" aria-hidden="true">›</span>
               </button>
               {reasons.some(r => r.renew) && (
-                <button type="button" className="btn btn--outline btn--sm action-item__msg" disabled={renewing === client.id}
+                <button type="button" className="btn btn--outline btn--sm action-item__msg" disabled={!!renewing}
                   aria-label={t('Renovar plano de {name}', { name: client.name })} onClick={() => handleRenew(client)}>
                   {renewing === client.id ? t('Renovando…') : t('🔄 Renovar plano')}
                 </button>
@@ -191,8 +251,11 @@ export default function PainelPage({ userName, onOpenClient, onNavigate, onQueue
             <div className="recap__stat"><span className="recap__value">{formatMoney(billing.receivedMonth)}</span><span className="recap__label">{t('recebido no mês')}</span></div>
           </div>}
           <p className="profile-field__hint m-0">{t('Registre e dê baixa pela ficha do aluno, na aba Cobrança.')}</p>
+          {charges.length > 0 && <button type="button" className="btn btn--ghost btn--sm" style={{ alignSelf: 'flex-start' }} onClick={handleChargesCsv}>{t('📥 Baixar cobranças (CSV)')}</button>}
         </div>
       )}
+
+      {roster && roster.length > 0 && charges.length > 0 && <RevenueCard charges={charges} today={today} onExport={handleChargesCsv} />}
 
       <div className="dash-card">
         <div className="dash-card__title-row">
@@ -200,6 +263,7 @@ export default function PainelPage({ userName, onOpenClient, onNavigate, onQueue
           {todayCount > 0 && <span className="painel-count">{t('{n} hoje', { n: todayCount })}</span>}
         </div>
         {appts.length === 0 && <p className="dash-empty">{t('Nenhuma aula marcada. Marque pela ficha do aluno, na aba Plano.')}</p>}
+        {appts.length > 0 && <button type="button" className="btn btn--ghost btn--sm" style={{ alignSelf: 'flex-start' }} onClick={handleAgendaIcs}>{t('📅 Exportar agenda (.ics)')}</button>}
         {appts.slice(0, 6).map(a => (
           <div className="appt" key={a.id}>
             <div className="appt__when">
@@ -241,6 +305,7 @@ export default function PainelPage({ userName, onOpenClient, onNavigate, onQueue
           <div className="trainer-link__actions">
             <button type="button" className="btn btn--outline btn--sm" onClick={handleCopyLink}>{t('Copiar link')}</button>
             <button type="button" className="btn btn--ghost btn--sm" onClick={handleShare}>{t('Compartilhar')}</button>
+            <button type="button" className="btn btn--ghost btn--sm" disabled={posterBusy} onClick={handlePoster}>{posterBusy ? t('Gerando…') : t('🖼️ Cartaz com QR')}</button>
           </div>
           <p className="profile-field__hint">{t('Poste na bio, nos stories ou mande no WhatsApp. Quem cria a conta pelo link recebe o pedido para autorizar você e já entra na sua lista.')}</p>
           {inviteStats && (

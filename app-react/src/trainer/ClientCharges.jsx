@@ -6,6 +6,7 @@ import {
   chargeState, daysLate, chargeSummary, formatMoney, formatDue, formatDay, parseMoney, friendlyChargeError,
 } from '../lib/trainerCharges';
 
+import { nextChargeDraft } from '../lib/trainerTools';
 import { useDeferredRemoval } from '../lib/useDeferredRemoval';
 import { t, nDias } from '../lib/i18n';
 
@@ -39,6 +40,14 @@ export default function ClientCharges({ client }) {
   const summary = useMemo(() => chargeSummary(live, today), [live, today]);
   const visible = live.filter(c => c.status !== 'cancelled');
   const cents = parseMoney(amount);
+
+  // Preenche a nova cobrança a partir da última (mesmo valor, um mês depois, mesma duração); o personal revisa e registra.
+  function handleRenewDraft() {
+    const draft = nextChargeDraft(live);
+    if (!draft) return;
+    setDescription(draft.description); setAmount(draft.amount); setDue(draft.due); setMonths(draft.months);
+    toast(t('🔁 Cobrança preenchida: confira e registre'));
+  }
 
   async function handleCreate() {
     setBusy(true); setError('');
@@ -121,6 +130,9 @@ export default function ClientCharges({ client }) {
 
       <div className="appt-form">
         <span className="profile-field__label">{t('Nova cobrança')}</span>
+        {visible.length > 0 && (
+          <button type="button" className="btn btn--outline btn--sm" style={{ alignSelf: 'flex-start' }} onClick={handleRenewDraft}>{t('🔁 Renovar mensalidade (mesmo valor, próximo mês)')}</button>
+        )}
         <input className="input input--sm" placeholder={t('Descrição (ex.: Mensalidade)')} aria-label={t('Descrição')} maxLength={80} value={description} onChange={e => setDescription(e.target.value)} />
         <div className="charge-form__row">
           <input className="input input--sm" inputMode="decimal" placeholder={t('Valor (R$)')} aria-label={t('Valor')} value={amount} onChange={e => setAmount(e.target.value)} />
