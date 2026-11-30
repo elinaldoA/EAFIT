@@ -85,7 +85,7 @@ export default function HeroAvatar({ hero, level = 1, form, goal, mood = 'idle',
         )}
         <line x1={x0} y1="114" x2={x0 + dir * 2} y2={142 - 20 * p.bicep} stroke={outfit} strokeWidth={aw + 4} strokeLinecap="round" />
         {tier >= 2 && <rect x={x1 - (aw + 4) / 2 - dir * 0.6} y="156" width={aw + 4} height="6" rx="3" fill="#fff" />}
-        <circle cx={x1} cy="171" r={aw * 0.58} fill={skin} />
+        <circle cx={x1} cy="171" r={aw * 0.62} fill={skin} />
       </g>
     );
   };
@@ -126,8 +126,8 @@ export default function HeroAvatar({ hero, level = 1, form, goal, mood = 'idle',
         {crop === 'full' && (
           <>
             {/* pernas e tênis */}
-            <rect x={100 - lw - 2} y="172" width={lw} height="72" rx="6" fill={PANTS} />
-            <rect x="102" y="172" width={lw} height="72" rx="6" fill={PANTS} />
+            <path d={`M${98 - lw} 172 L98 172 L${97 - lw * 0.1} 244 Q${97 - lw * 0.5} 248 ${100 - lw * 0.95} 244 Z`} fill={PANTS} />
+            <path d={`M102 172 L${102 + lw} 172 L${102 + lw * 0.95} 244 Q${103 + lw * 0.5} 248 ${103 + lw * 0.1} 244 Z`} fill={PANTS} />
             <rect x={100 - lw - 6} y="238" width={lw + 9} height="16" rx="8" fill="#fff" />
             <rect x="97" y="238" width={lw + 9} height="16" rx="8" fill="#fff" />
             <rect x={100 - lw - 6} y="249" width={lw + 9} height="5" rx="2.5" fill={tier >= 3 ? GOLD : '#CBD5E1'} />
@@ -137,15 +137,15 @@ export default function HeroAvatar({ hero, level = 1, form, goal, mood = 'idle',
             {arm('l')}
             {arm('r')}
             <path
-              d={`M${sx} ${114 + p.slump * 3} Q${sx} ${106 + p.slump * 3} ${sx + 9} ${106 + p.slump * 3} L${ex - 9} ${106 + p.slump * 3} Q${ex} ${106 + p.slump * 3} ${ex} ${114 + p.slump * 3} L${100 + ww} 178 L${100 - ww} 178 Z`}
+              d={`M${sx} ${116 + p.slump * 3} Q${sx} ${106 + p.slump * 3} ${sx + 12} ${106 + p.slump * 3} L${ex - 12} ${106 + p.slump * 3} Q${ex} ${106 + p.slump * 3} ${ex} ${116 + p.slump * 3} C${ex} 142 ${100 + ww + 3} 156 ${100 + ww} 176 Q${100 + ww} 184 ${92 + ww * 0.2} 184 L${108 - ww * 0.2} 184 Q${100 - ww} 184 ${100 - ww} 176 C${100 - ww - 3} 156 ${sx} 142 ${sx} ${116 + p.slump * 3} Z`}
               fill={outfit}
               stroke={tier >= 6 ? GOLD : 'none'}
               strokeWidth="2.5"
             />
             {p.belly > 0.2 && (
               <g>
-                <ellipse cx="100" cy="166" rx={ww * (0.8 + 0.26 * p.belly)} ry={9 + 11 * p.belly} fill={outfit} stroke="#000" strokeOpacity="0.16" strokeWidth="1.6" />
-                <ellipse cx="100" cy="164" rx={ww * 0.45 * p.belly} ry={6 * p.belly} fill="#fff" fillOpacity="0.13" />
+                <ellipse cx="100" cy="166" rx={ww * (0.86 + 0.3 * p.belly)} ry={10 + 11 * p.belly} fill={outfit} />
+                <ellipse cx="100" cy="168" rx={ww * 0.4 * p.belly} ry={5 * p.belly} fill="#000" fillOpacity="0.1" />
               </g>
             )}
             <path d="M92 106 L100 119 L108 106 Z" fill={skin} />
@@ -163,7 +163,7 @@ export default function HeroAvatar({ hero, level = 1, form, goal, mood = 'idle',
             )}
             {tier >= 3 && (
               <>
-                <rect x={100 - ww - 1} y="171" width={ww * 2 + 2} height="8" rx="2" fill="#111827" />
+                <rect x={100 - ww - 1} y="171" width={ww * 2 + 2} height="8" rx="4" fill="#111827" />
                 <rect x="95" y="170" width="10" height="10" rx="2" fill={GOLD} />
               </>
             )}
@@ -173,7 +173,7 @@ export default function HeroAvatar({ hero, level = 1, form, goal, mood = 'idle',
                 <ellipse cx={ex - 2} cy="112" rx="12" ry="8" fill="#9CA3AF" stroke={outfit} strokeWidth="2" />
               </>
             )}
-            <rect x="92" y={94 + headShift * 0.6} width="16" height="16" rx="5" fill={skin} />
+            <rect x="92" y={94 + headShift * 0.6} width="16" height="16" rx="7" fill={skin} />
           </>
         )}
 
