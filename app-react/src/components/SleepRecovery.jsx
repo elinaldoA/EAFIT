@@ -7,6 +7,7 @@ import {
   SLEEP_QUALITY, DEFAULT_GOAL_MIN, parseSleepMinutes, fmtSleep, readSleepGoal, saveSleepGoal,
   fetchSleep, saveSleep, deleteSleep, summarizeSleep, sleepSeries, recoveryTip,
 } from '../lib/sleep';
+import BreathingButton from './BreathingButton';
 import { t, decimal } from '../lib/i18n';
 
 const GOALS = [360, 420, 450, 480, 540];
@@ -117,6 +118,8 @@ export default function SleepRecovery({ userId, workouts = [] }) {
         {summary.level && <strong>{LEVEL_LABEL[summary.level]()}. </strong>}
         {recoveryTip({ lastNight, summary, goalMin: goal, hardTrainings })}
       </p>
+
+      <BreathingButton technique="478" minutes={3} label={t('🌙 Respirar 4-7-8 para dormir (3 min)')} className="btn btn--ghost btn--sm" />
 
       <div className="measure-form" style={{ marginTop: 12 }}>
         <label className="measure-form__field">

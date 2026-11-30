@@ -1,6 +1,7 @@
 import { db } from './supabase';
 import { trackFeature } from './tracking';
 import { addDays } from './pause';
+import { normalizeTime } from './supplements';
 import { t } from './i18n';
 
 // Respiração e relaxamento: sessões guiadas em ciclos de inspirar, segurar,
@@ -48,14 +49,22 @@ export function phaseAt(pattern, elapsedMs) {
 // Tamanho do círculo animado: cheio ao inspirar e segurar o ar, pequeno ao expirar.
 export const orbScale = phase => (phase === 0 || phase === 1 ? 1 : 0.55);
 
+export const DEFAULT_REMIND_AT = '21:30';
+const DAY_KEY = 'breath_last_day';
+
+// technique/minutes/cues: a sessão. voice: narra "inspire/segure/expire" (desligado
+// por padrão). remind/remindAt: lembrete diário no horário escolhido.
 export function readPrefs() {
-  const def = { technique: '478', minutes: 3, cues: true };
+  const def = { technique: '478', minutes: 3, cues: true, voice: false, remind: false, remindAt: DEFAULT_REMIND_AT };
   try {
     const v = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
     return {
       technique: techniqueByKey(v.technique) ? v.technique : def.technique,
       minutes: DURATIONS_MIN.includes(v.minutes) ? v.minutes : def.minutes,
       cues: v.cues !== false,
+      voice: v.voice === true,
+      remind: v.remind === true,
+      remindAt: normalizeTime(v.remindAt) || def.remindAt,
     };
   } catch {
     return def;
@@ -64,6 +73,16 @@ export function readPrefs() {
 
 export function savePrefs(prefs) {
   try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch { /* sem storage: só não lembra */ }
+  try { window.dispatchEvent(new Event('breathing-changed')); } catch { /* sem window */ }
+}
+
+// Quem já respirou hoje não precisa do lembrete do dia.
+export function markPracticedToday(date) {
+  try { localStorage.setItem(DAY_KEY, date); } catch { /* sem storage */ }
+}
+
+export function practicedOn(date) {
+  try { return localStorage.getItem(DAY_KEY) === date; } catch { return false; }
 }
 
 export async function fetchBreathing(userId, sinceDate) {

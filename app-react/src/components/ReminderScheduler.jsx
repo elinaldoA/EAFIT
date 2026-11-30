@@ -4,8 +4,9 @@ import { useAuth } from '../context/useAuth';
 import { sendNotification, isNotifyEnabled } from '../lib/notifications';
 import { isPushSupported } from '../lib/pushSubscriptions';
 import { isNative } from '../lib/native';
-import { scheduleNativeWaterReminders, cancelNativeWaterReminders, scheduleNativeSupplementReminders, cancelNativeSupplementReminders, scheduleNativeFastingReminder, cancelNativeFastingReminder } from '../lib/nativeReminders';
+import { scheduleNativeWaterReminders, cancelNativeWaterReminders, scheduleNativeSupplementReminders, cancelNativeSupplementReminders, scheduleNativeFastingReminder, cancelNativeFastingReminder, scheduleNativeBreathingReminder, cancelNativeBreathingReminder } from '../lib/nativeReminders';
 import { readCachedFast } from '../lib/fasting';
+import { readPrefs as readBreathPrefs, practicedOn } from '../lib/breathing';
 import { readCachedSupplements, fetchSupplementLogs, takenSet } from '../lib/supplements';
 import { registerNativePush } from '../lib/nativePush';
 
@@ -159,6 +160,42 @@ export default function ReminderScheduler() {
       await scheduleNativeFastingReminder(fast.goalAt);
     })().catch(err => console.error('lembrete do jejum:', err));
   }, [userId, fast]);
+
+  // Respiração: lembrete diário no horário escolhido. Android: agendado no aparelho;
+  // navegador: dispara com o app aberto, uma vez por dia e só se a pessoa ainda não respirou hoje.
+  const [breath, setBreath] = useState(readBreathPrefs);
+  useEffect(() => {
+    const reload = () => setBreath(readBreathPrefs());
+    window.addEventListener('breathing-changed', reload);
+    return () => window.removeEventListener('breathing-changed', reload);
+  }, []);
+
+  useEffect(() => {
+    if (!isNative() || !userId) return;
+    (async () => {
+      if (!breath.remind || localStorage.getItem('reminders_enabled') !== 'true') { await cancelNativeBreathingReminder(); return; }
+      await scheduleNativeBreathingReminder(breath.remindAt);
+    })().catch(err => console.error('lembrete de respiração:', err));
+  }, [userId, breath]);
+
+  const breathNotifiedRef = useRef('');
+  useEffect(() => {
+    if (isNative() || !userId || !breath.remind) return undefined;
+    function check() {
+      if (localStorage.getItem('reminders_enabled') !== 'true') return;
+      const now = new Date();
+      const current = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      if (current !== breath.remindAt || breathNotifiedRef.current === todayDate() || practicedOn(todayDate())) return;
+      breathNotifiedRef.current = todayDate();
+      sendNotification(t('🧘 Hora de respirar'), {
+        body: t('Três minutos de respiração guiada para desacelerar.'),
+        tag: `breath-${todayDate()}`,
+      }).catch(err => console.error('sendNotification:', err));
+    }
+    check();
+    const id = setInterval(check, 30000);
+    return () => clearInterval(id);
+  }, [userId, breath]);
 
   const fastNotifiedRef = useRef(new Set());
   useEffect(() => {

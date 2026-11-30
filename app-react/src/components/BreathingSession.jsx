@@ -4,6 +4,7 @@ import { getModalRoot } from '../lib/modalRoot';
 import { useBackToClose } from '../hooks/useBackToClose';
 import { useWakeLock } from '../hooks/useWakeLock';
 import { playBreathCue, playWorkoutFinishedSound } from '../lib/sound';
+import { speak, cancelSpeech } from '../lib/voice';
 import { PHASE_LABELS, sessionSeconds, phaseAt, orbScale } from '../lib/breathing';
 import { formatDuration } from '../lib/utils';
 
@@ -13,7 +14,7 @@ import { t } from '../lib/i18n';
 // expirar, com a contagem de cada fase. O tempo conta pelo relógio (não por
 // "ticks"), então pausar e voltar de outro app não desalinha. A sessão termina
 // ao fim de um ciclo inteiro. stage: 'ready' → 'run' → 'done'
-export default function BreathingSession({ technique, minutes, cues, onClose, onFinished }) {
+export default function BreathingSession({ technique, minutes, cues, voice = false, onClose, onFinished }) {
   useBackToClose(onClose);
   useWakeLock();
   const total = sessionSeconds(technique.pattern, minutes);
@@ -46,12 +47,19 @@ export default function BreathingSession({ technique, minutes, cues, onClose, on
     if (!reported.current) { reported.current = true; onFinished(total); }
   }, [doneNow, cues, total, onFinished]);
 
-  // Um aviso suave a cada troca de fase.
+  // Um aviso suave a cada troca de fase (som e, se ligada, a voz dizendo a fase).
   useEffect(() => {
     if (stage !== 'run' || !state || state.phase === lastPhase.current) return;
     lastPhase.current = state.phase;
     if (cues) playBreathCue(state.phase);
-  }, [stage, state, cues]);
+    if (voice) speak(PHASE_LABELS[state.phase], { rate: 0.85, pitch: 0.95 }).catch(() => {});
+  }, [stage, state, cues, voice]);
+
+  // Fecha calado: a fala pendente não pode continuar depois da sessão.
+  useEffect(() => () => { cancelSpeech(); }, []);
+
+  // Pausa também silencia a voz.
+  useEffect(() => { if (paused) cancelSpeech(); }, [paused]);
 
   function begin() {
     clock.current = { base: 0, since: Date.now() };

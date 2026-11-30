@@ -89,6 +89,28 @@ export async function scheduleNativeSupplementReminders(items = []) {
 
 export { cancelNativeSupplementReminders };
 
+// Lembrete diário de respiração, no horário escolhido na pessoa (id próprio).
+const BREATH_ID = 9800;
+
+export async function cancelNativeBreathingReminder() {
+  try { await LocalNotifications.cancel({ notifications: [{ id: BREATH_ID }] }); } catch { /* sem o plugin */ }
+}
+
+export async function scheduleNativeBreathingReminder(time) {
+  await cancelNativeBreathingReminder();
+  const [hour, minute] = String(time).split(':').map(Number);
+  if (!Number.isInteger(hour) || !Number.isInteger(minute)) return;
+  await LocalNotifications.schedule({
+    notifications: [{
+      id: BREATH_ID,
+      title: t('🧘 Hora de respirar'),
+      body: t('Três minutos de respiração guiada para desacelerar.'),
+      isExactNotification: false,
+      schedule: { on: { hour, minute }, allowWhileIdle: true },
+    }],
+  });
+}
+
 // Aviso único de "meta do jejum batida", no horário em que a meta termina.
 const FASTING_ID = 9900;
 

@@ -9,6 +9,7 @@ import BodyAvatar from './BodyAvatar';
 import PushPrompt from './PushPrompt';
 import WorkoutPhotoShare from './WorkoutPhotoShare';
 import FriendsPrompt from './FriendsPrompt';
+import BreathingButton from './BreathingButton';
 import { RATING_OPTIONS } from '../lib/ratingOptions';
 import { formatCardioSummary } from '../lib/cardio';
 import { formatSeconds } from '../lib/timedSets';
@@ -161,6 +162,8 @@ export default function WorkoutSummaryModal({ summary, onClose, onRate }) {
               </div>
 
               <FriendsPrompt myWeek={weekDone} />
+
+              <BreathingButton technique="relax" minutes={3} label={t('🧘 Relaxar 3 min (respiração pós-treino)')} />
 
               <div className="summary-section">
                 <div className="summary-section__title">{t('Músculos trabalhados')}</div>

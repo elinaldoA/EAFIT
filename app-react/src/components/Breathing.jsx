@@ -4,7 +4,10 @@ import { useToast } from '../context/useToast';
 import { addDays } from '../lib/pause';
 import {
   TECHNIQUES, DURATIONS_MIN, techniqueByKey, readPrefs, savePrefs, fetchBreathing, saveBreathing, summarizeBreathing,
+  markPracticedToday,
 } from '../lib/breathing';
+import { normalizeTime } from '../lib/supplements';
+import { isVoiceSupported } from '../lib/voice';
 import BreathingSession from './BreathingSession';
 import { t } from '../lib/i18n';
 
@@ -25,6 +28,7 @@ export default function Breathing({ userId }) {
     return () => { active = false; };
   }, [userId, today]);
 
+  const [remindText, setRemindText] = useState(prefs.remindAt);
   const technique = techniqueByKey(prefs.technique);
   const week = useMemo(() => summarizeBreathing(rows || [], today, 7), [rows, today]);
 
@@ -34,10 +38,23 @@ export default function Breathing({ userId }) {
     savePrefs(next);
   }
 
+  function handleRemind(on) {
+    update({ remind: on });
+    if (on && localStorage.getItem('reminders_enabled') !== 'true') toast(t('Ative os lembretes em Perfil para receber o aviso.'));
+  }
+
+  function handleRemindTime() {
+    const n = normalizeTime(remindText);
+    if (!n) { setRemindText(prefs.remindAt); toast(t('Horário inválido. Use algo como 21:30.')); return; }
+    setRemindText(n);
+    update({ remindAt: n });
+  }
+
   const handleFinished = useCallback(async seconds => {
     try {
       const saved = await saveBreathing(userId, todayDate(), prefs.technique, seconds);
       if (saved) {
+        markPracticedToday(todayDate());
         setRows(await fetchBreathing(userId, addDays(todayDate(), -13)));
         toast(t('🧘 Sessão registrada'));
       }
@@ -94,11 +111,32 @@ export default function Breathing({ userId }) {
         <span>{t('Som e vibração suaves a cada fase')}</span>
       </label>
 
+      {isVoiceSupported() && (
+        <label style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '8px 0' }}>
+          <input type="checkbox" checked={prefs.voice} onChange={e => update({ voice: e.target.checked })} />
+          <span>{t('Voz dizendo "inspire", "segure" e "expire"')}</span>
+        </label>
+      )}
+
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', margin: '8px 0' }}>
+        <label style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <input type="checkbox" checked={prefs.remind} onChange={e => handleRemind(e.target.checked)} />
+          <span>{t('Lembrar de respirar todo dia às')}</span>
+        </label>
+        <input
+          type="text" inputMode="numeric" className="input input--sm" style={{ width: 84 }} aria-label={t('Horário do lembrete')}
+          value={remindText} onChange={e => setRemindText(e.target.value)} onBlur={handleRemindTime}
+        />
+      </div>
+      {prefs.remind && localStorage.getItem('reminders_enabled') !== 'true' && (
+        <p className="dash-card__subtitle">{t('Para receber o lembrete, ative os lembretes em Perfil.')}</p>
+      )}
+
       <button type="button" className="btn btn--primary btn--sm" onClick={() => setOpen(true)}>{t('Começar sessão')}</button>
 
       {open && (
         <BreathingSession
-          technique={technique} minutes={prefs.minutes} cues={prefs.cues}
+          technique={technique} minutes={prefs.minutes} cues={prefs.cues} voice={prefs.voice}
           onClose={() => setOpen(false)} onFinished={handleFinished}
         />
       )}
