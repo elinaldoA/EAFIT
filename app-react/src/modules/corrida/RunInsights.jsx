@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { todayDate } from '../../data/treinoData';
 import { formatKm, formatClock, formatPace } from './runs';
-import { achievements, weeklyLoad, weekEffort, racePredictions, paceTrend, goalProgress, effortHistory, EFFORT_HISTORY_KM } from './runReadings';
-import { kmGoals } from './runProfileStats';
+import { achievements, weeklyLoad, weekEffort, racePredictions, paceTrend, goalProgress, weekCountProgress, trainingPaces, effortHistory, EFFORT_HISTORY_KM } from './runReadings';
+import { kmGoals, weekGoals } from './runProfileStats';
 import { weatherBands } from './weatherInsights';
 import { monthRuns } from './runSummary';
 import { tempText } from './weather';
@@ -17,12 +17,15 @@ import { t } from '../../lib/i18n';
 
 const GOAL_LABEL = { week: () => t('Semana'), month: () => t('Mês'), year: () => t('Ano') };
 
+const COUNT_LABEL = { minutes: () => t('Minutos na semana'), runs: () => t('Corridas na semana') };
+
 function Goals({ runs, today, meta }) {
   const list = goalProgress(runs, today, kmGoals(meta));
-  if (!list.length) return null;
+  const counts = weekCountProgress(runs, today, weekGoals(meta));
+  if (!list.length && !counts.length) return null;
   return (
     <div className="section-group">
-      <div className="section-group__label">{t('Metas de km')}</div>
+      <div className="section-group__label">{list.length ? t('Metas de km') : t('Metas da semana')}</div>
       <div className="dash-card run-goals">
         {list.map(g => (
           <div key={g.key} className="run-goal">
@@ -40,6 +43,18 @@ function Goals({ runs, today, meta }) {
                   ? t('Faltam {v1} km', { v1: formatKm(g.leftKm * 1000, 1) })
                   : t('Faltam {v1} km · cerca de {v2} km por semana até o fim', { v1: formatKm(g.leftKm * 1000, 1), v2: formatKm(g.perWeekKm * 1000, 1) })}
             </p>
+          </div>
+        ))}
+        {counts.map(g => (
+          <div key={g.key} className="run-goal">
+            <div className="run-goal__head">
+              <strong>{COUNT_LABEL[g.key]()}</strong>
+              <span>{g.done} / {g.goal} · {g.pct}%</span>
+            </div>
+            <div className="run-goal__bar" role="img" aria-label={`${COUNT_LABEL[g.key]()}: ${g.pct}%`}>
+              <span style={{ width: `${g.pct}%` }} />
+            </div>
+            <p className="profile-field__hint">{g.left === 0 ? t('🎉 Meta batida!') : g.key === 'minutes' ? t('Faltam {n} min', { n: g.left }) : (g.left === 1 ? t('Falta 1 corrida') : t('Faltam {n} corridas', { n: g.left }))}</p>
           </div>
         ))}
       </div>
@@ -76,6 +91,7 @@ function Predictions({ runs, today }) {
   const predictions = racePredictions(runs, today);
   if (predictions.every(p => p.seconds === null)) return null;
   const trend = paceTrend(runs, today);
+  const paces = trainingPaces(runs, today);
   const faster = trend && trend.delta < 0;
   return (
     <div className="section-group">
@@ -89,6 +105,17 @@ function Predictions({ runs, today }) {
         ))}
       </div>
       <p className="profile-field__hint">{t('Estimativa pelas suas corridas dos últimos 90 dias. Quanto mais longa a corrida, mais confiável para as provas longas.')}</p>
+      {paces.length > 0 && (
+        <>
+          <div className="section-group__label">{t('Seus ritmos de treino')}</div>
+          <ul className="run-paces">
+            {paces.map(p => (
+              <li key={p.key}><span>{p.label}</span><strong>{formatPace(p.from)}–{formatPace(p.to)} /km</strong></li>
+            ))}
+          </ul>
+          <p className="profile-field__hint">{t('Faixas calculadas a partir do seu 5K previsto. São uma referência: no dia, o corpo manda.')}</p>
+        </>
+      )}
       {trend && Math.abs(trend.delta) >= 1 && (
         <p className="run-trend">
           {faster

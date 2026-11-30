@@ -12,6 +12,7 @@ import { downloadGpx } from './gpx';
 import { downloadTcx } from './tcx';
 import { downloadRunsCsv } from './runExport';
 import RunShoes from './Shoes';
+import RunCompare from './RunCompare';
 import { SESSION_TITLE } from './program';
 import RouteDrawing from './RouteDrawing';
 import PrivacyZones from './PrivacyZones';
@@ -234,6 +235,7 @@ export default function RunHistoryPage() {
   const runs = useMemo(() => (allRuns ? allRuns.filter(r => !removal.hidden.has(r.client_id)) : allRuns), [allRuns, removal.hidden]);
   const [error, setError] = useState(false);
   const [filters, setFilters] = useState(readFilters);
+  const [comparing, setComparing] = useState(false);
   const { period, kind } = filters;
   const setPeriod = p => { const next = { ...filters, period: p }; setFilters(next); writeFilters(next); };
   const setKind = k => { const next = { ...filters, kind: k }; setFilters(next); writeFilters(next); };
@@ -379,6 +381,9 @@ export default function RunHistoryPage() {
 
       <div className="section-group">
         <div className="section-group__label">{t('Corridas')}</div>
+        {runs.filter(r => !r.pending).length > 1 && (
+          <button type="button" className="btn btn--outline btn--sm run-compare__open" onClick={() => setComparing(true)}>{t('⚖️ Comparar duas corridas')}</button>
+        )}
         {runs.length > 1 && (
           <div className="run-filters">
             <div className="run-chips" role="group" aria-label={t('Período')}>
@@ -416,6 +421,8 @@ export default function RunHistoryPage() {
       <RunShoes userId={user.id} shoes={shoes} runs={runs} onChange={loadShoes} />
 
       <PrivacyZones />
+
+      {comparing && <RunCompare runs={runs} onClose={() => setComparing(false)} />}
     </section>
   );
 }

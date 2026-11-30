@@ -38,6 +38,27 @@ export function kmGoals(meta) {
   };
 }
 
+// Metas da semana em tempo correndo (minutos) e em número de corridas: para quem corre por saúde
+// e não por distância. Vazio = sem meta; número inteiro dentro do limite.
+export const MAX_WEEKLY_MIN = 2000;
+export const MAX_WEEKLY_RUNS = 14;
+
+export function parseCountGoal(value, max) {
+  const text = String(value ?? '').trim();
+  if (!text) return { value: null };
+  const n = Number(text.replace(',', '.'));
+  if (!Number.isInteger(n) || n < 1 || n > max) return { error: true };
+  return { value: n };
+}
+
+// { minutes, runs } (número ou null), da conta (runWeeklyMin, runWeeklyRuns).
+export function weekGoals(meta) {
+  return {
+    minutes: parseCountGoal(meta?.runWeeklyMin, MAX_WEEKLY_MIN).value ?? null,
+    runs: parseCountGoal(meta?.runWeeklyRuns, MAX_WEEKLY_RUNS).value ?? null,
+  };
+}
+
 // A meta guardada na conta (número ou null).
 export function weeklyKmGoal(meta) {
   const { km } = parseWeeklyKm(meta?.runWeeklyKm);

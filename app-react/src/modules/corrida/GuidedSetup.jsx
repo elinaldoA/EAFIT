@@ -32,10 +32,19 @@ function initialForm() {
 // Treino guiado montado pela pessoa: só um ritmo alvo, ou um intervalado com
 // tiros, trote, aquecimento e desaquecimento. Lembra a última escolha.
 // onStart(session) começa a corrida com a sessão pronta.
-export default function GuidedSetup({ gps, onStart, onCancel }) {
+export default function GuidedSetup({ gps, onStart, onCancel, paces = [] }) {
   const toast = useToast();
   const [f, setF] = useState(initialForm);
   const set = (key, value) => setF(prev => ({ ...prev, [key]: value }));
+  // Meio da faixa, em "5:30": o que cabe no campo de ritmo.
+  const mid = p => formatPace(Math.round((p.from + p.to) / 2));
+  const paceChips = (key, keys) => paces.some(p => keys.includes(p.key)) && (
+    <div className="run-chips run-chips--sm" role="group" aria-label={t('Meus ritmos')}>
+      {paces.filter(p => keys.includes(p.key)).map(p => (
+        <button key={p.key} type="button" className="run-chip" onClick={() => set(key, mid(p))}>{t('{label}: {pace}', { label: p.label, pace: mid(p) })}</button>
+      ))}
+    </div>
+  );
   const digits = (key, max = 5) => e => set(key, e.target.value.replace(/\D/g, '').slice(0, max));
 
   const workPace = f.workPace.trim() ? parsePace(f.workPace) : null;
@@ -90,6 +99,7 @@ export default function GuidedSetup({ gps, onStart, onCancel }) {
         <div className="profile-field">
           <label className="profile-field__label" htmlFor="guidedPace">{t('Ritmo alvo (min/km)')}</label>
           <input id="guidedPace" className="input" inputMode="decimal" placeholder="5:30" value={f.pace} onChange={e => set('pace', e.target.value.slice(0, 5))} />
+          {paceChips('pace', ['leve', 'ritmo', 'intervalado'])}
           <span className="profile-field__hint">{t('A voz avisa quando você passar 15 s/km para mais ou para menos (precisa do GPS).')}</span>
         </div>
       ) : (
@@ -110,6 +120,7 @@ export default function GuidedSetup({ gps, onStart, onCancel }) {
             <div className="profile-field">
               <label className="profile-field__label" htmlFor="guidedWorkPace">{t('Ritmo dos tiros (opcional)')}</label>
               <input id="guidedWorkPace" className="input" inputMode="decimal" placeholder="4:50" value={f.workPace} onChange={e => set('workPace', e.target.value.slice(0, 5))} />
+              {paceChips('workPace', ['intervalado'])}
             </div>
           </div>
           <div className="profile-field">

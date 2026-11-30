@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { todayDate } from '../../data/treinoData';
 import { goTo } from '../../lib/appNav';
-import { parseWeeklyKm, parseKmGoal, kmGoals, MAX_MONTHLY_KM, MAX_YEARLY_KM, programSummary } from './runProfileStats';
+import { parseWeeklyKm, parseKmGoal, parseCountGoal, kmGoals, weekGoals, MAX_MONTHLY_KM, MAX_YEARLY_KM, MAX_WEEKLY_MIN, MAX_WEEKLY_RUNS, programSummary } from './runProfileStats';
 import { VOICE_KEY, AUTOPAUSE_KEY, GPS_KEY, readPref, writePref } from './runPrefs';
 import { maxHeartRate } from './heartRate';
 import { t } from '../../lib/i18n';
@@ -15,6 +15,9 @@ export function RunGoalSection({ meta, updateProfile, toast }) {
   const [value, setValue] = useState(() => goals.week ?? '');
   const [month, setMonth] = useState(() => goals.month ?? '');
   const [year, setYear] = useState(() => goals.year ?? '');
+  const counts = weekGoals(meta);
+  const [minutes, setMinutes] = useState(() => counts.minutes ?? '');
+  const [runsGoal, setRunsGoal] = useState(() => counts.runs ?? '');
   const [hrMax, setHrMax] = useState(() => (meta?.hrMax ? String(meta.hrMax) : ''));
 
   async function handleSave() {
@@ -24,11 +27,15 @@ export function RunGoalSection({ meta, updateProfile, toast }) {
     if (monthly.error) return toast(t('⚠️ Escolha uma meta de 1 a 1500 km por mês, ou deixe em branco.'));
     const yearly = parseKmGoal(year, MAX_YEARLY_KM);
     if (yearly.error) return toast(t('⚠️ Escolha uma meta de 1 a 20000 km por ano, ou deixe em branco.'));
+    const weekMin = parseCountGoal(minutes, MAX_WEEKLY_MIN);
+    if (weekMin.error) return toast(t('⚠️ Escolha uma meta de 1 a {max} minutos por semana, ou deixe em branco.', { max: MAX_WEEKLY_MIN }));
+    const weekRuns = parseCountGoal(runsGoal, MAX_WEEKLY_RUNS);
+    if (weekRuns.error) return toast(t('⚠️ Escolha uma meta de 1 a {max} corridas por semana, ou deixe em branco.', { max: MAX_WEEKLY_RUNS }));
     const typedMax = hrMax.trim() === '' ? null : Math.round(Number(hrMax));
     if (typedMax !== null && !(typedMax >= 120 && typedMax <= 230)) return toast(t('⚠️ A frequência máxima vai de 120 a 230 bpm, ou deixe em branco.'));
-    const { error } = await updateProfile({ runWeeklyKm: parsed.km, runMonthlyKm: monthly.km, runYearlyKm: yearly.km, hrMax: typedMax });
+    const { error } = await updateProfile({ runWeeklyKm: parsed.km, runMonthlyKm: monthly.km, runYearlyKm: yearly.km, runWeeklyMin: weekMin.value, runWeeklyRuns: weekRuns.value, hrMax: typedMax });
     if (error) return toast(t('⚠️ Não foi possível salvar — tente novamente'));
-    toast(parsed.km || monthly.km || yearly.km ? t('📅 Metas salvas!') : t('Metas removidas'));
+    toast(parsed.km || monthly.km || yearly.km || weekMin.value || weekRuns.value ? t('📅 Metas salvas!') : t('Metas removidas'));
   }
 
   return (
@@ -56,6 +63,21 @@ export function RunGoalSection({ meta, updateProfile, toast }) {
           min="1" max={MAX_YEARLY_KM} step="1" value={year} onChange={e => setYear(e.target.value)}
         />
         <p className="profile-field__hint">{t('O progresso das metas de mês e ano aparece na aba Você.')}</p>
+      </div>
+      <div className="profile-field">
+        <label className="profile-field__label" htmlFor="runWeeklyMin">{t('Minutos correndo por semana')}</label>
+        <input
+          type="number" id="runWeeklyMin" inputMode="numeric" className="input input--sm run-num" placeholder="90"
+          min="1" max={MAX_WEEKLY_MIN} step="1" value={minutes} onChange={e => setMinutes(e.target.value)}
+        />
+      </div>
+      <div className="profile-field">
+        <label className="profile-field__label" htmlFor="runWeeklyRuns">{t('Corridas por semana')}</label>
+        <input
+          type="number" id="runWeeklyRuns" inputMode="numeric" className="input input--sm run-num" placeholder="3"
+          min="1" max={MAX_WEEKLY_RUNS} step="1" value={runsGoal} onChange={e => setRunsGoal(e.target.value)}
+        />
+        <p className="profile-field__hint">{t('Boas para quem corre por saúde: o progresso aparece na aba Você.')}</p>
       </div>
       <div className="profile-field">
         <label className="profile-field__label" htmlFor="runHrMax">{t('Frequência cardíaca máxima (bpm)')}</label>

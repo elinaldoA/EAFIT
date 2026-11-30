@@ -726,3 +726,19 @@
   .run-event { grid-template-columns: 48px minmax(0, 1fr); gap: var(--sp-2); }
 }
 .run-events__uf { flex: 1 1 auto; font-weight: 700; font-size: var(--fs-base); }
+
+/* ritmos de treino, comparar corridas */
+.run-paces { list-style: none; margin: 4px 0 8px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.run-paces li { display: flex; justify-content: space-between; gap: 8px; }
+.run-compare__open { align-self: flex-start; margin-bottom: var(--sp-2, 8px); }
+.run-compare__pick { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
+.run-compare__table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm, 14px); }
+.run-compare__table th, .run-compare__table td { padding: 4px 6px; text-align: right; }
+.run-compare__table th:first-child { text-align: left; font-weight: 600; }
+.run-compare__splits { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: var(--fs-xs, 12px); }
+.run-compare__splits li { display: grid; grid-template-columns: 24px 1fr auto; gap: 8px; align-items: center; }
+.run-compare__bars { display: flex; flex-direction: column; gap: 2px; }
+.run-compare__bar { display: block; height: 6px; border-radius: 3px; background: rgba(128,128,128,.45); }
+.run-compare__bar--b { background: rgba(128,128,128,.25); }
+.run-compare__bar--win { background: var(--accent, #22c55e); }
+.run-compare__times small { color: var(--text-dim); }

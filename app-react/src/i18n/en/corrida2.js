@@ -1,0 +1,36 @@
+// Corrida: ritmos de treino, comparar duas corridas e metas da semana em tempo e número de corridas.
+export default {
+  // Ritmos de treino
+  'Seus ritmos de treino': 'Your training paces',
+  'Faixas calculadas a partir do seu 5K previsto. São uma referência: no dia, o corpo manda.': 'Ranges calculated from your predicted 5K. They are a reference: on the day, your body decides.',
+  'Leve (conversa fácil)': 'Easy (conversational)',
+  'Ritmo (limiar)': 'Tempo (threshold)',
+  'Intervalado (tiros)': 'Intervals (repeats)',
+  'Meus ritmos': 'My paces',
+  '{label}: {pace}': '{label}: {pace}',
+  // Comparar corridas
+  '⚖️ Comparar duas corridas': '⚖️ Compare two runs',
+  '⚖️ Comparar corridas': '⚖️ Compare runs',
+  'Comparar corridas': 'Compare runs',
+  'Corrida A': 'Run A',
+  'Corrida B': 'Run B',
+  'Escolha duas corridas diferentes.': 'Pick two different runs.',
+  'A − B': 'A − B',
+  'FC média': 'Avg HR',
+  'Subida': 'Climb',
+  'As distâncias são bem diferentes: o ritmo compara melhor que o tempo total.': 'The distances are quite different: pace compares better than total time.',
+  'A foi mais rápida em {a} km e B em {b} km (de {n}).': 'A was faster in {a} km and B in {b} km (of {n}).',
+  'Sem tempo por km nas duas corridas (precisa do GPS): só o total é comparado.': 'No per-km times in both runs (needs GPS): only the total is compared.',
+  // Metas da semana
+  'Minutos na semana': 'Minutes this week',
+  'Corridas na semana': 'Runs this week',
+  'Metas da semana': 'Weekly goals',
+  'Faltam {n} min': '{n} min to go',
+  'Falta 1 corrida': '1 run to go',
+  'Faltam {n} corridas': '{n} runs to go',
+  'Minutos correndo por semana': 'Minutes running per week',
+  'Corridas por semana': 'Runs per week',
+  'Boas para quem corre por saúde: o progresso aparece na aba Você.': 'Good for those who run for health: progress shows in the You tab.',
+  '⚠️ Escolha uma meta de 1 a {max} minutos por semana, ou deixe em branco.': '⚠️ Pick a goal from 1 to {max} minutes per week, or leave it blank.',
+  '⚠️ Escolha uma meta de 1 a {max} corridas por semana, ou deixe em branco.': '⚠️ Pick a goal from 1 to {max} runs per week, or leave it blank.',
+};

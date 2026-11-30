@@ -129,6 +129,23 @@ export function goalProgress(runs, today, goals) {
   return out;
 }
 
+// Progresso das metas da semana em tempo e em número de corridas (segunda a hoje):
+// [{ key: 'minutes' | 'runs', goal, done, pct, left }]. Só as metas definidas.
+export function weekCountProgress(runs, today, goals) {
+  const monday = mondayOf(today);
+  const week = runs.filter(r => r.run_date >= monday && r.run_date <= today);
+  const out = [];
+  if (goals?.minutes) {
+    const done = Math.round(week.reduce((s, r) => s + (r.duration_s || 0), 0) / 60);
+    out.push({ key: 'minutes', goal: goals.minutes, done, pct: Math.min(100, Math.floor((done / goals.minutes) * 100)), left: Math.max(0, goals.minutes - done) });
+  }
+  if (goals?.runs) {
+    const done = week.length;
+    out.push({ key: 'runs', goal: goals.runs, done, pct: Math.min(100, Math.floor((done / goals.runs) * 100)), left: Math.max(0, goals.runs - done) });
+  }
+  return out;
+}
+
 // ---- Previsão de prova -----------------------------------------------------
 
 export const RACES = [
@@ -228,6 +245,25 @@ export function suggestedPace(session, runs, today) {
   if (!band || !five) return null;
   const pace = five / 5;
   return { from: Math.round(pace * band[0]), to: Math.round(pace * band[1]) };
+}
+
+// Todas as faixas de ritmo de treino de uma vez, a partir do 5K previsto (a mesma base do
+// ritmo sugerido de cada treino do programa): [{ key, label, from, to }] em s/km, do mais
+// leve ao mais rápido. Sem base (nenhuma corrida recente que sirva): lista vazia.
+export const TRAINING_PACES = [
+  { key: 'leve', label: () => t('Leve (conversa fácil)') },
+  { key: 'longao', label: () => t('Longão') },
+  { key: 'ritmo', label: () => t('Ritmo (limiar)') },
+  { key: 'intervalado', label: () => t('Intervalado (tiros)') },
+];
+
+export function trainingPaces(runs, today) {
+  const out = [];
+  for (const p of TRAINING_PACES) {
+    const band = suggestedPace({ type: p.key }, runs, today);
+    if (band) out.push({ key: p.key, label: p.label(), from: band.from, to: band.to });
+  }
+  return out;
 }
 
 // ---- Tendência de ritmo ----------------------------------------------------

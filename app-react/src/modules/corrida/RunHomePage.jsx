@@ -8,7 +8,7 @@ import {
   RUN_GOALS, RUN_LEVELS, GOAL_LABEL, sessionTitle, programFromMetadata, programToday,
   describeSession, isRunSession, mondayOf, goalWeeks, missedWeek, postponeStart, isLongGoal,
 } from './program';
-import { suggestedPace } from './runReadings';
+import { suggestedPace, trainingPaces } from './runReadings';
 import RunRace from './RunRace';
 import RunEvents from './RunEvents';
 import MyRoutes from './MyRoutes';
@@ -377,7 +377,7 @@ export default function RunHomePage() {
 
       {gpxOpen && <GpxImport onClose={() => setGpxOpen(false)} />}
       {plannerOpen && <RoutePlanner onClose={() => setPlannerOpen(false)} />}
-      {guidedOpen && <GuidedSetup gps={gps} onStart={s => begin(false, s)} onCancel={() => setGuidedOpen(false)} />}
+      {guidedOpen && <GuidedSetup gps={gps} paces={trainingPaces(runs, today)} onStart={s => begin(false, s)} onCancel={() => setGuidedOpen(false)} />}
       {manualOpen && <ManualRunForm userId={user?.id} onClose={() => setManualOpen(false)} />}
 
       {editing || (!program && planOpen) ? (

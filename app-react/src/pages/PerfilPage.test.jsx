@@ -520,12 +520,12 @@ describe('PerfilPage no módulo de corrida', () => {
     fireEvent.change(screen.getByLabelText('Quilômetros por mês'), { target: { value: '120' } });
     fireEvent.change(screen.getByLabelText('Quilômetros por ano'), { target: { value: '1500' } });
     fireEvent.click(screen.getByRole('button', { name: 'Salvar metas' }));
-    await waitFor(() => expect(auth.updateProfile).toHaveBeenCalledWith({ runWeeklyKm: 35.5, runMonthlyKm: 120, runYearlyKm: 1500, hrMax: null }));
+    await waitFor(() => expect(auth.updateProfile).toHaveBeenCalledWith({ runWeeklyKm: 35.5, runMonthlyKm: 120, runYearlyKm: 1500, runWeeklyMin: null, runWeeklyRuns: null, hrMax: null }));
     fireEvent.change(input, { target: { value: '' } });
     fireEvent.change(screen.getByLabelText('Quilômetros por mês'), { target: { value: '' } });
     fireEvent.change(screen.getByLabelText('Quilômetros por ano'), { target: { value: '' } });
     fireEvent.click(screen.getByRole('button', { name: 'Salvar metas' }));
-    await waitFor(() => expect(auth.updateProfile).toHaveBeenCalledWith({ runWeeklyKm: null, runMonthlyKm: null, runYearlyKm: null, hrMax: null }));
+    await waitFor(() => expect(auth.updateProfile).toHaveBeenCalledWith({ runWeeklyKm: null, runMonthlyKm: null, runYearlyKm: null, runWeeklyMin: null, runWeeklyRuns: null, hrMax: null }));
     fireEvent.change(input, { target: { value: '500' } });
     auth.updateProfile.mockClear();
     fireEvent.click(screen.getByRole('button', { name: 'Salvar metas' }));
