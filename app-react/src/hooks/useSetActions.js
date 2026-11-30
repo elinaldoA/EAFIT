@@ -30,7 +30,7 @@ export function useSetActions({ day, bump }) {
     }
   }
 
-  async function fillOtherSets(ex, setCount, carga, reps) {
+  async function fillOtherSets(ex, setCount, carga, reps, silent = false) {
     const cargaNum = parseFloat(carga);
     if (!Number.isFinite(cargaNum) || reps === '') return;
 
@@ -48,7 +48,7 @@ export function useSetActions({ day, bump }) {
     });
     setMarkVersions(v => ({ ...v, [ex.nome]: (v[ex.nome] || 0) + 1 }));
     bump();
-    toast(t('✅ Carga e reps repetidas nas outras séries'));
+    if (!silent) toast(t('✅ Carga e reps repetidas nas outras séries'));
     if (user) {
       await Promise.all(
         toFill.map(n => saveSetState(day.dia, ex.nome, n, { carga: cargaNum, reps: parseFloat(reps) }))
@@ -60,12 +60,13 @@ export function useSetActions({ day, bump }) {
   // localStorage + bump de markVersions que fillOtherSets já usa pra forçar o
   // SetRow a reler o valor) e reaproveita fillOtherSets pra propagar às demais
   // séries vazias quando há um alvo de reps (não há no caso de deload).
-  async function applySuggestion(ex, setCount, carga, reps) {
+  // silent: preenchimento automático ao iniciar o exercício (sem aviso a cada um).
+  async function applySuggestion(ex, setCount, carga, reps, silent = false) {
     localStorage.setItem(`set_${day.dia}_${ex.nome}_1_carga`, carga);
     if (reps != null) localStorage.setItem(`set_${day.dia}_${ex.nome}_1_reps`, reps);
     setMarkVersions(v => ({ ...v, [ex.nome]: (v[ex.nome] || 0) + 1 }));
     bump();
-    toast(t('🎯 Sugestão aplicada na Série 1'));
+    if (!silent) toast(t('🎯 Sugestão aplicada na Série 1'));
     if (user) {
       const patch = { carga: parseFloat(carga) };
       if (reps != null) patch.reps = parseFloat(reps);
@@ -75,7 +76,7 @@ export function useSetActions({ day, bump }) {
         console.error('applySuggestion:', err);
       }
     }
-    if (reps != null) await fillOtherSets(ex, setCount, carga, reps);
+    if (reps != null) await fillOtherSets(ex, setCount, carga, reps, silent);
   }
 
   // Repete o último treino do exercício: cada série recebe a carga e as reps

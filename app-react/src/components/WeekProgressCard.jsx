@@ -2,7 +2,7 @@ import { todayName } from '../data/treinoData';
 import { fmtDate, daysUntil, getWeekStart, parseLocalDate } from '../lib/utils';
 import { fmtVolume } from '../lib/workoutHistory';
 import { MUSCLE_LABELS } from '../data/bodyMuscleMap';
-import { t, tFoco } from '../lib/i18n';
+import { t, tFoco, locale } from '../lib/i18n';
 
 // Card "Semana atual": treinos feitos, faixa dos dias, volume e validade do ciclo.
 const WEEK_ORDER = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
@@ -15,7 +15,18 @@ function dayOfMonth(dia) {
   return d.getDate();
 }
 
-export default function WeekProgressCard({ workDays, done, total, isDayDone, missedSet, volume, planStartDate, planEndDate, planExpired, planByTrainer, muscles = [] }) {
+// Leitura da carga de treino (lib/trainingLoad.js): a semana contra o ritmo das quatro anteriores.
+function loadText(load) {
+  const x = load.ratio.toLocaleString(locale);
+  switch (load.status) {
+    case 'low': return t('Carga de treino abaixo do seu ritmo ({x}× a média): boa semana para recuperar ou retomar.', { x });
+    case 'high': return t('Carga de treino acima do seu ritmo ({x}× a média): vá com atenção ao sono e à recuperação.', { x });
+    case 'spike': return t('Carga de treino muito acima do seu ritmo ({x}× a média): risco maior de lesão, reduza se sentir dor.', { x });
+    default: return t('Carga de treino no seu ritmo ({x}× a média).', { x });
+  }
+}
+
+export default function WeekProgressCard({ workDays, done, total, isDayDone, missedSet, volume, load = null, planStartDate, planEndDate, planExpired, planByTrainer, muscles = [] }) {
   return (
     <div className="progress-card">
       <div className="progress-card__row">
@@ -50,6 +61,11 @@ export default function WeekProgressCard({ workDays, done, total, isDayDone, mis
               {' · '}{t('{sinal}{pct}% vs. o mesmo ponto da semana passada', { sinal: volume.deltaPct > 0 ? '+' : '', pct: volume.deltaPct })}
             </span>
           )}
+        </p>
+      )}
+      {load && (
+        <p className={`progress-card__load progress-card__load--${load.status}`} title={t('Séries da semana ponderadas pelo esforço (RIR), contra a média das 4 semanas anteriores')}>
+          {loadText(load)}
         </p>
       )}
       {muscles.length > 0 && (

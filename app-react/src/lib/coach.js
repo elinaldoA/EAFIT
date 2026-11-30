@@ -329,6 +329,14 @@ export function coachRestTip({ tecnica, seconds, techniqueSaid }, random = Math.
   return coachSay('tip', {}, { queue: true }) ? 'tip' : null;
 }
 
+// Lê um texto qualquer com a voz e o jeito escolhidos para o treinador, a pedido
+// da pessoa (botão "Ouvir"): vale mesmo com a voz do modo treino desligada.
+// Devolve false se o aparelho ou o idioma não falam; senão, a promessa termina quando a fala acaba.
+export function coachSpeakText(text) {
+  if (!text || !isCoachAvailable()) return false;
+  return speak(text, { ...coachVoiceOptions(), queue: false });
+}
+
 // Amostra para a tela de configuração: usa as escolhas atuais mesmo com a voz desligada.
 export function coachSample() {
   return coachSay('start', { foco: 'Peito' }, { force: true });

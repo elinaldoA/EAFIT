@@ -1,11 +1,16 @@
 import { useState } from 'react';
 import { isWarmupDone, setWarmupDone, warmupSets } from '../lib/warmup';
 import { trackFeature } from '../lib/tracking';
+import { useAuth } from '../context/useAuth';
+import { weightUnit } from '../lib/trainingPrefs';
+import { kgToUnit, unitLabel } from '../lib/units';
 
 import { t, locale } from '../lib/i18n';
 // Séries de aquecimento antes das de trabalho (ver lib/warmup.js): carga em %
 // da de trabalho (a da Série 1, ou a sugerida), check só no aparelho.
 export default function WarmupSets({ ex, day, count, workKg, started }) {
+  const { user } = useAuth();
+  const unit = weightUnit(user);
   const sets = warmupSets(count, workKg);
   const [done, setDone] = useState(() => sets.map(s => isWarmupDone(day.dia, ex.nome, s.n)));
   if (!sets.length) return null;
@@ -28,7 +33,7 @@ export default function WarmupSets({ ex, day, count, workKg, started }) {
           <span className="warmup__label">{t('Aq. {n}', { n: s.n })}</span>
           <span className="warmup__load">
             {s.carga != null
-              ? t('{carga} kg × {reps}', { carga: s.carga.toLocaleString(locale), reps: s.reps })
+              ? t('{carga} {u} × {reps}', { carga: kgToUnit(s.carga, unit).toLocaleString(locale), u: unitLabel(unit), reps: s.reps })
               : t('leve × {reps}', { reps: s.reps })}
           </span>
           <span className="warmup__pct">{workKg ? `${s.pct}%` : ''}</span>

@@ -327,3 +327,39 @@ describe('SetRow — descanso em andamento ajustado pelo RIR', () => {
     expect(onRestAdjust).toHaveBeenCalledWith(-45);
   });
 });
+
+describe('SetRow — unidade de carga em lb', () => {
+  beforeEach(() => { h.user = { id: 'u1', user_metadata: { weightUnit: 'lb' } }; });
+
+  it('mostra lb, guarda kg no aparelho e no banco', async () => {
+    setup();
+    const field = screen.getByPlaceholderText('lb');
+    fireEvent.change(field, { target: { value: '135' } });
+    expect(localStorage.getItem('set_Segunda_Supino Reto_1_carga')).toBe('61.235');
+    await act(async () => { fireEvent.blur(field); });
+    expect(h.saveSetState).toHaveBeenCalledWith('Segunda', 'Supino Reto', 1, { carga: 61.235 });
+  });
+
+  it('relê o valor guardado em kg já convertido para lb', () => {
+    localStorage.setItem('set_Segunda_Supino Reto_1_carga', '61.235');
+    setup();
+    expect(screen.getByPlaceholderText('lb').value).toBe('135');
+  });
+
+  it('repete a carga nas outras séries em kg', async () => {
+    const { onFillOthers } = setup();
+    const field = screen.getByPlaceholderText('lb');
+    fireEvent.change(field, { target: { value: '135' } });
+    fireEvent.change(reps(), { target: { value: '8' } });
+    await act(async () => { fireEvent.blur(reps()); });
+    expect(onFillOthers).toHaveBeenCalledWith('61.235', '8');
+  });
+
+  it('o recorde é checado em kg', async () => {
+    setup();
+    fireEvent.change(screen.getByPlaceholderText('lb'), { target: { value: '135' } });
+    fireEvent.change(reps(), { target: { value: '8' } });
+    await act(async () => { fireEvent.click(check()); });
+    expect(h.checkForNewPR).toHaveBeenCalledWith('u1', 'Supino Reto', 61.235, '8', expect.anything());
+  });
+});

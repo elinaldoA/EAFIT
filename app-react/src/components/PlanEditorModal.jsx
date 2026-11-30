@@ -16,6 +16,7 @@ import Loading from './Loading';
 import ExerciseExtras from './ExerciseExtras';
 import PlanProgressionFields from './PlanProgressionFields';
 import { repeatedNames, isRepeatedName } from '../lib/planDuplicates';
+import { planToText, sharePlanText } from '../lib/planShare';
 
 import { t } from '../lib/i18n';
 const WEEK_ORDER = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
@@ -296,6 +297,21 @@ export default function PlanEditorModal({ onClose }) {
     }
   }
 
+  // Compartilhar o plano aberto como texto de ficha (lib/planShare.js).
+  async function handleSharePlan() {
+    const plan = plans.find(p => p.id === selectedPlanId);
+    const text = planToText(days, plan?.name);
+    if (!text) { toast(t('Este plano ainda não tem exercícios para compartilhar.')); return; }
+    try {
+      const how = await sharePlanText(text, plan?.name || t('Meu plano'));
+      if (how === 'copied') toast(t('📋 Plano copiado: cole numa conversa'));
+      else if (how === 'shared') trackFeature('plan_share');
+    } catch (err) {
+      console.error('sharePlanText:', err);
+      toast(t('⚠️ Não consegui compartilhar o plano'));
+    }
+  }
+
   async function handleSetActive(planId, weeks) {
     try {
       await setActivePlan(user.id, planId, weeks);
@@ -485,6 +501,8 @@ export default function PlanEditorModal({ onClose }) {
               <select className="input input--sm" aria-label={t('Plano')} value={selectedPlanId || ''} onChange={e => setSelectedPlanId(e.target.value)}>
                 {shownPlans.map(p => <option key={p.id} value={p.id}>{p.name}{p.is_active ? ' (ativo)' : ''}</option>)}
               </select>
+
+              <button type="button" className="btn btn--ghost btn--sm" disabled={loadingDays || !days.length} onClick={handleSharePlan}>{t('📤 Compartilhar este plano')}</button>
 
               <div className="plan-editor__daypills">
                 {WEEK_ORDER.map(d => (

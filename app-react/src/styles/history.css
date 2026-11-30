@@ -181,3 +181,9 @@ button.history-cal__cell:not(:disabled) { cursor: pointer; }
 .import__check { display: flex; align-items: center; gap: var(--sp-2); }
 .import__plan-ex { color: var(--text-muted); font-size: var(--fs-sm); }
 .import__switch { align-self: flex-start; }
+.session-edit { display: flex; flex-direction: column; gap: 6px; }
+.session-edit__row { display: grid; grid-template-columns: 4.5rem 1fr 1fr auto; gap: 6px; align-items: center; }
+.session-edit__label { font-size: var(--fs-sm); color: var(--text-dim); }
+
+.import__paste { display: flex; flex-direction: column; gap: 8px; }
+.import__paste textarea { width: 100%; resize: vertical; font-size: var(--fs-sm); }

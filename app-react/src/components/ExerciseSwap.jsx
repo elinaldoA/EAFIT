@@ -2,14 +2,22 @@ import { useState } from 'react';
 import { fetchSwapContext, pickAlternatives } from '../lib/exerciseSwap';
 import { substituteExercise } from '../lib/workoutPlans';
 import { logExerciseSwap } from '../lib/tracking';
+import { saveDaySwap, clearDaySwap } from '../lib/daySwap';
+import { isFlagOn } from '../lib/appConfig';
+import { useAppConfig } from '../context/useAppConfig';
 
 import { t, tEx } from '../lib/i18n';
 // "Trocar exercício": lista alternativas da biblioteca (mesmo grupo muscular e
 // tipo, no nível do usuário, fora do dia e sem o que já machucou) e troca no
 // plano. A prescrição (séries/reps/descanso) do dia é mantida; o histórico de
 // carga de cada exercício continua separado (ver substituteExercise).
-export default function ExerciseSwap({ ex, day, user, toast, onSwapped }) {
+// Duas escolhas: "Só hoje" (lib/daySwap.js: o plano não muda) e "No plano".
+// onSwappedToday: a página relê o dia depois de uma troca só de hoje.
+export default function ExerciseSwap({ ex, day, user, toast, onSwapped, onSwappedToday }) {
+  const { config } = useAppConfig();
+  const todayOn = !!onSwappedToday && isFlagOn(config.flags, 'trocar_hoje');
   const [open, setOpen] = useState(false);
+  const [scope, setScope] = useState(todayOn ? 'hoje' : 'plano');
   const [state, setState] = useState({ loading: false, known: true, options: [], error: '' });
   const [swapping, setSwapping] = useState('');
 
@@ -30,8 +38,24 @@ export default function ExerciseSwap({ ex, day, user, toast, onSwapped }) {
     }
   }
 
+  function handlePickToday(option) {
+    saveDaySwap(day.dia, ex.swappedFrom || ex.nome, option);
+    logExerciseSwap(ex.nome, option.nome, 'hoje');
+    toast(t('🔄 Trocado só hoje por {nome}', { nome: tEx(option.nome) }));
+    setOpen(false);
+    onSwappedToday();
+  }
+
+  function handleUndoToday() {
+    clearDaySwap(day.dia, ex.swappedFrom);
+    toast(t('↩︎ Voltar para {nome}', { nome: tEx(ex.swappedFrom) }));
+    setOpen(false);
+    onSwappedToday();
+  }
+
   async function handlePick(option) {
     if (swapping) return;
+    if (todayOn && scope === 'hoje') { handlePickToday(option); return; }
     setSwapping(option.nome);
     try {
       await substituteExercise(ex.id, {
@@ -56,6 +80,17 @@ export default function ExerciseSwap({ ex, day, user, toast, onSwapped }) {
       </button>
       {open && (
         <div className="ex-swap__panel">
+          {todayOn && ex.swappedFrom && (
+            <button type="button" className="ex-swap__option" onClick={handleUndoToday}>
+              <span className="ex-swap__name">{t('↩︎ Voltar para {nome}', { nome: tEx(ex.swappedFrom) })}</span>
+            </button>
+          )}
+          {todayOn && (
+            <div className="ex-swap__scope" role="radiogroup" aria-label={t('Quando vale a troca')}>
+              <button type="button" role="radio" aria-checked={scope === 'hoje'} className={`ex-swap__scope-btn${scope === 'hoje' ? ' ex-swap__scope-btn--on' : ''}`} onClick={() => setScope('hoje')}>{t('📅 Só hoje')}</button>
+              <button type="button" role="radio" aria-checked={scope === 'plano'} className={`ex-swap__scope-btn${scope === 'plano' ? ' ex-swap__scope-btn--on' : ''}`} onClick={() => setScope('plano')}>{t('📌 No plano')}</button>
+            </div>
+          )}
           {state.loading && <p className="ex-swap__hint">{t('Buscando alternativas…')}</p>}
           {state.error && <p className="ex-swap__hint">{state.error}</p>}
           {!state.loading && !state.error && !state.known && (
@@ -74,7 +109,7 @@ export default function ExerciseSwap({ ex, day, user, toast, onSwapped }) {
             </button>
           ))}
           {state.options.length > 0 && (
-            <p className="ex-swap__hint">{t('A troca vale daqui pra frente; o histórico do exercício atual fica guardado.')}</p>
+            <p className="ex-swap__hint">{todayOn && scope === 'hoje' ? t('Só hoje: o plano não muda e amanhã o exercício original volta.') : t('A troca vale daqui pra frente; o histórico do exercício atual fica guardado.')}</p>
           )}
         </div>
       )}

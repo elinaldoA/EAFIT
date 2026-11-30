@@ -10,6 +10,8 @@ import { coachSay, noteRecord, speechExercise, speechLoad } from '../lib/coach';
 import { isNotifyEnabled } from '../lib/notifications';
 import { postActivity } from '../lib/friends';
 import { sendPushToSelf } from '../lib/pushSubscriptions';
+import { weightUnit } from '../lib/trainingPrefs';
+import { toInputText, toKgText, unitToKg } from '../lib/units';
 
 import { t, tEx } from '../lib/i18n';
 import { INTENSITY_KEYS, normalizeIntensity, intensityLabel } from '../lib/intensity';
@@ -22,12 +24,15 @@ import { INTENSITY_KEYS, normalizeIntensity, intensityLabel } from '../lib/inten
 // ✓ — ao digitar as reps da Série 1 e tocar no ✓ direto, o blur do campo
 // repetia os valores nas outras séries, a linha era trocada entre o soltar do
 // campo e o clique, e a série não era marcada.
-export default function SetRow({ ex, n, day, bump, onRestStart, onSetDone, onFillOthers, onRestAdjust, started, version }) {
+// bodyweight: exercício de peso corporal (lib/bodyweight.js) — a carga é a extra (+) ou a ajuda da máquina (−), e pode ficar vazia.
+export default function SetRow({ ex, n, day, bump, onRestStart, onSetDone, onFillOthers, onRestAdjust, started, version, bodyweight = false }) {
   const { user } = useAuth();
   const { saveSetState, workoutIds } = useWorkout();
   const toast = useToast();
+  // Unidade de carga da conta: o aparelho e o banco guardam kg; o campo mostra e recebe a unidade escolhida.
+  const unit = weightUnit(user);
   const stored = field => localStorage.getItem(`set_${day.dia}_${ex.nome}_${n}_${field}`);
-  const [carga, setCarga] = useState(() => stored('carga') || '');
+  const [carga, setCarga] = useState(() => toInputText(stored('carga') || '', unit));
   const [reps, setReps] = useState(() => stored('reps') || '');
   const [done, setDone] = useState(() => stored('done') === 'true');
   const [saved, setSaved] = useState(false);
@@ -47,7 +52,7 @@ export default function SetRow({ ex, n, day, bump, onRestStart, onSetDone, onFil
   useEffect(() => {
     if (seenVersion.current === version) return;
     seenVersion.current = version;
-    setCarga(stored('carga') || '');
+    setCarga(toInputText(stored('carga') || '', unit));
     setReps(stored('reps') || '');
     setDone(stored('done') === 'true');
     setRir(stored('rir') || '');
@@ -60,7 +65,7 @@ export default function SetRow({ ex, n, day, bump, onRestStart, onSetDone, onFil
 
   async function flushCarga(val, showFlash) {
     if (!user) return;
-    await saveSetState(day.dia, ex.nome, n, { carga: val === '' ? null : parseFloat(val) });
+    await saveSetState(day.dia, ex.nome, n, { carga: val === '' ? null : (unit === 'lb' ? unitToKg(val, unit) : parseFloat(val)) });
     if (showFlash) {
       setSaved(true);
       setTimeout(() => setSaved(false), 1200);
@@ -79,7 +84,7 @@ export default function SetRow({ ex, n, day, bump, onRestStart, onSetDone, onFil
   function handleCargaInput(e) {
     const val = e.target.value;
     setCarga(val);
-    localStorage.setItem(`set_${day.dia}_${ex.nome}_${n}_carga`, val);
+    localStorage.setItem(`set_${day.dia}_${ex.nome}_${n}_carga`, toKgText(val, unit));
     bump();
     clearTimeout(cargaSaveTimer.current);
     // Salva em background a cada pausa de digitação, mas sem piscar — o flash
@@ -104,7 +109,7 @@ export default function SetRow({ ex, n, day, bump, onRestStart, onSetDone, onFil
   // uma série que o usuário já tenha ajustado de propósito (drop-set, pirâmide).
   function maybeFillOthers(nextCarga, nextReps) {
     if (n !== 1 || !onFillOthers || nextCarga === '' || nextReps === '') return;
-    onFillOthers(nextCarga, nextReps);
+    onFillOthers(toKgText(nextCarga, unit), nextReps);
   }
 
   // Ao sair do campo (blur), salva na hora — sem isso, um F5 rápido logo após
@@ -188,7 +193,7 @@ export default function SetRow({ ex, n, day, bump, onRestStart, onSetDone, onFil
     if (user) {
       const wId = await saveSetState(day.dia, ex.nome, n, { completed: next, ...(next && tipoShown && { tipo: tipoShown }) });
       if (next) {
-        const cargaNum = parseFloat(carga);
+        const cargaNum = unit === 'lb' ? unitToKg(carga, unit) : parseFloat(carga);
         if (Number.isFinite(cargaNum)) {
           try {
             const pr = await checkForNewPR(user.id, ex.nome, cargaNum, reps, {
@@ -222,12 +227,12 @@ export default function SetRow({ ex, n, day, bump, onRestStart, onSetDone, onFil
         <span className="set-row__field">
           <input
             className={`set-row__carga${saved ? ' saved' : ''}`}
-            type="text" inputMode="decimal" placeholder="kg" autoComplete="off"
-            aria-label={t('Carga em kg, {nome}, série {n}', { nome: tEx(ex.nome), n })}
+            type="text" inputMode={bodyweight ? 'text' : 'decimal'} placeholder={bodyweight ? `+${unit}` : unit} autoComplete="off"
+            aria-label={bodyweight ? t('Carga extra (use - para máquina assistida), {nome}, série {n}', { nome: tEx(ex.nome), n }) : t('Carga em kg, {nome}, série {n}', { nome: tEx(ex.nome), n })}
             value={carga} onChange={handleCargaInput} onBlur={handleCargaBlur}
             disabled={!started} title={started ? undefined : t('Inicie o treino para registrar as séries')}
           />
-          <span className="set-row__unit" aria-hidden="true">kg</span>
+          <span className="set-row__unit" aria-hidden="true">{unit}</span>
         </span>
         <span className="set-row__field">
           <input

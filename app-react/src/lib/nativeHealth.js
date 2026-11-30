@@ -40,6 +40,28 @@ export async function openHealthSettings() {
 
 const safe = fn => fn().catch(() => null);
 
+// Frequência cardíaca de um intervalo (o treino que acabou): média, máxima e mínima
+// em bpm. Aceita as amostras do Health Connect ({ value } em bpm); descarta leitura
+// fora do possível e exige algumas amostras, senão devolve null (relógio não usado).
+export const MIN_HR_SAMPLES = 3;
+export function summarizeHeartRate(samples) {
+  const bpm = (samples || []).map(s => Number(s?.value)).filter(v => Number.isFinite(v) && v >= 30 && v <= 230);
+  if (bpm.length < MIN_HR_SAMPLES) return null;
+  return {
+    avg: Math.round(bpm.reduce((a, b) => a + b, 0) / bpm.length),
+    max: Math.round(Math.max(...bpm)),
+    min: Math.round(Math.min(...bpm)),
+    samples: bpm.length,
+  };
+}
+
+// Só lê no aparelho (nada vai para o servidor) e só com permissão já concedida.
+export async function readWorkoutHeartRate(start, end = new Date()) {
+  if (!isNative() || (await getHealthState()) !== 'on') return null;
+  const rows = await safe(() => Health.readSamples({ dataType: 'heartRate', startDate: new Date(start).toISOString(), endDate: new Date(end).toISOString(), limit: 2000 }));
+  return summarizeHeartRate(rows?.samples);
+}
+
 // Resumo para o card: passos de hoje e dos últimos 7 dias, frequência cardíaca
 // média de hoje e o peso mais recente. Tipo sem permissão ou sem dado vem null.
 export async function readHealthSummary(now = new Date()) {

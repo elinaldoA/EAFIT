@@ -129,7 +129,7 @@ export default function DayCard({ day, isToday, bump, onRestStart, onRestAdjust,
         version={`${markVersions[ex.nome] || 0}-${liveEpoch}`} started={started}
         onToggleAll={() => toggleAllSets(ex, parseInt(ex.series, 10))}
         onFillOthers={(carga, reps) => fillOtherSets(ex, parseInt(ex.series, 10), carga, reps)}
-        onApplySuggestion={(carga, reps) => applySuggestion(ex, parseInt(ex.series, 10), carga, reps)}
+        onApplySuggestion={(carga, reps, silent) => applySuggestion(ex, parseInt(ex.series, 10), carga, reps, silent)}
         onRepeatLast={lastSets => repeatLast(ex, parseInt(ex.series, 10), lastSets)}
       />
     );

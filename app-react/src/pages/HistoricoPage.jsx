@@ -36,6 +36,15 @@ export default function HistoricoPage() {
   const cacheRef = useRef(new Map());
   const listRef = useRef(null);
 
+  // Depois de corrigir um treino: refaz a consulta do mês (sem o cache) e atualiza o detalhe aberto.
+  async function reloadAfterEdit() {
+    cacheRef.current.delete(cacheKey);
+    const fresh = await fetchMonthSessions(user.id, cursor.year, cursor.month);
+    if (!isCurrentMonth) cacheRef.current.set(cacheKey, fresh);
+    setSessions(fresh);
+    setDetail(d => (d ? fresh.find(s => s.id === d.id) || null : d));
+  }
+
   const today = todayDate();
   const now = currentMonth();
   const isCurrentMonth = cursor.year === now.year && cursor.month === now.month;
@@ -190,7 +199,7 @@ export default function HistoricoPage() {
         )}
       </div>
 
-      {detail && <SessionDetailModal session={detail} onClose={() => setDetail(null)} />}
+      {detail && <SessionDetailModal session={detail} onClose={() => setDetail(null)} onSaved={reloadAfterEdit} />}
     </section>
   );
 }

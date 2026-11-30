@@ -3,6 +3,7 @@ import CollapsibleCard from './CollapsibleCard';
 import ProfileSeasonSection from './ProfileSeasonSection';
 import ProfilePauseSection from './ProfilePauseSection';
 import ProfileHealthSection from './ProfileHealthSection';
+import ProfileTrainingSection from './ProfileTrainingSection';
 import ProfileBiometricSection from './ProfileBiometricSection';
 import ProfileTrainerSection from './ProfileTrainerSection';
 import ProfileTrainerRequestSection from './ProfileTrainerRequestSection';
@@ -84,6 +85,14 @@ export default function ProfilePreferencesGroup({ user, updateProfile, toast, us
         <CollapsibleCard icon="🌐" title={t('Idioma')} summary={lang === 'en' ? 'English' : 'Português'}>
           <LanguageSwitch />
         </CollapsibleCard>
+        {usesWorkouts && (
+          <CollapsibleCard
+            icon="🏋️" title={t('Ajustes do treino')}
+            summary={t('Unidade de carga, carga automática, calendário')}
+          >
+            <ProfileTrainingSection user={user} updateProfile={updateProfile} toast={toast} />
+          </CollapsibleCard>
+        )}
         {usesWorkouts && isCoachAvailable() && (
           <CollapsibleCard
             icon="🎙️" title={t('Treinador por voz')}

@@ -13,6 +13,10 @@ import { RATING_OPTIONS } from '../lib/ratingOptions';
 import { formatCardioSummary } from '../lib/cardio';
 import { formatSeconds } from '../lib/timedSets';
 import { useBackToClose } from '../hooks/useBackToClose';
+import { useAuth } from '../context/useAuth';
+import { readWorkoutHeartRate } from '../lib/nativeHealth';
+import { weightUnit } from '../lib/trainingPrefs';
+import { kgToUnit, unitLabel } from '../lib/units';
 
 import { t, locale, tEx, tFoco } from '../lib/i18n';
 export default function WorkoutSummaryModal({ summary, onClose, onRate }) {
@@ -21,12 +25,29 @@ export default function WorkoutSummaryModal({ summary, onClose, onRate }) {
   const activeGroups = getMuscleGroupsForDay(day);
   const weekPct = weekTotal ? Math.min(100, (weekDone / weekTotal) * 100) : 0;
   const toast = useToast();
+  const { user } = useAuth();
+  const unit = weightUnit(user);
+  const u = unitLabel(unit);
+  const inUnit = kg => (kgToUnit(kg, unit) ?? kg);
   const [sharing, setSharing] = useState(false);
   const [photoOpen, setPhotoOpen] = useState(false);
   const [rating, setRating] = useState(() => {
     const stored = localStorage.getItem(`treino_${day.dia}_rating`);
     return stored ? Number(stored) : null;
   });
+
+  // Frequência cardíaca do treino (relógio ligado ao Health Connect, só no app Android).
+  // Lida no aparelho e só mostrada aqui: não é guardada nem enviada.
+  const [heartRate, setHeartRate] = useState(null);
+  useEffect(() => {
+    let cancelled = false;
+    const end = Date.now();
+    readWorkoutHeartRate(end - (durationMs || 0), end)
+      .then(hr => { if (!cancelled) setHeartRate(hr); })
+      .catch(() => {});
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Card desenhado já ao abrir: no toque o share nativo sai na hora, ainda
   // dentro do gesto do usuário (lib/shareCard.js).
@@ -101,7 +122,7 @@ export default function WorkoutSummaryModal({ summary, onClose, onRate }) {
                   <span className="stat-card__label">{t('Duração')}</span>
                 </div>
                 <div className="stat-card">
-                  <span className="stat-card__value">{(volume || 0).toLocaleString(locale)}kg</span>
+                  <span className="stat-card__value">{inUnit(volume || 0).toLocaleString(locale)}{u}</span>
                   <span className="stat-card__label">{t('Volume')}</span>
                 </div>
                 <div className="stat-card">
@@ -112,6 +133,12 @@ export default function WorkoutSummaryModal({ summary, onClose, onRate }) {
                   <span className="stat-card__value">{exercises.length}</span>
                   <span className="stat-card__label">{t('Exercícios')}</span>
                 </div>
+                {heartRate && (
+                  <div className="stat-card">
+                    <span className="stat-card__value">{heartRate.avg}<small> bpm</small></span>
+                    <span className="stat-card__label">{t('FC média · máx {max}', { max: heartRate.max })}</span>
+                  </div>
+                )}
                 {kcal && (
                   <div className="stat-card">
                     <span className="stat-card__value">{`~${kcal}`}</span>
@@ -150,7 +177,7 @@ export default function WorkoutSummaryModal({ summary, onClose, onRate }) {
                         <div className="summary-table__sets">
                           {ex.sets.map(s => (
                             <span key={s.n} className={`summary-table__chip${s.done ? ' summary-table__chip--done' : ''}`}>
-                              {ex.cardio ? (formatCardioSummary(s.duracao, s.distancia) || '–') : ex.timed ? (formatSeconds(s.duracaoS) || '–') : <>{s.reps ?? '–'}× {s.carga ?? '–'}kg</>}
+                              {ex.cardio ? (formatCardioSummary(s.duracao, s.distancia) || '–') : ex.timed ? (formatSeconds(s.duracaoS) || '–') : <>{s.reps ?? '–'}× {s.carga != null ? inUnit(s.carga) : '–'}{u}</>}
                             </span>
                           ))}
                         </div>

@@ -51,6 +51,8 @@ export default function ImportWorkoutsModal({ onImported, onClose }) {
   const [asHistory, setAsHistory] = useState(false);
   const [planName, setPlanName] = useState('');
   const [activate, setActivate] = useState(true);
+  const [pasting, setPasting] = useState(false);
+  const [pasted, setPasted] = useState('');
 
   const history = useMemo(() => (source ? parseImportSource(source, fallbackDate) : null), [source, fallbackDate]);
   const plan = useMemo(() => {
@@ -89,6 +91,18 @@ export default function ImportWorkoutsModal({ onImported, onClose }) {
     } finally {
       setReading(null);
     }
+  }
+
+  // Texto colado (plano compartilhado por outra pessoa, ou uma ficha digitada): mesmo caminho do arquivo de texto.
+  function handleUsePasted() {
+    const text = pasted.trim();
+    if (!text) return;
+    setError(''); setResult(null); setAsHistory(false); setActivate(true);
+    setFileName(t('Texto colado'));
+    const firstLine = text.split(/\r?\n/)[0].replace(/^[^\p{L}\p{N}]+/u, '').replace(/\s*[—-]\s*EAFIT\s*$/i, '').trim();
+    setPlanName((firstLine && firstLine.length <= 60 ? firstLine : t('Plano importado')));
+    setSource({ text });
+    setPasting(false);
   }
 
   async function handleImport() {
@@ -157,6 +171,19 @@ export default function ImportWorkoutsModal({ onImported, onClose }) {
             {fileName && !result ? t('Trocar arquivo') : t('Escolher arquivo')}
           </button>
         </div>
+
+        <button type="button" className="btn btn--ghost btn--sm import__switch" onClick={() => setPasting(v => !v)} disabled={busy} aria-expanded={pasting}>
+          {t('📋 Colar texto (plano compartilhado)')}
+        </button>
+        {pasting && (
+          <div className="import__paste">
+            <textarea
+              className="input" rows={7} value={pasted} onChange={e => setPasted(e.target.value)}
+              aria-label={t('Texto do plano')} placeholder={t('Cole aqui o plano que você recebeu. Ex.:\nSegunda — Peito\nSupino Reto 4x8-10 · desc 90s')}
+            />
+            <button type="button" className="btn btn--primary btn--sm" disabled={!pasted.trim()} onClick={handleUsePasted}>{t('Ler texto')}</button>
+          </div>
+        )}
 
         {reading && <p className="app-rating__text" role="status">{readingLabel}</p>}
         {(error || parseError) && <p className="app-rating__text import__error" role="alert">{error || parseError}</p>}

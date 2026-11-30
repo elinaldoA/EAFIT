@@ -10,6 +10,9 @@ import { formatSeconds } from '../lib/timedSets';
 import { useBackToClose } from '../hooks/useBackToClose';
 
 import { setExtras } from '../lib/intensity';
+import { useToast } from '../context/useToast';
+import { todayDate } from '../data/treinoData';
+import { canEditSession, isEditableExercise, initialDrafts, buildEdits, saveSessionEdits, draftKey } from '../lib/sessionEdit';
 import { strengthCalories, weightFromMeta } from '../lib/calories';
 import { t, locale, tEx } from '../lib/i18n';
 function fmtKg(n) {
@@ -31,9 +34,46 @@ function TrendBadge({ cmp }) {
   );
 }
 
-export default function SessionDetailModal({ session, onClose }) {
+// onSaved: a página recarrega o mês depois de uma correção (✏️ Editar só aparece com ele,
+// em treinos de dias anteriores a hoje — ver lib/sessionEdit.js).
+export default function SessionDetailModal({ session, onClose, onSaved = null }) {
   useBackToClose(onClose);
   const { user } = useAuth();
+  const toast = useToast();
+  const [editing, setEditing] = useState(false);
+  const [drafts, setDrafts] = useState({});
+  const [saving, setSaving] = useState(false);
+  const canEdit = !!onSaved && canEditSession(session, todayDate());
+
+  function startEdit() {
+    setDrafts(initialDrafts(session));
+    setEditing(true);
+  }
+  const setDraft = (nome, n, patch) => setDrafts(d => ({ ...d, [draftKey(nome, n)]: { ...d[draftKey(nome, n)], ...patch } }));
+
+  async function handleSave() {
+    if (saving) return;
+    const { rows, error } = buildEdits(session, drafts);
+    if (error) {
+      toast(error.field === 'carga'
+        ? t('Confira a carga de {nome}, série {n}.', { nome: tEx(error.nome), n: error.n })
+        : t('Confira as repetições de {nome}, série {n}.', { nome: tEx(error.nome), n: error.n }));
+      return;
+    }
+    if (!rows.length) { setEditing(false); return; }
+    setSaving(true);
+    try {
+      await saveSessionEdits(rows);
+      toast(t('✅ Treino corrigido'));
+      setEditing(false);
+      await onSaved();
+    } catch (err) {
+      console.error('saveSessionEdits:', err);
+      toast(t('⚠️ Não consegui salvar a correção'));
+    } finally {
+      setSaving(false);
+    }
+  }
   const [previous, setPrevious] = useState(null);
   const rating = RATING_OPTIONS.find(o => o.value === session.rating);
   const weight = weightFromMeta(user?.user_metadata);
@@ -123,6 +163,33 @@ export default function SessionDetailModal({ session, onClose }) {
                         ? (ex.best && <span className="trend trend--loading" aria-label={t('Comparando…')}>…</span>)
                         : <TrendBadge cmp={compareExercise(ex.best, previous.get(ex.nome))} />}
                     </div>
+                    {editing && isEditableExercise(ex) ? (
+                      <div className="session-edit">
+                        {ex.sets.map(s => {
+                          const d = drafts[draftKey(ex.nome, s.n)] || { carga: '', reps: '', done: false };
+                          return (
+                            <div className="session-edit__row" key={s.n}>
+                              <span className="session-edit__label">{t('Série {n}', { n: s.n })}</span>
+                              <input
+                                className="input input--sm" type="text" inputMode="text" placeholder="kg" autoComplete="off" value={d.carga}
+                                aria-label={t('Carga em kg, {nome}, série {n}', { nome: tEx(ex.nome), n: s.n })}
+                                onChange={e => setDraft(ex.nome, s.n, { carga: e.target.value })}
+                              />
+                              <input
+                                className="input input--sm" type="text" inputMode="numeric" placeholder="reps" autoComplete="off" value={d.reps}
+                                aria-label={t('Repetições, {nome}, série {n}', { nome: tEx(ex.nome), n: s.n })}
+                                onChange={e => setDraft(ex.nome, s.n, { reps: e.target.value })}
+                              />
+                              <button
+                                type="button" className={`set-row__check${d.done ? ' set-row__check--done' : ''}`} aria-pressed={d.done}
+                                aria-label={t('Série {n} de {nome} concluída', { n: s.n, nome: tEx(ex.nome) })}
+                                onClick={() => setDraft(ex.nome, s.n, { done: !d.done })}
+                              >✓</button>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    ) : (
                     <div className="summary-table__sets">
                       {ex.sets.map(s => (
                         <span key={s.n} className={`summary-table__chip${s.done ? ' summary-table__chip--done' : ''}`}>
@@ -130,6 +197,7 @@ export default function SessionDetailModal({ session, onClose }) {
                         </span>
                       ))}
                     </div>
+                    )}
                   </div>
                 ))}
               </div>
@@ -141,7 +209,19 @@ export default function SessionDetailModal({ session, onClose }) {
         </div>
 
         <div className="summary-modal__footer">
-          <button type="button" className="btn btn--primary btn--full" onClick={onClose}>{t('Fechar')}</button>
+          {editing ? (
+            <>
+              <button type="button" className="btn btn--outline btn--full" disabled={saving} onClick={() => setEditing(false)}>{t('Cancelar')}</button>
+              <button type="button" className="btn btn--primary btn--full" disabled={saving} onClick={handleSave}>{saving ? t('Salvando…') : t('Salvar correção')}</button>
+            </>
+          ) : (
+            <>
+              {canEdit && session.exercises.some(isEditableExercise) && (
+                <button type="button" className="btn btn--outline btn--full" onClick={startEdit}>{t('✏️ Corrigir este treino')}</button>
+              )}
+              <button type="button" className="btn btn--primary btn--full" onClick={onClose}>{t('Fechar')}</button>
+            </>
+          )}
         </div>
       </div>
     </div>,

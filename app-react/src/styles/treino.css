@@ -697,6 +697,21 @@
 .ex-swap__option:hover:not(:disabled) { border-color: var(--primary); }
 .ex-swap__option:disabled { opacity: .6; cursor: default; }
 .ex-swap__meta { color: var(--text-dim); font-size: var(--fs-xs); text-transform: capitalize; white-space: nowrap; }
+.progress-card__load { margin: 6px 0 0; font-size: var(--fs-xs); color: var(--text-dim); line-height: 1.35; }
+.progress-card__load--high { color: var(--warning, #b7791f); }
+.progress-card__load--spike { color: var(--danger, #c53030); font-weight: 600; }
+.ex-swap__scope { display: flex; gap: 6px; }
+.ex-swap__scope-btn {
+  flex: 1;
+  padding: 7px var(--sp-2);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  color: var(--text-dim);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+.ex-swap__scope-btn--on { border-color: var(--primary); color: var(--text); font-weight: 600; }
 .ex-swap__hint { margin: 0; font-size: var(--fs-xs); color: var(--text-dim); line-height: 1.35; }
 
 /* ── Faixa do modo pausa (PauseBanner) ── */

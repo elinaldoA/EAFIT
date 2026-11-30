@@ -23,6 +23,7 @@ const WEEKDAY = /^(segunda|ter[cç]a|quarta|quinta|sexta|s[aá]bado|domingo)(?:\
 const DAY_HEADER = /^(?:dia|treino|ficha|day|workout)\s+([a-z]|\d{1,2})(?![a-z0-9])\s*[:\-–—(]?\s*(.*)$/i;
 const REPS = '(\\d{1,3}(?:\\s*[-–—a]\\s*\\d{1,3})?)';
 const SECS = /^(?:s|seg|segs|segundos?|sec|secs|seconds?)\b\.?\s*/i;
+const REST_TIME = /\bdesc(?:anso)?\.?\s*:?\s*(\d+(?:[.,]\d+)?)\s*(min|m|seg|s)\b/i;
 
 const canonWeekday = w => PLAN_WEEK.find(d => d.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
   === w.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s*-?\s*feira$/, ''));
@@ -49,12 +50,19 @@ export function parsePlanLine(line) {
   let reps = cleanReps(m[3]);
   let rest = m[4] || '';
   if (SECS.test(rest)) { reps = `${reps}s`; rest = rest.replace(SECS, ''); }
+  // "desc 90s", "descanso: 2 min" (o que o Compartilhar plano escreve): vira o descanso do exercício.
+  let descanso = '';
+  const rm = rest.match(REST_TIME);
+  if (rm) {
+    descanso = `${rm[1].replace(',', '.')}${/^(?:min|m)$/i.test(rm[2]) ? 'min' : 's'}`;
+    rest = rest.replace(REST_TIME, ' ');
+  }
   const tecnica = cleanName(rest.replace(/\b\d+\s*kg\b/i, ''));
   return {
     nome,
     series: seriesNum !== null ? String(seriesNum) : DEFAULT_SERIES,
     reps,
-    descanso: '',
+    descanso,
     tecnica: tecnica ? tecnica[0].toUpperCase() + tecnica.slice(1) : '',
   };
 }
@@ -74,6 +82,7 @@ export function parseWorkoutPlanText(text) {
     let m;
     if ((m = line.match(WEEKDAY)) && !parsePlanLine(line)) {
       open(String.fromCharCode(65 + treinos.length), cleanFoco(m[2]), canonWeekday(m[1]));
+      current.byWeekday = true; // o dia da semana já é o título: não vira "Treino A —"
       return;
     }
     if ((m = line.match(DAY_HEADER))) {
@@ -106,7 +115,7 @@ export function planDaysFromTreinos(treinos, restLabel) {
   return PLAN_WEEK.map(dia => {
     const t = byDay.get(dia);
     if (!t) return { dia, foco: restLabel, exercicios: [], pos: [] };
-    const foco = /^[A-Z]$|^\d+$/.test(t.titulo) ? `Treino ${t.titulo}${t.foco ? ` — ${t.foco}` : ''}` : t.foco;
+    const foco = /^[A-Z]$|^\d+$/.test(t.titulo) && !(t.byWeekday && t.foco) ? `Treino ${t.titulo}${t.foco ? ` — ${t.foco}` : ''}` : t.foco;
     return { dia, foco, exercicios: t.exercicios.slice(0, MAX_DAY_EXERCISES), pos: [] };
   });
 }

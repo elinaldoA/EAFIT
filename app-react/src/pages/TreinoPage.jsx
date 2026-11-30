@@ -30,6 +30,11 @@ import TodayCard from '../components/TodayCard';
 import WeekProgressCard from '../components/WeekProgressCard';
 import TodayExercises from '../components/TodayExercises';
 import { useWorkoutReset } from '../hooks/useWorkoutReset';
+import { applyDaySwaps } from '../lib/daySwap';
+import { applyPeriodization } from '../lib/periodization';
+import { fetchCheckins } from '../lib/checkin';
+import { trainingLoad } from '../lib/trainingLoad';
+import { readinessFromCheckins, readDeloadOverride, setDeloadOverride } from '../lib/readiness';
 import { estimateMinutes, fitDayToTime, readQuickChoice, saveQuickChoice, QUICK_OPTIONS } from '../lib/quickWorkout';
 import { trackFeature } from '../lib/tracking';
 import { activePause, addDays } from '../lib/pause';
@@ -62,6 +67,7 @@ export default function TreinoPage() {
   const [showImport, setShowImport] = useState(false);
   const [checkin, setCheckin] = useState(null);
   const [history, setHistory] = useState(null); // { sets, libMap } das últimas semanas
+  const [recentCheckins, setRecentCheckins] = useState([]); // check-ins dos últimos dias, para a prontidão
 
   // Fechou o resumo do treino: bom momento pra pedir a avaliação do app.
   function handleSummaryClose() {
@@ -81,6 +87,17 @@ export default function TreinoPage() {
       .catch(err => console.error('fetchRecentSets:', err));
     return () => { active = false; };
   }, [user?.id, dataVersion]);
+
+  // Check-ins recentes (energia e sono): vários dias ruins seguidos sugerem uma semana leve.
+  const checkinOn = isFlagOn(config.flags, 'checkin_diario');
+  useEffect(() => {
+    if (!user?.id || !checkinOn) return undefined;
+    let active = true;
+    fetchCheckins(user.id, addDays(todayDate(), -6))
+      .then(rows => { if (active) setRecentCheckins(rows); })
+      .catch(err => console.error('fetchCheckins:', err));
+    return () => { active = false; };
+  }, [user?.id, checkinOn, checkin]);
 
   // Pesquisa do painel (NPS etc.): uma de cada vez, um pouco depois de abrir.
   useEffect(() => {
@@ -120,13 +137,18 @@ export default function TreinoPage() {
   // Treino no tempo disponível (lib/quickWorkout.js): só o dia de hoje muda,
   // e só nesta tela — o plano salvo continua o mesmo.
   const quickOn = isFlagOn(config.flags, 'treino_rapido');
-  const fullToday = activePlanDays.find(d => d.dia === todayName());
+  // Semana leve pedida pelo check-in (lib/readiness.js): reduz as séries como a do plano,
+  // a menos que o plano já esteja em semana leve.
+  const checkinDeload = checkinOn && !periodization?.deload && readDeloadOverride(todayDate());
+  const sourceDays = checkinDeload ? applyPeriodization(activePlanDays, { deload: true }) : activePlanDays;
+  const fullToday = sourceDays.find(d => d.dia === todayName());
   const quickMinutes = quickOn && fullToday ? readQuickChoice(fullToday.dia) : null;
   // Treino que já cabe no menor tempo não tem o que enxugar: sem o link (ele abria
   // uma janela só para dizer isso). Já enxugado, o link segue para voltar ao completo.
   const canQuick = quickOn && !!fullToday && (!!quickMinutes || QUICK_OPTIONS.some(m => m < estimateMinutes(fullToday)));
-  const today = quickMinutes ? fitDayToTime(fullToday, quickMinutes).day : fullToday;
-  const planDays = activePlanDays.map(d => (d === fullToday ? today : d));
+  // Trocas só de hoje (lib/daySwap.js) entram depois do enxugamento por tempo.
+  const today = applyDaySwaps(quickMinutes ? fitDayToTime(fullToday, quickMinutes).day : fullToday);
+  const planDays = sourceDays.map(d => (d === fullToday ? today : d));
   const todaySets = today ? countSets(gatherExerciseDetails(today)) : { done: 0, total: 0 };
   const todayDone = today && localStorage.getItem(`treino_${today.dia}`) === 'true';
   const isDayDone = dia => localStorage.getItem(`treino_${dia}`) === 'true';
@@ -137,7 +159,9 @@ export default function TreinoPage() {
   const missed = missedDays(activePlanDays, todayStr, isDayDone, user?.created_at ? toDateStr(new Date(user.created_at)) : null);
   const missedSet = new Set(missed.map(d => d.dia));
   const hardWeeks = history ? hardWeekStreak(history.sets, todayStr) : null;
-  const deload = deloadStatus({ periodization, hardWeeks });
+  const deload = checkinDeload ? { active: true, weeksAway: 0, source: 'checkin' } : deloadStatus({ periodization, hardWeeks });
+  const load = history ? trainingLoad(history.sets, todayStr) : null;
+  const readiness = checkinOn ? readinessFromCheckins(recentCheckins, todayStr) : null;
   const volume = history ? weekVolume(history.sets, todayStr) : null;
   // Só com histórico anterior à semana (mesma regra do assistente): na primeira semana tudo estaria "atrás".
   const muscles = history && history.sets.some(s => s.workout_date < addDays(todayStr, -6))
@@ -158,6 +182,8 @@ export default function TreinoPage() {
         behind: weekBehind(activePlanDays, history.sets, todayStr, history.libMap),
         hardWeeks,
         deload,
+        readiness,
+        load,
       })
     : null;
   const coachEl = (
@@ -165,6 +191,8 @@ export default function TreinoPage() {
       coach={coach}
       onQuick={quickOn && fullToday ? () => handleQuickChoice(30) : null}
       onCatchup={dia => { trackFeature('treino_recuperado'); setLiveDay(dia); }}
+      onDeload={() => { setDeloadOverride(true, todayStr); trackFeature('semana_leve_checkin'); toast(t('🌿 Semana leve ativada')); bump(); }}
+      onUndoDeload={() => { setDeloadOverride(false, todayStr); toast(t('Volume normal de volta')); bump(); }}
     />
   );
 
@@ -197,7 +225,7 @@ export default function TreinoPage() {
       )}
       {!today && !loading && coach && <div className="today-card">{coachEl}</div>}
       <WeekProgressCard
-        workDays={workDays} done={done} total={total} isDayDone={isDayDone} missedSet={missedSet} volume={volume} muscles={muscles}
+        workDays={workDays} done={done} total={total} isDayDone={isDayDone} missedSet={missedSet} volume={volume} load={load} muscles={muscles}
         planStartDate={planStartDate} planEndDate={planEndDate} planExpired={planExpired} planByTrainer={planByTrainer}
       />
       {today && !loading && todayHasSets && !todayDone && (

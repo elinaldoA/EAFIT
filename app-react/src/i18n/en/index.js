@@ -10,5 +10,6 @@ import trainer from './trainer';
 import tools from './tools';
 import nutrition from './nutrition';
 import run from './run';
+import treino from './treino';
 
-export default { ...components, ...libs, ...pages, ...dates, ...extra, ...trainer, ...tools, ...nutrition, ...run };
+export default { ...components, ...libs, ...pages, ...dates, ...extra, ...trainer, ...tools, ...nutrition, ...run, ...treino };

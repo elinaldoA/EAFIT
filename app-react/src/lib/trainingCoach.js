@@ -134,7 +134,8 @@ export function deloadStatus({ periodization = null, hardWeeks = null } = {}) {
 // A leitura do dia. Devolve { kind, tone, ...dados } ou null; o texto fica no
 // componente. Prioridade: o que muda o treino de hoje vem antes do que é só
 // informação. today: { day, hasSets, done, started, quick }.
-export function buildTrainingCoach({ today, checkin, sore = [], readings, missed = [], behind = [], hardWeeks = 0, deload: status = null }) {
+// readiness: readinessFromCheckins() (lib/readiness.js) — vários dias de energia e sono baixos.
+export function buildTrainingCoach({ today, checkin, sore = [], readings, missed = [], behind = [], hardWeeks = 0, deload: status = null, readiness = null, load = null }) {
   const notes = [];
   const lowEnergy = checkin && checkin.energy <= 2 && checkin.sleep <= 2;
   // Dormiu mal ou está sem energia: o check-in já pede cautela, então nada de subir carga.
@@ -147,12 +148,15 @@ export function buildTrainingCoach({ today, checkin, sore = [], readings, missed
     let lead;
     if (lowEnergy) lead = { kind: 'low_energy', tone: 'warn', offerQuick: !today.started && !today.quick };
     else if (sore.length) lead = { kind: 'sore', tone: 'warn', muscles: sore };
+    else if (!deload && readiness?.low) lead = { kind: 'deload_checkin', tone: 'warn', avg: readiness.avg, days: readiness.days };
     else if (deload) lead = { kind: 'deload_week', tone: '', weeks: hardWeeks, source: status?.source || 'history' };
     else if (stuck.length >= PLATEAUS_FOR_DELOAD) lead = { kind: 'deload_plateaus', tone: 'warn', count: stuck.length };
     else if (ready.length && !holdLoads) lead = { kind: 'ready', tone: 'ok', count: ready.length, energized: checkin?.energy >= 4 };
     // Energia alta ou sono ruim sozinhos o check-in já comenta logo acima.
 
     // Em semana leve ou dia ruim, sugestão de subir carga atrapalha.
+    // Salto brusco de carga na semana: o aviso vem primeiro, antes de qualquer "suba a carga".
+    if (load?.status === 'spike') notes.push({ kind: 'load_spike', ratio: load.ratio });
     if (!deload && !holdLoads) ready.forEach(r => notes.push({ kind: 'up', ...r }));
     if (!deload) stuck.forEach(s => notes.push({ kind: 'stuck', ...s }));
     return lead || notes.length ? { ...(lead || { kind: null, tone: '' }), notes: notes.slice(0, MAX_NOTES) } : null;

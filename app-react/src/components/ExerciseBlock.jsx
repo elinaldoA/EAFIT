@@ -31,8 +31,13 @@ import { useAppConfig } from '../context/useAppConfig';
 import { isFlagOn } from '../lib/appConfig';
 import { goalFor } from '../lib/strengthGoals';
 import { fmtDate } from '../lib/utils';
+import { autoSuggestOn, weightUnit } from '../lib/trainingPrefs';
+import { fmtLoad, unitLabel } from '../lib/units';
+import { isBodyweight, isBodyweightName } from '../lib/bodyweight';
+import { fetchLibrary, findLibraryRow } from '../lib/exerciseSwap';
+import { pickAutoSuggestion, wasAutoFilled, markAutoFilled, hasSetInput } from '../lib/autoSuggest';
 
-import { t, decimal, tEx, tReps } from '../lib/i18n';
+import { t, tEx, tReps } from '../lib/i18n';
 // hideName: o modo treino ao vivo já mostra nome/meta do exercício em
 // destaque no próprio cabeçalho, então o bloco omite os dele.
 export default function ExerciseBlock({ ex, day, bump, onRestStart, onSetDone, open, version, onToggleAll, onFillOthers, onApplySuggestion, onRepeatLast, onRestAdjust, started, hideName = false }) {
@@ -40,10 +45,25 @@ export default function ExerciseBlock({ ex, day, bump, onRestStart, onSetDone, o
   const { refreshPlan, periodization } = useWorkout();
   const { config } = useAppConfig();
   const toast = useToast();
+  const unit = weightUnit(user);
+  const u = unitLabel(unit);
+  const L = kg => fmtLoad(kg, unit);
   const [suggestion, setSuggestion] = useState(null);
   // A busca do histórico terminou (sem isso a dica de "primeira vez" piscaria durante o carregamento).
   const [suggestionDone, setSuggestionDone] = useState(false);
   const [plateau, setPlateau] = useState(null);
+  // A busca de platô terminou (a carga automática espera: platô vale mais que a progressão).
+  const [plateauDone, setPlateauDone] = useState(false);
+  // Peso corporal (barra fixa, flexão…): pelo nome já; pela biblioteca assim que ela chega.
+  const [bodyweight, setBodyweight] = useState(() => isBodyweightName(ex.nome));
+  useEffect(() => {
+    if (!user) return undefined;
+    let cancelled = false;
+    fetchLibrary()
+      .then(library => { if (!cancelled) setBodyweight(isBodyweight(ex.nome, findLibraryRow(library, ex.nome))); })
+      .catch(() => { /* sem a biblioteca vale o nome */ });
+    return () => { cancelled = true; };
+  }, [user, ex.nome]);
   // Séries da última sessão (antes de hoje), para "repetir o último treino".
   const [lastSets, setLastSets] = useState([]);
   const [discomfort, setDiscomfort] = useState(null);
@@ -60,6 +80,7 @@ export default function ExerciseBlock({ ex, day, bump, onRestStart, onSetDone, o
     const stuck = fetchPlateauStatus(user.id, ex.nome, ex.reps)
       .then(p => { if (!cancelled) setPlateau(p); return p; })
       .catch(err => { console.error('fetchPlateauStatus:', err); return null; });
+    stuck.then(() => { if (!cancelled) setPlateauDone(true); });
     fetchExerciseSetsWithDates(user.id, ex.nome)
       .then(sets => { if (!cancelled) setLastSets(lastSessionSets(sets, todayDate())); })
       .catch(err => console.error('lastSessionSets:', err));
@@ -78,6 +99,19 @@ export default function ExerciseBlock({ ex, day, bump, onRestStart, onSetDone, o
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, open, setCount, timed, ex.nome, ex.reps, hideName]);
+
+  // Carga automática (Perfil → Ajustes do treino): ao iniciar o treino, o exercício
+  // aberto já recebe a sugestão. Uma vez por exercício por dia, e só se nada foi
+  // digitado ou marcado ainda.
+  useEffect(() => {
+    if (!started || !suggestionDone || !plateauDone || !open || !setCount || timed || !onApplySuggestion || !autoSuggestOn(user)) return;
+    if (wasAutoFilled(day.dia, ex.nome)) return;
+    markAutoFilled(day.dia, ex.nome);
+    if (hasSetInput(day.dia, ex.nome, setCount)) return;
+    const pick = pickAutoSuggestion({ suggestion, plateau, ex });
+    if (pick) onApplySuggestion(pick.carga, pick.reps, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [started, suggestionDone, plateauDone, open, suggestion, plateau]);
 
   if (!setCount) {
     return (
@@ -122,7 +156,9 @@ export default function ExerciseBlock({ ex, day, bump, onRestStart, onSetDone, o
   const workKg = localStorage.getItem(`set_${day.dia}_${ex.nome}_1_carga`) || plateau?.suggestedDeload || suggestion?.suggestedCarga || null;
   // Troca geral só pros exercícios de força do plano (não o pós-treino) que têm id.
   const canSwap = !!user && !!ex.id && day.exercicios.some(e => e.nome === ex.nome);
-  const rule = !timed ? doubleProgressionRule(ex.reps, suggestion?.lastCarga ?? workKg) : null;
+  // Peso corporal sem carga extra: não há quilos para subir pela dupla progressão.
+  const bodyweightNoLoad = bodyweight && !(suggestion?.lastCarga ?? workKg);
+  const rule = !timed && !bodyweightNoLoad ? doubleProgressionRule(ex.reps, suggestion?.lastCarga ?? workKg) : null;
   const tempo = parseTempo(ex.tecnica);
   const canRepeat = !!onRepeatLast && lastSets.length > 0;
   const goal = isFlagOn(config.flags, 'metas_carga') ? goalFor(user, ex.nome) : null;
@@ -151,33 +187,36 @@ export default function ExerciseBlock({ ex, day, bump, onRestStart, onSetDone, o
         </div>
       )}
       {user && <DiscomfortPanel userId={user.id} exerciseName={ex.nome} toast={toast} />}
-      {canSwap && <ExerciseSwap ex={ex} day={day} user={user} toast={toast} onSwapped={refreshPlan} />}
+      {canSwap && <ExerciseSwap ex={ex} day={day} user={user} toast={toast} onSwapped={refreshPlan} onSwappedToday={bump} />}
     </>
   );
   // Modo ao vivo: uma dica principal por vez (platô/sugestão de carga, que ficam
   // no cabeçalho). As demais — meta da semana, faixa de reps, cadência, meta de
   // carga — vão para "Mais dicas", fechado, e a intensidade não repete (o modal
   // já mostra). A semana leve fica à vista: muda o número de séries.
-  const deloadLine = periodization && !timed && setCount > 0 && ex.deload ? (
+  const deloadLine = !timed && setCount > 0 && ex.deload ? (
     <p className="ex-block__intensity">{t('🌿 Semana leve: {n} séries (eram {m}), mesma carga e sem ir à falha', { n: ex.series, m: ex.seriesPlanned })}</p>
   ) : null;
   const hints = (
     <>
       {periodization && !timed && setCount > 0 && !ex.deload && periodization.step && suggestion?.lastCarga ? (
-        <p className="ex-block__intensity">{t('📈 Meta da semana {week}: {target} kg', { week: periodization.week, target: decimal(suggestion.lastCarga + periodization.step) })}</p>
+        <p className="ex-block__intensity">{t('📈 Meta da semana {week}: {target} {u}', { week: periodization.week, target: L(suggestion.lastCarga + periodization.step), u })}</p>
       ) : null}
       {rule && !ex.deload && (
-        <p className="ex-block__rule">{t('📐 Faixa {min}–{max}: bata {max} reps em todas as séries e suba {step} kg', { min: rule.min, max: rule.max, step: decimal(rule.step) })}</p>
+        <p className="ex-block__rule">{t('📐 Faixa {min}–{max}: bata {max} reps em todas as séries e suba {step} {u}', { min: rule.min, max: rule.max, step: L(rule.step), u })}</p>
+      )}
+      {bodyweight && (
+        <p className="ex-block__rule">{t('🧍 Peso do corpo: deixe a carga vazia, ou anote o extra (+{u}, colete ou anilha) ou a ajuda da máquina (−{u}).', { u })}</p>
       )}
       {tempo && (
         <p className="ex-block__rule">{t('⏱ Cadência {label}: descer {down}s · pausa {bottom}s · subir {up}s', { label: tempo.label, down: tempo.down, bottom: tempo.bottom, up: tempo.up })}</p>
       )}
       {goal && (
-        <p className="ex-block__goal">{t('🎯 Meta: {target} kg até {data}', { target: goal.target, data: fmtDate(goal.by) })}</p>
+        <p className="ex-block__goal">{t('🎯 Meta: {target} {u} até {data}', { target: L(goal.target), u, data: fmtDate(goal.by) })}</p>
       )}
     </>
   );
-  const hasHints = !!((periodization && !timed && !ex.deload && periodization.step && suggestion?.lastCarga) || (rule && !ex.deload) || tempo || goal);
+  const hasHints = !!(bodyweight || (periodization && !timed && !ex.deload && periodization.step && suggestion?.lastCarga) || (rule && !ex.deload) || tempo || goal);
   const intensityLine = isIntensity(ex.intensidade) ? (
     <p className="ex-block__intensity" title={intensityHint(ex.intensidade)}>⚡ {intensityLabel(ex.intensidade)} — {intensityHint(ex.intensidade)}</p>
   ) : null;
@@ -197,8 +236,8 @@ export default function ExerciseBlock({ ex, day, bump, onRestStart, onSetDone, o
           {!hideName && intensityLine}
           {plateau ? (
             <p className="ex-block__suggestion ex-block__suggestion--plateau">
-              {t('⚠️ Estagnado há')} {plateau.sessionsStuck} {t('treinos em')} {plateau.lastCarga}kg
-              {' '}<span className="ex-block__suggestion-hint">{t('— tente um deload pra {suggestedDeload}kg ou troque o exercício', { suggestedDeload: plateau.suggestedDeload })}</span>
+              {t('⚠️ Estagnado há')} {plateau.sessionsStuck} {t('treinos em')} {L(plateau.lastCarga)}{u}
+              {' '}<span className="ex-block__suggestion-hint">{t('— tente um deload pra {suggestedDeload}{u} ou troque o exercício', { suggestedDeload: L(plateau.suggestedDeload), u })}</span>
               {' '}<button type="button" className="ex-block__apply-btn" disabled={!started} onClick={() => onApplySuggestion(plateau.suggestedDeload, null)}>{t('🎯 Usar sugestão')}</button>
             </p>
           ) : !suggestion && suggestionDone && !workKg ? (
@@ -206,9 +245,9 @@ export default function ExerciseBlock({ ex, day, bump, onRestStart, onSetDone, o
           ) : suggestion && (
             <p className="ex-block__suggestion">
               {suggestion.suggestedReps
-                ? <>{t('💡 Sugestão: repita {suggestedCarga}kg, mas tente {suggestedReps} reps', { suggestedCarga: suggestion.suggestedCarga, suggestedReps: suggestion.suggestedReps })}</>
-                : <>{t('💡 Sugestão: {suggestedCarga}kg', { suggestedCarga: suggestion.suggestedCarga })}{suggestion.easy && <> · {t('sobrou folga no último treino')}</>}</>}
-              {' '}<span className="ex-block__suggestion-hint">{t('(última vez: {lastCarga}kg × {lastReps} reps)', { lastCarga: suggestion.lastCarga, lastReps: suggestion.lastReps })}</span>
+                ? <>{t('💡 Sugestão: repita {suggestedCarga}{u}, mas tente {suggestedReps} reps', { suggestedCarga: L(suggestion.suggestedCarga), suggestedReps: suggestion.suggestedReps, u })}</>
+                : <>{t('💡 Sugestão: {suggestedCarga}{u}', { suggestedCarga: L(suggestion.suggestedCarga), u })}{suggestion.easy && <> · {t('sobrou folga no último treino')}</>}</>}
+              {' '}<span className="ex-block__suggestion-hint">{t('(última vez: {lastCarga}{u} × {lastReps} reps)', { lastCarga: L(suggestion.lastCarga), lastReps: suggestion.lastReps, u })}</span>
               {' '}<button type="button" className="ex-block__apply-btn" disabled={!started} onClick={() => onApplySuggestion(suggestion.suggestedCarga, suggestion.suggestedReps)}>{t('🎯 Usar sugestão')}</button>
             </p>
           )}
@@ -241,7 +280,7 @@ export default function ExerciseBlock({ ex, day, bump, onRestStart, onSetDone, o
       <div className="ex-block__sets">
         {Array.from({ length: setCount }, (_, i) => i + 1).map(n => (timed
           ? <TimedSetRow key={`${n}-${version}`} ex={ex} n={n} day={day} bump={bump} onRestStart={onRestStart} onSetDone={onSetDone} started={started} />
-          : <SetRow key={n} version={version} ex={ex} n={n} day={day} bump={bump} onRestStart={onRestStart} onSetDone={onSetDone} onFillOthers={onFillOthers} onRestAdjust={onRestAdjust} started={started} />
+          : <SetRow key={n} version={version} bodyweight={bodyweight} ex={ex} n={n} day={day} bump={bump} onRestStart={onRestStart} onSetDone={onSetDone} onFillOthers={onFillOthers} onRestAdjust={onRestAdjust} started={started} />
         ))}
       </div>
 
