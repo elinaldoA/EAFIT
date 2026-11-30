@@ -8,6 +8,7 @@ const h = vi.hoisted(() => ({
   msgs: { fetchMyThread: vi.fn(), markMessagesRead: vi.fn(), sendReply: vi.fn() },
   photos: { fetchSharePhotos: vi.fn(), setSharePhotos: vi.fn() },
   goals: { fetchMyGoals: vi.fn() },
+  food: { fetchShareNutrition: vi.fn(), setShareNutrition: vi.fn() },
   notif: { supported: true, iosNotInstalled: false, sendNotification: vi.fn() },
 }));
 
@@ -17,6 +18,7 @@ vi.mock('../lib/trainer', async orig => ({ ...(await orig()), ...h.tr }));
 vi.mock('../lib/trainerMessages', async orig => ({ ...(await orig()), ...h.msgs }));
 vi.mock('../lib/trainerPhotos', () => h.photos);
 vi.mock('../lib/trainerInsights', () => h.goals);
+vi.mock('../lib/trainerNutrition', () => h.food);
 vi.mock('../lib/notifications', async orig => ({
   ...(await orig()),
   isNotificationSupported: () => h.notif.supported,
@@ -53,6 +55,8 @@ beforeEach(() => {
   h.photos.fetchSharePhotos.mockResolvedValue(false);
   h.photos.setSharePhotos.mockResolvedValue();
   h.goals.fetchMyGoals.mockResolvedValue(null);
+  h.food.fetchShareNutrition.mockResolvedValue(false);
+  h.food.setShareNutrition.mockResolvedValue();
   h.notif.sendNotification.mockResolvedValue();
   vi.spyOn(console, 'error').mockImplementation(() => {});
 });
@@ -451,14 +455,28 @@ describe('ProfileTrainerSection', () => {
   it('compartilhar fotos persiste e desfaz se falhar', async () => {
     h.tr.fetchMyTrainer.mockResolvedValue({ name: 'Carlos' });
     render(<ProfileTrainerSection toast={toast} />);
-    const box = await screen.findByRole('checkbox');
+    const box = await screen.findByRole('checkbox', { name: /fotos de evolução/ });
     fireEvent.click(box);
     await waitFor(() => expect(h.photos.setSharePhotos).toHaveBeenCalledWith(true));
     expect(toast).toHaveBeenCalledWith('📸 Fotos compartilhadas com seu personal');
     h.photos.setSharePhotos.mockRejectedValue(new Error('x'));
-    fireEvent.click(screen.getByRole('checkbox'));
+    fireEvent.click(screen.getByRole('checkbox', { name: /fotos de evolução/ }));
     await waitFor(() => expect(toast).toHaveBeenCalledWith('❌ Não foi possível salvar'));
-    expect(screen.getByRole('checkbox').checked).toBe(true);
+    expect(screen.getByRole('checkbox', { name: /fotos de evolução/ }).checked).toBe(true);
+  });
+
+  it('compartilhar alimentação: desligada por padrão, persiste e desfaz se falhar', async () => {
+    h.tr.fetchMyTrainer.mockResolvedValue({ name: 'Carlos' });
+    render(<ProfileTrainerSection toast={toast} />);
+    const box = await screen.findByRole('checkbox', { name: /minha alimentação/ });
+    expect(box.checked).toBe(false);
+    fireEvent.click(box);
+    await waitFor(() => expect(h.food.setShareNutrition).toHaveBeenCalledWith(true));
+    expect(toast).toHaveBeenCalledWith('🍽️ Alimentação compartilhada com seu personal');
+    h.food.setShareNutrition.mockRejectedValue(new Error('x'));
+    fireEvent.click(screen.getByRole('checkbox', { name: /minha alimentação/ }));
+    await waitFor(() => expect(toast).toHaveBeenCalledWith('❌ Não foi possível salvar'));
+    expect(screen.getByRole('checkbox', { name: /minha alimentação/ }).checked).toBe(true);
   });
 
   it('compartilhar fotos: leitura do servidor que chega depois do toque não desfaz a escolha', async () => {
@@ -467,10 +485,10 @@ describe('ProfileTrainerSection', () => {
     h.photos.fetchSharePhotos.mockReturnValue(new Promise(r => { resolveShare = r; }));
     h.photos.setSharePhotos.mockResolvedValue();
     render(<ProfileTrainerSection toast={toast} />);
-    fireEvent.click(await screen.findByRole('checkbox'));
+    fireEvent.click(await screen.findByRole('checkbox', { name: /fotos de evolução/ }));
     await waitFor(() => expect(h.photos.setSharePhotos).toHaveBeenCalledWith(true));
     await act(async () => { resolveShare(false); });
-    expect(screen.getByRole('checkbox').checked).toBe(true);
+    expect(screen.getByRole('checkbox', { name: /fotos de evolução/ }).checked).toBe(true);
   });
 
   it('encerrar vínculo some na hora, sem confirmação, e só encerra no servidor em 6s', async () => {

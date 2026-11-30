@@ -4,6 +4,7 @@ import ChatThread from './ChatThread';
 import MyAppointments from './MyAppointments';
 import MyCharges from './MyCharges';
 import { fetchSharePhotos, setSharePhotos } from '../lib/trainerPhotos';
+import { fetchShareNutrition, setShareNutrition } from '../lib/trainerNutrition';
 import { fetchMyGoals } from '../lib/trainerInsights';
 import {
   normalizeTrainerCode, friendlyTrainerError, fetchMyTrainer, linkTrainer, unlinkTrainer,
@@ -21,6 +22,8 @@ export default function ProfileTrainerSection({ toast, onChange }) {
   const [busy, setBusy] = useState(false);
   const [goals, setGoals] = useState(null);
   const [sharePhotos, setShare] = useState(false);
+  const [shareFood, setShareFood] = useState(false);
+  const foodTouched = useRef(false);
   // A leitura do servidor pode chegar depois do primeiro toque: não sobrescreve a escolha.
   const shareTouched = useRef(false);
   const removal = useDeferredRemoval();
@@ -78,6 +81,7 @@ export default function ProfileTrainerSection({ toast, onChange }) {
     let active = true;
     markMessagesRead().catch(() => { /* migration pendente */ });
     fetchSharePhotos().then(v => { if (active && !shareTouched.current) setShare(v); }).catch(() => { /* migration pendente */ });
+    fetchShareNutrition().then(v => { if (active && !foodTouched.current) setShareFood(v); }).catch(() => { /* migration pendente */ });
     fetchMyGoals().then(g => { if (active) setGoals(g); }).catch(() => { /* sem metas */ });
     return () => { active = false; };
   }, [trainer]);
@@ -87,6 +91,13 @@ export default function ProfileTrainerSection({ toast, onChange }) {
     setShare(next);
     try { await setSharePhotos(next); toast(next ? t('📸 Fotos compartilhadas com seu personal') : t('Fotos deixaram de ser compartilhadas')); }
     catch { setShare(!next); toast(t('❌ Não foi possível salvar')); }
+  }
+
+  async function handleShareFood(next) {
+    foodTouched.current = true;
+    setShareFood(next);
+    try { await setShareNutrition(next); toast(next ? t('🍽️ Alimentação compartilhada com seu personal') : t('A alimentação deixou de ser compartilhada')); }
+    catch { setShareFood(!next); toast(t('❌ Não foi possível salvar')); }
   }
 
   if (trainer === undefined) return <p className="profile-field__hint">{t('Carregando…')}</p>;
@@ -111,6 +122,10 @@ export default function ProfileTrainerSection({ toast, onChange }) {
         <label className="trainer-consent">
           <input type="checkbox" checked={sharePhotos} onChange={e => handleSharePhotos(e.target.checked)} />
           <span><strong>{t('Compartilhar minhas fotos de evolução')}</strong><br />{t('Seu personal passa a ver as fotos que você já tirou e as próximas. Desligado por padrão; você desliga quando quiser.')}</span>
+        </label>
+        <label className="trainer-consent">
+          <input type="checkbox" checked={shareFood} onChange={e => handleShareFood(e.target.checked)} />
+          <span><strong>{t('Compartilhar minha alimentação')}</strong><br />{t('Seu personal passa a ver suas metas, os totais dos últimos 14 dias e os alimentos dos últimos 3 dias. Desligado por padrão; você desliga quando quiser.')}</span>
         </label>
         <div className="personal-history">
           <span className="profile-field__label">{t('Conversa com o personal')}</span>

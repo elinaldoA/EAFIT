@@ -20,6 +20,7 @@ vi.mock('./ClientSessions', () => ({ default: () => <div data-testid="sessions" 
 vi.mock('./ClientNotes', () => ({ default: () => <div data-testid="notes" /> }));
 vi.mock('./ClientGoals', () => ({ default: () => <div data-testid="goals" /> }));
 vi.mock('./ClientPhotos', () => ({ default: () => <div data-testid="photos" /> }));
+vi.mock('./ClientNutrition', () => ({ default: () => <div data-testid="nutrition" /> }));
 vi.mock('./ClientAppointments', () => ({ default: () => <div data-testid="appointments" /> }));
 vi.mock('./ClientTags', () => ({ default: ({ initial }) => <div data-testid="tags">{initial.join(',')}</div> }));
 vi.mock('./ClientPlanHistory', () => ({ default: ({ version }) => <div data-testid="plan-history">{version}</div> }));

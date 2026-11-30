@@ -304,3 +304,7 @@ button.kpi:hover { border-color: var(--border-2); }
 .charge-row .appt__actions { flex-wrap: wrap; }
 .charge-form__row { display: flex; gap: var(--sp-2); }
 .charge-form__row > * { flex: 1; min-width: 0; }
+
+/* alimentação vista pelo personal */
+.nutri-days { list-style: none; margin: 4px 0 8px; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.nutri-days li { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }

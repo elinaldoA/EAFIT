@@ -23,6 +23,7 @@ import ClientSessions from './ClientSessions';
 import ClientNotes from './ClientNotes';
 import ClientGoals from './ClientGoals';
 import ClientPhotos from './ClientPhotos';
+import ClientNutrition from './ClientNutrition';
 import ClientAppointments from './ClientAppointments';
 import ClientCharges from './ClientCharges';
 import ClientTags from './ClientTags';
@@ -355,6 +356,7 @@ export default function ClientDetail({ client, onBack, onRemoved, initialTab }) 
           )}
 
           <ClientPhotos client={client} />
+          <ClientNutrition client={client} />
         </>
       )}
 
