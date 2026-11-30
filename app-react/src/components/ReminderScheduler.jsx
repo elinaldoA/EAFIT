@@ -4,8 +4,10 @@ import { useAuth } from '../context/useAuth';
 import { sendNotification, isNotifyEnabled } from '../lib/notifications';
 import { isPushSupported } from '../lib/pushSubscriptions';
 import { isNative } from '../lib/native';
-import { scheduleNativeWaterReminders, cancelNativeWaterReminders, scheduleNativeSupplementReminders, cancelNativeSupplementReminders, scheduleNativeFastingReminder, cancelNativeFastingReminder, scheduleNativeBreathingReminder, cancelNativeBreathingReminder } from '../lib/nativeReminders';
+import { scheduleNativeWaterReminders, cancelNativeWaterReminders, scheduleNativeSupplementReminders, cancelNativeSupplementReminders, scheduleNativeFastingReminder, cancelNativeFastingReminder, scheduleNativeBreathingReminder, cancelNativeBreathingReminder, scheduleNativeInjectionReminder, cancelNativeInjectionReminder } from '../lib/nativeReminders';
 import { readCachedFast } from '../lib/fasting';
+import { readCachedInjection } from '../lib/injections';
+import { addDays } from '../lib/pause';
 import { readPrefs as readBreathPrefs, practicedOn } from '../lib/breathing';
 import { readCachedSupplements, fetchSupplementLogs, takenSet } from '../lib/supplements';
 import { registerNativePush } from '../lib/nativePush';
@@ -177,6 +179,45 @@ export default function ReminderScheduler() {
       await scheduleNativeBreathingReminder(breath.remindAt);
     })().catch(err => console.error('lembrete de respiração:', err));
   }, [userId, breath]);
+
+  // Injetável semanal: lembrete no dia da semana e horário combinados. Android: agendado
+  // semanalmente no aparelho; navegador: dispara com o app aberto, uma vez no dia, e só se
+  // ainda não houve aplicação nos últimos 3 dias.
+  const [injection, setInjection] = useState(readCachedInjection);
+  useEffect(() => {
+    const reload = () => setInjection(readCachedInjection());
+    window.addEventListener('injection-changed', reload);
+    return () => window.removeEventListener('injection-changed', reload);
+  }, []);
+
+  useEffect(() => {
+    if (!isNative() || !userId) return;
+    (async () => {
+      if (!injection || localStorage.getItem('reminders_enabled') !== 'true') { await cancelNativeInjectionReminder(); return; }
+      await scheduleNativeInjectionReminder(injection);
+    })().catch(err => console.error('lembrete do injetável:', err));
+  }, [userId, injection]);
+
+  const injectionNotifiedRef = useRef('');
+  useEffect(() => {
+    if (isNative() || !userId || !injection) return undefined;
+    function check() {
+      if (localStorage.getItem('reminders_enabled') !== 'true') return;
+      const now = new Date();
+      const today = todayDate();
+      const current = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      if (now.getDay() !== injection.weekday || current !== injection.time || injectionNotifiedRef.current === today) return;
+      injectionNotifiedRef.current = today;
+      if (injection.lastDose && injection.lastDose >= addDays(today, -2)) return;
+      sendNotification(t('💉 Dia da aplicação'), {
+        body: t('Hoje é dia de aplicar {name}. Registre a dose no app.', { name: injection.name || t('seu injetável') }),
+        tag: `injection-${today}`,
+      }).catch(err => console.error('sendNotification:', err));
+    }
+    check();
+    const id = setInterval(check, 30000);
+    return () => clearInterval(id);
+  }, [userId, injection]);
 
   const breathNotifiedRef = useRef('');
   useEffect(() => {

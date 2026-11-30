@@ -6,6 +6,7 @@ import {
   SUPP_KINDS, SUPP_PRESETS, MAX_ITEMS, cleanSupplement, fetchSupplements, createSupplement, updateSupplement,
   deleteSupplement, fetchSupplementLogs, setSupplementTaken, dosesForDay, adherence, nextDose, cacheSupplements,
 } from '../lib/supplements';
+import WeeklyInjection from './WeeklyInjection';
 import { t } from '../lib/i18n';
 
 const EMPTY_FORM = { name: '', dose: '', kind: 'suplemento', times: '' };
@@ -232,6 +233,8 @@ export default function Supplements({ userId }) {
           ))}
         </ul>
       )}
+
+      <WeeklyInjection userId={userId} />
 
       {localStorage.getItem('reminders_enabled') !== 'true' ? (
         <p className="dash-card__subtitle" style={{ marginTop: 8 }}>{t('Para receber o lembrete no horário, ative os lembretes em Perfil.')}</p>

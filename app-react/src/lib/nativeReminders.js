@@ -89,6 +89,29 @@ export async function scheduleNativeSupplementReminders(items = []) {
 
 export { cancelNativeSupplementReminders };
 
+// Lembrete semanal da aplicação do injetável (Mounjaro e similares): no dia da semana
+// e horário combinados. weekday: 0 = domingo (Date.getDay); o plugin usa 1 = domingo.
+const INJECTION_ID = 9700;
+
+export async function cancelNativeInjectionReminder() {
+  try { await LocalNotifications.cancel({ notifications: [{ id: INJECTION_ID }] }); } catch { /* sem o plugin */ }
+}
+
+export async function scheduleNativeInjectionReminder({ weekday, time, name }) {
+  await cancelNativeInjectionReminder();
+  const [hour, minute] = String(time).split(':').map(Number);
+  if (!Number.isInteger(weekday) || !Number.isInteger(hour) || !Number.isInteger(minute)) return;
+  await LocalNotifications.schedule({
+    notifications: [{
+      id: INJECTION_ID,
+      title: t('💉 Dia da aplicação'),
+      body: t('Hoje é dia de aplicar {name}. Registre a dose no app.', { name: name || t('seu injetável') }),
+      isExactNotification: false,
+      schedule: { on: { weekday: weekday + 1, hour, minute }, allowWhileIdle: true },
+    }],
+  });
+}
+
 // Lembrete diário de respiração, no horário escolhido na pessoa (id próprio).
 const BREATH_ID = 9800;
 

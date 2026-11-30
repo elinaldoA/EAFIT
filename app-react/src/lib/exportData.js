@@ -14,6 +14,7 @@ import { fetchMeasurements } from './bodyMeasurements';
 import { fetchSleep } from './sleep';
 import { fetchFasts } from './fasting';
 import { fetchBreathing } from './breathing';
+import { fetchTreatments, fetchDoses } from './injections';
 import { fetchSupplements, fetchSupplementLogs } from './supplements';
 import { fetchCheckins } from './checkin';
 import { fetchMyChallenges } from './challenges';
@@ -110,7 +111,7 @@ export async function gatherUserData(userId) {
   };
 
   const [
-    profile, workoutExercises, bodyMeasurements, dailyCheckins, sleepLogs, supplements, supplementLogs, fastingLogs, breathingSessions, challenges,
+    profile, workoutExercises, bodyMeasurements, dailyCheckins, sleepLogs, supplements, supplementLogs, fastingLogs, breathingSessions, injectionTreatments, injectionDoses, challenges,
     friendProfile, friends, feedback, notifications, trainer, trainerGoals, trainerMessages, appointments, charges, surveyAnswers, leagueResults,
     proteinLogs, customFoods, nutritionEntries, nutritionPlan, runs, runShoes, runComments, runClubs, exerciseNotes, exerciseMuscles,
   ] = await Promise.all([
@@ -123,6 +124,8 @@ export async function gatherUserData(userId) {
     safe('supplementLogs', () => fetchSupplementLogs(userId, EPOCH), []),
     safe('fastingLogs', () => fetchFasts(userId, 0), []),
     safe('breathingSessions', () => fetchBreathing(userId, '1970-01-01'), []),
+    safe('injectionTreatments', () => fetchTreatments(userId), []),
+    safe('injectionDoses', () => fetchDoses(userId, null), []),
     safe('challenges', fetchMyChallenges, []),
     safe('friendProfile', fetchMyFriendProfile, null),
     safe('friends', fetchMyFriends, []),
@@ -152,7 +155,7 @@ export async function gatherUserData(userId) {
     profile,
     workouts, exerciseSets, workoutExercises,
     workoutPlans: plans, planDays, planExercises,
-    weightLogs, bodyMeasurements, dailyCheckins, sleepLogs, supplements, supplementLogs, fastingLogs, breathingSessions, runs, runShoes, runComments, runClubs,
+    weightLogs, bodyMeasurements, dailyCheckins, sleepLogs, supplements, supplementLogs, fastingLogs, breathingSessions, injectionTreatments, injectionDoses, runs, runShoes, runComments, runClubs,
     progressPhotos: photos, waterLogs, proteinLogs, customFoods, nutritionEntries, nutritionPlan,
     discomfortReports, achievements, exerciseNotes, exerciseMuscles,
     challenges, friendProfile, friends,
