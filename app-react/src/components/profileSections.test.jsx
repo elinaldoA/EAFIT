@@ -129,6 +129,16 @@ describe('ProfileAccountSection', () => {
     expect(screen.getByText('Excluir minha conta')).toBeTruthy();
   });
 
+  it('ao excluir, oferece pausar por 30 ou 60 dias e fecha a confirmação', () => {
+    const onPause = vi.fn();
+    render(<ProfileAccountSection {...props()} onPause={onPause} />);
+    fireEvent.click(screen.getByText('Excluir minha conta'));
+    expect(screen.getByText(/Só precisa de um tempo/)).toBeTruthy();
+    fireEvent.click(screen.getByText('⏸ Pausar 60 dias'));
+    expect(onPause).toHaveBeenCalledWith(60);
+    expect(screen.getByText('Excluir minha conta')).toBeTruthy();
+  });
+
   it('cancelar a exclusão limpa o campo e volta ao link', () => {
     const p = props();
     render(<ProfileAccountSection {...p} />);

@@ -10,7 +10,7 @@ export default function ProfileAccountSection({
   user,
   newEmail, setNewEmail, onUpdateEmail,
   newPassword, setNewPassword, onUpdatePassword,
-  onDeleteAccount, onLogoutEverywhere,
+  onDeleteAccount, onLogoutEverywhere, onPause,
 }) {
   const googleOnly = isGoogleOnly(user);
   const since = user?.created_at ? new Date(user.created_at) : null;
@@ -86,6 +86,19 @@ export default function ProfileAccountSection({
         >{t('Excluir minha conta')}</button>
       ) : (
         <div className="profile-field">
+          {onPause && (
+            <div className="delete-pause">
+              <p className="profile-field__hint m-0">{t('Só precisa de um tempo? Em vez de excluir, pause: você não recebe lembretes de treino, a sequência não quebra e seus dados ficam guardados.')}</p>
+              <div className="pause-options">
+                {[30, 60].map(days => (
+                  <button
+                    key={days} type="button" className="btn btn--primary btn--sm"
+                    onClick={() => { onPause(days); setDeleteOpen(false); setDeleteConfirmText(''); }}
+                  >{t('⏸ Pausar {days} dias', { days })}</button>
+                ))}
+              </div>
+            </div>
+          )}
           <label className="profile-field__label" htmlFor="deleteConfirm">
             {t('Isso apaga seus treinos e dados salvos e encerra a sessão — não pode ser desfeito. Digite')} <strong>{DELETE_CONFIRM_WORD}</strong> {t('para confirmar.')}
           </label>

@@ -62,6 +62,7 @@ jobs:
           supabase/functions/send-engagement/index.ts
           supabase/functions/trainer-push/index.ts
           supabase/functions/reply-push/index.ts
+          supabase/functions/friend-nudge-push/index.ts
           supabase/functions/send-appointment-reminders/index.ts
           supabase/functions/send-trainer-alerts/index.ts
           supabase/functions/send-push/index.ts
@@ -134,6 +135,6 @@ jobs:
           deploy send-charge-reminders --no-verify-jwt
           deploy send-run-challenge-alerts --no-verify-jwt
           deploy send-trainer-scheduled --no-verify-jwt
-          for fn in send-push send-welcome delete-account admin-users admin-broadcast admin-generate-plan trainer-push reply-push; do
+          for fn in send-push send-welcome delete-account admin-users admin-broadcast admin-generate-plan trainer-push reply-push friend-nudge-push; do
             deploy "$fn"
           done

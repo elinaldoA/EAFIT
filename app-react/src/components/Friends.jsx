@@ -5,7 +5,7 @@ import { formatScore } from '../lib/challenges';
 import { timeAgo } from '../lib/inbox';
 import {
   REACTIONS, KIND_ICON, RANK_PERIODS, RANK_METRICS, fetchFriendLeaderboard, rankScores, readShareKinds, syncShareKinds, friendlyFriendError, normalizeFriendCode, shareFriendCode, weeklyRanking,
-  fetchMyFriendProfile, setShareActivity, requestFriend, respondFriend, removeFriendship,
+  fetchMyFriendProfile, setShareActivity, nudgeFriend, requestFriend, respondFriend, removeFriendship,
   fetchMyFriends, fetchFeed, reactToEvent, REPORT_REASONS, reportFeedEvent,
 } from '../lib/friends';
 import { useDeferredRemoval } from '../lib/useDeferredRemoval';
@@ -207,6 +207,16 @@ export default function Friends({ myWeek }) {
     toast(on ? t('👀 Isso volta a aparecer para seus amigos') : t('🙈 Isso deixou de aparecer para seus amigos'));
   }
 
+  async function handleNudge(f) {
+    try { await nudgeFriend(f.id); toast(t('👋 {name} foi cutucado!', { name: f.name })); }
+    catch (err) { toast(`❌ ${friendlyFriendError(err)}`); }
+  }
+
+  async function handleToggleNudges(on) {
+    const { error: err } = await auth.updateProfile({ friendNudges: on });
+    toast(err ? t('❌ Não foi possível salvar') : on ? t('👋 Seus amigos podem te cutucar') : t('🔕 Ninguém mais te cutuca'));
+  }
+
   function handleToggleShare() {
     const next = !profile.share;
     act(() => setShareActivity(next), next ? t('👀 Seus amigos voltam a ver sua atividade') : t('🙈 Sua atividade ficou oculta'));
@@ -273,10 +283,13 @@ export default function Friends({ myWeek }) {
             {accepted.map(f => (
               <div className="friends__row" key={f.id}>
                 <span>{f.name}{f.week === null ? t('· atividade oculta') : ''}</span>
-                <button
-                  type="button" className="btn btn--outline btn--sm"
-                  onClick={() => handleRemoveFriend(f)}
-                >{t('Remover')}</button>
+                <span className="friends__actions">
+                  <button type="button" className="btn btn--outline btn--sm" onClick={() => handleNudge(f)}>{t('👋 Cutucar')}</button>
+                  <button
+                    type="button" className="btn btn--outline btn--sm"
+                    onClick={() => handleRemoveFriend(f)}
+                  >{t('Remover')}</button>
+                </span>
               </div>
             ))}
           </details>
@@ -306,6 +319,12 @@ export default function Friends({ myWeek }) {
             </label>
           ))}
         </div>
+      )}
+      {auth?.updateProfile && (
+        <label className="friends__privacy">
+          <input type="checkbox" checked={auth.user?.user_metadata?.friendNudges !== false} onChange={e => handleToggleNudges(e.target.checked)} />
+          {t('Receber cutucadas dos amigos')}
+        </label>
       )}
     </div>
   </>);

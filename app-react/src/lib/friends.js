@@ -11,6 +11,11 @@ const ERRORS = {
   too_many_requests: t('Você já tem 20 pedidos pendentes. Aguarde alguém aceitar.'),
   too_many_friends: t('Você chegou ao limite de 100 amigos.'),
   not_authorized: t('Sem permissão para essa ação.'),
+  nudges_off: t('Esse amigo não recebe cutucadas.'),
+  friend_paused: t('Esse amigo está em pausa. Deixa ele descansar. 😴'),
+  already_trained: t('Esse amigo já treinou hoje. 💪'),
+  already_nudged: t('Você já cutucou esse amigo hoje.'),
+  too_many_nudges: t('Você já fez 5 cutucadas hoje. Amanhã tem mais.'),
 };
 
 export function friendlyFriendError(err) {
@@ -89,6 +94,14 @@ export async function fetchFeed(limit = 30) {
     id: r.fd_id, name: r.fd_name, isMe: r.fd_is_me, kind: r.fd_kind, title: r.fd_title,
     detail: r.fd_detail, at: r.fd_at, counts: r.fd_counts || {}, mine: r.fd_mine || null,
   }));
+}
+
+// Cutuca um amigo ("bora treinar?"): a RPC valida e grava; o push sai pela edge function, em melhor esforço.
+export async function nudgeFriend(friendshipId) {
+  const { error } = await db.rpc('nudge_friend', { p_id: friendshipId });
+  if (error) throw error;
+  trackFeature('friend_nudge');
+  try { await db.functions.invoke('friend-nudge-push', { body: {} }); } catch { /* o push é só um aviso */ }
 }
 
 export async function reactToEvent(eventId, emoji) {

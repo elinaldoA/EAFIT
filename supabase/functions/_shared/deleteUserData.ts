@@ -22,7 +22,7 @@ const USER_COLUMNS: [table: string, column: string][] = [
   ['exercise_discomfort', 'user_id'], ['exercise_notes', 'user_id'], ['exercise_muscles', 'user_id'], ['body_measurements', 'user_id'], ['daily_checkins', 'user_id'], ['run_kudos', 'user_id'], ['run_photos', 'user_id'], ['segment_efforts', 'user_id'], ['segments', 'user_id'], ['runs', 'user_id'], ['run_shoes', 'user_id'], ['run_comments', 'user_id'], ['run_club_members', 'user_id'], ['run_clubs', 'owner_id'], ['run_challenge_members', 'user_id'], ['run_waitlist', 'user_id'],
   ['challenge_members', 'user_id'],
   ['feed_reactions', 'user_id'], ['feed_events', 'user_id'], ['friend_profiles', 'user_id'],
-  ['friendships', 'requester_id'], ['friendships', 'addressee_id'],
+  ['friendships', 'requester_id'], ['friendships', 'addressee_id'], ['friend_nudges', 'from_user'], ['friend_nudges', 'to_user'],
   ['feedback', 'user_id'], ['user_notifications', 'user_id'], ['notification_log', 'user_id'],
   ['client_errors', 'user_id'], ['admin_user_notes', 'user_id'], ['account_deactivations', 'user_id'],
   ['user_events', 'user_id'], ['user_client', 'user_id'], ['app_access_days', 'user_id'], ['app_access_log', 'user_id'], ['app_sessions', 'user_id'], ['app_installs', 'user_id'], ['app_install_baseline', 'user_id'], ['push_stale_log', 'user_id'], ['push_events', 'user_id'],['inactivity_surveys', 'user_id'], ['ambassador_referrals', 'user_id'], ['exercise_swaps', 'user_id'], ['survey_answers', 'user_id'], ['feed_reports', 'reporter'], ['feed_reports', 'reported_user'], ['admin_notify_prefs', 'user_id'], ['league_members', 'user_id'], ['league_results', 'user_id'],

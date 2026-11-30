@@ -18,6 +18,7 @@ vi.mock('../lib/friends', async (importActual) => ({
   setShareActivity: (...a) => h.api.setShareActivity(...a),
   reactToEvent: (...a) => h.api.reactToEvent(...a),
   reportFeedEvent: (...a) => h.api.reportFeedEvent(...a),
+  nudgeFriend: (...a) => h.api.nudgeFriend(...a),
 }));
 
 import Friends from './Friends';
@@ -39,6 +40,7 @@ beforeEach(() => {
     setShareActivity: vi.fn().mockResolvedValue(undefined),
     reactToEvent: vi.fn().mockResolvedValue(undefined),
     reportFeedEvent: vi.fn().mockResolvedValue(undefined),
+    nudgeFriend: vi.fn().mockResolvedValue(undefined),
   };
   vi.spyOn(console, 'error').mockImplementation(() => {});
 });
@@ -71,6 +73,16 @@ describe('Friends', () => {
     expect(h.toast).toHaveBeenCalledWith('🚩 Denúncia enviada. A equipe vai analisar.');
     expect(await screen.findByText('Denúncia enviada')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Denunciar publicação' })).toBeNull();
+  });
+
+  it('cutucar um amigo avisa e, quando o servidor recusa, mostra o motivo', async () => {
+    await setup();
+    fireEvent.click(screen.getByText('👋 Cutucar'));
+    await waitFor(() => expect(h.api.nudgeFriend).toHaveBeenCalledWith('f1'));
+    expect(h.toast).toHaveBeenCalledWith('👋 Bia foi cutucado!');
+    h.api.nudgeFriend.mockRejectedValueOnce({ message: 'already_trained' });
+    fireEvent.click(screen.getByText('👋 Cutucar'));
+    await waitFor(() => expect(h.toast).toHaveBeenCalledWith('❌ Esse amigo já treinou hoje. 💪'));
   });
 
   it('sem amigos mostra a dica; sem atividade mostra o vazio do feed', async () => {
