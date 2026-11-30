@@ -4,7 +4,8 @@ import { useAuth } from '../context/useAuth';
 import { sendNotification, isNotifyEnabled } from '../lib/notifications';
 import { isPushSupported } from '../lib/pushSubscriptions';
 import { isNative } from '../lib/native';
-import { scheduleNativeWaterReminders, cancelNativeWaterReminders, scheduleNativeSupplementReminders, cancelNativeSupplementReminders } from '../lib/nativeReminders';
+import { scheduleNativeWaterReminders, cancelNativeWaterReminders, scheduleNativeSupplementReminders, cancelNativeSupplementReminders, scheduleNativeFastingReminder, cancelNativeFastingReminder } from '../lib/nativeReminders';
+import { readCachedFast } from '../lib/fasting';
 import { readCachedSupplements, fetchSupplementLogs, takenSet } from '../lib/supplements';
 import { registerNativePush } from '../lib/nativePush';
 
@@ -141,6 +142,42 @@ export default function ReminderScheduler() {
     const id = setInterval(check, 30000);
     return () => clearInterval(id);
   }, [userId, supps]);
+
+  // Jejum: aviso quando a meta chega. Android: agendado no aparelho (app fechado);
+  // navegador: dispara com o app aberto, uma vez por jejum.
+  const [fast, setFast] = useState(readCachedFast);
+  useEffect(() => {
+    const reload = () => setFast(readCachedFast());
+    window.addEventListener('fasting-changed', reload);
+    return () => window.removeEventListener('fasting-changed', reload);
+  }, []);
+
+  useEffect(() => {
+    if (!isNative() || !userId) return;
+    (async () => {
+      if (!fast || localStorage.getItem('reminders_enabled') !== 'true') { await cancelNativeFastingReminder(); return; }
+      await scheduleNativeFastingReminder(fast.goalAt);
+    })().catch(err => console.error('lembrete do jejum:', err));
+  }, [userId, fast]);
+
+  const fastNotifiedRef = useRef(new Set());
+  useEffect(() => {
+    if (isNative() || !userId || !fast) return undefined;
+    function check() {
+      if (localStorage.getItem('reminders_enabled') !== 'true') return;
+      if (Date.now() < fast.goalAt || fastNotifiedRef.current.has(fast.id)) return;
+      // Só avisa se a meta acabou de chegar (até 15 min): quem abre o app horas depois já viu na tela.
+      fastNotifiedRef.current.add(fast.id);
+      if (Date.now() - fast.goalAt > 15 * 60000) return;
+      sendNotification(t('⏱️ Meta do jejum batida'), {
+        body: t('Você chegou ao fim da meta. Quando quiser, encerre o jejum no app.'),
+        tag: `fasting-${fast.id}`,
+      }).catch(err => console.error('sendNotification:', err));
+    }
+    check();
+    const id = setInterval(check, 30000);
+    return () => clearInterval(id);
+  }, [userId, fast]);
 
   return null;
 }

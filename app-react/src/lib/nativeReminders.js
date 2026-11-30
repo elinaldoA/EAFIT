@@ -88,3 +88,24 @@ export async function scheduleNativeSupplementReminders(items = []) {
 }
 
 export { cancelNativeSupplementReminders };
+
+// Aviso único de "meta do jejum batida", no horário em que a meta termina.
+const FASTING_ID = 9900;
+
+export async function cancelNativeFastingReminder() {
+  try { await LocalNotifications.cancel({ notifications: [{ id: FASTING_ID }] }); } catch { /* sem o plugin */ }
+}
+
+export async function scheduleNativeFastingReminder(goalAtMs) {
+  await cancelNativeFastingReminder();
+  if (!(goalAtMs > Date.now() + 1000)) return;
+  await LocalNotifications.schedule({
+    notifications: [{
+      id: FASTING_ID,
+      title: t('⏱️ Meta do jejum batida'),
+      body: t('Você chegou ao fim da meta. Quando quiser, encerre o jejum no app.'),
+      isExactNotification: false,
+      schedule: { at: new Date(goalAtMs), allowWhileIdle: true },
+    }],
+  });
+}

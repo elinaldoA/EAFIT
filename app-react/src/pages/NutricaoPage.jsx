@@ -28,6 +28,7 @@ import MealLog from '../components/MealLog';
 import NutritionDayCard from '../components/NutritionDayCard';
 import MicroCard from '../components/MicroCard';
 import Supplements from '../components/Supplements';
+import Fasting from '../components/Fasting';
 import { useAppConfig } from '../context/useAppConfig';
 import { isFlagOn } from '../lib/appConfig';
 import DietPlan from '../components/DietPlan';
@@ -486,6 +487,8 @@ export default function NutricaoPage({ active }) {
       ) : <ProfileNutritionSection goals={goals} calc={computeNutritionGoals(profile)} user={user} updateProfile={updateProfile} toast={toast} />}
 
       {goals && <MicroCard entries={entries} sexo={profile.sexo} idade={profile.idade} />}
+
+      {user && isFlagOn(config.flags, 'jejum') && <Fasting userId={user.id} />}
 
       {user && isFlagOn(config.flags, 'suplementos') && <Supplements userId={user.id} />}
 
