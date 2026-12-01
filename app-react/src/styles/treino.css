@@ -134,9 +134,6 @@
 }
 
 .day-card__check {
-  width: 17px;
-  height: 17px;
-  accent-color: var(--primary);
   cursor: pointer;
   flex-shrink: 0;
 }

@@ -169,3 +169,54 @@ small { font-size: var(--fs-xs); }
 .today-list__edit { min-width: var(--tap-min); }
 summary { position: relative; }
 summary::after { content: ''; position: absolute; inset: 50% 0 auto 0; height: max(100%, var(--tap-min)); transform: translateY(-50%); }
+
+/* ---------- caixa de seleção desenhada ----------
+   Substitui o checkbox nativo (13–17px, sem como ampliar o toque): caixa de
+   22px com a cor da marca e alvo de 44px (::after invisível). Cores por
+   variável para telas com fundo próprio (ex.: --cb-accent no herói da corrida). */
+input[type="checkbox"] {
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  border: 2px solid var(--cb-border, var(--border-2));
+  border-radius: 6px;
+  background: var(--cb-bg, var(--surface));
+  cursor: pointer;
+  vertical-align: middle;
+  transition: background var(--t), border-color var(--t);
+}
+input[type="checkbox"]::before {
+  content: '';
+  position: absolute;
+  left: 6px;
+  top: 2px;
+  width: 6px;
+  height: 11px;
+  border: solid var(--cb-check, var(--on-primary));
+  border-width: 0 2.5px 2.5px 0;
+  transform: rotate(45deg) scale(0);
+  transition: transform var(--t);
+}
+input[type="checkbox"]::after {
+  content: '';
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: max(100%, var(--tap-min));
+  height: max(100%, var(--tap-min));
+  transform: translate(-50%, -50%);
+}
+input[type="checkbox"]:checked {
+  background: var(--cb-accent, var(--primary));
+  border-color: var(--cb-accent, var(--primary));
+}
+input[type="checkbox"]:checked::before { transform: rotate(45deg) scale(1); }
+input[type="checkbox"]:disabled { opacity: .45; cursor: not-allowed; }
+@media (forced-colors: active) {
+  input[type="checkbox"]:checked { background: Highlight; border-color: Highlight; }
+  input[type="checkbox"]::before { border-color: HighlightText; }
+}
+.run-today__gps input { --cb-accent: var(--hero-ink); --cb-border: var(--hero-ink); --cb-bg: transparent; --cb-check: #fff; }

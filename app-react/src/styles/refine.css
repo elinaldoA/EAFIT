@@ -788,7 +788,7 @@ h1, h2, h3, h4 { overflow-wrap: anywhere; text-wrap: balance; }
   background: rgba(255, 255, 255, .22);
   color: var(--hero-ink); font-size: var(--fs-md); font-weight: 600;
 }
-.run-today__gps input { accent-color: var(--hero-ink); width: 18px; height: 18px; }
+
 .run-record__gps { color: rgba(26, 10, 0, .8); }
 .run-record__gps--tracking { color: #064e3b; font-weight: 700; }
 .run-record__weather, .run-record__tip {
