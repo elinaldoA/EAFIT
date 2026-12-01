@@ -72,6 +72,8 @@ const TAG_RULES = [
   [/^weekly-summary-/, 'semana'],
   [/^(supp|injection)-/, 'suplementos'],
   [/^sleep-/, 'sono'],
+  [/^(meal|protein-gap|nutrition-week|fasting)-/, 'nutricao'], // refeição, proteína, resumo da semana e fim do jejum
+  [/^friend-nudge-/, 'amigos'],
   [/^weight-update-/, 'peso'],
   [/^(discomfort-followup|pr|badge)-/, 'recordes'], // dores, recordes e conquistas ficam em Dashboard → Recordes
   [/^appt-response-/, 'personal_alunos'],

@@ -39,6 +39,7 @@ export async function scheduleNativeWaterReminders(times = WATER_TIMES) {
       // Inexata: o padrão do plugin é alarme exato, que faz o Android abrir a tela
       // "Alarmes e lembretes" pedindo uma permissão que o app não declara (e não precisa).
       isExactNotification: false,
+      extra: { tag: 'water-local' }, // o toque abre a tela de Água
       schedule: { on: { hour, minute }, allowWhileIdle: true },
     };
   });
@@ -175,6 +176,7 @@ export async function scheduleNativeFastingReminder(goalAtMs) {
       title: t('⏱️ Meta do jejum batida'),
       body: t('Você chegou ao fim da meta. Quando quiser, encerre o jejum no app.'),
       isExactNotification: false,
+      extra: { tag: 'fasting-goal' }, // o toque abre Nutrição, onde fica o jejum
       schedule: { at: new Date(goalAtMs), allowWhileIdle: true },
     }],
   });
