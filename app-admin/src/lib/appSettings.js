@@ -15,7 +15,6 @@ export const KNOWN_FLAGS = [
   { key: 'respiracao', label: 'Respiração e relaxamento', hint: 'Sessões de respiração guiada (4-7-8, quadrada, equilibrada e pós-treino) em Dashboard → Corpo, com resumo da semana.' },
   { key: 'jejum', label: 'Jejum intermitente', hint: 'Cronômetro de jejum na aba Nutrição, com meta em horas, histórico, resumo de 30 dias e aviso quando a meta chega.' },
   { key: 'suplementos', label: 'Suplementos e medicamentos', hint: 'Card na aba Nutrição para cadastrar o que a pessoa toma, marcar as doses do dia e receber lembrete no horário.' },
-  { key: 'exames', label: 'Exames e composição corporal', hint: 'Registro de gordura corporal, massa magra e exames de sangue (glicemia, colesterol, vitamina D...) com evolução em Dashboard → Corpo.' },
   { key: 'medidas_corporais', label: 'Medidas corporais', hint: 'Registro de cintura, quadril, peito, braço e coxa em Dashboard → Corpo.' },
   { key: 'treino_rapido', label: 'Treino no tempo disponível', hint: '"Pouco tempo hoje?" no card do treino de hoje: enxuga o treino do dia para 20, 30 ou 45 min.' },
   { key: 'mobilidade', label: 'Mobilidade e alongamento', hint: 'Rotina guiada antes e depois do treino (no dia do treino) e alongamento no dia de descanso.' },
