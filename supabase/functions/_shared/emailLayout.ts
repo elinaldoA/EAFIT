@@ -9,6 +9,10 @@ import type { Lang } from './lang.ts';
 export const APP_URL = 'https://eafit.com.br/app/';
 const SITE_URL = 'https://eafit.com.br/';
 const LOGO_URL = 'https://eafit.com.br/app/icon-192.png';
+// Logo com o gorro de Papai Noel (app-react/public/icon-192-natal.png): a tela é
+// maior que o ícone (o gorro sobe e pende pela esquerda), exibida em 62x78 no
+// lugar dos 48x48 do logo normal.
+const LOGO_NATAL_URL = 'https://eafit.com.br/app/icon-192-natal.png';
 const CONTACT_EMAIL = 'contato.eafit@gmail.com';
 
 const FONT = `-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif`;
@@ -33,6 +37,15 @@ export type EmailContent = {
   // conta/segurança (resumo, volta, comunicado). Ver emailPrefs.ts.
   unsubscribeUrl?: string;
 };
+
+// Época do gorro de Natal nos e-mails: de 1º a 26 de dezembro (fuso do app).
+// O e-mail não lê a agenda de temporadas do painel, então a janela é fixa.
+export function isNatalSeason(now: Date = new Date()): boolean {
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', month: '2-digit', day: '2-digit' }).formatToParts(now);
+  const month = Number(parts.find((p) => p.type === 'month')?.value);
+  const day = Number(parts.find((p) => p.type === 'day')?.value);
+  return month === 12 && day >= 1 && day <= 26;
+}
 
 export type RenderedEmail = { subject: string; html: string; text: string };
 
@@ -68,7 +81,10 @@ const STRINGS = {
   },
 };
 
-export function renderEmail(lang: Lang, content: EmailContent): RenderedEmail {
+// opts.natal força o gorro ligado ou desligado; sem ele vale a época (isNatalSeason).
+// Os modelos do login, colados à mão no Supabase, são gerados sem gorro (build.ts).
+export function renderEmail(lang: Lang, content: EmailContent, opts: { natal?: boolean } = {}): RenderedEmail {
+  const natal = opts.natal ?? isNatalSeason();
   const { subject, preheader, eyebrow, heading, paragraphs, choices, cta, footnote, unsubscribeUrl } = content;
   const s = { ...STRINGS[lang], ...(content.reason ? { reason: content.reason } : {}) };
 
@@ -97,6 +113,10 @@ ${choices.map((c) => `<tr><td style="padding:0 0 10px;"><table role="presentatio
   const note = footnote
     ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="rule" style="padding:18px 0 0;border-top:1px solid #e4e4e7;font-size:13px;line-height:1.55;color:#71717a;">${escapeHtml(footnote)}</td></tr></table>`
     : '';
+
+  const logo = natal
+    ? `<img src="${LOGO_NATAL_URL}" width="62" height="78" alt="" style="display:block;border:0;" />`
+    : `<img src="${LOGO_URL}" width="48" height="48" alt="" style="display:block;border:0;border-radius:12px;" />`;
 
   const unsubscribe = unsubscribeUrl
     ? `<br />\n<a href="${escapeHtml(unsubscribeUrl)}" style="color:#71717a;">${escapeHtml(s.unsubscribe)}</a>`
@@ -135,10 +155,10 @@ ${hidden}
 <table role="presentation" class="page" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f4f4f5">
 <tr><td align="center" style="padding:32px 12px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
-<tr><td class="pad" bgcolor="#0e0e12" style="padding:22px 32px;background:#0e0e12;border-radius:18px 18px 0 0;">
+<tr><td class="pad" bgcolor="#0e0e12" style="padding:${natal ? '12px' : '22px'} 32px 22px;background:#0e0e12;border-radius:18px 18px 0 0;">
 <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
-<td style="padding:0 14px 0 0;"><a href="${SITE_URL}"><img src="${LOGO_URL}" width="48" height="48" alt="" style="display:block;border:0;border-radius:12px;" /></a></td>
-<td style="font-family:${FONT};">
+<td${natal ? ' valign="bottom"' : ''} style="padding:0 14px 0 0;"><a href="${SITE_URL}">${logo}</a></td>
+<td${natal ? ' valign="bottom"' : ''} style="font-family:${FONT};${natal ? 'padding:0 0 4px;' : ''}">
 <div style="font-size:20px;line-height:1.2;font-weight:800;letter-spacing:.14em;color:#ffffff;">EAFIT</div>
 <div style="font-size:12.5px;line-height:1.4;color:#a1a1aa;">${escapeHtml(s.tagline)}</div>
 </td>

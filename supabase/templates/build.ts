@@ -160,8 +160,8 @@ const IS_EN = `and .Data (eq (printf "%v" .Data.lang) "en")`;
 const dir = new URL('.', import.meta.url);
 const subjects: string[] = [];
 for (const [name, byLang] of Object.entries({ ...TEMPLATES, ...NOTIFICATIONS })) {
-  const pt = renderEmail('pt', byLang.pt);
-  const en = renderEmail('en', byLang.en);
+  const pt = renderEmail('pt', byLang.pt, { natal: false });
+  const en = renderEmail('en', byLang.en, { natal: false });
   await Deno.writeTextFile(new URL(`${name}.html`, dir), `{{ if ${IS_EN} }}${en.html}{{ else }}${pt.html}{{ end }}\n`);
   subjects.push(`${name}:\n{{ if ${IS_EN} }}${en.subject}{{ else }}${pt.subject}{{ end }}\n`);
 }

@@ -1,5 +1,5 @@
 import { assert, assertEquals, assertStringIncludes } from 'jsr:@std/assert@1';
-import { escapeHtml, renderEmail } from './emailLayout.ts';
+import { escapeHtml, isNatalSeason, renderEmail } from './emailLayout.ts';
 
 Deno.test('escapeHtml: neutraliza marcação e aspas', () => {
   assertEquals(escapeHtml(`<b a="1" c='2'>&</b>`), '&lt;b a=&quot;1&quot; c=&#39;2&#39;&gt;&amp;&lt;/b&gt;');
@@ -90,4 +90,20 @@ Deno.test('renderEmail: conteúdo vindo de usuário não vira HTML', () => {
   assert(!html.includes('<img src=x'));
   assert(!html.includes('"><b>'));
   assertStringIncludes(html, '&lt;script&gt;x&lt;/script&gt;');
+});
+
+Deno.test('renderEmail: gorro de Natal no logo só quando ligado (ou na época)', () => {
+  const base = { subject: 'S', heading: 'H', paragraphs: ['P'] };
+  const on = renderEmail('pt', base, { natal: true }).html;
+  assertStringIncludes(on, 'icon-192-natal.png');
+  const off = renderEmail('pt', base, { natal: false }).html;
+  assert(!off.includes('icon-192-natal.png'));
+  assertStringIncludes(off, 'icon-192.png');
+});
+
+Deno.test('isNatalSeason: de 1º a 26 de dezembro no fuso do app', () => {
+  assert(isNatalSeason(new Date('2026-12-01T12:00:00Z')));
+  assert(isNatalSeason(new Date('2026-12-26T12:00:00Z')));
+  assert(!isNatalSeason(new Date('2026-11-30T12:00:00Z')));
+  assert(!isNatalSeason(new Date('2026-12-27T12:00:00Z')));
 });
