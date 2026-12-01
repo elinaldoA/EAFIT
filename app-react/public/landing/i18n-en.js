@@ -9,6 +9,12 @@
    entrada ou está na lista de textos que não mudam). */
 window.LANDING_EN = {
   text: {
+    // EAFIT Run no ar (home)
+    "Novo": "New",
+    "Novo · EAFIT Run": "New · EAFIT Run",
+    "EAFIT Run já está no ar: o módulo para quem ama correr": "EAFIT Run is live: the module for people who love running",
+    "Corra com plano: grave cada corrida com GPS, ouça o seu ritmo a cada quilômetro e divida a evolução com os amigos. Tudo no mesmo EAFIT, no celular e mesmo sem internet.": "Run with a plan: record every run with GPS, hear your pace every kilometer and share your progress with friends. All in the same EAFIT, on your phone and even offline.",
+    "Começar a correr": "Start running",
     // EAFIT Run em breve (home e /corrida)
     "Em breve": "Coming soon",
     "EAFIT Run: o módulo para quem ama correr": "EAFIT Run: the module for people who love running",
