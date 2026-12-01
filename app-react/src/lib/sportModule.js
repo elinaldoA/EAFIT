@@ -27,6 +27,14 @@ export function withBetaModules(modulesConfig, appMetadata) {
   return { ...modulesConfig, enabled: [...new Set([...enabled, ...beta])] };
 }
 
+// Acesso separado: cada conta fica no módulo escolhido no cadastro (Run só vê
+// o Run, Gym só vê a Gym) e não troca de esporte sozinha. Só contas do teste
+// fechado (app_metadata.beta_modules, gravado pelo servidor) mantêm a troca,
+// para a equipe testar os dois lados; o resto muda pelo painel admin.
+export function canSwitchModule(appMetadata, dev = false) {
+  return dev || (Array.isArray(appMetadata?.beta_modules) && appMetadata.beta_modules.length > 0);
+}
+
 export function resolveModule(metadata, modulesConfig, registry = MODULES) {
   const list = availableModules(modulesConfig, registry);
   return list.find(m => m.id === metadata?.esporte)

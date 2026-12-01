@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach } from 'vitest';
-import { availableModules, resolveModule, brandName, applyModuleTheme, cachedModulesConfig, cacheModulesConfig, withBetaModules } from './sportModule';
+import { availableModules, resolveModule, brandName, applyModuleTheme, cachedModulesConfig, cacheModulesConfig, withBetaModules, canSwitchModule } from './sportModule';
 import { MODULES, DEFAULT_MODULE_ID, BASE_TABS } from '../modules/registry';
 
 const REGISTRY = [
@@ -86,5 +86,17 @@ describe('marca e tema', () => {
     expect(cachedModulesConfig()).toEqual({ enabled: ['corrida'] });
     localStorage.setItem('eafit_modules', '{quebrado');
     expect(cachedModulesConfig()).toEqual({ enabled: [] });
+  });
+});
+
+describe('canSwitchModule (acessos separados)', () => {
+  it('conta comum fica travada no módulo escolhido', () => {
+    expect(canSwitchModule(undefined)).toBe(false);
+    expect(canSwitchModule({})).toBe(false);
+    expect(canSwitchModule({ beta_modules: [] })).toBe(false);
+  });
+  it('conta do teste fechado e o modo de desenvolvimento mantêm a troca', () => {
+    expect(canSwitchModule({ beta_modules: ['corrida'] })).toBe(true);
+    expect(canSwitchModule({}, true)).toBe(true);
   });
 });

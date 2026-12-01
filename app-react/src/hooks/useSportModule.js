@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useAuth } from '../context/useAuth';
 import { useAppConfig } from '../context/useAppConfig';
 import { MODULES } from '../modules/registry';
-import { availableModules, resolveModule, cachedModulesConfig, cacheModulesConfig, withBetaModules } from '../lib/sportModule';
+import { availableModules, resolveModule, cachedModulesConfig, cacheModulesConfig, withBetaModules, canSwitchModule } from '../lib/sportModule';
 
 // Módulo de esporte da pessoa logada (lib/sportModule.js) e os que ela pode
 // escolher. Trocar o esporte no Perfil grava na conta e a troca vale na hora.
@@ -20,6 +20,7 @@ export function useSportModule() {
   }, [loaded, config.modules]);
 
   return {
+    canSwitch: canSwitchModule(user?.app_metadata, import.meta.env.MODE === 'development'),
     module: resolveModule(user?.user_metadata, modulesConfig),
     available: availableModules(modulesConfig),
     // Só o que está liberado para todos (lançado ou ligado no painel): sem o
