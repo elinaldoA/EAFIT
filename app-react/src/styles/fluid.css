@@ -220,3 +220,17 @@ input[type="checkbox"]:disabled { opacity: .45; cursor: not-allowed; }
   input[type="checkbox"]::before { border-color: HighlightText; }
 }
 .run-today__gps input { --cb-accent: var(--hero-ink); --cb-border: var(--hero-ink); --cb-bg: transparent; --cb-check: #fff; }
+
+/* ---------- linha da série ----------
+   Campos de carga e reps com no mínimo 44px de altura. Em telas muito
+   estreitas (≤ 345px) o rótulo "Série n" vai para uma linha só dele e os dois
+   campos ficam com a largura toda (antes ficavam com ~41px). */
+.set-row__carga { min-height: var(--tap-min); }
+@media (max-width: 345px) {
+  .set-row,
+  .live__block .set-row { grid-template-columns: 1fr 1fr 54px; row-gap: 2px; }
+  .set-row__label,
+  .live__block .set-row__label { grid-column: 1 / -1; text-align: left; }
+  .set-row__check,
+  .live__block .set-row__check { width: 54px; }
+}
