@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAdminAuth } from '../context/useAdminAuth';
 import logoMark from '../assets/logo-mark.png';
+import LogoMark from '../components/LogoMark';
 
 // Segunda etapa, depois da senha (ver AdminAuthContext): no primeiro acesso
 // cadastra o app autenticador pelo QR code; nos seguintes pede o código.
@@ -28,7 +29,7 @@ function SecondFactor() {
     return (
       <div className="auth-screen">
         <div className="auth-card">
-          <img className="auth-card__logo" src={logoMark} alt="EAFIT" />
+          <LogoMark className="auth-card__logo" wrapClass="logo-mark--auth" src={logoMark} alt="EAFIT" />
           <div className="auth-card__brand">Verificação em duas etapas</div>
           <p className="form-msg form-msg--error" role="alert">Não foi possível abrir a verificação agora. Entre de novo em instantes.</p>
           <button type="button" className="btn btn--primary btn--full" onClick={logout}>Voltar ao login</button>
@@ -40,7 +41,7 @@ function SecondFactor() {
   return (
     <div className="auth-screen">
       <form className="auth-card" onSubmit={handleSubmit}>
-        <img className="auth-card__logo" src={logoMark} alt="EAFIT" />
+        <LogoMark className="auth-card__logo" wrapClass="logo-mark--auth" src={logoMark} alt="EAFIT" />
         <div className="auth-card__brand">Verificação em duas etapas</div>
         {enrolling ? (
           <>
@@ -116,7 +117,7 @@ export default function Login() {
   return (
     <div className="auth-screen">
       <form className="auth-card" onSubmit={handleSubmit}>
-        <img className="auth-card__logo" src={logoMark} alt="EAFIT" />
+        <LogoMark className="auth-card__logo" wrapClass="logo-mark--auth" src={logoMark} alt="EAFIT" />
         <div className="auth-card__brand">EAFIT Admin</div>
         <p className="auth-card__subtitle">Acesso restrito ao backoffice</p>
 

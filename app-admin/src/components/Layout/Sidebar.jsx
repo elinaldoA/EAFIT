@@ -1,5 +1,6 @@
 import { Link, useLocation } from 'react-router-dom';
 import logoMark from '../../assets/logo-mark.png';
+import LogoMark from '../LogoMark';
 import { NAV_GROUPS, sectionForPath, tabByRoute } from './nav';
 import { useFavorites } from '../../lib/favorites';
 import NavIcon from './NavIcon';
@@ -23,7 +24,7 @@ export default function Sidebar({ open, onClose, collapsed, onToggleCollapsed })
       {open && <div className="sidebar__backdrop" onClick={onClose} />}
       <aside className={`sidebar${open ? ' sidebar--open' : ''}${collapsed ? ' sidebar--collapsed' : ''}`}>
         <div className="sidebar__brand">
-          <img className="sidebar__brand-mark" src={logoMark} alt="EAFIT" />
+          <LogoMark className="sidebar__brand-mark" wrapClass="logo-mark--side" src={logoMark} alt="EAFIT" />
           <span className="sidebar__brand-text">
             EAFIT
             <span className="sidebar__brand-sub">Painel administrativo</span>
