@@ -172,7 +172,7 @@ export default function ReminderScheduler() {
   // navegador: dispara com o app aberto, uma vez por dia e só se a pessoa ainda não respirou hoje.
   const breathOn = isNotifyEnabled(user?.user_metadata, 'notifyBreathing');
   const [cachedBreath, setBreath] = useState(readBreathPrefs);
-  const breath = useMemo(() => ({ ...cachedBreath, remind: cachedBreath.remind && breathOn }), [cachedBreath, breathOn]);
+  const breath = useMemo(() => ({ ...cachedBreath, remind: breathOn }), [cachedBreath, breathOn]);
   useEffect(() => {
     const reload = () => setBreath(readBreathPrefs());
     window.addEventListener('breathing-changed', reload);
@@ -235,7 +235,7 @@ export default function ReminderScheduler() {
     window.addEventListener('sleep-changed', reload);
     return () => window.removeEventListener('sleep-changed', reload);
   }, []);
-  const windDownAt = sleepPrefs.remind && isNotifyEnabled(user?.user_metadata, 'notifySleep') ? windDownTime(sleepPrefs.bedAt) : null;
+  const windDownAt = isNotifyEnabled(user?.user_metadata, 'notifySleep') ? windDownTime(sleepPrefs.bedAt) : null;
 
   useEffect(() => {
     if (!isNative() || !userId) return;

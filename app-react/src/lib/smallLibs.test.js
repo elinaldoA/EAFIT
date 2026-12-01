@@ -114,10 +114,11 @@ describe('achievements', () => {
 });
 
 describe('notifications', () => {
-  it('isNotifyEnabled: ausente conta como ligado; só false desliga', () => {
+  it('isNotifyEnabled: o nível da central decide ("tudo" é tudo)', () => {
     expect(isNotifyEnabled({}, 'notifyRecords')).toBe(true);
     expect(isNotifyEnabled(undefined, 'notifyRecords')).toBe(true);
-    expect(isNotifyEnabled({ notifyRecords: false }, 'notifyRecords')).toBe(false);
+    expect(isNotifyEnabled({ notifyRecords: false }, 'notifyRecords')).toBe(true);
+    expect(isNotifyEnabled({ notifyLevel: 'basic' }, 'notifyRecords')).toBe(false);
     expect(isNotifyEnabled({ notifyRecords: true }, 'notifyRecords')).toBe(true);
   });
 

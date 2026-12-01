@@ -11,31 +11,35 @@ import { listPtVoices } from '../lib/voice';
 import { t } from '../lib/i18n';
 import { friendlyError } from '../lib/friendlyError';
 import { readQuiet } from '../lib/quietHours';
-const NOTIFY_PREFS = [
-  { key: 'notifyEngagement', label: t('Lembretes e incentivos para treinar (treino do dia, meta semanal, plano vencendo)') },
-  { key: 'notifyStreakRisk', label: t('Sequência em risco (à noite, se ainda não treinou hoje)') },
-  { key: 'notifyInactivity', label: t('Voltar a treinar (dias parado)') },
-  { key: 'notifyWeeklySummary', label: t('Resumo semanal (segunda de manhã)') },
-  { key: 'notifyWeightUpdate', label: t('Atualizar peso (segunda de manhã)') },
-  { key: 'notifyRecords', label: t('Recordes e conquistas') },
-  { key: 'notifyDiscomfortFollowup', label: t('Follow-up de desconforto (dias após relato forte/lesão)') },
-  { key: 'notifyWater', label: t('Beber água (ao longo do dia, até bater a meta)') },
-  { key: 'notifyMeals', label: t('Registrar refeições: café, almoço, lanche, jantar e ceia (se você usa o diário e ainda não registrou)') },
-  { key: 'notifyProteinGoal', label: t('Proteína abaixo da meta (fim da tarde)') },
-  { key: 'notifyNutritionSummary', label: t('Resumo semanal da nutrição (segunda de manhã)') },
+import { readSleepPrefs, saveSleepPrefs, windDownTime } from '../lib/sleep';
+import { readPrefs as readBreathPrefs, savePrefs as saveBreathPrefs } from '../lib/breathing';
+// Chaves individuais antigas (um checkbox por aviso). A central de notificações
+// substituiu os checkboxes: ao escolher um nível, elas são apagadas da conta.
+const LEGACY_NOTIFY_KEYS = [
+  'notifyEngagement', 'notifyStreakRisk', 'notifyInactivity', 'notifyWeeklySummary', 'notifyWeightUpdate',
+  'notifyRecords', 'notifyDiscomfortFollowup', 'notifyWater', 'notifyMeals', 'notifyProteinGoal',
+  'notifyNutritionSummary', 'notifyWorkoutWater',
 ];
 
 // Central de notificações: três níveis, gravados em user_metadata.notifyLevel.
 const LEVELS = [
-  { key: 'all', icon: '🔔', label: t('Notificar tudo'), hint: t('Lembretes, incentivos, resumos, sono, respiração, jejum e avisos de amigos. Você ainda escolhe cada um abaixo.') },
+  { key: 'all', icon: '🔔', label: t('Notificar tudo'), hint: t('Todos os avisos: treino, sequência, água, refeições, proteína, resumos, peso, recordes, suplementos, sono, respiração, jejum, amigos e avisos do seu personal.') },
   { key: 'basic', icon: '🔕', label: t('Notificação básica'), hint: t('Só o essencial: treino do dia, sequência em risco, água, suplementos e injetável, desconforto e avisos do seu personal (aulas e mensagens).') },
   { key: 'none', icon: '🚫', label: t('Nenhuma'), hint: t('Nenhum aviso automático: nem lembretes, nem incentivos, nem avisos do personal. E-mails seguem a opção mais abaixo.') },
 ];
 
-function NotificationCenter({ user, updateProfile, toast }) {
+// Escolher "tudo" ou "básica" também liga as notificações neste aparelho (pede a
+// permissão e registra o push); "nenhuma" desliga.
+function NotificationCenter({ user, updateProfile, toast, remindersEnabled, toggleReminders }) {
   const level = notifyLevelOf(user.user_metadata);
-  const pick = key => updateProfile({ notifyLevel: key === 'all' ? null : key })
-    .then(({ error }) => (error ? toast(`❌ ${friendlyError(error)}`) : toast(t('🔔 Central de notificações atualizada'))));
+  async function pick(key) {
+    const fields = { notifyLevel: key === 'all' ? null : key };
+    for (const k of LEGACY_NOTIFY_KEYS) if (user.user_metadata?.[k] !== undefined) fields[k] = null;
+    const { error } = await updateProfile(fields);
+    if (error) { toast(`❌ ${friendlyError(error)}`); return; }
+    if ((key === 'none') === remindersEnabled && isReminderSupported()) await toggleReminders();
+    else toast(t('🔔 Central de notificações atualizada'));
+  }
   return (
     <div className="profile-field">
       <span className="profile-field__label" id="notifyLevelLabel">{t('Central de notificações')}</span>
@@ -53,12 +57,42 @@ function NotificationCenter({ user, updateProfile, toast }) {
   );
 }
 
-// Módulo de corrida: sem lembretes de treino, água, refeição, proteína e
-// peso (as telas não existem lá). Fica o incentivo para correr, que traz o
-// resumo semanal da corrida.
-const RUN_NOTIFY_PREFS = [
-  { key: 'notifyEngagement', label: t('Lembretes e incentivos para correr (resumo da semana de corrida e volta aos treinos)') },
-];
+// Horário de um lembrete do aparelho (sono e respiração ficam no próprio aparelho).
+function TimeField({ id, label, value, hint, onSave }) {
+  const [text, setText] = useState(value);
+  useEffect(() => setText(value), [value]);
+  return (
+    <div className="profile-field">
+      <label className="profile-field__label" htmlFor={id}>{label}</label>
+      <input
+        id={id} type="time" className="input input--sm" style={{ width: '8.5rem' }}
+        value={text} onChange={e => setText(e.target.value)} onBlur={() => (text && text !== value ? onSave(text) : setText(value))}
+      />
+      <span className="profile-field__hint">{hint}</span>
+    </div>
+  );
+}
+
+// Sono e recuperação + respiração e relaxamento: os lembretes moram aqui (Perfil →
+// Notificações) e entram no "Notificar tudo"; aqui a pessoa só escolhe o horário.
+function WellbeingReminders({ toast }) {
+  const [sleep, setSleep] = useState(readSleepPrefs);
+  const [breath, setBreath] = useState(readBreathPrefs);
+  return (
+    <>
+      <TimeField
+        id="sleepBedAt" label={t('😴 Hora de dormir')} value={sleep.bedAt}
+        hint={t('O lembrete para descansar chega às {time}, 30 min antes.', { time: windDownTime(sleep.bedAt) })}
+        onSave={v => { const next = { ...sleep, bedAt: v }; setSleep(next); saveSleepPrefs(next); toast(t('😴 Hora de dormir salva')); }}
+      />
+      <TimeField
+        id="breathRemindAt" label={t('🧘 Lembrete de respiração')} value={breath.remindAt}
+        hint={t('Três minutos de respiração guiada, todo dia neste horário (não avisa se você já respirou no dia).')}
+        onSave={v => { const next = { ...breath, remindAt: v }; setBreath(next); saveBreathPrefs(next); toast(t('🧘 Horário salvo')); }}
+      />
+    </>
+  );
+}
 
 // Não perturbe: das X às Y os lembretes e incentivos automáticos não chegam (a hora final já libera).
 function QuietHoursField({ user, updateProfile, toast }) {
@@ -92,21 +126,11 @@ function QuietHoursField({ user, updateProfile, toast }) {
 }
 
 export function NotificationsSection({ user, updateProfile, toast, remindersEnabled, toggleReminders, running = false }) {
-  const prefs = running ? RUN_NOTIFY_PREFS : NOTIFY_PREFS;
   const level = notifyLevelOf(user.user_metadata);
   return (
     <>
-      <NotificationCenter user={user} updateProfile={updateProfile} toast={toast} />
-      <div className="profile-field profile-field--row">
-        <label className="profile-field__label" htmlFor="remindersToggle">
-          {running ? t('Receber avisos no aparelho, mesmo com o app fechado') : t('Lembretes de refeição, treino e água (app aberto)')}
-        </label>
-        <input
-          type="checkbox" id="remindersToggle"
-          checked={remindersEnabled} onChange={toggleReminders}
-          disabled={!isReminderSupported()}
-        />
-      </div>
+      <NotificationCenter user={user} updateProfile={updateProfile} toast={toast} remindersEnabled={remindersEnabled} toggleReminders={toggleReminders} />
+
       {!isReminderSupported() && (
         <p className="dash-empty">
           {isIosSafariNotInstalled()
@@ -114,70 +138,55 @@ export function NotificationsSection({ user, updateProfile, toast, remindersEnab
             : t('Notificações não são suportadas neste navegador.')}
         </p>
       )}
-      {isNative() && remindersEnabled && (
+      {isReminderSupported() && level !== 'none' && !remindersEnabled && (
+        <div className="profile-field">
+          <p className="dash-empty">{t('As notificações ainda não estão ativas neste aparelho.')}</p>
+          <button type="button" className="btn btn--primary btn--sm" onClick={toggleReminders}>{t('Ativar neste aparelho')}</button>
+        </div>
+      )}
+      {isNative() && remindersEnabled && level !== 'none' && (
         <p className="dash-empty">
           {getPushStatus() === 'active' && t('Avisos no app: ativos neste aparelho.')}
           {getPushStatus() === 'failed' && t('Avisos no app: indisponíveis ({reason}). Só a água chega, pelos lembretes do aparelho.', { reason: getLastPushFailure() })}
           {getPushStatus() === 'unknown' && t('Avisos no app: ainda não registrados. Reabra o app.')}
         </p>
       )}
-      <button
-        className="btn btn--outline btn--sm"
-        disabled={!isReminderSupported()}
-        onClick={() => sendNotification(t('🔔 Notificação de teste'), { body: t('Se você está vendo isso, está tudo funcionando!') })
-          .then(() => toast(t('✅ Notificação enviada')))
-          .catch(err => toast(t('❌ Falhou: {message}', { message: err.message })))}
-      >{t('Testar notificação')}</button>
 
-      {!running && (
-      <div className="profile-field">
-        <label className="profile-field__label" htmlFor="trainingHour">{t('Horário em que costumo treinar')}</label>
-        <select
-          id="trainingHour" className="input input--sm"
-          value={user.user_metadata?.trainingHour ?? ''}
-          onChange={e => updateProfile({ trainingHour: e.target.value === '' ? null : Number(e.target.value) })
-            .then(({ error }) => (error ? toast(`❌ ${friendlyError(error)}`) : toast(t('⏰ Horário salvo'))))}
-        >
-          <option value="">{t('Sem preferência')}</option>
-          {Array.from({ length: 19 }, (_, i) => i + 5).map(h => (
-            <option key={h} value={h}>{String(h).padStart(2, '0')}:00</option>
-          ))}
-        </select>
-        <span className="profile-field__hint">{t('O lembrete de "hoje é dia de treino" chega 1h antes.')}</span>
-      </div>
+      {level !== 'none' && (
+        <>
+          <button
+            type="button" className="btn btn--outline btn--sm"
+            disabled={!isReminderSupported() || !remindersEnabled}
+            onClick={() => sendNotification(t('🔔 Notificação de teste'), { body: t('Se você está vendo isso, está tudo funcionando!') })
+              .then(() => toast(t('✅ Notificação enviada')))
+              .catch(err => toast(t('❌ Falhou: {message}', { message: err.message })))}
+          >{t('Testar notificação')}</button>
+
+          {!running && (
+          <div className="profile-field">
+            <label className="profile-field__label" htmlFor="trainingHour">{t('Horário em que costumo treinar')}</label>
+            <select
+              id="trainingHour" className="input input--sm"
+              value={user.user_metadata?.trainingHour ?? ''}
+              onChange={e => updateProfile({ trainingHour: e.target.value === '' ? null : Number(e.target.value) })
+                .then(({ error }) => (error ? toast(`❌ ${friendlyError(error)}`) : toast(t('⏰ Horário salvo'))))}
+            >
+              <option value="">{t('Sem preferência')}</option>
+              {Array.from({ length: 19 }, (_, i) => i + 5).map(h => (
+                <option key={h} value={h}>{String(h).padStart(2, '0')}:00</option>
+              ))}
+            </select>
+            <span className="profile-field__hint">{t('O lembrete de "hoje é dia de treino" chega 1h antes.')}</span>
+          </div>
+          )}
+
+          {!running && level === 'all' && <WellbeingReminders toast={toast} />}
+
+          <QuietHoursField user={user} updateProfile={updateProfile} toast={toast} />
+        </>
       )}
 
-      <QuietHoursField user={user} updateProfile={updateProfile} toast={toast} />
-
-      {level === 'all' && prefs.map(({ key, label }) => (
-        <div className="profile-field profile-field--row" key={key}>
-          <label className="profile-field__label" htmlFor={key}>{label}</label>
-          <input
-            type="checkbox" id={key}
-            checked={isNotifyEnabled(user.user_metadata, key)}
-            disabled={!remindersEnabled}
-            onChange={e => updateProfile({ [key]: e.target.checked })
-              .then(({ error }) => error && toast(`❌ ${friendlyError(error)}`))}
-          />
-        </div>
-      ))}
-
-      {/* Aviso dentro do modo treino: não depende das notificações do aparelho. */}
-      {!running && level !== 'none' && (
-      <div className="profile-field profile-field--row">
-        <label className="profile-field__label" htmlFor="notifyWorkoutWater">
-          {t('Lembrar de beber água durante o treino (automático a cada 15 min de treino)')}
-        </label>
-        <input
-          type="checkbox" id="notifyWorkoutWater"
-          checked={isNotifyEnabled(user.user_metadata, 'notifyWorkoutWater')}
-          onChange={e => updateProfile({ notifyWorkoutWater: e.target.checked })
-            .then(({ error }) => error && toast(`❌ ${friendlyError(error)}`))}
-        />
-      </div>
-      )}
-
-      {/* E-mail não depende do push: vale mesmo com os lembretes desligados. */}
+      {/* E-mail não é notificação do aparelho: tem opção própria, fora da central. */}
       <div className="profile-field profile-field--row">
         <label className="profile-field__label" htmlFor="notifyEmail">
           {t('E-mails de resumo semanal, convites para voltar a treinar e novidades')}

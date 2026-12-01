@@ -56,9 +56,9 @@ const HISTORY_LOOKBACK_DAYS = 39; // cobre o badge de streak de 30 dias + a sema
 
 // Ausente em user_metadata = ligado (opt-out) — usuários que já tinham o switch mestre
 // ligado antes dessas preferências existirem continuam recebendo os novos tipos.
-// A central de notificações (notifyLevel) vale antes da chave individual.
+// Central de notificações (notifyLevel): o nível decide; "tudo" é tudo.
 function isNotifyEnabled(meta, key) {
-  return levelAllows(notifyLevelOf(meta), key) && meta[key] !== false;
+  return levelAllows(notifyLevelOf(meta), key);
 }
 
 // Horário de Brasília, igual ao que o navegador do usuário usa (new Date()

@@ -30,9 +30,10 @@ describe('shouldRemindHydration', () => {
 });
 
 describe('isWorkoutHydrationOn', () => {
-  it('vem ligado e respeita quem desligou', () => {
+  it('vem ligado e segue a central de notificações', () => {
     expect(isWorkoutHydrationOn(null)).toBe(true);
     expect(isWorkoutHydrationOn({ user_metadata: {} })).toBe(true);
-    expect(isWorkoutHydrationOn({ user_metadata: { notifyWorkoutWater: false } })).toBe(false);
+    expect(isWorkoutHydrationOn({ user_metadata: { notifyLevel: 'basic' } })).toBe(true);
+    expect(isWorkoutHydrationOn({ user_metadata: { notifyLevel: 'none' } })).toBe(false);
   });
 });

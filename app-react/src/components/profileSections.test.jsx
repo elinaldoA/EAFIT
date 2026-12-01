@@ -571,37 +571,49 @@ describe('ProfilePreferencesSection', () => {
     await waitFor(() => expect(updateProfile).toHaveBeenLastCalledWith({ trainingHour: null }));
   });
 
-  it('NotificationsSection: preferências ficam desabilitadas sem lembretes e salvam ao marcar', async () => {
-    const updateProfile = vi.fn().mockResolvedValue({});
-    const { rerender } = render(<NotificationsSection user={user({ notifyRecords: false })} updateProfile={updateProfile} toast={vi.fn()} remindersEnabled={false} toggleReminders={vi.fn()} />);
-    const recordsBox = screen.getByLabelText('Recordes e conquistas');
-    expect(recordsBox.disabled).toBe(true);
-    expect(recordsBox.checked).toBe(false);
-    rerender(<NotificationsSection user={user({ notifyRecords: false })} updateProfile={updateProfile} toast={vi.fn()} remindersEnabled toggleReminders={vi.fn()} />);
-    fireEvent.click(screen.getByLabelText('Recordes e conquistas'));
-    await waitFor(() => expect(updateProfile).toHaveBeenCalledWith({ notifyRecords: true }));
-  });
-
-  it('NotificationsSection (corrida): só o incentivo para correr, sem treino, água e nutrição', async () => {
-    const updateProfile = vi.fn().mockResolvedValue({});
-    render(<NotificationsSection user={user()} updateProfile={updateProfile} toast={vi.fn()} remindersEnabled toggleReminders={vi.fn()} running />);
-    expect(screen.getByLabelText(/Lembretes e incentivos para correr/)).toBeTruthy();
-    expect(screen.queryByLabelText('Horário em que costumo treinar')).toBeNull();
-    expect(screen.queryByLabelText('Beber água (ao longo do dia, até bater a meta)', { exact: false })).toBeNull();
-    expect(screen.queryByLabelText(/Recordes e conquistas/)).toBeNull();
-    expect(screen.queryByLabelText(/Proteína abaixo da meta/)).toBeNull();
+  it('NotificationsSection: "Notificar tudo" não tem checkbox por aviso e mostra sono e respiração', () => {
+    render(<NotificationsSection user={user()} updateProfile={vi.fn()} toast={vi.fn()} remindersEnabled toggleReminders={vi.fn()} />);
+    expect(screen.getByRole('radio', { name: /Notificar tudo/ }).getAttribute('aria-checked')).toBe('true');
+    expect(screen.queryByLabelText('Recordes e conquistas')).toBeNull();
     expect(screen.queryByLabelText(/durante o treino/)).toBeNull();
-    expect(screen.getByLabelText(/E-mails de resumo semanal/)).toBeTruthy();
-    fireEvent.click(screen.getByLabelText(/Lembretes e incentivos para correr/));
-    await waitFor(() => expect(updateProfile).toHaveBeenCalledWith({ notifyEngagement: false }));
+    expect(screen.getAllByRole('checkbox')).toHaveLength(1); // só o e-mail
+    expect(screen.getByLabelText('😴 Hora de dormir')).toBeTruthy();
+    expect(screen.getByLabelText('🧘 Lembrete de respiração')).toBeTruthy();
   });
 
-  it('NotificationsSection: alterna lembretes e envia notificação de teste', async () => {
+  it('NotificationsSection: escolher o nível grava na conta, limpa as chaves antigas e liga/desliga o aparelho', async () => {
+    const updateProfile = vi.fn().mockResolvedValue({});
+    const toggleReminders = vi.fn();
+    const { rerender } = render(<NotificationsSection user={user({ notifyRecords: false })} updateProfile={updateProfile} toast={vi.fn()} remindersEnabled toggleReminders={toggleReminders} />);
+    fireEvent.click(screen.getByRole('radio', { name: /Notificação básica/ }));
+    await waitFor(() => expect(updateProfile).toHaveBeenCalledWith({ notifyLevel: 'basic', notifyRecords: null }));
+    expect(toggleReminders).not.toHaveBeenCalled();
+    rerender(<NotificationsSection user={user({ notifyLevel: 'basic' })} updateProfile={updateProfile} toast={vi.fn()} remindersEnabled toggleReminders={toggleReminders} />);
+    expect(screen.queryByLabelText('😴 Hora de dormir')).toBeNull();
+    fireEvent.click(screen.getByRole('radio', { name: /Nenhuma/ }));
+    await waitFor(() => expect(updateProfile).toHaveBeenLastCalledWith({ notifyLevel: 'none' }));
+    await waitFor(() => expect(toggleReminders).toHaveBeenCalledTimes(1));
+    rerender(<NotificationsSection user={user({ notifyLevel: 'none' })} updateProfile={updateProfile} toast={vi.fn()} remindersEnabled={false} toggleReminders={toggleReminders} />);
+    expect(screen.queryByText('Testar notificação')).toBeNull();
+    fireEvent.click(screen.getByRole('radio', { name: /Notificar tudo/ }));
+    await waitFor(() => expect(updateProfile).toHaveBeenLastCalledWith({ notifyLevel: null }));
+    await waitFor(() => expect(toggleReminders).toHaveBeenCalledTimes(2));
+  });
+
+  it('NotificationsSection (corrida): sem horário de treino nem sono e respiração', () => {
+    render(<NotificationsSection user={user()} updateProfile={vi.fn()} toast={vi.fn()} remindersEnabled toggleReminders={vi.fn()} running />);
+    expect(screen.queryByLabelText('Horário em que costumo treinar')).toBeNull();
+    expect(screen.queryByLabelText('😴 Hora de dormir')).toBeNull();
+    expect(screen.getByLabelText(/E-mails de resumo semanal/)).toBeTruthy();
+  });
+
+  it('NotificationsSection: aparelho desligado mostra o botão de ativar; teste envia notificação', async () => {
     const toggleReminders = vi.fn();
     const toast = vi.fn();
-    render(<NotificationsSection user={user()} updateProfile={vi.fn()} toast={toast} remindersEnabled toggleReminders={toggleReminders} />);
-    fireEvent.click(screen.getByLabelText(/Lembretes de refeição/));
+    const { rerender } = render(<NotificationsSection user={user()} updateProfile={vi.fn()} toast={toast} remindersEnabled={false} toggleReminders={toggleReminders} />);
+    fireEvent.click(screen.getByText('Ativar neste aparelho'));
     expect(toggleReminders).toHaveBeenCalled();
+    rerender(<NotificationsSection user={user()} updateProfile={vi.fn()} toast={toast} remindersEnabled toggleReminders={toggleReminders} />);
     fireEvent.click(screen.getByText('Testar notificação'));
     await waitFor(() => expect(toast).toHaveBeenCalledWith('✅ Notificação enviada'));
   });

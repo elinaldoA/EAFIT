@@ -237,7 +237,7 @@ describe('SetRow — recordes', () => {
 
   it('push de recorde respeita a preferência desligada', async () => {
     h.checkForNewPR.mockResolvedValue(true);
-    await markWithCarga({ id: 'u1', user_metadata: { notifyRecords: false } });
+    await markWithCarga({ id: 'u1', user_metadata: { notifyLevel: 'basic' } });
     expect(h.toast).toHaveBeenCalled();
     expect(h.sendPushToSelf).not.toHaveBeenCalled();
   });

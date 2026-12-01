@@ -1,3 +1,4 @@
+import { isNotifyEnabled } from './notifications';
 // Lembrete de hidratação do modo treino, como nos relógios esportivos: a cada
 // 15 min de treino ativo (o cronômetro do treino, que não conta as pausas).
 // Para não interromper uma série, o aviso espera o próximo descanso — mas, se
@@ -21,5 +22,5 @@ export function shouldRemindHydration({ elapsedMs, nextAt, resting }) {
 }
 
 export function isWorkoutHydrationOn(user) {
-  return user?.user_metadata?.notifyWorkoutWater !== false;
+  return isNotifyEnabled(user?.user_metadata, 'notifyWorkoutWater');
 }

@@ -4,7 +4,7 @@ import { useToast } from '../context/useToast';
 import { addDays } from '../lib/pause';
 import { fmtDate } from '../lib/utils';
 import {
-  SLEEP_QUALITY, DEFAULT_GOAL_MIN, minutesBetween, windDownTime, readSleepPrefs, saveSleepPrefs, fmtSleep, readSleepGoal, saveSleepGoal,
+  SLEEP_QUALITY, DEFAULT_GOAL_MIN, minutesBetween, readSleepPrefs, saveSleepPrefs, fmtSleep, readSleepGoal, saveSleepGoal,
   fetchSleep, saveSleep, deleteSleep, summarizeSleep, sleepSeries, recoveryTip,
 } from '../lib/sleep';
 import BreathingButton from './BreathingButton';
@@ -209,21 +209,6 @@ export default function SleepRecovery({ userId, workouts = [] }) {
         {!GOALS.includes(goal) && goal !== DEFAULT_GOAL_MIN && <span className="dash-card__subtitle">{fmtSleep(goal)}</span>}
       </div>
 
-      <div className="measure-chips" role="group" aria-label={t('Lembrete de descanso')} style={{ marginTop: 12 }}>
-        <button
-          type="button" aria-pressed={prefs.remind}
-          className={prefs.remind ? 'recap__btn recap__btn--active' : 'recap__btn'}
-          onClick={() => updatePrefs({ remind: !prefs.remind, bedAt: bed })}
-        >{prefs.remind ? t('🔔 Lembrete de descanso ligado') : t('🔔 Lembrar de descansar')}</button>
-        {prefs.remind && (
-          <span className="dash-card__subtitle" style={{ alignSelf: 'center' }}>
-            {t('Aviso às {time}, 30 min antes de dormir ({bed}).', { time: windDownTime(prefs.bedAt), bed: prefs.bedAt })}
-          </span>
-        )}
-      </div>
-      {prefs.remind && localStorage.getItem('reminders_enabled') !== 'true' && (
-        <p className="dash-card__subtitle">{t('Para receber o lembrete no horário, ative os lembretes em Perfil.')}</p>
-      )}
     </div>
   );
 }

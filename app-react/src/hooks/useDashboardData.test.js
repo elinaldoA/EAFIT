@@ -127,7 +127,7 @@ describe('useDashboardData', () => {
     expect(h.sendPushToSelf).toHaveBeenCalledWith({ title: '🏅 Conquista desbloqueada!', body: 'Primeiro treino', tag: 'badge-b1' });
 
     h.sendPushToSelf.mockClear();
-    const muted = { id: 'u1', user_metadata: { notifyRecords: false } };
+    const muted = { id: 'u1', user_metadata: { notifyLevel: 'basic' } };
     const second = renderHook(() => useDashboardData(true, muted, toast));
     await loaded(second.result);
     expect(h.sendPushToSelf).not.toHaveBeenCalled();

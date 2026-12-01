@@ -33,7 +33,7 @@ export async function requestNotificationPermission() {
 
 // Central de notificações (Perfil → Notificações): o nível da conta, em
 // user_metadata.notifyLevel, vale antes das chaves individuais.
-//   all   = tudo (cada aviso ainda respeita a sua chave notifyX)
+//   all   = tudo (todos os avisos, sem escolha por aviso)
 //   basic = só o essencial (BASIC_NOTIFY_KEYS)
 //   none  = nenhum aviso automático
 // Mantenha em sincronia com supabase/functions/_shared/notifyLevel.ts (Deno e Vite não
@@ -41,7 +41,7 @@ export async function requestNotificationPermission() {
 export const NOTIFY_LEVELS = ['all', 'basic', 'none'];
 export const BASIC_NOTIFY_KEYS = [
   'notifyEngagement', 'notifyStreakRisk', 'notifyWater', 'notifyDiscomfortFollowup',
-  'notifySupplements', 'notifyClasses',
+  'notifySupplements', 'notifyClasses', 'notifyWorkoutWater',
 ];
 
 export function notifyLevelOf(meta) {
@@ -55,13 +55,11 @@ export function levelAllows(level, key) {
   return true;
 }
 
-// Preferências novas (streak, inatividade, resumo semanal, recordes) são opt-out: um
-// campo ausente em user_metadata (usuário que já tinha o switch mestre ligado antes
-// dessas preferências existirem) conta como ligado. O nível da central vem antes;
-// o e-mail não depende dele (não é notificação do aparelho).
+// O aviso pode sair? Decide o nível da central ("tudo" é tudo, sem escolha por
+// aviso). O e-mail não é notificação do aparelho: segue a sua própria opção.
 export function isNotifyEnabled(meta, key) {
-  if (key !== 'notifyEmail' && !levelAllows(notifyLevelOf(meta), key)) return false;
-  return meta?.[key] !== false;
+  if (key === 'notifyEmail') return meta?.notifyEmail !== false;
+  return levelAllows(notifyLevelOf(meta), key);
 }
 
 export async function sendNotification(title, options) {

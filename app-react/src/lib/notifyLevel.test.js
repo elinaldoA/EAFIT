@@ -14,10 +14,12 @@ describe('central de notificações', () => {
   it('básico deixa só o essencial; nenhuma bloqueia tudo', () => {
     expect(isNotifyEnabled({ notifyLevel: 'basic' }, 'notifyWater')).toBe(true);
     expect(isNotifyEnabled({ notifyLevel: 'basic' }, 'notifyMeals')).toBe(false);
-    expect(isNotifyEnabled({ notifyLevel: 'basic' }, 'notifyWater') && isNotifyEnabled({ notifyLevel: 'basic', notifyWater: false }, 'notifyWater')).toBe(false);
     expect(isNotifyEnabled({ notifyLevel: 'none' }, 'notifyWater')).toBe(false);
     expect(isNotifyEnabled({}, 'notifyMeals')).toBe(true);
-    expect(isNotifyEnabled({ notifyMeals: false }, 'notifyMeals')).toBe(false);
+    // "tudo" é tudo: chave antiga desligada não vale mais
+    expect(isNotifyEnabled({ notifyMeals: false }, 'notifyMeals')).toBe(true);
+    expect(isNotifyEnabled({ notifyLevel: 'basic' }, 'notifyWorkoutWater')).toBe(true);
+    expect(isNotifyEnabled({ notifyLevel: 'basic' }, 'notifySleep')).toBe(false);
   });
 
   it('o e-mail não depende do nível', () => {
