@@ -1,7 +1,7 @@
 """Gera os ícones do app Android a partir de public/icon-maskable-512.png.
 
 Uso (na pasta app-react): python scripts/gen-android-icons.py [--natal]
-Com --natal o rapaz da figura ganha o gorro de Papai Noel (a mesma imagem do app) (ícone do launcher e
+Com --natal a figura ganha o gorro de Papai Noel igual ao do logo do app (ícone do launcher e
 splash; o ícone da notificação do GPS continua sem). Sem a flag, volta ao normal.
 Escreve em android/app/src/main/res: ícone adaptativo (fundo + figura), ícones
 legados (quadrado e redondo), splash e o ícone monocromático da notificação do GPS.
@@ -33,13 +33,21 @@ def figure_rgba():
 
 FIG = figure_rgba()
 CROP_PLAIN = FIG.crop(FIG.getbbox())
-if '--natal' in sys.argv:
-    # gorro de pelúcia (src/assets/santa-hat.webp, pompom à esquerda) na cabeça do
-    # rapaz, que fica por volta de (232, 175) na arte de 512px: a faixa branca
-    # cobre a testa e o pompom pende ao lado.
-    hs = 88
-    hat = Image.open(ROOT / 'src/assets/santa-hat.webp').convert('RGBA').resize((hs, round(hs * 318 / 320)), Image.LANCZOS)
-    FIG.alpha_composite(hat, (232 - round(hs * .61), 178 - round(hs * .707)))
+NATAL = '--natal' in sys.argv
+if NATAL:
+    # Igual ao logo do app no Natal (styles/season.css): o gorro de pelúcia
+    # (src/assets/santa-hat.webp) com 138% da largura do logo, 34% para a esquerda e
+    # 73% acima, cobrindo o topo, com o pompom pendendo à esquerda. O "logo" aqui é a
+    # figura com uma margem de 12% (o fundo do ícone já é escuro).
+    fb = FIG.crop(FIG.getbbox())
+    T = round(fb.width * 1.25)
+    hw = round(T * 1.38)
+    hat = Image.open(ROOT / 'src/assets/santa-hat.webp').convert('RGBA')
+    hat = hat.resize((hw, round(hw * hat.height / hat.width)), Image.LANCZOS)
+    comp = Image.new('RGBA', (hw, round(T * 1.73)), (0, 0, 0, 0))
+    comp.alpha_composite(fb, (round(T * .34) + (T - fb.width) // 2, round(T * .73) + (T - fb.height) // 2))
+    comp.alpha_composite(hat, (0, 0))
+    FIG = comp
 BOX = FIG.getbbox()  # só a figura, sem a margem
 CROP = FIG.crop(BOX)
 DENS = {'mdpi': 1, 'hdpi': 1.5, 'xhdpi': 2, 'xxhdpi': 3, 'xxxhdpi': 4}
@@ -66,12 +74,12 @@ def centered(canvas_size, fig, width_ratio, color=None):
 
 for name, d in DENS.items():
     # adaptativo: 108dp, figura dentro da zona segura (cerca de 50% da largura)
-    fg = centered((round(108 * d),) * 2, CROP, 0.50)
+    fg = centered((round(108 * d),) * 2, CROP, 0.52 if NATAL else 0.50)
     put(RES / f'mipmap-{name}/ic_launcher_foreground.png', fg)
     # legado: 48dp, quadrado com cantos arredondados e redondo
     s = round(48 * d)
     tile = Image.new('RGBA', (s, s), (*BG, 255))
-    tile.alpha_composite(centered((s, s), CROP, 0.62))
+    tile.alpha_composite(centered((s, s), CROP, 0.66 if NATAL else 0.62))
     sq = tile.copy()
     m = Image.new('L', (s, s), 0)
     ImageDraw.Draw(m).rounded_rectangle((0, 0, s - 1, s - 1), radius=round(s * 0.18), fill=255)
@@ -90,7 +98,7 @@ SPLASH = {'mdpi': (320, 480), 'hdpi': (480, 800), 'xhdpi': (720, 1280), 'xxhdpi'
 for name, (w, h) in SPLASH.items():
     for folder, size in ((f'drawable-port-{name}', (w, h)), (f'drawable-land-{name}', (h, w))):
         img = Image.new('RGBA', size, (*BG, 255))
-        img.alpha_composite(centered(size, CROP, 0.34 if size[0] < size[1] else 0.22))
+        img.alpha_composite(centered(size, CROP, (0.40 if size[0] < size[1] else 0.26) if NATAL else (0.34 if size[0] < size[1] else 0.22)))
         put(RES / folder / 'splash.png', img.convert('RGB'))
 put(RES / 'drawable/splash.png', Image.new('RGBA', (480, 800), (*BG, 255)).convert('RGB'))
 print('ok', BG, BOX)
