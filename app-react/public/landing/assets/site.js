@@ -1066,7 +1066,9 @@
     var fx = document.createElement('div');
     fx.className = 'season-fx' + (SEASON_FALLING[theme] ? ' season-fx--fall' : '');
     fx.setAttribute('aria-hidden', 'true');
-    fx.innerHTML = theme === 'halloween' ? HALLOWEEN_FX : new Array(7).join('<span class="season-bubble"></span>');
+    fx.innerHTML = theme === 'halloween' ? HALLOWEEN_FX
+      : theme === 'natal' ? new Array(11).join('<span class="season-bubble"></span>') + '<span class="season-snowbank"></span><span class="season-gifts"></span><span class="season-sleigh"></span>'
+      : new Array(7).join('<span class="season-bubble"></span>');
     document.body.appendChild(fx);
     document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) {
       m.setAttribute('content', SEASON_BAR_COLOR[theme][/light/.test(m.getAttribute('media') || '') ? 0 : 1]);
