@@ -380,21 +380,21 @@
   content: '';
   position: absolute;
   z-index: 1;
-  top: -31%;
-  right: -17%;
-  width: 66%;
-  aspect-ratio: 1;
-  transform: rotate(14deg);
-  transform-origin: 30% 90%;
+  left: 0;
+  width: 100%;
+  aspect-ratio: 100 / 86;
+  top: -62%;
+  transform: rotate(-8deg);
+  transform-origin: 70% 90%;
   pointer-events: none;
   filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .35));
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M12 72C14 36 36 12 76 18C70 30 74 50 90 72Z' fill='%23dc2626'/%3E%3Cpath d='M12 72C14 48 24 28 40 18C30 36 32 56 44 72Z' fill='%23991b1b' fill-opacity='.45'/%3E%3Crect x='5' y='62' width='90' height='26' rx='13' fill='%23ffffff' stroke='%23e2e8f0' stroke-width='1.5'/%3E%3Ccircle cx='80' cy='17' r='11' fill='%23ffffff' stroke='%23e2e8f0' stroke-width='1.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 4 100 86'%3E%3Cg transform='matrix(-1 0 0 1 100 0)'%3E%3Cpath d='M12 72C14 36 36 12 76 18C70 30 74 50 90 72Z' fill='%23dc2626'/%3E%3Cpath d='M12 72C14 48 24 28 40 18C30 36 32 56 44 72Z' fill='%23991b1b' fill-opacity='.45'/%3E%3Crect x='5' y='62' width='90' height='26' rx='13' fill='%23ffffff' stroke='%23e2e8f0' stroke-width='1.5'/%3E%3Ccircle cx='80' cy='17' r='11' fill='%23ffffff' stroke='%23e2e8f0' stroke-width='1.5'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
 }
 @media (prefers-reduced-motion: no-preference) {
   [data-season="natal"] .logo-mark::after { animation: season-hat 4.5s ease-in-out infinite; }
   @keyframes season-hat {
-    0%, 100% { transform: rotate(14deg); }
-    50% { transform: rotate(9deg) translateY(-1px); }
+    0%, 100% { transform: rotate(-8deg); }
+    50% { transform: rotate(-4deg) translateY(-1px); }
   }
 }
 
@@ -523,3 +523,5 @@
 /* Logo com gorro: o invólucro mantém o tamanho do ícone */
 .logo-mark--auth { display: flex; width: 56px; margin: 0 auto; }
 .logo-mark--side { flex-shrink: 0; }
+
+[data-season="natal"] .sidebar__brand { padding-top: 28px; }
