@@ -78,3 +78,21 @@ describe('recoveryTip', () => {
     expect(recoveryTip({ lastNight: 490, summary: { ...base, debtMin: 0, level: 'good' } })).toMatch(/em dia/);
   });
 });
+
+describe('hora de dormir e acordar', () => {
+  it('calcula a duração atravessando a meia-noite', async () => {
+    const { minutesBetween } = await import('./sleep');
+    expect(minutesBetween('23:00', '07:00')).toBe(480);
+    expect(minutesBetween('22:30', '06:15')).toBe(465);
+    expect(minutesBetween('01:00', '08:30')).toBe(450);
+    expect(minutesBetween('abc', '07:00')).toBeNull();
+    expect(minutesBetween('07:00', '07:00')).toBeNull();
+  });
+
+  it('lembrete de descanso 30 min antes de dormir', async () => {
+    const { windDownTime } = await import('./sleep');
+    expect(windDownTime('23:00')).toBe('22:30');
+    expect(windDownTime('00:10')).toBe('23:40');
+    expect(windDownTime('xx')).toBeNull();
+  });
+});

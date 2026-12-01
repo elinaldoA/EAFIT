@@ -136,6 +136,29 @@ export async function scheduleNativeBreathingReminder(time) {
   });
 }
 
+// Lembrete diário de descanso, antes da hora de dormir (id próprio).
+const SLEEP_ID = 9850;
+
+export async function cancelNativeSleepReminder() {
+  try { await LocalNotifications.cancel({ notifications: [{ id: SLEEP_ID }] }); } catch { /* sem o plugin */ }
+}
+
+export async function scheduleNativeSleepReminder(time) {
+  await cancelNativeSleepReminder();
+  const [hour, minute] = String(time).split(':').map(Number);
+  if (!Number.isInteger(hour) || !Number.isInteger(minute)) return;
+  await LocalNotifications.schedule({
+    notifications: [{
+      id: SLEEP_ID,
+      title: t('😴 Hora de descansar'),
+      body: t('Guarde o celular e comece a desacelerar: seu corpo se recupera dormindo.'),
+      isExactNotification: false,
+      extra: { tag: 'sleep-winddown' }, // o toque abre Dashboard → Corpo
+      schedule: { on: { hour, minute }, allowWhileIdle: true },
+    }],
+  });
+}
+
 // Aviso único de "meta do jejum batida", no horário em que a meta termina.
 const FASTING_ID = 9900;
 

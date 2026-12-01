@@ -29,6 +29,8 @@ export const NAV_TARGETS = {
   nutricao: { mode: 'aluno', tab: 'nutricao' },
   // Lembrete de suplemento/medicamento e do injetável semanal: tela dedicada (menu Mais).
   suplementos: { mode: 'aluno', tab: 'suplementos' },
+  // Lembrete de descanso: Dashboard → Corpo, onde fica Sono e recuperação.
+  sono: { mode: 'aluno', tab: 'dash', dashTab: 'corpo' },
   // Resumo da semana de corrida: aba Início do EAFIT Run (em outro módulo o
   // hash não é uma aba e a tela inicial abre normalmente).
   corrida: { mode: 'aluno', tab: 'inicio' },
@@ -69,6 +71,7 @@ const TAG_RULES = [
   [/^(streak-risk|inactivity)-/, 'treino'],
   [/^weekly-summary-/, 'semana'],
   [/^(supp|injection)-/, 'suplementos'],
+  [/^sleep-/, 'sono'],
   [/^weight-update-/, 'peso'],
   [/^(discomfort-followup|pr|badge)-/, 'recordes'], // dores, recordes e conquistas ficam em Dashboard → Recordes
   [/^appt-response-/, 'personal_alunos'],

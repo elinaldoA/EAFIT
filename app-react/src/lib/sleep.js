@@ -2,6 +2,7 @@ import { db } from './supabase';
 import { trackFeature } from './tracking';
 import { addDays } from './pause';
 import { t } from './i18n';
+import { normalizeTime } from './supplements';
 
 // Sono e recuperação: horas dormidas por noite (data do despertar) e a qualidade
 // de 1 a 5. A meta de horas fica no aparelho (como as outras preferências leves).
@@ -9,6 +10,7 @@ export const SLEEP_MIN = 30;
 export const SLEEP_MAX = 18 * 60;
 export const DEFAULT_GOAL_MIN = 8 * 60;
 const GOAL_KEY = 'sleep_goal_min';
+const PREFS_KEY = 'sleep_prefs';
 
 export const SLEEP_QUALITY = [
   { value: 1, emoji: '😵', label: t('Péssimo') },
@@ -17,6 +19,47 @@ export const SLEEP_QUALITY = [
   { value: 4, emoji: '😌', label: t('Bom') },
   { value: 5, emoji: '😁', label: t('Ótimo') },
 ];
+
+// Hora de dormir e de acordar ("23:00" → "07:00") → minutos dormidos, passando
+// pela meia-noite quando preciso. Inválido ou fora de 30 min–18 h → null.
+export function minutesBetween(bed, wake) {
+  const b = normalizeTime(bed);
+  const w = normalizeTime(wake);
+  if (!b || !w) return null;
+  const toMin = x => Number(x.slice(0, 2)) * 60 + Number(x.slice(3, 5));
+  let diff = toMin(w) - toMin(b);
+  if (diff <= 0) diff += 24 * 60;
+  return diff >= SLEEP_MIN && diff <= SLEEP_MAX ? diff : null;
+}
+
+// Minutos → "HH:MM" (reduzido ao dia).
+function fmtClock(total) {
+  const m = ((total % 1440) + 1440) % 1440;
+  return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+}
+
+// Horário do lembrete de descanso: `lead` minutos antes de ir para a cama.
+export function windDownTime(bedAt, lead = 30) {
+  const b = normalizeTime(bedAt);
+  if (!b) return null;
+  return fmtClock(Number(b.slice(0, 2)) * 60 + Number(b.slice(3, 5)) - lead);
+}
+
+// Preferências no aparelho: hora de dormir/acordar habituais e o lembrete de descanso.
+export function readSleepPrefs() {
+  const def = { bedAt: '23:00', wakeAt: '07:00', remind: false };
+  try {
+    const v = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
+    return { bedAt: normalizeTime(v.bedAt) || def.bedAt, wakeAt: normalizeTime(v.wakeAt) || def.wakeAt, remind: v.remind === true };
+  } catch {
+    return def;
+  }
+}
+
+export function saveSleepPrefs(prefs) {
+  try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch { /* sem storage: só não lembra */ }
+  try { window.dispatchEvent(new Event('sleep-changed')); } catch { /* sem window */ }
+}
 
 // "7", "7,5" (horas) + minutos opcionais → minutos, ou null se inválido.
 export function parseSleepMinutes(hoursRaw, minutesRaw = '') {

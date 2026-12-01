@@ -4,12 +4,13 @@ import { useAuth } from '../context/useAuth';
 import { sendNotification, isNotifyEnabled } from '../lib/notifications';
 import { isPushSupported } from '../lib/pushSubscriptions';
 import { isNative } from '../lib/native';
-import { scheduleNativeWaterReminders, cancelNativeWaterReminders, scheduleNativeSupplementReminders, cancelNativeSupplementReminders, scheduleNativeFastingReminder, cancelNativeFastingReminder, scheduleNativeBreathingReminder, cancelNativeBreathingReminder, scheduleNativeInjectionReminder, cancelNativeInjectionReminder } from '../lib/nativeReminders';
+import { scheduleNativeWaterReminders, cancelNativeWaterReminders, scheduleNativeSupplementReminders, cancelNativeSupplementReminders, scheduleNativeFastingReminder, cancelNativeFastingReminder, scheduleNativeBreathingReminder, cancelNativeBreathingReminder, scheduleNativeInjectionReminder, cancelNativeInjectionReminder, scheduleNativeSleepReminder, cancelNativeSleepReminder } from '../lib/nativeReminders';
 import { readCachedFast } from '../lib/fasting';
 import { readCachedInjection } from '../lib/injections';
 import { addDays } from '../lib/pause';
 import { readPrefs as readBreathPrefs, practicedOn } from '../lib/breathing';
 import { readCachedSupplements, fetchSupplementLogs, takenSet } from '../lib/supplements';
+import { readSleepPrefs, windDownTime } from '../lib/sleep';
 import { registerNativePush } from '../lib/nativePush';
 
 import { t } from '../lib/i18n';
@@ -218,6 +219,43 @@ export default function ReminderScheduler() {
     const id = setInterval(check, 30000);
     return () => clearInterval(id);
   }, [userId, injection]);
+
+  // Descanso: lembrete diário 30 min antes da hora de dormir. Android: agendado no
+  // aparelho; navegador: dispara com o app aberto, uma vez por dia.
+  const [sleepPrefs, setSleepPrefs] = useState(readSleepPrefs);
+  useEffect(() => {
+    const reload = () => setSleepPrefs(readSleepPrefs());
+    window.addEventListener('sleep-changed', reload);
+    return () => window.removeEventListener('sleep-changed', reload);
+  }, []);
+  const windDownAt = sleepPrefs.remind ? windDownTime(sleepPrefs.bedAt) : null;
+
+  useEffect(() => {
+    if (!isNative() || !userId) return;
+    (async () => {
+      if (!windDownAt || localStorage.getItem('reminders_enabled') !== 'true') { await cancelNativeSleepReminder(); return; }
+      await scheduleNativeSleepReminder(windDownAt);
+    })().catch(err => console.error('lembrete de descanso:', err));
+  }, [userId, windDownAt]);
+
+  const sleepNotifiedRef = useRef('');
+  useEffect(() => {
+    if (isNative() || !userId || !windDownAt) return undefined;
+    function check() {
+      if (localStorage.getItem('reminders_enabled') !== 'true') return;
+      const now = new Date();
+      const current = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      if (current !== windDownAt || sleepNotifiedRef.current === todayDate()) return;
+      sleepNotifiedRef.current = todayDate();
+      sendNotification(t('😴 Hora de descansar'), {
+        body: t('Guarde o celular e comece a desacelerar: seu corpo se recupera dormindo.'),
+        tag: `sleep-${todayDate()}`,
+      }).catch(err => console.error('sendNotification:', err));
+    }
+    check();
+    const id = setInterval(check, 30000);
+    return () => clearInterval(id);
+  }, [userId, windDownAt]);
 
   const breathNotifiedRef = useRef('');
   useEffect(() => {

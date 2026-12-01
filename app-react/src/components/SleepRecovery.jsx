@@ -4,7 +4,7 @@ import { useToast } from '../context/useToast';
 import { addDays } from '../lib/pause';
 import { fmtDate } from '../lib/utils';
 import {
-  SLEEP_QUALITY, DEFAULT_GOAL_MIN, parseSleepMinutes, fmtSleep, readSleepGoal, saveSleepGoal,
+  SLEEP_QUALITY, DEFAULT_GOAL_MIN, minutesBetween, windDownTime, readSleepPrefs, saveSleepPrefs, fmtSleep, readSleepGoal, saveSleepGoal,
   fetchSleep, saveSleep, deleteSleep, summarizeSleep, sleepSeries, recoveryTip,
 } from '../lib/sleep';
 import BreathingButton from './BreathingButton';
@@ -22,8 +22,9 @@ export default function SleepRecovery({ userId, workouts = [] }) {
   const [rows, setRows] = useState(null);
   const [goal, setGoal] = useState(readSleepGoal);
   const [date, setDate] = useState(today);
-  const [hours, setHours] = useState('');
-  const [mins, setMins] = useState('');
+  const [prefs, setPrefs] = useState(readSleepPrefs);
+  const [bed, setBed] = useState(prefs.bedAt);
+  const [wake, setWake] = useState(prefs.wakeAt);
   const [quality, setQuality] = useState(0);
   const [saving, setSaving] = useState(false);
 
@@ -49,17 +50,22 @@ export default function SleepRecovery({ userId, workouts = [] }) {
   function pickDate(value) {
     setDate(value);
     const existing = (rows || []).find(r => r.sleep_date === value);
-    setHours(existing ? String(Math.floor(existing.minutes / 60)) : '');
-    setMins(existing && existing.minutes % 60 ? String(existing.minutes % 60) : '');
+    if (existing) {
+      // Só a duração fica guardada: mantém a hora de acordar e recalcula a de dormir.
+      const w = Number(wake.slice(0, 2)) * 60 + Number(wake.slice(3, 5));
+      const b = (((w - existing.minutes) % 1440) + 1440) % 1440;
+      setBed(`${String(Math.floor(b / 60)).padStart(2, '0')}:${String(b % 60).padStart(2, '0')}`);
+    }
     setQuality(existing?.quality || 0);
   }
 
   async function handleSave() {
-    const minutes = parseSleepMinutes(hours, mins);
-    if (minutes === null) { toast(t('Informe as horas dormidas (de 30 min a 18 h)')); return; }
+    const minutes = minutesBetween(bed, wake);
+    if (minutes === null) { toast(t('Informe a hora de dormir e a de acordar (de 30 min a 18 h de sono)')); return; }
     setSaving(true);
     try {
       await saveSleep(userId, date, { minutes, quality });
+      updatePrefs({ bedAt: bed, wakeAt: wake });
       setRows(await fetchSleep(userId, addDays(today, -60)));
       toast(t('😴 Sono registrado'));
     } catch (err) {
@@ -75,7 +81,7 @@ export default function SleepRecovery({ userId, workouts = [] }) {
     try {
       await deleteSleep(userId, date);
       setRows(await fetchSleep(userId, addDays(today, -60)));
-      setHours(''); setMins(''); setQuality(0);
+      setQuality(0);
       toast(t('Registro apagado'));
     } catch (err) {
       console.error('deleteSleep:', err);
@@ -85,12 +91,19 @@ export default function SleepRecovery({ userId, workouts = [] }) {
     }
   }
 
+  function updatePrefs(patch) {
+    const next = { ...prefs, ...patch };
+    setPrefs(next);
+    saveSleepPrefs(next);
+  }
+
   function changeGoal(min) {
     setGoal(min);
     saveSleepGoal(min);
   }
 
   if (!rows) return null;
+  const duration = minutesBetween(bed, wake);
   const hasDate = rows.some(r => r.sleep_date === date);
   const maxMin = Math.max(goal, ...series.map(p => p.minutes || 0));
   const goalPct = (goal / maxMin) * 100;
@@ -127,14 +140,18 @@ export default function SleepRecovery({ userId, workouts = [] }) {
           <input type="date" className="input input--sm" value={date} max={today} onChange={e => e.target.value && pickDate(e.target.value)} />
         </label>
         <label className="measure-form__field">
-          <span>{t('Horas')}</span>
-          <input type="text" inputMode="decimal" className="input input--sm" placeholder="7" value={hours} onChange={e => setHours(e.target.value)} />
+          <span>{t('Dormi às')}</span>
+          <input type="time" className="input input--sm" value={bed} onChange={e => e.target.value && setBed(e.target.value)} />
         </label>
         <label className="measure-form__field">
-          <span>{t('Minutos')}</span>
-          <input type="text" inputMode="numeric" className="input input--sm" placeholder="30" value={mins} onChange={e => setMins(e.target.value)} />
+          <span>{t('Acordei às')}</span>
+          <input type="time" className="input input--sm" value={wake} onChange={e => e.target.value && setWake(e.target.value)} />
         </label>
       </div>
+
+      <p className="dash-card__subtitle" aria-live="polite">
+        {duration === null ? t('Informe a hora de dormir e a de acordar.') : t('Total dormido: {h}', { h: fmtSleep(duration) })}
+      </p>
 
       <div className="measure-chips" role="group" aria-label={t('Como foi a noite')}>
         {SLEEP_QUALITY.map(q => (
@@ -191,6 +208,22 @@ export default function SleepRecovery({ userId, workouts = [] }) {
         ))}
         {!GOALS.includes(goal) && goal !== DEFAULT_GOAL_MIN && <span className="dash-card__subtitle">{fmtSleep(goal)}</span>}
       </div>
+
+      <div className="measure-chips" role="group" aria-label={t('Lembrete de descanso')} style={{ marginTop: 12 }}>
+        <button
+          type="button" aria-pressed={prefs.remind}
+          className={prefs.remind ? 'recap__btn recap__btn--active' : 'recap__btn'}
+          onClick={() => updatePrefs({ remind: !prefs.remind, bedAt: bed })}
+        >{prefs.remind ? t('🔔 Lembrete de descanso ligado') : t('🔔 Lembrar de descansar')}</button>
+        {prefs.remind && (
+          <span className="dash-card__subtitle" style={{ alignSelf: 'center' }}>
+            {t('Aviso às {time}, 30 min antes de dormir ({bed}).', { time: windDownTime(prefs.bedAt), bed: prefs.bedAt })}
+          </span>
+        )}
+      </div>
+      {prefs.remind && localStorage.getItem('reminders_enabled') !== 'true' && (
+        <p className="dash-card__subtitle">{t('Para receber o lembrete no horário, ative os lembretes em Perfil.')}</p>
+      )}
     </div>
   );
 }
