@@ -99,4 +99,8 @@ describe('canSwitchModule (acessos separados)', () => {
     expect(canSwitchModule({ beta_modules: ['corrida'] })).toBe(true);
     expect(canSwitchModule({}, true)).toBe(true);
   });
+  it('quem já usava os dois (switch_modules) mantém a troca', () => {
+    expect(canSwitchModule({ switch_modules: true })).toBe(true);
+    expect(canSwitchModule({ switch_modules: 'true' })).toBe(false);
+  });
 });
