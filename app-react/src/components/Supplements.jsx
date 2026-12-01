@@ -143,7 +143,7 @@ export default function Supplements({ userId }) {
                   type="button" role="checkbox" aria-checked={d.taken}
                   aria-label={t('Marcar {name} das {time} como tomado', { name: d.item.name, time: d.slot })}
                   className={d.taken ? 'recap__btn recap__btn--active' : 'recap__btn'}
-                  style={{ minWidth: 44, minHeight: 36 }}
+                  style={{ minWidth: 44, minHeight: 44 }}
                   onClick={() => toggleDose(d)}
                 >{d.taken ? '✓' : d.slot}</button>
                 <span style={{ flex: 1, opacity: d.taken ? 0.6 : 1 }}>

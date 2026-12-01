@@ -154,7 +154,7 @@ export default function Fasting({ userId }) {
               >{pr.label}</button>
             ))}
             <input
-              type="text" inputMode="numeric" className="input input--sm" style={{ width: 84 }}
+              type="text" inputMode="numeric" className="input input--sm" style={{ width: '7.5rem' }}
               placeholder={t('Outra (h)')} aria-label={t('Outra meta em horas')} value={custom} onChange={e => applyCustom(e.target.value)}
             />
           </div>

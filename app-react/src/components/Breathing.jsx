@@ -124,7 +124,7 @@ export default function Breathing({ userId }) {
           <span>{t('Lembrar de respirar todo dia às')}</span>
         </label>
         <input
-          type="text" inputMode="numeric" className="input input--sm" style={{ width: 84 }} aria-label={t('Horário do lembrete')}
+          type="text" inputMode="numeric" className="input input--sm" style={{ width: '7.5rem' }} aria-label={t('Horário do lembrete')}
           value={remindText} onChange={e => setRemindText(e.target.value)} onBlur={handleRemindTime}
         />
       </div>

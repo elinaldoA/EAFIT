@@ -135,3 +135,37 @@ button > svg, a > svg { flex: none; }
   .nav-item { flex-direction: row; gap: 6px; }
   .nav-item__icon { width: 36px; height: 24px; }
 }
+
+/* ---------- achados da varredura e2e (e2e/responsive.spec.js) ---------- */
+small { font-size: var(--fs-xs); }
+.demo-btn span { font-size: max(.75rem, .8em); }
+
+/* Botões de texto pequenos: o alvo cresce na vertical até 44px. */
+.today-list__edit,
+.ex-block__mark-all,
+.recap__btn,
+.ex-note__btn,
+.discomfort-panel__toggle,
+.ex-swap__toggle,
+.demo-btn--chip,
+.exercise-tools summary,
+.live summary { position: relative; }
+.today-list__edit::after,
+.ex-block__mark-all::after,
+.recap__btn::after,
+.ex-note__btn::after,
+.discomfort-panel__toggle::after,
+.ex-swap__toggle::after,
+.demo-btn--chip::after,
+.live summary::after {
+  content: '';
+  position: absolute;
+  inset: 50% 0 auto 0;
+  min-width: 100%;
+  height: max(100%, var(--tap-min));
+  transform: translateY(-50%);
+}
+.input--sm { min-height: var(--tap-min); }
+.today-list__edit { min-width: var(--tap-min); }
+summary { position: relative; }
+summary::after { content: ''; position: absolute; inset: 50% 0 auto 0; height: max(100%, var(--tap-min)); transform: translateY(-50%); }
