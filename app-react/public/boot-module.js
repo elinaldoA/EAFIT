@@ -29,3 +29,19 @@ try {
   var spinner = fromSession || localStorage.getItem('eafit_boot_module');
   if (ok(spinner)) root.setAttribute('data-spinner', spinner);
 } catch (e) { /* armazenamento bloqueado */ }
+
+// Natal: a splash já abre com o gorro de Papai Noel no ícone (index.html). Usa a
+// última configuração de temporada guardada (lib/season.js), com as mesmas datas e
+// a mesma escolha de desligar o tema; o app assume em seguida.
+try {
+  var sc = JSON.parse(localStorage.getItem('eafit_season_cache') || 'null');
+  if (sc && sc.enabled && Array.isArray(sc.periods) && localStorage.getItem('eafit_season_off') !== 'natal') {
+    var today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
+    for (var j = 0; j < sc.periods.length; j++) {
+      var pd = sc.periods[j];
+      if (pd && pd.theme === 'natal' && pd.startsOn && pd.endsOn && today >= pd.startsOn && today <= pd.endsOn) {
+        document.documentElement.setAttribute('data-boot-natal', '');
+      }
+    }
+  }
+} catch (e) { /* armazenamento bloqueado */ }
