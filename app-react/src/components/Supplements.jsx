@@ -234,11 +234,11 @@ export default function Supplements({ userId }) {
         </ul>
       )}
 
-      <WeeklyInjection userId={userId} />
-
       {localStorage.getItem('reminders_enabled') !== 'true' ? (
         <p className="dash-card__subtitle" style={{ marginTop: 8 }}>{t('Para receber o lembrete no horário, ative os lembretes em Perfil.')}</p>
       ) : null}
+
+      <WeeklyInjection userId={userId} />
     </div>
   );
 }

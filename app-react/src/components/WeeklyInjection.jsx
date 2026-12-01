@@ -153,12 +153,9 @@ export default function WeeklyInjection({ userId }) {
       <div className="dash-card__title">{t('💉 Injetável semanal (Mounjaro e similares)')}</div>
 
       {!treatment && mode !== 'setup' && (
-        <>
-          <p className="dash-card__subtitle">
-            {t('Use se você aplica Mounjaro, Ozempic ou Wegovy: registre cada dose, o local e como se sentiu, e receba lembrete no dia da aplicação.')}
-          </p>
-          <button type="button" className="btn btn--primary btn--sm" onClick={() => setMode('setup')}>{t('Cadastrar meu tratamento')}</button>
-        </>
+        <p className="dash-card__subtitle">
+          {t('Use se você aplica Mounjaro, Ozempic ou Wegovy: registre cada dose, o local e como se sentiu, e receba lembrete no dia da aplicação.')}
+        </p>
       )}
 
       {!treatment && mode === 'setup' && (
@@ -315,6 +312,11 @@ export default function WeeklyInjection({ userId }) {
       <p className="dash-card__subtitle" style={{ marginTop: 10 }}>
         {t('O app só registra e lembra: a dose e a hora de mudar de dose são do seu médico. Dor forte na barriga, vômitos que não passam ou sinais de reação alérgica: procure atendimento médico.')}
       </p>
+
+      {/* Cadastrar fica por último, depois de todos os textos. */}
+      {!treatment && mode !== 'setup' && (
+        <button type="button" className="btn btn--primary btn--sm" style={{ marginTop: 12 }} onClick={() => setMode('setup')}>{t('Cadastrar meu tratamento')}</button>
+      )}
     </div>
   );
 }

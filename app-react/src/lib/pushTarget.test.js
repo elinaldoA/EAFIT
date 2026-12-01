@@ -8,6 +8,10 @@ describe('pushTargetKey', () => {
       'streak-risk-2026-10-08': 'treino',
       'inactivity-2026-10-08': 'treino',
       'weekly-summary-2026-10-08': 'semana',
+      'supp-2026-12-01-abc-08:00': 'suplementos',
+      'supp-abc': 'suplementos',
+      'injection-2026-12-01': 'suplementos',
+      'injection-weekly': 'suplementos',
       'weight-update-2026-10-08': 'peso',
       'discomfort-followup-12': 'recordes',
       'pr-Supino Reto': 'recordes',
@@ -72,5 +76,11 @@ describe('kindTargetKey (copias no app dos e-mails)', () => {
     expect(kindTargetKey('weekly_summary')).toBe('semana');
     expect(kindTargetKey('welcome')).toBe('treino');
     expect(kindTargetKey('comeback')).toBe('treino');
+  });
+});
+
+describe('destino dos lembretes de suplemento e injetável', () => {
+  it('o toque abre a aba Suplementos', () => {
+    expect(NAV_TARGETS.suplementos).toEqual({ mode: 'aluno', tab: 'suplementos' });
   });
 });

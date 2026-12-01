@@ -27,3 +27,22 @@ for (const [w, h] of [[320, 568], [768, 1024]]) {
     expect(over).toBeLessThanOrEqual(0);
   });
 }
+
+test('"Cadastrar meu tratamento" fica depois de todos os textos do cartão', async ({ page, fake }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/app/#suplementos');
+  const btn = page.getByRole('button', { name: 'Cadastrar meu tratamento' });
+  await expect(btn).toBeVisible();
+  const btnTop = (await btn.boundingBox()).y;
+  for (const re of [/Use se você aplica Mounjaro/, /O app só registra e lembra/, /Para receber o lembrete no horário/]) {
+    const p = page.getByText(re);
+    if (await p.count()) expect((await p.boundingBox()).y, String(re)).toBeLessThan(btnTop);
+  }
+  await page.screenshot({ path: 'test-results/resp/suplementos-botao.png' });
+});
+
+test('o toque na notificação (?push=suplementos) abre direto a tela de Suplementos', async ({ page, fake }) => {
+  await page.goto('/app/?push=suplementos');
+  await expect(page.locator('#page-suplementos')).toBeVisible();
+  await expect(page).toHaveURL(/#suplementos/);
+});

@@ -80,6 +80,7 @@ export async function scheduleNativeSupplementReminders(items = []) {
         title: t('💊 Hora de tomar {name}', { name: item.name }),
         body: item.dose ? t('Dose: {dose}. Marque como tomado no app.', { dose: item.dose }) : t('Marque como tomado no app.'),
         isExactNotification: false,
+        extra: { tag: `supp-${item.id}` }, // o toque abre a tela de Suplementos (lib/pushTarget.js)
         schedule: { on: { hour, minute }, allowWhileIdle: true },
       });
     }
@@ -107,6 +108,7 @@ export async function scheduleNativeInjectionReminder({ weekday, time, name }) {
       title: t('💉 Dia da aplicação'),
       body: t('Hoje é dia de aplicar {name}. Registre a dose no app.', { name: name || t('seu injetável') }),
       isExactNotification: false,
+      extra: { tag: 'injection-weekly' }, // o toque abre a tela de Suplementos
       schedule: { on: { weekday: weekday + 1, hour, minute }, allowWhileIdle: true },
     }],
   });
