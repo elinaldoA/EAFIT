@@ -26,9 +26,12 @@ export function SeasonDecor() {
   if (theme !== 'halloween') {
     // Partículas do tema subindo devagar, ou caindo (neve, confete), bem
     // discretas (styles/season.css).
+    // No Natal vem mais: flocos extras, monte de neve com presentes e o trenó.
+    const natal = theme === 'natal';
     return (
       <div className={`season-fx${FALLING.has(theme) ? ' season-fx--fall' : ''}`} aria-hidden="true">
-        {Array.from({ length: 6 }, (_, i) => <span key={i} className="season-bubble" />)}
+        {Array.from({ length: natal ? 10 : 6 }, (_, i) => <span key={i} className="season-bubble" />)}
+        {natal && <><span className="season-snowbank" /><span className="season-gifts" /><span className="season-sleigh" /></>}
       </div>
     );
   }

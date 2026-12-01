@@ -10,6 +10,7 @@ import { visibleInvite, fetchInviteName } from '../lib/trainerInvite';
 import { trackAuthEvent } from '../lib/tracking';
 import { t, lang } from '../lib/i18n';
 import Wordmark from './Wordmark';
+import LogoMark from './LogoMark';
 
 // Só o formato básico (algo@algo.algo); o resto o Supabase confere.
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -144,7 +145,7 @@ export default function AuthScreen() {
         {/* No topo: no fim da página ficava abaixo da dobra em celulares menores. */}
         <LanguageSwitch id="authLang" compact />
         <div className="auth-logo">
-          <img className="auth-logo__icon" src={logoMark} alt="" />
+          <LogoMark className="auth-logo__icon" src={logoMark} />
           <h1 className="auth-logo__name"><Wordmark /></h1>
           <p className="auth-logo__tagline">{t('Seu treino, sempre com você')}</p>
           {inviter && (

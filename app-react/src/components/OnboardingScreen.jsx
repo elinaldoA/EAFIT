@@ -18,6 +18,7 @@ import { preferredSport, clearSportPref } from '../lib/sportPreference';
 
 import { t } from '../lib/i18n';
 import Wordmark from './Wordmark';
+import LogoMark from './LogoMark';
 // Na ordem da tela: o foco vai para o primeiro com erro.
 const FIELD_IDS = { nome: 'onbNome', sexo: 'onbSexo', idade: 'onbIdade', peso: 'onbPeso', altura: 'onbAltura', nivel: 'onbNivel' };
 
@@ -216,7 +217,7 @@ export default function OnboardingScreen() {
     <div className="auth-screen">
       <div className="auth-inner">
         <div className="auth-logo">
-          <img className="auth-logo__icon" src={logoMark} alt="EAFIT" />
+          <LogoMark className="auth-logo__icon" src={logoMark} alt="EAFIT" />
           <div className="auth-logo__name"><Wordmark /></div>
           <p className="auth-logo__tagline">{usesPlan ? t('Vamos montar seu treino personalizado') : t('Conte um pouco sobre você')}</p>
         </div>

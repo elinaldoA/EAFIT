@@ -7,6 +7,7 @@ import { MIN_PASSWORD } from '../lib/passwordRules';
 
 import { t } from '../lib/i18n';
 import Wordmark from './Wordmark';
+import LogoMark from './LogoMark';
 // Mostrada no lugar do app quando o usuário chega pelo link de "Esqueci minha
 // senha" (evento PASSWORD_RECOVERY, ver AuthContext) — a sessão já está
 // válida, falta só definir a senha nova.
@@ -39,7 +40,7 @@ export default function PasswordRecoveryScreen() {
     <div className="auth-screen">
       <div className="auth-inner">
         <div className="auth-logo">
-          <img className="auth-logo__icon" src={logoMark} alt="" />
+          <LogoMark className="auth-logo__icon" src={logoMark} />
           <h1 className="auth-logo__name"><Wordmark /></h1>
         </div>
         <form className="auth-form" onSubmit={handleSubmit} noValidate>
