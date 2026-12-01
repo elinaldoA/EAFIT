@@ -71,19 +71,19 @@ body { font-feature-settings: 'cv11', 'ss01'; letter-spacing: -.003em; }
     radial-gradient(110% 80% at 100% -10%, color-mix(in srgb, var(--primary) 20%, transparent), transparent 62%),
     var(--surface);
 }
-.today-card__kicker { font-weight: 700; letter-spacing: .1em; font-size: 11px; }
+.today-card__kicker { font-weight: 700; letter-spacing: .1em; font-size: 0.75rem; }
 .today-card__title { font-weight: 800; letter-spacing: -.02em; }
 .progress-card__label { font-weight: 600; }
 
 /* Números de destaque: menos "pesados", mais nítidos. */
 .stat-card__value { font-weight: 800; letter-spacing: -.02em; }
-.stat-card__label { font-weight: 600; letter-spacing: .06em; font-size: 10.5px; }
-.dash-card__title { font-weight: 700; letter-spacing: .08em; font-size: 11px; color: var(--text-dim); }
+.stat-card__label { font-weight: 600; letter-spacing: .06em; font-size: 0.75rem; }
+.dash-card__title { font-weight: 700; letter-spacing: .08em; font-size: 0.75rem; color: var(--text-dim); }
 .section-group__label, .profile-section__title {
   color: var(--text-dim);
   font-weight: 700;
   letter-spacing: .1em;
-  font-size: 11px;
+  font-size: 0.75rem;
 }
 .day-card__name, .collapse__title { font-weight: 650; letter-spacing: -.01em; }
 
@@ -265,7 +265,7 @@ h1, h2, h3, h4 { overflow-wrap: anywhere; text-wrap: balance; }
   font-size: var(--fs-sm);
   line-height: 1.45;
 }
-.day-card__indicator { font-size: 10px; opacity: .45; }
+.day-card__indicator { font-size: 0.75rem; opacity: .45; }
 
 .live__nav-btn {
   border: 1px solid var(--border);
@@ -359,12 +359,12 @@ h1, h2, h3, h4 { overflow-wrap: anywhere; text-wrap: balance; }
   background: transparent;
   border: 1.5px solid var(--border-2);
   color: var(--on-primary);
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 .week-strip__day--done .week-strip__dot { background: var(--success); border-color: var(--success); color: #04251a; }
 .week-strip__day--today { background: var(--primary-glow); border-color: color-mix(in srgb, var(--primary) 55%, transparent); }
 .week-strip__day--today .week-strip__dot { background: var(--primary); border-color: var(--primary); box-shadow: none; }
-.week-strip__label { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: capitalize; }
+.week-strip__label { font-size: 0.75rem; font-weight: 600; color: var(--text-muted); text-transform: capitalize; }
 
 /* ---------- Treino: lista "Exercícios de hoje" ---------- */
 .today-list { display: flex; flex-direction: column; gap: 10px; }
@@ -396,7 +396,7 @@ h1, h2, h3, h4 { overflow-wrap: anywhere; text-wrap: balance; }
 .today-ex__name {
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
   overflow: hidden; overflow-wrap: anywhere;
-  font-size: 14.5px; font-weight: 650; line-height: 1.25; letter-spacing: -.01em;
+  font-size: 0.9063rem; font-weight: 650; line-height: 1.25; letter-spacing: -.01em;
 }
 .today-ex__meta { font-size: var(--fs-sm); color: var(--text-muted); }
 .today-ex__chev { color: var(--text-dim); font-size: 1.25rem; line-height: 1; }
@@ -413,7 +413,7 @@ h1, h2, h3, h4 { overflow-wrap: anywhere; text-wrap: balance; }
 .live__step { height: 4px; }
 .live__step--current { background: var(--primary); transform: none; }
 .live__body { padding: 14px 18px 20px; gap: 16px; }
-.live__kicker { color: var(--text-dim); letter-spacing: .09em; font-weight: 600; font-size: 11px; }
+.live__kicker { color: var(--text-dim); letter-spacing: .09em; font-weight: 600; font-size: 0.75rem; }
 .live__ex-name { font-size: 1.7rem; line-height: 1.1; font-weight: 800; letter-spacing: -.03em; }
 .live__chips { gap: 4px 16px; }
 .live__chip { font-size: var(--fs-md); font-weight: 600; color: var(--text); }
@@ -492,7 +492,7 @@ h1, h2, h3, h4 { overflow-wrap: anywhere; text-wrap: balance; }
   padding: 4px 10px;
   border-radius: 99px;
   background: rgba(255, 255, 255, .28);
-  font-size: 12.5px; font-weight: 600;
+  font-size: 0.7813rem; font-weight: 600;
   white-space: nowrap;
 }
 .today-card__sep { display: none; }
@@ -584,7 +584,7 @@ h1, h2, h3, h4 { overflow-wrap: anywhere; text-wrap: balance; }
 .live__block .set-row__unit {
   display: block; position: absolute; left: 0; right: 0; bottom: 7px;
   text-align: center; pointer-events: none;
-  font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+  font-size: 0.75rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
   color: var(--text-dim);
 }
 .live__block .set-row__carga::placeholder { color: transparent; }
@@ -594,7 +594,7 @@ h1, h2, h3, h4 { overflow-wrap: anywhere; text-wrap: balance; }
 }
 .live__tag {
   align-self: flex-start;
-  font-size: 11.5px; font-weight: 600;
+  font-size: 0.75rem; font-weight: 600;
   color: var(--primary-text);
   background: var(--primary-glow);
   padding: 4px 10px; border-radius: 99px;
@@ -623,7 +623,7 @@ h1, h2, h3, h4 { overflow-wrap: anywhere; text-wrap: balance; }
 .weekly-bars__bar--hit { background: color-mix(in srgb, var(--primary) 45%, var(--surface-3)) !important; }
 .weekly-bars__bar--now { background: linear-gradient(180deg, #ff9a3d, #ff5a00) !important; }
 .weekly-bars__labels { display: flex; gap: 9px; margin-top: -6px; }
-.weekly-bars__labels span { flex: 1; text-align: center; font-size: 11px; color: var(--text-dim); font-weight: 600; }
+.weekly-bars__labels span { flex: 1; text-align: center; font-size: 0.75rem; color: var(--text-dim); font-weight: 600; }
 
 /* ============================================================
    DESIGN v4 — Histórico, Água, Nutrição e janelas (mesmo visual do Treino)
@@ -633,7 +633,7 @@ h1, h2, h3, h4 { overflow-wrap: anywhere; text-wrap: balance; }
 .history-cal { padding: 18px; gap: 14px; }
 .history-cal__title { font-size: var(--fs-lg); font-weight: 700; letter-spacing: -.02em; }
 .history-cal__grid { gap: 6px; }
-.history-cal__weekday { font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
+.history-cal__weekday { font-size: 0.75rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
 .history-cal__cell {
   border-radius: 14px;
   font-weight: 600;
@@ -699,7 +699,7 @@ h1, h2, h3, h4 { overflow-wrap: anywhere; text-wrap: balance; }
 .water-hero--done .water-hero__inner { background: #10b981; }
 .water-hero__value, .water-hero--done .water-hero__value { color: #04202e; font-weight: 800; letter-spacing: -.04em; }
 .water-hero__goal { color: rgba(4, 32, 46, .7); font-weight: 600; }
-.water-hero__kicker, .water-hero--done .water-hero__kicker { color: rgba(4, 32, 46, .65); font-weight: 700; letter-spacing: .1em; font-size: 11px; }
+.water-hero__kicker, .water-hero--done .water-hero__kicker { color: rgba(4, 32, 46, .65); font-weight: 700; letter-spacing: .1em; font-size: 0.75rem; }
 .water-hero__status { color: #04202e; font-weight: 800; font-size: 1.375rem; letter-spacing: -.03em; }
 .water-hero__hint { color: rgba(4, 32, 46, .75); font-weight: 600; }
 
@@ -710,7 +710,7 @@ h1, h2, h3, h4 { overflow-wrap: anywhere; text-wrap: balance; }
 
 /* ---------- Nutrição: resumo do dia ---------- */
 .nutri-day { padding: 20px; border-radius: 24px; gap: 16px; }
-.nutri-day__kicker { font-weight: 700; letter-spacing: .1em; font-size: 11px; color: var(--text-dim); }
+.nutri-day__kicker { font-weight: 700; letter-spacing: .1em; font-size: 0.75rem; color: var(--text-dim); }
 .nutri-day__kcal { font-size: 1.75rem; font-weight: 800; letter-spacing: -.04em; }
 .nutri-day__status { font-weight: 600; }
 .nutri-day__rows { gap: 14px; }
@@ -826,7 +826,7 @@ h1, h2, h3, h4 { overflow-wrap: anywhere; text-wrap: balance; }
 .run-stats .stat-card__value { color: var(--text); font-weight: 800; letter-spacing: -.04em; }
 .run-stats .stat-card__label { text-transform: none; letter-spacing: 0; font-size: var(--fs-sm); font-weight: 550; color: var(--text-muted); }
 .run-records .stat-card { align-items: center; text-align: center; padding: 14px 6px; }
-.run-records .stat-card__label { text-transform: uppercase; letter-spacing: .06em; font-size: 10.5px; }
+.run-records .stat-card__label { text-transform: uppercase; letter-spacing: .06em; font-size: 0.75rem; }
 .run-challenge, .run-badge { border-radius: 18px; }
 
 .run-record > .btn.btn--ghost.btn--sm { white-space: normal; line-height: 1.25; }

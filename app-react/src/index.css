@@ -33,3 +33,5 @@
 @import './styles/run.css'; /* EAFIT Run: aba Correr, Corridas e corrida ao vivo */
 @import './styles/polish.css'; /* Foco, área de toque e estados (vazio/erro/carregando) */
 @import './styles/refine.css'; /* Refino: escala de títulos, botões e nomes longos */
+
+@import './styles/fluid.css'; /* Responsivo: escala fluida, área de toque de 44px e telas pequenas */

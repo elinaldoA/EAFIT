@@ -306,7 +306,7 @@ button.kpi:hover { border-color: var(--border-2); }
 .charge-form__row > * { flex: 1; min-width: 0; }
 
 /* alimentação vista pelo personal */
-.nutri-days { list-style: none; margin: 4px 0 8px; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.nutri-days { list-style: none; margin: 4px 0 8px; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 0.8125rem; }
 .nutri-days li { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 
 .micro-card summary { cursor: pointer; font-weight: 600; }
@@ -319,7 +319,7 @@ button.kpi:hover { border-color: var(--border-2); }
 .day-glance__tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: var(--sp-2, 8px); }
 .glance-tile { display: flex; flex-direction: column; gap: 2px; padding: 10px; border-radius: 12px; background: var(--surface-2, rgba(128,128,128,.12)); }
 .glance-tile--done { outline: 1px solid var(--accent, #22c55e); }
-.glance-tile__icon { font-size: 18px; }
+.glance-tile__icon { font-size: 1.125rem; }
 .glance-tile__label, .glance-tile__goal { font-size: var(--fs-xs, 12px); color: var(--text-dim); }
 .glance-tile__value { font-size: var(--fs-md, 16px); }
 .glance-tile__track { height: 5px; border-radius: 3px; background: rgba(128,128,128,.25); overflow: hidden; margin-top: 4px; }

@@ -1,0 +1,137 @@
+/* ============================================================
+   RESPONSIVO — fontes, ícones e área de toque em qualquer tela
+   Vem por último. Piso de 12px nas fontes (já aplicado nas telas, em rem
+   para respeitar o tamanho de texto do sistema), área de toque de 44px nos
+   controles pequenos e escala fluida de celular pequeno a tablet.
+============================================================ */
+
+/* ---------- escala tipográfica fluida ----------
+   Sobe um pouco no tablet/celular grande; no celular pequeno nunca fica
+   abaixo do piso (o valor mínimo de cada degrau é o da escala original). */
+:root {
+  --fs-xs:   clamp(.75rem,   .72rem + .12vw, .8125rem);
+  --fs-sm:   clamp(.8125rem, .78rem + .14vw, .875rem);
+  --fs-md:   clamp(.875rem,  .84rem + .16vw, .9375rem);
+  --fs-base: clamp(.9375rem, .9rem  + .18vw, 1rem);
+  --fs-lg:   clamp(1.0625rem, 1rem  + .25vw, 1.1875rem);
+  --fs-xl:   clamp(1.25rem,  1.15rem + .4vw, 1.4375rem);
+}
+
+/* Tablet em pé ou deitado (toque, janela larga): tudo em rem cresce ~6%. */
+@media (min-width: 600px) and (pointer: coarse) {
+  html { font-size: 106.25%; }
+}
+
+/* Texto longo nunca estoura o cartão. */
+h1, h2, h3, h4, p, li, label, summary { overflow-wrap: anywhere; }
+
+/* ---------- área de toque de 44px sem mudar o visual ----------
+   Amplia só o alvo (pseudo-elemento invisível) dos controles redondos e
+   pequenos. O que já tinha ::after de 7px em controls.css passa a 44px. */
+.theme-toggle,
+.inbox-bell,
+.topbar-menu__btn,
+.demo-modal__fullscreen,
+.plan-modal__close,
+.summary-modal__close,
+.rating-modal__close,
+.photo-modal__close,
+.rest-modal__close,
+.announce__close,
+.plan-row__del,
+.plan-row__dup,
+.plan-ex-row__del,
+.photo-del,
+.run-photos__del,
+.run-plan__zoom button,
+.goal-card__remove,
+.quick-foods__del,
+.quick-foods__edit,
+.meal-log__btn,
+.profile-avatar__edit,
+.profile-hero__avatar-edit,
+.run-comments__link,
+.link-btn,
+.survey__score,
+.nutri-ref summary { position: relative; }
+
+.theme-toggle::after,
+.inbox-bell::after,
+.topbar-menu__btn::after,
+.demo-modal__fullscreen::after,
+.plan-modal__close::after,
+.summary-modal__close::after,
+.rating-modal__close::after,
+.photo-modal__close::after,
+.rest-modal__close::after,
+.announce__close::after,
+.plan-row__del::after,
+.plan-row__dup::after,
+.plan-ex-row__del::after,
+.run-photos__del::after,
+.run-plan__zoom button::after,
+.goal-card__remove::after,
+.quick-foods__del::after,
+.quick-foods__edit::after,
+.meal-log__btn::after,
+.profile-avatar__edit::after,
+.profile-hero__avatar-edit::after,
+.run-comments__link::after,
+.link-btn::after,
+.survey__score::after,
+.nutri-ref summary::after {
+  content: '';
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: max(100%, var(--tap-min));
+  height: max(100%, var(--tap-min));
+  transform: translate(-50%, -50%);
+}
+
+/* Botões empilhados (subir/descer, RIR): o alvo cresce só na horizontal para
+   um não roubar o toque do vizinho. */
+.plan-ex-row__move button,
+.set-row__rir-btn { position: relative; }
+.plan-ex-row__move button::after,
+.set-row__rir-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto auto 50%;
+  width: max(100%, var(--tap-min));
+  height: 100%;
+  transform: translateX(-50%);
+}
+
+/* Botões que nunca ficam menores que 32px no desenho; ícone proporcional. */
+.theme-toggle, .inbox-bell { width: 36px; height: 36px; }
+.theme-toggle svg, .inbox-bell svg { width: 18px; height: 18px; }
+.icon-btn { width: 38px; height: 38px; }
+.run-plan__zoom button, .run-photos__del { min-width: 32px; min-height: 32px; }
+
+/* Campos e seletores compactos: no mínimo 44px de altura para o toque. */
+.meal-pick select, .custom-food select,
+.food-search__input, .food-search__code input,
+.goal-meals__meal, .survey__score { min-height: var(--tap-min); }
+.rest-modal__actions .btn, .rest-modal__actions button { min-height: var(--tap-min); }
+
+/* ---------- navegação inferior ---------- */
+.nav-item { min-width: 0; min-height: var(--tap-min); padding-inline: 2px; white-space: nowrap; }
+.nav-item > span:not(.nav-item__icon):not(.trainer-badge) { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- ícones SVG: nunca encolhem nem estouram o botão ---------- */
+button > svg, a > svg { flex: none; }
+
+/* ---------- celular pequeno (≤ 360px) ---------- */
+@media (max-width: 360px) {
+  .btn { padding-inline: var(--sp-4); }
+  .btn--sm { padding-inline: 12px; }
+  .nav-item__icon { width: 44px; }
+  .topbar { gap: var(--sp-2); }
+}
+
+/* ---------- celular baixo ou deitado ---------- */
+@media (max-height: 480px) and (orientation: landscape) {
+  .bottom-nav { height: calc(48px + env(safe-area-inset-bottom, 0px)); }
+  .nav-item { flex-direction: row; gap: 6px; }
+  .nav-item__icon { width: 36px; height: 24px; }
+}

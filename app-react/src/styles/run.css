@@ -155,7 +155,7 @@
 .run-weeks { flex-direction: row; align-items: flex-end; justify-content: space-between; height: 170px; gap: 4px; }
 .run-weeks__col { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; }
 .run-weeks__bar { width: 70%; min-height: 2px; border-radius: 4px 4px 0 0; background: var(--primary); }
-.run-weeks__value, .run-weeks__label { font-size: 11px; color: var(--text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.run-weeks__value, .run-weeks__label { font-size: 0.75rem; color: var(--text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 .run-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--sp-2); }
 .run-item { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); overflow: hidden; }
@@ -200,7 +200,7 @@
 .run-map__credit {
   position: absolute; right: 4px; bottom: 3px;
   padding: 1px 5px; border-radius: 4px;
-  font-size: 10px; line-height: 1.4; color: var(--text-muted);
+  font-size: 0.75rem; line-height: 1.4; color: var(--text-muted);
   background: color-mix(in srgb, var(--surface) 80%, transparent);
   text-decoration: none;
 }
@@ -210,7 +210,7 @@
 .run-photos__list--feed { margin: var(--sp-2) 0; }
 .run-photos__item { position: relative; aspect-ratio: 4 / 3; border-radius: var(--r-md); overflow: hidden; background: var(--surface-2); }
 .run-photos__item img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.run-photos__del { position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; border-radius: 50%; border: 0; background: rgba(0,0,0,.6); color: #fff; font-size: 14px; cursor: pointer; }
+.run-photos__del { position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; border-radius: 50%; border: 0; background: rgba(0,0,0,.6); color: #fff; font-size: 0.875rem; cursor: pointer; }
 .run-segments { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-2); }
 .run-segments__head { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; background: none; border: 0; padding: 0; color: inherit; text-align: left; cursor: pointer; }
 .run-segments__head span, .run-segments__head small { font-size: var(--fs-sm); color: var(--text-dim); }
@@ -223,7 +223,7 @@
 .run-plan__map { touch-action: none; cursor: crosshair; user-select: none; }
 .run-plan__dot { fill: var(--surface); stroke: var(--primary); stroke-width: 2.5; }
 .run-plan__zoom { position: absolute; top: 8px; right: 8px; display: flex; flex-direction: column; gap: 6px; }
-.run-plan__zoom button { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border-2); background: var(--surface); color: var(--text); font-size: 20px; line-height: 1; cursor: pointer; }
+.run-plan__zoom button { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border-2); background: var(--surface); color: var(--text); font-size: 1.25rem; line-height: 1; cursor: pointer; }
 .run-plan__zoom button:disabled { opacity: .4; cursor: default; }
 .run-plan__stats { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
 .run-plan__stats strong { display: block; font-size: var(--fs-lg); }
@@ -237,7 +237,7 @@
   position: absolute; left: 4px; bottom: 3px;
   display: inline-flex; align-items: center; gap: 3px;
   padding: 1px 6px; border-radius: 4px;
-  font-size: 10px; line-height: 1.4; color: var(--text-muted);
+  font-size: 0.75rem; line-height: 1.4; color: var(--text-muted);
   background: color-mix(in srgb, var(--surface) 80%, transparent);
 }
 .run-map__legend i { display: inline-block; width: 10px; height: 6px; border-radius: 2px; }
@@ -381,7 +381,7 @@
 .run-map--full .run-map__legend,
 .run-map--full .run-map__credit {
   bottom: calc(10px + env(safe-area-inset-bottom, 0px));
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 .run-map--full .run-map__legend { left: 12px; }
 .run-map--full .run-map__credit { right: 12px; }
@@ -393,7 +393,7 @@
   border: 1px solid var(--border-2);
   background: var(--surface);
   color: var(--text);
-  font-size: 20px;
+  font-size: 1.25rem;
   font-weight: 700;
   line-height: 1;
   display: grid;
@@ -526,17 +526,17 @@
 /* Aba Você: carga da semana, tendência e conquistas */
 .run-load__numbers { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-2); text-align: center; }
 .run-load__numbers strong { display: block; font-size: clamp(1.375rem, 6vw, 1.625rem); font-variant-numeric: tabular-nums; }
-.run-load__numbers small { color: var(--text-muted); font-size: 12px; }
+.run-load__numbers small { color: var(--text-muted); font-size: 0.75rem; }
 .run-load__msg { margin: var(--sp-2) 0 0; font-weight: 600; }
 .run-load--high { border-color: var(--warning, #e0a100); }
-.run-trend { margin: var(--sp-2) 0 0; font-size: 13px; }
+.run-trend { margin: var(--sp-2) 0 0; font-size: 0.8125rem; }
 .run-badges { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--sp-2); }
 .run-badge { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; align-items: center; padding: 10px; border: 1px solid var(--border, rgba(128,128,128,.25)); border-radius: 12px; opacity: .6; }
 .run-badge--on { opacity: 1; border-color: var(--primary); }
 .run-badge__icon { grid-row: span 2; font-size: 1.5rem; filter: grayscale(1); }
 .run-badge--on .run-badge__icon { filter: none; }
-.run-badge__title { font-size: 14px; font-weight: 700; line-height: 1.2; }
-.run-badge__state { font-size: 12.5px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.run-badge__title { font-size: 0.875rem; font-weight: 700; line-height: 1.2; }
+.run-badge__state { font-size: 0.7813rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .run-badge--on .run-badge__state { color: var(--primary-text); font-weight: 600; }
 .run-badge__bar { grid-column: 1 / -1; height: 4px; border-radius: 2px; background: rgba(128,128,128,.25); margin-top: 6px; overflow: hidden; }
 .run-badge__bar > span { display: block; height: 100%; background: var(--primary); }
@@ -555,7 +555,7 @@
 /* Colunas largas do ritmo por km: resultado dos tiros e subida/descida por km */
 .run-splits--wide .run-splits__row { grid-template-columns: 2ch 1fr auto; }
 .run-splits--elev .run-splits__row { grid-template-columns: 2ch 1fr 4.5ch auto; }
-.run-splits__elev { min-width: 9ch; text-align: right; color: var(--text-muted); font-size: 13px; white-space: nowrap; }
+.run-splits__elev { min-width: 9ch; text-align: right; color: var(--text-muted); font-size: 0.8125rem; white-space: nowrap; }
 .run-route { display: flex; gap: var(--sp-3); align-items: center; }
 .run-route__map { flex: 0 0 96px; }
 .run-route__info { display: flex; flex-direction: column; gap: 2px; font-size: var(--fs-sm); min-width: 0; }

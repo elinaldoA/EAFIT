@@ -25,7 +25,7 @@ html { touch-action: manipulation; }
    até a pessoa desfazer o zoom com os dedos. Só no iOS: -webkit-touch-callout
    não existe nos outros navegadores. */
 @supports (-webkit-touch-callout: none) {
-  input, select, textarea { font-size: 16px !important; }
+  input, select, textarea { font-size: 1rem !important; }
 
   /* Campos de data/hora no iOS: sem isso ignoram a largura do layout, centralizam
      o texto e encolhem quando vazios. */
