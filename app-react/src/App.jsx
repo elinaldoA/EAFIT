@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { AuthProvider } from './context/AuthContext';
 import { useAuth } from './context/useAuth';
 import { ThemeProvider } from './context/ThemeContext';
@@ -14,6 +14,7 @@ import { detectDisplayMode } from './lib/clientInfo';
 import TopbarProfile from './components/TopbarProfile';
 import TopbarMenu from './components/TopbarMenu';
 import BottomNav, { navLabel } from './components/BottomNav';
+import { isFlagOn } from './lib/appConfig';
 import { setPageTitle } from './lib/pageTitle';
 import UpdatePrompt from './components/UpdatePrompt';
 import ReminderScheduler from './components/ReminderScheduler';
@@ -55,6 +56,7 @@ const TreinoPage = lazy(() => importPage(() => import('./pages/TreinoPage')));
 const HistoricoPage = lazy(() => importPage(() => import('./pages/HistoricoPage')));
 const HidratacaoPage = lazy(() => importPage(() => import('./pages/HidratacaoPage')));
 const NutricaoPage = lazy(() => importPage(() => import('./pages/NutricaoPage')));
+const SuplementosPage = lazy(() => importPage(() => import('./pages/SuplementosPage')));
 const DashPage = lazy(() => importPage(() => import('./pages/DashPage')));
 const PerfilPage = lazy(() => importPage(() => import('./pages/PerfilPage')));
 
@@ -85,7 +87,11 @@ function Shell() {
   const { config } = useAppConfig();
   // Versão do app do esporte da pessoa (modules/registry.js): abas, cores e marca.
   const { module: sport } = useSportModule();
-  const [page, setPage] = useHashTab(sport.tabs, sport.defaultTab);
+  // Aba de suplementos some do menu quando o recurso está desligado no painel admin.
+  const suppOn = isFlagOn(config.flags, 'suplementos');
+  const tabs = useMemo(() => (suppOn ? sport.tabs : sport.tabs.filter(k => k !== 'suplementos')), [sport.tabs, suppOn]);
+  const moreTabs = useMemo(() => (suppOn ? sport.moreTabs : sport.moreTabs?.filter(k => k !== 'suplementos')), [sport.moreTabs, suppOn]);
+  const [page, setPage] = useHashTab(tabs, sport.defaultTab);
   // Enquanto a sessão é restaurada o módulo ainda é desconhecido (cai na
   // musculação): não mexe no tema nem no spinner, que a splash já marcou.
   useEffect(() => {
@@ -223,12 +229,13 @@ function Shell() {
                   {page === 'hidratacao' && <HidratacaoPage active={page === 'hidratacao'} />}
                   {page === 'nutricao' && <NutricaoPage active={page === 'nutricao'} />}
                   {page === 'dash' && <DashPage active={page === 'dash'} />}
+                  {page === 'suplementos' && <SuplementosPage />}
                   {page === 'perfil' && <PerfilPage active={page === 'perfil'} />}
                 </Suspense>
                 </ErrorBoundary>
               </main>
 
-              <BottomNav active={page} onChange={setPage} badges={{ perfil: unreadMessages }} tabs={sport.tabs} moreTabs={sport.moreTabs} extraItems={sport.navItems} />
+              <BottomNav active={page} onChange={setPage} badges={{ perfil: unreadMessages }} tabs={tabs} moreTabs={moreTabs} extraItems={sport.navItems} />
               {sport.tutorial && <Suspense fallback={null}><Tutorial role="aluno" userId={user.id} onNavigate={setPage} /></Suspense>}
             </div>
           </WorkoutProvider>

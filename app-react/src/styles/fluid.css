@@ -234,3 +234,7 @@ input[type="checkbox"]:disabled { opacity: .45; cursor: not-allowed; }
   .set-row__check,
   .live__block .set-row__check { width: 54px; }
 }
+
+/* ---------- cartões com título longo: respiro entre título e texto ---------- */
+.dash-card__title { line-height: 1.35; margin-bottom: var(--sp-2); }
+.dash-card__subtitle + .btn { margin-top: var(--sp-2); }

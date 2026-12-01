@@ -1,5 +1,8 @@
 // Suplementos e medicamentos (aba Nutrição).
 export default {
+  'Suplementos': 'Supplements',
+  'Suplementos e medicamentos indisponíveis': 'Supplements and medications unavailable',
+  'Este recurso está desligado no momento.': 'This feature is currently turned off.',
   'Suplemento': 'Supplement',
   'Medicamento': 'Medication',
   'Dê um nome ao item': 'Give the item a name',

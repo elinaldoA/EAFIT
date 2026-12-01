@@ -67,10 +67,10 @@ describe('ErrorBoundary', () => {
 });
 
 describe('BottomNav', () => {
-  it('seis abas, a ativa marcada, e clicar troca', () => {
+  it('sete abas, a ativa marcada, e clicar troca', () => {
     const onChange = vi.fn();
     render(<BottomNav active="dash" onChange={onChange} />);
-    expect(screen.getAllByRole('button')).toHaveLength(6);
+    expect(screen.getAllByRole('button')).toHaveLength(7);
     expect(screen.getByRole('button', { name: /Evolução/ }).getAttribute('aria-current')).toBe('page');
     fireEvent.click(screen.getByRole('button', { name: /Água/ }));
     expect(onChange).toHaveBeenCalledWith('hidratacao');
@@ -80,7 +80,7 @@ describe('BottomNav', () => {
 
   it('moreTabs saem da barra e abrem pelo menu Mais', () => {
     const onChange = vi.fn();
-    render(<BottomNav active="dash" onChange={onChange} moreTabs={['historico', 'dash', 'perfil']} />);
+    render(<BottomNav active="dash" onChange={onChange} moreTabs={['historico', 'dash', 'suplementos', 'perfil']} />);
     // Treino, Água, Nutrição + Mais
     expect(screen.getAllByRole('button')).toHaveLength(4);
     const more = screen.getByRole('button', { name: /Mais/ });

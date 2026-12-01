@@ -34,9 +34,9 @@ import { subscribeLiveRun, isRunActive } from './corrida/liveRun';
 
 export const DEFAULT_MODULE_ID = 'musculacao';
 
-export const BASE_TABS = Object.freeze(['treino', 'hidratacao', 'nutricao', 'historico', 'dash', 'perfil']);
+export const BASE_TABS = Object.freeze(['treino', 'hidratacao', 'nutricao', 'historico', 'dash', 'suplementos', 'perfil']);
 // Abas de `tabs` que saem da barra e ficam no menu "Mais" (continuam rotas normais).
-export const MORE_TABS = Object.freeze(['historico', 'dash', 'perfil']);
+export const MORE_TABS = Object.freeze(['historico', 'dash', 'suplementos', 'perfil']);
 
 export const MODULES = Object.freeze([
   Object.freeze({

@@ -23,7 +23,7 @@ vi.mock('./context/AppConfigContext', () => ({ AppConfigProvider: ({ children })
 vi.mock('./context/useAppConfig', () => ({ useAppConfig: () => ({ config: h.config }) }));
 vi.mock('./context/AvatarContext', () => ({ AvatarProvider: ({ children }) => <>{children}</> }));
 // O jsdom roda em localhost, que o movedTarget de verdade ignora (dev).
-vi.mock('./lib/appConfig', () => ({ movedTarget: moved => (moved?.enabled ? moved.url : '') }));
+vi.mock('./lib/appConfig', () => ({ movedTarget: moved => (moved?.enabled ? moved.url : ''), isFlagOn: (flags, name) => flags?.[name] !== false }));
 vi.mock('./lib/knownUser', () => ({ markKnownUser: (...a) => h.markKnownUser(...a) }));
 vi.mock('./hooks/useHashTab', () => ({ useHashTab: () => [h.tab.page, h.tab.setPage] }));
 vi.mock('./hooks/useTrainerMode', () => ({ useTrainerMode: () => h.trainer }));
@@ -40,8 +40,10 @@ vi.mock('./context/useTheme', () => ({ useTheme: () => ({ theme: 'dark', toggleT
 vi.mock('./components/TopbarProfile', () => ({ default: () => <div>topbar-profile</div> }));
 vi.mock('./components/BottomNav', async importOriginal => ({
   ...(await importOriginal()),
-  default: ({ active, onChange, badges }) => (
+  default: ({ active, onChange, badges, tabs, moreTabs }) => (
     <nav>
+      <span>nav-tabs:{tabs.join(',')}</span>
+      <span>nav-mais:{(moreTabs || []).join(',')}</span>
       <span>nav-ativo:{active}</span>
       <span>badge-perfil:{badges.perfil}</span>
       <button onClick={() => onChange('perfil')}>ir-perfil</button>
@@ -66,6 +68,7 @@ vi.mock('./program/ProgramShell', () => ({
 vi.mock('./pages/TreinoPage', () => ({ default: () => <div>pg-treino</div> }));
 vi.mock('./pages/HistoricoPage', () => ({ default: () => <div>pg-historico</div> }));
 vi.mock('./pages/HidratacaoPage', () => ({ default: ({ active }) => <div>pg-hidratacao:{String(active)}</div> }));
+vi.mock('./pages/SuplementosPage', () => ({ default: () => <div>pg-suplementos</div> }));
 vi.mock('./pages/DashPage', () => ({ default: () => <div>pg-dash</div> }));
 vi.mock('./pages/PerfilPage', () => ({ default: () => <div>pg-perfil</div> }));
 
@@ -195,6 +198,7 @@ describe('App', () => {
     ['historico', 'pg-historico'],
     ['hidratacao', 'pg-hidratacao:true'],
     ['dash', 'pg-dash'],
+    ['suplementos', 'pg-suplementos'],
     ['perfil', 'pg-perfil'],
   ])('aba %s renderiza a página correspondente', async (tab, text) => {
     h.tab.page = tab;
@@ -290,5 +294,23 @@ describe('App', () => {
     expect(h.hooks.goalsSync).toHaveBeenCalledWith('u1');
     expect(h.hooks.syncLang).toHaveBeenCalledWith(h.auth.user);
     expect(h.hooks.rollover).toHaveBeenCalled();
+  });
+});
+
+describe('aba Suplementos', () => {
+  it('some das abas e do menu Mais quando o recurso está desligado no painel', async () => {
+    h.config = { maintenance: { enabled: false, message: '' }, flags: { suplementos: false } };
+    h.tab.page = 'treino';
+    render(<App />);
+    await screen.findByText('pg-treino');
+    expect(screen.getByText(/^nav-tabs:/).textContent).not.toMatch(/suplementos/);
+    expect(screen.getByText(/^nav-mais:/).textContent).toBe('nav-mais:historico,dash,perfil');
+  });
+
+  it('entra no menu Mais, antes do Perfil, quando o recurso está ligado', async () => {
+    h.tab.page = 'treino';
+    render(<App />);
+    await screen.findByText('pg-treino');
+    expect(screen.getByText(/^nav-mais:/).textContent).toBe('nav-mais:historico,dash,suplementos,perfil');
   });
 });
