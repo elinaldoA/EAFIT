@@ -63,7 +63,7 @@ export function makeFrame(imgs, logo) {
       const dy = (1 - easeOut((t - 0.1) / 0.7)) * 50;
       drawLogo(430 + dy, 200, a);
       text(ctx, 'EAFIT RUN', { x: W / 2, y: 690 + dy, size: 64, align: 'center', alpha: a });
-      text(ctx, 'Chegou hoje.', { x: W / 2, y: 820 + dy, size: 132, align: 'center', alpha: a * (1 + 0 * pulse) });
+      text(ctx, 'Chegou hoje.', { x: W / 2, y: 830 + dy, size: 108, align: 'center', alpha: a * (1 + 0 * pulse) });
       text(ctx, 'Veja o que você vai encontrar no módulo.', { x: W / 2, y: 1090 + dy, size: 50, weight: 500, color: '#d4d4d8', align: 'center', alpha: clamp((t - 0.9) / 0.5) * clamp((HOOK_END - t) / 0.4), maxWidth: W - 220 });
       ctx.fillStyle = ACCENT;
       ctx.globalAlpha = a;
