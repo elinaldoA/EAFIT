@@ -9,12 +9,18 @@
    entrada ou está na lista de textos que não mudam). */
 window.LANDING_EN = {
   text: {
-    // EAFIT Run no ar (home)
+    // EAFIT Run no ar (home, /corrida e /run)
+    "A musculação é o EAFIT de sempre. Cada conta fica no esporte escolhido no cadastro.": "Strength training is the regular EAFIT. Each account stays in the sport chosen at sign-up.",
+    "O EAFIT Run já abriu": "EAFIT Run is open",
+    "A lista de espera acabou: o módulo para quem ama correr já está no ar. Crie a conta, escolha Corrida e toque em Gravar.": "The waitlist is over: the module for people who love running is live. Create your account, pick Running and tap Record.",
+    "Já está no ar. Crie a conta, escolha Corrida e toque em Gravar. Sem anúncios.": "It's live. Create your account, pick Running and tap Record. No ads.",
+    "No cadastro, em Seu esporte.": "At sign-up, under Your sport.",
+    "Posso treinar musculação também?": "Can I do strength training too?",
+    "EAFIT Run já está no ar": "EAFIT Run is live",
     "Novo": "New",
     "Novo · EAFIT Run": "New · EAFIT Run",
     "EAFIT Run já está no ar: o módulo para quem ama correr": "EAFIT Run is live: the module for people who love running",
     "Corra com plano: grave cada corrida com GPS, ouça o seu ritmo a cada quilômetro e divida a evolução com os amigos. Tudo no mesmo EAFIT, no celular e mesmo sem internet.": "Run with a plan: record every run with GPS, hear your pace every kilometer and share your progress with friends. All in the same EAFIT, on your phone and even offline.",
-    "Começar a correr": "Start running",
     // EAFIT Run em breve (home e /corrida)
     "Em breve": "Coming soon",
     "EAFIT Run: o módulo para quem ama correr": "EAFIT Run: the module for people who love running",

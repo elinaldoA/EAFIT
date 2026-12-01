@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Entre na lista do EAFIT Run</title>
+  <title>EAFIT Run já está no ar</title>
   <meta name="description" content="Deixe seu e-mail e seja avisado quando o EAFIT Run, o módulo de corrida do EAFIT, abrir." />
-  <!-- Link de divulgação do pré-cadastro (redes sociais): fora do Google. Só inscreve na lista de espera; não cria conta nem libera o módulo. -->
+  <!-- Link antigo do pré-cadastro (redes sociais): o Run abriu em 1º/12/2026, então leva para /corrida/. Fora do Google. -->
   <meta name="robots" content="noindex" />
   <link rel="canonical" href="https://eafit.com.br/run/" />
   <meta property="og:title" content="Entre na lista do EAFIT Run" />
@@ -67,6 +67,8 @@
     ]
   }
   </script>
+  <meta http-equiv="refresh" content="0; url=/corrida/" />
+  <script>location.replace("/corrida/" + location.search);</script>
 </head>
 <body>
   <!-- site-header: igual em todas as páginas; o link da página atual é marcado por assets/site.js -->
@@ -110,37 +112,13 @@
   <main id="top" tabindex="-1">
     <section class="page-hero">
       <div class="wrap" style="max-width:560px">
-        <span class="eyebrow">EAFIT Run · Em breve</span>
-        <h1>Seja avisado quando o EAFIT Run abrir</h1>
-        <p class="lead">O módulo para quem ama correr chega em breve: corrida com GPS, voz a cada quilômetro e desafios com os amigos. Deixe seu e-mail e a gente avisa no dia do lançamento.</p>
-
-        <div class="run-countdown" data-launch="2026-12-01T10:00:00-03:00">
-          <p class="run-countdown__label">O EAFIT Run abre para todos em 1º de dezembro, às 10h</p>
-          <div class="run-countdown__grid" role="timer" aria-label="Contagem regressiva para a abertura do EAFIT Run">
-            <div><b data-u="d">0</b><span>dias</span></div>
-            <div><b data-u="h">00</b><span>horas</span></div>
-            <div><b data-u="m">00</b><span>minutos</span></div>
-            <div><b data-u="s">00</b><span>segundos</span></div>
-          </div>
-          <p class="run-countdown__done" hidden>A abertura do EAFIT Run está acontecendo. Atualize o app e escolha Corrida em Perfil › Meu esporte.</p>
+        <span class="eyebrow">Novo · EAFIT Run</span>
+        <h1>O EAFIT Run já abriu</h1>
+        <p class="lead">A lista de espera acabou: o módulo para quem ama correr já está no ar. Crie a conta, escolha Corrida e toque em Gravar.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="/app/">Começar a correr</a>
+          <a class="btn btn-ghost" href="/corrida/">Conhecer o EAFIT Run</a>
         </div>
-
-        <div class="card" id="run-waitlist-account" hidden style="margin:20px 0;text-align:center">
-          <p style="margin:0 0 12px">Você está no app como <strong id="run-waitlist-account-email"></strong>.</p>
-          <button class="btn btn-primary" type="button" id="run-waitlist-account-btn">Entrar na lista com esta conta</button>
-        </div>
-
-        <form class="contact-form card" id="run-waitlist-form" style="margin-top:20px">
-          <label class="field"><span>E-mail</span>
-            <input class="input" name="email" type="email" required maxlength="160" autocomplete="email" inputmode="email" />
-          </label>
-          <!-- Campo isca: gente não vê, robô preenche e o envio é descartado. -->
-          <div class="hp" aria-hidden="true"><input name="website" type="text" tabindex="-1" autocomplete="off" /></div>
-          <button class="btn btn-primary" type="submit">Quero ser avisado</button>
-          <p class="form-status" id="run-waitlist-status" role="status" aria-live="polite" hidden></p>
-          <p class="form-note">Usamos seu e-mail só para avisar do lançamento do EAFIT Run. Isso não cria conta no app. Detalhes na <a href="/app/legal/privacidade.html">Política de Privacidade</a>.</p>
-        </form>
-        <p class="hint" style="text-align:center;margin-top:14px"><a href="/corrida/">Conhecer o EAFIT Run</a></p>
       </div>
     </section>
   </main>
