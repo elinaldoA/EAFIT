@@ -7,6 +7,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { configureVapid, sendWebPush } from '../_shared/webpush.ts';
 import { corsHeadersFor } from '../_shared/cors.ts';
 import { defaultMessageTitle, MAX_BODY, pickRecipients, previewText } from '../_shared/trainerPush.ts';
+import { levelAllows, type NotifyLevel } from '../_shared/notifyLevel.ts';
 import { loadLangs } from '../_shared/lang.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
@@ -62,10 +63,12 @@ Deno.serve(async (req) => {
   if (subsErr) return json({ error: subsErr.message }, 500);
 
   // título padrão no idioma de cada aluno (título digitado pelo personal vale pra todos)
-  const langs = customTitle ? new Map() : await loadLangs(admin, recipients);
+  const levels = new Map<string, NotifyLevel>();
+  const langs = await loadLangs(admin, recipients, undefined, levels);
 
   let sent = 0;
   for (const sub of subs || []) {
+    if (!levelAllows(levels.get(sub.user_id), 'notifyClasses')) continue; // nível "nenhuma" da central de notificações
     const title = customTitle ?? defaultMessageTitle(langs.get(sub.user_id) ?? 'pt');
     const result = await sendWebPush(sub, { title, body: previewText(text), tag: 'trainer-message' });
     if (result === 'sent') sent++;

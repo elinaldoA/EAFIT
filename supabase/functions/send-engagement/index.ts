@@ -14,8 +14,14 @@ import { saveInbox } from '../_shared/inbox.ts';
 import {
   applyWeeklyCap, isRuleDue, nowInSaoPaulo, pickRuleText, renderTemplate, weeklyCap, type EngagementRule,
 } from '../_shared/engagement.ts';
+import { levelAllows, type NotifyLevel } from '../_shared/notifyLevel.ts';
 import { loadLangs, trVars } from '../_shared/lang.ts';
 import { isQuietHour, type Quiet } from '../_shared/quietHours.ts';
+
+const WORKOUT_KINDS = [
+  'plan_expiring', 'first_workout', 'first_workout_late', 'no_plan', 'second_workout',
+  'weekly_goal', 'workout_today', 'comeback', 'activation', 'welcome',
+]; // mantenha em sincronia com WORKOUT_KINDS de app-react/src/lib/pushTarget.js
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -102,12 +108,15 @@ Deno.serve(async (req) => {
     }
 
     const quietByUser = new Map<string, Quiet>();
-    const langs = await loadLangs(supabase, list.map((c) => c.user_id), quietByUser);
+    const levels = new Map<string, NotifyLevel>();
+    const langs = await loadLangs(supabase, list.map((c) => c.user_id), quietByUser, levels);
 
     let sentUsers = 0;
     for (const c of list) {
       // Horário silencioso da pessoa (Perfil → Notificações): o incentivo não sai agora.
       if (isQuietHour(quietByUser.get(c.user_id), hour)) continue;
+      // Central de notificações: no nível básico só os incentivos de treino saem.
+      if (!levelAllows(levels.get(c.user_id), WORKOUT_KINDS.includes(rule.kind) ? 'notifyEngagement' : 'notifyEngagementExtra')) continue;
       const lang = langs.get(c.user_id) ?? 'pt';
       const text = pickRuleText(rule, lang);
       // sem versão em inglês da regra, o texto sai em português (vars também)

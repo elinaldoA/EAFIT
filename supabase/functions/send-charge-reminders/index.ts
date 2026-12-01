@@ -9,6 +9,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { configureVapid, sendWebPush } from '../_shared/webpush.ts';
 import { isAuthorizedCronRequest } from '../_shared/cronAuth.ts';
+import { levelAllows, type NotifyLevel } from '../_shared/notifyLevel.ts';
 import { loadLangs } from '../_shared/lang.ts';
 import { nowInSaoPaulo } from '../_shared/engagement.ts';
 import { inAlertWindow, groupBy } from '../_shared/trainerAlerts.ts';
@@ -68,14 +69,15 @@ Deno.serve(async (req) => {
     if (!subsByUser.has(s.user_id)) subsByUser.set(s.user_id, []);
     subsByUser.get(s.user_id)!.push(s);
   }
-  const langs = await loadLangs(supabase, userIds);
+  const levels = new Map<string, NotifyLevel>();
+  const langs = await loadLangs(supabase, userIds, undefined, levels);
 
   let sent = 0;
   const logged: Logged[] = [];
 
   // aluno: uma notificação por cobrança
   for (const r of rows.filter((x) => x.cr_role === 'client')) {
-    const subs = subsByUser.get(r.cr_user) || [];
+    const subs = levelAllows(levels.get(r.cr_user), 'notifyClasses') ? (subsByUser.get(r.cr_user) || []) : [];
     if (!subs.length) continue;
     const msg = buildClientPush(r, langs.get(r.cr_user) ?? 'pt');
     if (await push(subs, { ...msg, tag: `charge-${r.cr_charge}-${r.cr_kind}` })) {
@@ -87,7 +89,7 @@ Deno.serve(async (req) => {
   // personal: uma notificação por rodada, agrupando os atrasos
   const late = groupBy(rows.filter((x) => x.cr_role === 'trainer'), (r) => r.cr_user);
   for (const [trainerId, list] of late) {
-    const subs = subsByUser.get(trainerId) || [];
+    const subs = levelAllows(levels.get(trainerId), 'notifyClasses') ? (subsByUser.get(trainerId) || []) : [];
     if (!subs.length) continue;
     const msg = buildLatePush(list, date, langs.get(trainerId) ?? 'pt');
     if (await push(subs, { ...msg, tag: `charge-late-${date}` })) {

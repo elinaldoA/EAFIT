@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { todayDate, waterStorageKey, getWaterGoalLiters } from '../data/treinoData';
 import { useAuth } from '../context/useAuth';
 import { sendNotification, isNotifyEnabled } from '../lib/notifications';
@@ -102,7 +102,9 @@ export default function ReminderScheduler() {
   // aparelho; no navegador disparam com o app aberto, no horário, se a dose ainda
   // não foi marcada como tomada. Os horários são escolhidos pela pessoa, então o
   // horário silencioso não os esconde.
-  const [supps, setSupps] = useState(readCachedSupplements);
+  const suppsOn = isNotifyEnabled(user?.user_metadata, 'notifySupplements');
+  const [cachedSupps, setSupps] = useState(readCachedSupplements);
+  const supps = useMemo(() => (suppsOn ? cachedSupps : []), [suppsOn, cachedSupps]);
   useEffect(() => {
     const reload = () => setSupps(readCachedSupplements());
     window.addEventListener('supplements-changed', reload);
@@ -149,7 +151,9 @@ export default function ReminderScheduler() {
 
   // Jejum: aviso quando a meta chega. Android: agendado no aparelho (app fechado);
   // navegador: dispara com o app aberto, uma vez por jejum.
-  const [fast, setFast] = useState(readCachedFast);
+  const fastOn = isNotifyEnabled(user?.user_metadata, 'notifyFasting');
+  const [cachedFast, setFast] = useState(readCachedFast);
+  const fast = fastOn ? cachedFast : null;
   useEffect(() => {
     const reload = () => setFast(readCachedFast());
     window.addEventListener('fasting-changed', reload);
@@ -166,7 +170,9 @@ export default function ReminderScheduler() {
 
   // Respiração: lembrete diário no horário escolhido. Android: agendado no aparelho;
   // navegador: dispara com o app aberto, uma vez por dia e só se a pessoa ainda não respirou hoje.
-  const [breath, setBreath] = useState(readBreathPrefs);
+  const breathOn = isNotifyEnabled(user?.user_metadata, 'notifyBreathing');
+  const [cachedBreath, setBreath] = useState(readBreathPrefs);
+  const breath = useMemo(() => ({ ...cachedBreath, remind: cachedBreath.remind && breathOn }), [cachedBreath, breathOn]);
   useEffect(() => {
     const reload = () => setBreath(readBreathPrefs());
     window.addEventListener('breathing-changed', reload);
@@ -184,7 +190,8 @@ export default function ReminderScheduler() {
   // Injetável semanal: lembrete no dia da semana e horário combinados. Android: agendado
   // semanalmente no aparelho; navegador: dispara com o app aberto, uma vez no dia, e só se
   // ainda não houve aplicação nos últimos 3 dias.
-  const [injection, setInjection] = useState(readCachedInjection);
+  const [cachedInjection, setInjection] = useState(readCachedInjection);
+  const injection = suppsOn ? cachedInjection : null;
   useEffect(() => {
     const reload = () => setInjection(readCachedInjection());
     window.addEventListener('injection-changed', reload);
@@ -228,7 +235,7 @@ export default function ReminderScheduler() {
     window.addEventListener('sleep-changed', reload);
     return () => window.removeEventListener('sleep-changed', reload);
   }, []);
-  const windDownAt = sleepPrefs.remind ? windDownTime(sleepPrefs.bedAt) : null;
+  const windDownAt = sleepPrefs.remind && isNotifyEnabled(user?.user_metadata, 'notifySleep') ? windDownTime(sleepPrefs.bedAt) : null;
 
   useEffect(() => {
     if (!isNative() || !userId) return;

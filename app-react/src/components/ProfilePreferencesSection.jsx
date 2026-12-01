@@ -1,6 +1,6 @@
 import { isNative } from '../lib/native';
 import { getPushStatus, getLastPushFailure } from '../lib/nativePush';
-import { isReminderSupported, isIosSafariNotInstalled, sendNotification, isNotifyEnabled } from '../lib/notifications';
+import { isReminderSupported, isIosSafariNotInstalled, sendNotification, isNotifyEnabled, notifyLevelOf } from '../lib/notifications';
 import { exportSummaryCSV, exportBackupJSON, printReport } from '../lib/exportData';
 import { exportDiaryCSV } from '../lib/nutritionExport';
 import { todayDate } from '../data/treinoData';
@@ -24,6 +24,34 @@ const NOTIFY_PREFS = [
   { key: 'notifyProteinGoal', label: t('Proteína abaixo da meta (fim da tarde)') },
   { key: 'notifyNutritionSummary', label: t('Resumo semanal da nutrição (segunda de manhã)') },
 ];
+
+// Central de notificações: três níveis, gravados em user_metadata.notifyLevel.
+const LEVELS = [
+  { key: 'all', icon: '🔔', label: t('Notificar tudo'), hint: t('Lembretes, incentivos, resumos, sono, respiração, jejum e avisos de amigos. Você ainda escolhe cada um abaixo.') },
+  { key: 'basic', icon: '🔕', label: t('Notificação básica'), hint: t('Só o essencial: treino do dia, sequência em risco, água, suplementos e injetável, desconforto e avisos do seu personal (aulas e mensagens).') },
+  { key: 'none', icon: '🚫', label: t('Nenhuma'), hint: t('Nenhum aviso automático: nem lembretes, nem incentivos, nem avisos do personal. E-mails seguem a opção mais abaixo.') },
+];
+
+function NotificationCenter({ user, updateProfile, toast }) {
+  const level = notifyLevelOf(user.user_metadata);
+  const pick = key => updateProfile({ notifyLevel: key === 'all' ? null : key })
+    .then(({ error }) => (error ? toast(`❌ ${friendlyError(error)}`) : toast(t('🔔 Central de notificações atualizada'))));
+  return (
+    <div className="profile-field">
+      <span className="profile-field__label" id="notifyLevelLabel">{t('Central de notificações')}</span>
+      <div className="measure-chips" role="radiogroup" aria-labelledby="notifyLevelLabel">
+        {LEVELS.map(l => (
+          <button
+            key={l.key} type="button" role="radio" aria-checked={level === l.key}
+            className={level === l.key ? 'recap__btn recap__btn--active' : 'recap__btn'}
+            onClick={() => level !== l.key && pick(l.key)}
+          >{l.icon} {l.label}</button>
+        ))}
+      </div>
+      <span className="profile-field__hint">{LEVELS.find(l => l.key === level).hint}</span>
+    </div>
+  );
+}
 
 // Módulo de corrida: sem lembretes de treino, água, refeição, proteína e
 // peso (as telas não existem lá). Fica o incentivo para correr, que traz o
@@ -65,8 +93,10 @@ function QuietHoursField({ user, updateProfile, toast }) {
 
 export function NotificationsSection({ user, updateProfile, toast, remindersEnabled, toggleReminders, running = false }) {
   const prefs = running ? RUN_NOTIFY_PREFS : NOTIFY_PREFS;
+  const level = notifyLevelOf(user.user_metadata);
   return (
     <>
+      <NotificationCenter user={user} updateProfile={updateProfile} toast={toast} />
       <div className="profile-field profile-field--row">
         <label className="profile-field__label" htmlFor="remindersToggle">
           {running ? t('Receber avisos no aparelho, mesmo com o app fechado') : t('Lembretes de refeição, treino e água (app aberto)')}
@@ -119,7 +149,7 @@ export function NotificationsSection({ user, updateProfile, toast, remindersEnab
 
       <QuietHoursField user={user} updateProfile={updateProfile} toast={toast} />
 
-      {prefs.map(({ key, label }) => (
+      {level === 'all' && prefs.map(({ key, label }) => (
         <div className="profile-field profile-field--row" key={key}>
           <label className="profile-field__label" htmlFor={key}>{label}</label>
           <input
@@ -133,7 +163,7 @@ export function NotificationsSection({ user, updateProfile, toast, remindersEnab
       ))}
 
       {/* Aviso dentro do modo treino: não depende das notificações do aparelho. */}
-      {!running && (
+      {!running && level !== 'none' && (
       <div className="profile-field profile-field--row">
         <label className="profile-field__label" htmlFor="notifyWorkoutWater">
           {t('Lembrar de beber água durante o treino (automático a cada 15 min de treino)')}

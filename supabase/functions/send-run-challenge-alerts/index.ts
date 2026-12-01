@@ -9,6 +9,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { configureVapid, sendWebPush } from '../_shared/webpush.ts';
 import { isAuthorizedCronRequest } from '../_shared/cronAuth.ts';
+import { levelAllows, type NotifyLevel } from '../_shared/notifyLevel.ts';
 import { loadLangs } from '../_shared/lang.ts';
 import { nowInSaoPaulo } from '../_shared/engagement.ts';
 import { inAlertWindow } from '../_shared/trainerAlerts.ts';
@@ -59,7 +60,8 @@ Deno.serve(async (req) => {
       subsByUser.get(s.user_id)!.push(s);
     }
   }
-  const langs = await loadLangs(supabase, userIds);
+  const levels = new Map<string, NotifyLevel>();
+  const langs = await loadLangs(supabase, userIds, undefined, levels);
   const pushFor = (r: AlertRow) =>
     buildRunChallengePush({ kind: r.rca_kind, title: r.rca_title, rank: r.rca_rank }, langs.get(r.rca_user) ?? 'pt');
 
@@ -72,7 +74,7 @@ Deno.serve(async (req) => {
 
   let sent = 0;
   for (const r of rows) {
-    const subs = subsByUser.get(r.rca_user) || [];
+    const subs = levelAllows(levels.get(r.rca_user), 'notifyFriends') ? (subsByUser.get(r.rca_user) || []) : [];
     if (!subs.length) continue;
     const push = pushFor(r);
     let delivered = false;

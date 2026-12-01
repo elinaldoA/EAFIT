@@ -5,6 +5,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { configureVapid, sendWebPush } from '../_shared/webpush.ts';
 import { corsHeadersFor } from '../_shared/cors.ts';
+import { levelAllows, type NotifyLevel } from '../_shared/notifyLevel.ts';
 import { loadLangs } from '../_shared/lang.ts';
 import { isQuietHour, type Quiet } from '../_shared/quietHours.ts';
 import { nudgeName, nudgePush } from '../_shared/friendNudge.ts';
@@ -54,7 +55,9 @@ Deno.serve(async (req) => {
   if (!claimed?.length) return json({ sent: 0 });
 
   const quiet = new Map<string, Quiet>();
-  const lang = (await loadLangs(admin, [nudge.to_user], quiet)).get(nudge.to_user) ?? 'pt';
+  const levels = new Map<string, NotifyLevel>();
+  const lang = (await loadLangs(admin, [nudge.to_user], quiet, levels)).get(nudge.to_user) ?? 'pt';
+  if (!levelAllows(levels.get(nudge.to_user), 'notifyFriends')) return json({ sent: 0, muted: true });
   const hourBrt = new Date(Date.now() - 3 * 3600_000).getUTCHours();
   if (isQuietHour(quiet.get(nudge.to_user), hourBrt)) return json({ sent: 0, quiet: true });
 

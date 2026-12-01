@@ -21,6 +21,7 @@ import {
   discomfortFollowupText, inactivityText, streakRiskText, waterText, weeklySummaryText, weightUpdateText,
 } from '../_shared/reminderTexts.ts';
 import { WATER_REMINDER_TIMES, readWaterPrefs, shouldRemindWater } from '../_shared/waterReminders.ts';
+import { levelAllows, notifyLevelOf } from '../_shared/notifyLevel.ts';
 import { isQuietHour, readQuiet } from '../_shared/quietHours.ts';
 import {
   DIARY_LOOKBACK_DAYS, MEAL_REMINDERS, NUTRITION_SUMMARY_TIME, PROTEIN_GAP_TIME,
@@ -55,8 +56,9 @@ const HISTORY_LOOKBACK_DAYS = 39; // cobre o badge de streak de 30 dias + a sema
 
 // Ausente em user_metadata = ligado (opt-out) — usuários que já tinham o switch mestre
 // ligado antes dessas preferências existirem continuam recebendo os novos tipos.
+// A central de notificações (notifyLevel) vale antes da chave individual.
 function isNotifyEnabled(meta, key) {
-  return meta[key] !== false;
+  return levelAllows(notifyLevelOf(meta), key) && meta[key] !== false;
 }
 
 // Horário de Brasília, igual ao que o navegador do usuário usa (new Date()

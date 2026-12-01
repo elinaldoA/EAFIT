@@ -4,6 +4,7 @@
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
 import { exerciseNames, focoNames, focoParts } from './exerciseI18n.ts';
 import { readQuiet, type Quiet } from './quietHours.ts';
+import { notifyLevelOf, type NotifyLevel } from './notifyLevel.ts';
 
 export type Lang = 'pt' | 'en';
 
@@ -18,8 +19,9 @@ export function localeOf(lang: Lang): string {
 
 // Idioma de vários usuários de uma vez. Poucos ids: uma consulta por usuário
 // em paralelo; muitos: pagina o GoTrue uma vez só (evita rate limit).
-// `quiet` (opcional) recebe o horário silencioso de quem tem um, lido da mesma consulta.
-export async function loadLangs(admin: SupabaseClient, ids: string[], quiet?: Map<string, Quiet>): Promise<Map<string, Lang>> {
+// `quiet` (opcional) recebe o horário silencioso de quem tem um, lido da mesma consulta;
+// `levels` (opcional) recebe o nível da central de notificações de quem não está em 'all'.
+export async function loadLangs(admin: SupabaseClient, ids: string[], quiet?: Map<string, Quiet>, levels?: Map<string, NotifyLevel>): Promise<Map<string, Lang>> {
   const out = new Map<string, Lang>();
   const wanted = new Set(ids);
   if (!wanted.size) return out;
@@ -32,6 +34,8 @@ export async function loadLangs(admin: SupabaseClient, ids: string[], quiet?: Ma
         out.set(id, langOf(data.user?.user_metadata));
         const q = readQuiet(data.user?.user_metadata);
         if (quiet && q) quiet.set(id, q);
+        const lv = notifyLevelOf(data.user?.user_metadata);
+        if (levels && lv !== 'all') levels.set(id, lv);
       }
     }));
     return out;
@@ -48,6 +52,8 @@ export async function loadLangs(admin: SupabaseClient, ids: string[], quiet?: Ma
       out.set(u.id, langOf(u.user_metadata));
       const q = readQuiet(u.user_metadata);
       if (quiet && q) quiet.set(u.id, q);
+      const lv = notifyLevelOf(u.user_metadata);
+      if (levels && lv !== 'all') levels.set(u.id, lv);
     }
     if (data.users.length < 1000) break;
   }

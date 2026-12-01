@@ -11,6 +11,7 @@ import { configureVapid, sendWebPush } from '../_shared/webpush.ts';
 import { isAuthorizedCronRequest } from '../_shared/cronAuth.ts';
 import { nowInSaoPaulo } from '../_shared/engagement.ts';
 import { buildReminderPush, canSendNow, type ReminderRow } from '../_shared/appointmentReminders.ts';
+import { levelAllows, type NotifyLevel } from '../_shared/notifyLevel.ts';
 import { loadLangs } from '../_shared/lang.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
@@ -50,7 +51,8 @@ Deno.serve(async (req) => {
     return json({ error: subsErr.message }, 500);
   }
 
-  const langs = await loadLangs(supabase, userIds);
+  const levels = new Map<string, NotifyLevel>();
+  const langs = await loadLangs(supabase, userIds, undefined, levels);
 
   const subsByUser = new Map<string, Sub[]>();
   for (const s of (subsData || []) as Sub[]) {
@@ -62,7 +64,7 @@ Deno.serve(async (req) => {
   const logged: { appointment_id: string; kind: string; recipient: string }[] = [];
 
   for (const r of rows) {
-    const subs = subsByUser.get(r.ar_user) || [];
+    const subs = levelAllows(levels.get(r.ar_user), 'notifyClasses') ? (subsByUser.get(r.ar_user) || []) : [];
     if (!subs.length) continue;
 
     const push = buildReminderPush(r, langs.get(r.ar_user) ?? 'pt');

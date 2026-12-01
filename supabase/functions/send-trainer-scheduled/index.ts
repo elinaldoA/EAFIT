@@ -9,6 +9,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { configureVapid, sendWebPush } from '../_shared/webpush.ts';
 import { isAuthorizedCronRequest } from '../_shared/cronAuth.ts';
+import { levelAllows, type NotifyLevel } from '../_shared/notifyLevel.ts';
 import { loadLangs } from '../_shared/lang.ts';
 import { defaultMessageTitle, previewText } from '../_shared/trainerPush.ts';
 
@@ -50,11 +51,13 @@ Deno.serve(async (req) => {
     if (!subsByUser.has(s.user_id)) subsByUser.set(s.user_id, []);
     subsByUser.get(s.user_id)!.push(s);
   }
-  const langs = await loadLangs(supabase, clientIds);
+  const levels = new Map<string, NotifyLevel>();
+  const langs = await loadLangs(supabase, clientIds, undefined, levels);
 
   let pushed = 0;
   for (const r of rows) {
     for (const clientId of r.sd_clients) {
+      if (!levelAllows(levels.get(clientId), 'notifyClasses')) continue;
       const title = defaultMessageTitle(langs.get(clientId) ?? 'pt');
       for (const sub of subsByUser.get(clientId) || []) {
         const result = await sendWebPush(sub, { title, body: previewText(r.sd_body), tag: 'trainer-message' });
