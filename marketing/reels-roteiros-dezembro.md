@@ -119,7 +119,7 @@ Versões animadas (sem gravação): `app-react/public/landing/img/marketing/reel
 **Legenda**
 
 > Toda corrida faz um desenho. O seu parece o quê? 🗺️
-> Desafio: grave sua corrida no EAFIT Run, monte o cartão, poste nos stories e marque a gente. Os desenhos mais criativos aparecem aqui.
+> Desafio: grave sua corrida no EAFIT Run, monte o cartão, poste nos stories e marque a gente.
 > No percurso salvo, os primeiros e os últimos 200 m ficam de fora, para proteger onde você começa e termina.
 > 👉 Link na bio
 >
