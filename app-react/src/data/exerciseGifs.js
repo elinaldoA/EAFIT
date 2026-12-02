@@ -56,6 +56,7 @@ export const EXERCISE_GIFS = {
   'Russian Twist com Halter': 'Russian Twist com Halter',
   'Agachamento Sumô com Halter': 'Agachamento Sumô com Halter',
   'Afundo Búlgaro (foco glúteo)': 'Afundo Búlgaro (foco glúteo)',
+  'Maior Alongamento do Mundo': 'Maior Alongamento do Mundo',
 };
 
 // Os GIFs mantêm o nome ao serem trocados; o ?v= faz o navegador buscar de novo.
