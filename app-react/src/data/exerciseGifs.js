@@ -70,6 +70,12 @@ export const EXERCISE_GIFS = {
   'Caminhada do Soldado': 'Caminhada do Soldado',
   'Corrida com Calcanhar no Glúteo': 'Corrida com Calcanhar no Glúteo',
   'Corrida com Joelhos Altos': 'Corrida com Joelhos Altos',
+  // Variações que reaproveitam o GIF de um exercício acima
+  'Agachamento Livre (pausa no fundo)': 'Agachamento Livre',
+  'Supino Reto com Barra (pausa no peito)': 'Supino Reto com Barra',
+  'Puxada Alta na Polia (Pegada Aberta)': 'Puxada Aberta Frente',
+  'HIIT na Esteira (Sprints)': 'Cardio — HIIT Esteira',
+  'Cardio — Caminhada (6km/h)': 'Cardio — Caminhada Leve',
 };
 
 // Os GIFs mantêm o nome ao serem trocados; o ?v= faz o navegador buscar de novo.
