@@ -60,6 +60,16 @@ export const EXERCISE_GIFS = {
   'Balanço de Pernas Frontal': 'Balanço de pernas frontal',
   'Balanço de Pernas Lateral': 'Balanço de Pernas Lateral',
   'Afundo com Alcance Lateral': 'Afundo com Alcance Lateral',
+  'Alongamento de Panturrilha na Parede': 'Alongamento de Panturrilha na Parede',
+  'Alongamento de Flexor de Quadril Ajoelhado': 'Alongamento de Flexor de Quadril Ajoelhado',
+  'Alongamento do Pombo': 'Alongamento do Pombo',
+  'Alongamento de Adutores em Pé': 'Alongamento de Adutores em Pé',
+  'Torção de Coluna Deitado': 'Torção de Coluna Deitado',
+  'Respiração Diafragmática': 'Respiração Diafragmática',
+  'Caminhada Abraçando o Joelho': 'Caminhada Abraçando o Joelho',
+  'Caminhada do Soldado': 'Caminhada do Soldado',
+  'Corrida com Calcanhar no Glúteo': 'Corrida com Calcanhar no Glúteo',
+  'Corrida com Joelhos Altos': 'Corrida com Joelhos Altos',
 };
 
 // Os GIFs mantêm o nome ao serem trocados; o ?v= faz o navegador buscar de novo.
