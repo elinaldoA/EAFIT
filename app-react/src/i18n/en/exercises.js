@@ -1252,6 +1252,7 @@ export const techniques = {
   'Apoio só nas pontas dos dedos': 'Supported on the fingertips only',
   'Aquece bem antes, esforço de 90%': 'Warm up well first, 90% effort',
   'Aquecimento ou cardio leve': 'Warm-up or easy cardio',
+  'Salta abrindo pernas e braços, pisada leve na ponta dos pés': 'Jump while opening legs and arms, landing lightly on the balls of your feet',
   'Areia fofa, passadas curtas': 'Soft sand, short strides',
   'Arrasta o halter de um lado pro outro sem girar': 'Drag the dumbbell from side to side without rotating',
   'Arremessa explosivo contra a parede': 'Throw explosively against the wall',

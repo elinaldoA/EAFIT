@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import {
   MOBILITY_MOVES, moveTiming, routineSeconds, buildMobilityRoutine, isMobilityDone, markMobilityDone,
+  buildRunRoutine, RUN_MUSCLES, RUN_OPENER, RUN_DRILLS,
 } from './mobility';
 
 describe('moveTiming', () => {
@@ -60,5 +61,33 @@ describe('marca de feito', () => {
     expect(isMobilityDone('pre')).toBe(true);
     expect(isMobilityDone('pos')).toBe(false);
     expect(localStorage.getItem('mobility_2000-01-01_pre')).toBeNull();
+  });
+});
+
+describe('buildRunRoutine', () => {
+  it('antes da corrida: abre com polichinelo, mobilidade em pé e fecha com os educativos', () => {
+    const r = buildRunRoutine('pre', 5, 2);
+    expect(r[0].nome).toBe('Polichinelo');
+    expect(r.slice(-2).map(m => m.nome)).toEqual(['Corrida com Joelhos Altos', 'Corrida com Calcanhar no Glúteo']);
+    const middle = r.slice(1, -2);
+    expect(middle.length).toBeGreaterThan(0);
+    expect(middle.every(m => m.corrida && m.fase === 'pre')).toBe(true);
+    expect(routineSeconds(r)).toBeLessThanOrEqual(5 * 60);
+    expect(new Set(r.map(m => m.nome)).size).toBe(r.length);
+  });
+
+  it('depois da corrida: alongamentos de perna e a respiração no fim', () => {
+    const r = buildRunRoutine('pos', 6, 2);
+    expect(r[r.length - 1].nome).toBe('Respiração Diafragmática');
+    expect(r.slice(0, -1).every(m => m.musculos.some(x => RUN_MUSCLES.includes(x)))).toBe(true);
+    RUN_MUSCLES.forEach(mu => expect(r.some(m => m.musculos.includes(mu))).toBe(true));
+    expect(routineSeconds(r)).toBeLessThanOrEqual(6 * 60);
+  });
+
+  it('os educativos não entram na mobilidade da musculação', () => {
+    const names = new Set([RUN_OPENER, ...RUN_DRILLS].map(m => m.nome));
+    for (let seed = 0; seed < 10; seed++) {
+      expect(buildMobilityRoutine(null, 'pre', 10, seed).some(m => names.has(m.nome))).toBe(false);
+    }
   });
 });

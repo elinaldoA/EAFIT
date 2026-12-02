@@ -5,6 +5,8 @@ import { weatherText } from './weather';
 import { renderRunCard, shareRunCard } from './runShareCard';
 import RunShareSheet from './RunShareSheet';
 import RunPhotoShare from './RunPhotoShare';
+import MobilityButton from '../../components/MobilityButton';
+import { buildRunRoutine } from '../../lib/mobility';
 import { badgesFor } from './runCardData';
 import { t } from '../../lib/i18n';
 import { useAuth } from '../../context/useAuth';
@@ -77,6 +79,11 @@ export default function SavedRun({ record, onClose }) {
           {sharing ? t('Gerando imagem…') : t('📤 Compartilhar')}
         </button>
         <button type="button" className="btn btn--outline run-live__btn" onClick={() => setSheetOpen(true)}>{t('🎨 Personalizar cartão')}</button>
+        <MobilityButton
+          kind="pos" routine={buildRunRoutine('pos', 6)} doneKey="run_pos"
+          label={t('🧘 Alongamento pós-corrida')}
+          className="btn btn--outline run-live__btn"
+        />
         <button type="button" className="btn btn--ghost run-live__btn" onClick={onClose}>{t('Concluir')}</button>
       </div>
       {sheetOpen && <RunShareSheet run={withBadges} onClose={() => setSheetOpen(false)} onPhoto={() => { setSheetOpen(false); setPhotoOpen(true); }} />}

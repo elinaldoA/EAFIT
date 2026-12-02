@@ -32,6 +32,8 @@ import { useStartWeather } from './useStartWeather';
 import { useLiveRun } from './useLiveRun';
 import { GPS_KEY, BATTERY_TIP_KEY, readPref, writePref } from './runPrefs';
 import { batteryReadable } from './battery';
+import MobilityButton from '../../components/MobilityButton';
+import { buildRunRoutine } from '../../lib/mobility';
 
 import { t } from '../../lib/i18n';
 const WEEKDAYS = [t('Seg'), t('Ter'), t('Qua'), t('Qui'), t('Sex'), t('Sáb'), t('Dom')];
@@ -327,6 +329,13 @@ export default function RunHomePage() {
         )}
         {planned && (
           <button type="button" className="btn btn--ghost btn--sm" onClick={() => begin(false)}>{t('Fazer corrida livre')}</button>
+        )}
+        {!live && (
+          <MobilityButton
+            kind="pre" routine={buildRunRoutine('pre', 5)} doneKey="run_pre"
+            label={t('🔥 Aquecimento e educativos')}
+            doneLead={t('Corpo aquecido — boa corrida!')}
+          />
         )}
         <label className="run-today__gps">
           <input type="checkbox" checked={gps} disabled={!geoSupported()} onChange={e => setGps(e.target.checked)} />

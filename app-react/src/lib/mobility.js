@@ -14,7 +14,7 @@ export const ALL_MUSCLES = ['chest', 'shoulders', 'triceps', 'back', 'biceps', '
 export const MOBILITY_MOVES = [
   // Antes do treino
   { nome: 'Gato-Vaca', dose: '10', tecnica: 'Em 4 apoios, arredonda e arqueia a coluna', fase: 'pre', musculos: ['back', 'abs'], abre: true },
-  { nome: 'Maior Alongamento do Mundo', dose: '5 cada lado', secs: 30, tecnica: 'Afundo, cotovelo ao chão e braço pro teto', fase: 'pre', musculos: ['quads', 'hamstrings', 'glutes', 'back'] },
+  { nome: 'Maior Alongamento do Mundo', dose: '5 cada lado', secs: 30, tecnica: 'Afundo, cotovelo ao chão e braço pro teto', fase: 'pre', musculos: ['quads', 'hamstrings', 'glutes', 'back'], corrida: true },
   { nome: 'Minhoca (Inchworm)', dose: '8', secs: 40, tecnica: 'Caminha com as mãos até a prancha e volta', fase: 'pre', musculos: ['hamstrings', 'shoulders', 'abs'] },
   { nome: 'Rotação Torácica em 4 Apoios', dose: '10 cada lado', tecnica: 'Mão na nuca, cotovelo gira pro teto', fase: 'pre', musculos: ['back', 'shoulders'] },
   { nome: 'Livro Aberto', dose: '10 cada lado', tecnica: 'Deitado de lado, braço de cima abre pro outro lado', fase: 'pre', musculos: ['chest', 'back'] },
@@ -25,12 +25,12 @@ export const MOBILITY_MOVES = [
   { nome: 'Mobilidade de Punho em 4 Apoios', dose: '10', tecnica: 'Mãos no chão, balança o corpo pra frente e pra trás', fase: 'pre', musculos: ['biceps', 'triceps', 'chest'] },
   { nome: 'Mobilidade de Quadril 90/90', dose: '8 cada lado', tecnica: 'Sentado, joelhos tombam de um lado pro outro', fase: 'pre', musculos: ['glutes', 'hamstrings'] },
   { nome: 'Círculos de Quadril', dose: '8 cada lado', tecnica: 'Em 4 apoios, o joelho desenha o maior círculo possível', fase: 'pre', musculos: ['glutes'] },
-  { nome: 'Mobilidade de Tornozelo na Parede', dose: '10 cada lado', tecnica: 'Joelho toca a parede sem o calcanhar sair do chão', fase: 'pre', musculos: ['calves', 'quads'] },
-  { nome: 'Balanço de Pernas Frontal', dose: '12 cada perna', tecnica: 'Apoiado, a perna balança pra frente e pra trás', fase: 'pre', musculos: ['hamstrings', 'quads'] },
-  { nome: 'Balanço de Pernas Lateral', dose: '12 cada perna', tecnica: 'Apoiado, a perna balança de um lado pro outro', fase: 'pre', musculos: ['glutes', 'quads'] },
-  { nome: 'Afundo com Alcance Lateral', dose: '6 cada lado', secs: 30, tecnica: 'No afundo, o braço de trás alcança por cima da cabeça', fase: 'pre', musculos: ['quads', 'glutes', 'abs'] },
-  { nome: 'Caminhada do Soldado', dose: '10 cada perna', tecnica: 'Chuta a perna estendida até a mão oposta', fase: 'pre', musculos: ['hamstrings'] },
-  { nome: 'Caminhada Abraçando o Joelho', dose: '10 cada perna', tecnica: 'A cada passo, abraça um joelho no peito', fase: 'pre', musculos: ['glutes'] },
+  { nome: 'Mobilidade de Tornozelo na Parede', dose: '10 cada lado', tecnica: 'Joelho toca a parede sem o calcanhar sair do chão', fase: 'pre', musculos: ['calves', 'quads'], corrida: true },
+  { nome: 'Balanço de Pernas Frontal', dose: '12 cada perna', tecnica: 'Apoiado, a perna balança pra frente e pra trás', fase: 'pre', musculos: ['hamstrings', 'quads'], corrida: true },
+  { nome: 'Balanço de Pernas Lateral', dose: '12 cada perna', tecnica: 'Apoiado, a perna balança de um lado pro outro', fase: 'pre', musculos: ['glutes', 'quads'], corrida: true },
+  { nome: 'Afundo com Alcance Lateral', dose: '6 cada lado', secs: 30, tecnica: 'No afundo, o braço de trás alcança por cima da cabeça', fase: 'pre', musculos: ['quads', 'glutes', 'abs'], corrida: true },
+  { nome: 'Caminhada do Soldado', dose: '10 cada perna', tecnica: 'Chuta a perna estendida até a mão oposta', fase: 'pre', musculos: ['hamstrings'], corrida: true },
+  { nome: 'Caminhada Abraçando o Joelho', dose: '10 cada perna', tecnica: 'A cada passo, abraça um joelho no peito', fase: 'pre', musculos: ['glutes'], corrida: true },
   { nome: 'Rotação de Tronco em Pé', dose: '10 cada lado', tecnica: 'Braços soltos, gira de um lado ao outro', fase: 'pre', musculos: ['abs', 'back'] },
   { nome: 'Agachamento Profundo Sustentado', dose: '45s', tecnica: 'Calcanhares no chão, cotovelos abrem os joelhos', fase: 'pre', musculos: ['quads', 'glutes', 'calves'] },
 
@@ -101,7 +101,15 @@ export function buildMobilityRoutine(muscles, phase, minutes = 5, seed = dateSee
   const closer = MOBILITY_MOVES.find(m => m.fase === phase && m.fecha);
   const budget = minutes * 60 - (closer ? moveTiming(closer).seconds + TRANSITION_SECONDS : 0);
 
-  const picked = opener ? [opener] : [];
+  const picked = fillByMuscle(opener ? [opener] : [], pool, order, budget);
+  if (closer) picked.push(closer);
+  return picked;
+}
+
+// Acrescenta movimentos do pool, um músculo de cada vez e dando voltas, até o
+// tempo acabar.
+function fillByMuscle(start, pool, order, budget) {
+  const picked = [...start];
   const fits = move => routineSeconds([...picked, move]) <= budget;
   let progressed = true;
   while (progressed) {
@@ -111,8 +119,33 @@ export function buildMobilityRoutine(muscles, phase, minutes = 5, seed = dateSee
       if (move) { picked.push(move); progressed = true; }
     }
   }
-  if (closer) picked.push(closer);
   return picked;
+}
+
+// EAFIT Run: aquecimento e alongamento de corredor.
+export const RUN_MUSCLES = ['calves', 'hamstrings', 'glutes', 'quads'];
+
+// Educativos de corrida (mesmos nomes de public.exercise_library, grupo
+// cardio, para a demonstração e a tradução). O polichinelo abre o aquecimento
+// e os educativos fecham, logo antes de sair correndo.
+export const RUN_OPENER = { nome: 'Polichinelo', dose: '30s', tecnica: 'Salta abrindo pernas e braços, pisada leve na ponta dos pés', fase: 'pre', musculos: ['calves'] };
+export const RUN_DRILLS = [
+  { nome: 'Corrida com Joelhos Altos', dose: '30s', tecnica: 'Joelhos sobem até a linha do quadril', fase: 'pre', musculos: ['quads', 'glutes'] },
+  { nome: 'Corrida com Calcanhar no Glúteo', dose: '30s', tecnica: 'Calcanhares batem no glúteo, tronco ereto', fase: 'pre', musculos: ['hamstrings'] },
+];
+
+// Antes da corrida: polichinelo, mobilidade dinâmica de perna feita em pé
+// (marcada com `corrida`, dá para fazer na calçada) e os educativos.
+// Depois: só os alongamentos de perna da musculação, fechando com a respiração.
+export function buildRunRoutine(phase, minutes = 5, seed = dateSeed()) {
+  if (phase !== 'pre') {
+    const closer = MOBILITY_MOVES.find(m => m.fase === 'pos' && m.fecha);
+    const legs = rotate(MOBILITY_MOVES.filter(m => m.fase === 'pos' && !m.fecha && m.musculos.some(x => RUN_MUSCLES.includes(x))), seed);
+    return [...fillByMuscle([], legs, RUN_MUSCLES, minutes * 60 - routineSeconds([closer])), closer];
+  }
+  const pool = rotate(MOBILITY_MOVES.filter(m => m.fase === 'pre' && m.corrida), seed);
+  const budget = minutes * 60 - routineSeconds(RUN_DRILLS);
+  return [...fillByMuscle([RUN_OPENER], pool, RUN_MUSCLES, budget), ...RUN_DRILLS];
 }
 
 const DONE_KEY = phase => `mobility_${todayDate()}_${phase}`;

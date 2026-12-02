@@ -12,22 +12,26 @@ const LABELS = {
 
 // Botão que monta a rotina na hora (músculos do dia) e abre a sessão guiada.
 // kind: 'pre' | 'pos' | 'rest' (dia de descanso: corpo todo, mais longo).
-export default function MobilityButton({ kind, muscles, minutes, className = 'btn btn--ghost btn--sm' }) {
+// Módulos com rotina própria (Run) passam `routine` pronta, `label`, `doneKey`
+// (marca de feito separada da musculação) e `doneLead` (texto do fim).
+export default function MobilityButton({ kind, muscles, minutes, routine: given, label, doneKey, doneLead, className = 'btn btn--ghost btn--sm' }) {
   const [moves, setMoves] = useState(null);
   const phase = kind === 'pre' ? 'pre' : 'pos';
-  const routine = buildMobilityRoutine(kind === 'rest' ? null : muscles, phase, minutes);
+  const routine = given || buildMobilityRoutine(kind === 'rest' ? null : muscles, phase, minutes);
   const min = Math.max(1, Math.round(routineSeconds(routine) / 60));
-  const done = isMobilityDone(phase);
+  const key = doneKey || phase;
+  const done = isMobilityDone(key);
+  const title = label || LABELS[kind]();
 
   return (
     <>
       <button type="button" className={className} onClick={() => setMoves(routine)}>
-        {LABELS[kind]()} · {done ? t('feito ✓') : t('{m} min', { m: min })}
+        {title} · {done ? t('feito ✓') : t('{m} min', { m: min })}
       </button>
       {moves && (
         <MobilitySession
-          moves={moves} phase={phase}
-          title={LABELS[kind]()}
+          moves={moves} phase={phase} doneKey={key} doneLead={doneLead}
+          title={title}
           onClose={() => setMoves(null)}
         />
       )}

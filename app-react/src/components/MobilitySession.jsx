@@ -16,7 +16,7 @@ import { t, tEx, tTec } from '../lib/i18n';
 // segundos para se posicionar no próximo. Conta pelo horário de término, como
 // o descanso do modo treino, para não atrasar com a tela bloqueada.
 // stage: 'intro' → ('prep' ↔ 'move')… → 'done'
-export default function MobilitySession({ moves, phase, title, onClose }) {
+export default function MobilitySession({ moves, phase, title, doneKey, doneLead, onClose }) {
   useBackToClose(onClose);
   useWakeLock();
   const [stage, setStage] = useState('intro');
@@ -52,7 +52,7 @@ export default function MobilitySession({ moves, phase, title, onClose }) {
   }
 
   function finish() {
-    markMobilityDone(phase);
+    markMobilityDone(doneKey || phase);
     trackFeature('mobility');
     playWorkoutFinishedSound();
     setStage('done');
@@ -149,7 +149,7 @@ export default function MobilitySession({ moves, phase, title, onClose }) {
         <div className="mobility__body">
           <div className="mobility__done" aria-hidden="true">🧘</div>
           <h2 className="mobility__name">{t('Mobilidade concluída!')}</h2>
-          <p className="mobility__lead">{phase === 'pre' ? t('Corpo aquecido — bom treino!') : t('Boa recuperação. Beba água e descanse bem.')}</p>
+          <p className="mobility__lead">{doneLead || (phase === 'pre' ? t('Corpo aquecido — bom treino!') : t('Boa recuperação. Beba água e descanse bem.'))}</p>
           <button type="button" className="btn btn--primary btn--full" onClick={onClose}>{t('Fechar')}</button>
         </div>
       )}
