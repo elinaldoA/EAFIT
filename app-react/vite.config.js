@@ -34,6 +34,8 @@ return {
     // são carregados uma vez e vão para o precache; os pesados (PDF, OCR, jsPDF)
     // já são separados e baixados só sob demanda. O aviso padrão de 500 KB só fazia ruído.
     chunkSizeWarningLimit: 700,
+    // vivo.html: página pública de quem acompanha uma corrida ao vivo (src/vivo/).
+    rolldownOptions: { input: { main: 'index.html', vivo: 'vivo.html' } },
   },
   plugins: [
     react(),

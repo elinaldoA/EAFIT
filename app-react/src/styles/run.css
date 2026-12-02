@@ -742,3 +742,10 @@
 .run-compare__bar--b { background: rgba(128,128,128,.25); }
 .run-compare__bar--win { background: var(--accent, #22c55e); }
 .run-compare__times small { color: var(--text-dim); }
+
+/* Acompanhar ao vivo (LiveShareCard) */
+.run-live__share-open { align-self: center; min-height: var(--tap-min); }
+.run-live__share { display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-3); border: 1px solid var(--primary); border-radius: var(--r-md); text-align: left; }
+.run-live__share-text { margin: 0; font-size: var(--fs-sm); line-height: 1.4; overflow-wrap: anywhere; }
+.run-live__share-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.run-live__share-actions .btn { min-height: var(--tap-min); }

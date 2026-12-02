@@ -14,6 +14,7 @@ import { startPosition, weatherShort, weatherDetail } from './weather';
 import { useStartWeather } from './useStartWeather';
 import { batteryState, batteryMessage, nudgeMessage } from './battery';
 import { t } from '../../lib/i18n';
+import LiveShareCard from './LiveShareCard';
 
 // Tela da corrida em andamento: tempo, distância, ritmo, GPS, treino guiado e os botões (LiveRunHost.jsx).
 
@@ -117,6 +118,7 @@ export default function LiveRunScreen({ run, now, geo, phase, voiceOn, onToggleV
           </button>
         </div>
       </div>
+      {run.gps && <LiveShareCard run={run} />}
       <div className="run-live__session">
         <strong>{SESSION_TITLE[s?.type || 'livre']}</strong>
         {s && <span>{sessionText(s)}</span>}

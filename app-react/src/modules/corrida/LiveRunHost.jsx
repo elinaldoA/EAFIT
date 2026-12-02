@@ -14,6 +14,7 @@ import { useKeepRunAlive } from './useKeepRunAlive';
 import { useRunBattery } from './useRunBattery';
 import { useRunAnnouncements } from './useRunAnnouncements';
 import { useRunGuard } from './useRunGuard';
+import { useLiveShareSync } from './useLiveShare';
 import { t } from '../../lib/i18n';
 import { VOICE_KEY, AUTOPAUSE_KEY, readPref, writePref } from './runPrefs';
 import InterruptedRun from './InterruptedRun';
@@ -67,6 +68,7 @@ export default function LiveRunHost() {
   const heart = useHeartRate(running && !interrupted, (sum, n, max, zones) => updateLiveRun(s => addHeart(s, sum, n, max, zones)), hrMaxBpm);
   const phase = useRunAnnouncements(run, now, voiceOn, { bpm: heart.bpm, maxBpm: hrMaxBpm });
   useRunGuard(run, interrupted);
+  useLiveShareSync();
 
   // Corrida salva: a em andamento já acabou, mas a tela de "Corrida salva" (com o compartilhar) segue aberta.
   if (!run) return saved ? <SavedRun record={saved} onClose={() => setSaved(null)} /> : null;
