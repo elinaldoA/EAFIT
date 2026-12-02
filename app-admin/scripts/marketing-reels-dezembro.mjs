@@ -366,7 +366,6 @@ export const REELS = {
 export const duration = scenes => scenes.reduce((sum, [d]) => sum + d, 0);
 
 export function makeFrame(scenes, assets) {
-  const total = duration(scenes);
   return (ctx, _im, t) => {
     background(ctx);
     let start = 0;
@@ -387,8 +386,6 @@ export function makeFrame(scenes, assets) {
       background(ctx);
       ctx.restore();
     }
-    ctx.fillStyle = ACCENT;
-    ctx.fillRect(0, H - 14, W * clamp(t / total), 14);
   };
 }
 
