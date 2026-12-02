@@ -218,7 +218,7 @@ export const STORIES = {
     scenes: [
       hook('Ainda sem conta?'),
       [3.4, (ctx, lt) => {
-        title(ctx, 'É grátis', lt);
+        title(ctx, 'Um toque', lt);
         button(ctx, 'Continuar com o Google', W / 2, 900, { w: 800, h: 140, color: '#ffffff', size: 46, scale: pressed(lt, 1.4) });
         tap(ctx, W / 2, 900, lt, 1.4);
         if (lt > 2) {
@@ -228,7 +228,7 @@ export const STORIES = {
       }],
       end('Comece hoje'),
     ],
-    voice: [['Ainda sem conta?'], ['É grátis: toque em continuar com o Google.'], ['Comece hoje. Link na bio.']],
+    voice: [['Ainda sem conta?'], ['É um toque: continuar com o Google.'], ['Comece hoje. Link na bio.']],
   },
 };
 
