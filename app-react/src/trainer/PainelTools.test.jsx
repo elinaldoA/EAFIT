@@ -97,7 +97,7 @@ describe('exportações do painel', () => {
   it('cobranças em CSV e agenda em .ics', async () => {
     h.api.roster = [{ ...base, id: 'c1', name: 'Ana', planEnd: '2027-03-01' }];
     h.api.charges = [mk('1', '2026-11-10')];
-    h.api.appts = [{ id: 'a1', clientId: 'c1', name: 'Ana', starts: '2026-12-01T21:00:00Z', duration: 60, place: '', note: '', status: 'confirmed' }];
+    h.api.appts = [{ id: 'a1', clientId: 'c1', name: 'Ana', starts: '2099-12-01T21:00:00Z', duration: 60, place: '', note: '', status: 'confirmed' }];
     setup();
     fireEvent.click((await screen.findAllByText('📥 Baixar cobranças (CSV)'))[0]);
     expect(h.dl.csv).toHaveBeenCalledWith(expect.stringContaining('Mensalidade'), 'eafit-cobrancas-2026-11-30.csv');
