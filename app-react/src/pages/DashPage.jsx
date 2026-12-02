@@ -167,7 +167,7 @@ export default function DashPage({ active }) {
         <DashRecordesTab
           exercises={exercises} allTimeLogs={allTimeLogs} loading={loading} loadingPR={loadingPR}
           onRefreshRecords={handleRefreshRecords} badges={badges} unlockedBadges={unlockedBadges}
-          badgesUnlocked={badgesUnlocked} discomfortHistory={discomfortHistory}
+          badgesUnlocked={badgesUnlocked} discomfortHistory={discomfortHistory} weightLogs={weightLogs}
         />
       )}
 

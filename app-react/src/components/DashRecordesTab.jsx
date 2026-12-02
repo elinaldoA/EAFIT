@@ -4,16 +4,18 @@ import Skeleton from './Skeleton';
 import { PRList } from './DashCharts';
 import { DiscomfortHistory } from './DiscomfortWidgets';
 import StrengthGoals from './StrengthGoals';
+import StrengthLevel from './StrengthLevel';
 import { t } from '../lib/i18n';
 
 // Aba "Recordes" da Evolução: metas de carga, maior carga por exercício,
 // conquistas e o histórico de desconforto.
 export default function DashRecordesTab({
-  exercises, allTimeLogs, loading, loadingPR, onRefreshRecords, badges, unlockedBadges, badgesUnlocked, discomfortHistory,
+  exercises, allTimeLogs, loading, loadingPR, onRefreshRecords, badges, unlockedBadges, badgesUnlocked, discomfortHistory, weightLogs,
 }) {
   const { config } = useAppConfig();
   return (
     <>
+    {!loadingPR && <StrengthLevel weightLogs={weightLogs} />}
     {isFlagOn(config.flags, 'metas_carga') && <StrengthGoals exercises={exercises} allTimeLogs={allTimeLogs} />}
     <div className="section-group">
       <div className="section-group__label">{t('Recordes pessoais')}</div>
