@@ -50,7 +50,7 @@ function audioFor(name, seconds) {
 
 // Frase grande no centro: as palavras entram uma a uma, no ritmo da fala.
 const WORD = 0.13;
-function big(ctx, str, y, lt, { size = 104, color = '#fff', delay = 0 } = {}) {
+export function big(ctx, str, y, lt, { size = 104, color = '#fff', delay = 0 } = {}) {
   if (lt <= delay) return;
   ctx.save();
   ctx.font = `800 ${size}px ${FONT}`;
@@ -115,7 +115,7 @@ function backdrop(ctx, T) {
 
 const title = (ctx, str, lt, opts) => big(ctx, str, 190, lt, { size: 76, ...opts });
 
-function card(ctx, x, y, w, h, { color = CARD, stroke = null, r = 34 } = {}) {
+export function card(ctx, x, y, w, h, { color = CARD, stroke = null, r = 34 } = {}) {
   ctx.save();
   roundRect(ctx, x, y, w, h, r);
   ctx.fillStyle = color;
@@ -128,7 +128,7 @@ function card(ctx, x, y, w, h, { color = CARD, stroke = null, r = 34 } = {}) {
   ctx.restore();
 }
 
-function button(ctx, label, cx, cy, { w = 820, h = 116, color = ACCENT, ink = '#0e0e12', size = 40, scale = 1 } = {}) {
+export function button(ctx, label, cx, cy, { w = 820, h = 116, color = ACCENT, ink = '#0e0e12', size = 40, scale = 1 } = {}) {
   ctx.save();
   ctx.translate(cx, cy);
   ctx.scale(scale, scale);
@@ -144,7 +144,7 @@ function button(ctx, label, cx, cy, { w = 820, h = 116, color = ACCENT, ink = '#
 }
 
 // Toque do dedo: botão "afunda" e um anel se abre.
-function tap(ctx, x, y, lt, at) {
+export function tap(ctx, x, y, lt, at) {
   const p = clamp((lt - at) / 0.5);
   if (p <= 0 || p >= 1) return;
   ctx.save();
@@ -155,7 +155,7 @@ function tap(ctx, x, y, lt, at) {
   ctx.stroke();
   ctx.restore();
 }
-const pressed = (lt, at) => 1 - 0.07 * Math.max(0, 1 - Math.abs(lt - at) / 0.15);
+export const pressed = (lt, at) => 1 - 0.07 * Math.max(0, 1 - Math.abs(lt - at) / 0.15);
 
 function phone(ctx, img, lt, { top = 470, maxH = 1330, maxW = 640 } = {}) {
   const k = Math.min(maxW / img.width, maxH / img.height) * (1 + 0.025 * clamp(lt / 5));

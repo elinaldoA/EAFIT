@@ -75,8 +75,8 @@ const seconds = file => Number(execFileSync('ffprobe', ['-v', 'error', '-show_en
 
 // Gera as falas e calcula o tempo de cada uma. `base` são as durações mínimas das cenas; devolve as durações
 // finais, o total (segundos inteiros) e as falas com o instante em que entram no vídeo.
-export function narration(name, base) {
-  const script = SCRIPT[name];
+export function narration(name, base, script = SCRIPT[name]) {
+
   if (script.length !== base.length) throw new Error(`${name}: narração com ${script.length} cenas, vídeo com ${base.length}`);
   const lines = script.flatMap((scene, s) => scene.map(([offset, text], i) => (
     { scene: s, offset, text, out: join(tmpdir(), `eafit-dez-${name}-${s}-${i}.wav`) }
