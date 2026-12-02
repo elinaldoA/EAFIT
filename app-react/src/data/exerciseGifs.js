@@ -71,6 +71,7 @@ export const EXERCISE_GIFS = {
   'Corrida com Calcanhar no Glúteo': 'Corrida com Calcanhar no Glúteo',
   'Corrida com Joelhos Altos': 'Corrida com Joelhos Altos',
   'Alongamento Afastado Sentado': 'Alongamento Afastado Sentado',
+  'Alongamento de Glúteo (Figura 4)': 'Alongamento de Glúteo (Figura 4)',
   'Alongamento de Ombro Cruzado': 'Alongamento de Ombro Cruzado',
   'Alongamento de Posterior Deitado': 'Alongamento de Posterior Deitado',
   'Alongamento de Posterior Sentado': 'Alongamento de Posterior Sentado',
