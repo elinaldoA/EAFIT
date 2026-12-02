@@ -22,9 +22,9 @@ const GREEN = '#4ade80';
 const MUTED = '#a1a1aa';
 
 // O topo e o rodapé do story ficam atrás da interface do Instagram.
-const title = (ctx, str, lt) => big(ctx, str, 280, lt, { size: 76 });
-const hook = str => [2, (ctx, lt) => big(ctx, str, 760, lt, { size: 112 })];
-const end = headline => [2.6, (ctx, lt, { logo }) => {
+export const title = (ctx, str, lt) => big(ctx, str, 280, lt, { size: 76 });
+export const hook = str => [2, (ctx, lt) => big(ctx, str, 760, lt, { size: 112 })];
+export const end = headline => [2.6, (ctx, lt, { logo }) => {
   ctx.save();
   ctx.globalAlpha = easeOut(lt / 0.4);
   roundRect(ctx, W / 2 - 110, 460, 220, 220, 48);
@@ -37,7 +37,7 @@ const end = headline => [2.6, (ctx, lt, { logo }) => {
 }];
 
 // Visto desenhado: a fonte usada não tem o caractere.
-function check(ctx, x, y, size = 40) {
+export function check(ctx, x, y, size = 40) {
   ctx.save();
   ctx.strokeStyle = GREEN;
   ctx.lineWidth = size * 0.24;
@@ -52,7 +52,7 @@ function check(ctx, x, y, size = 40) {
 }
 
 // Linhas que entram uma a uma, dentro de cartões.
-function rows(ctx, list, y0, lt, { step = 190, color = '#fff', mark = false } = {}) {
+export function rows(ctx, list, y0, lt, { step = 190, color = '#fff', mark = false } = {}) {
   list.forEach((label, i) => {
     const p = easeOut((lt - 0.2 - i * 0.35) / 0.3);
     if (p <= 0) return;
@@ -235,19 +235,19 @@ export const STORIES = {
 // Música: as três faixas do projeto, cada story num trecho diferente.
 const SONGS = ['song.mp3', 'song-2.mp3', 'song-3.mp3'];
 
-async function main() {
+export async function renderStories(STORIES_TO_RENDER) {
   const assets = { logo: await loadImage(join(root, 'app-react', 'public', 'icon-512.png')) };
-  for (const [i, [name, story]] of Object.entries(STORIES).entries()) {
+  for (const [i, [name, story]] of Object.entries(STORIES_TO_RENDER).entries()) {
     if (process.env.ONLY && name !== process.env.ONLY) continue;
     const script = story.voice.map(scene => scene.map(line => [0.1, line]));
     const voice = narration(`story-${name}`, story.scenes.map(([d]) => d), script);
     const timed = story.scenes.map(([, draw], n) => [voice.durations[n], draw]);
     const file = `story-dez-${name}.mp4`;
     const target = process.env.SAIDA ? relative(OUT, join(process.env.SAIDA, file)) : file;
-    const song = { song: join(MUSIC, SONGS[i % 3]), start: 12 + i * 11 };
+    const song = { song: join(MUSIC, SONGS[i % 3]), start: 12 + (i % 9) * 11 }; // dentro da faixa mais curta (135 s)
     await renderVideo(target, voice.total, { song: narratedWav(`story-${name}`, voice, song), start: 0 }, makeFrame(timed, assets), null);
     console.log('ok', file, voice.total, 's');
   }
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) main();
+if (process.argv[1] === fileURLToPath(import.meta.url)) renderStories(STORIES);
