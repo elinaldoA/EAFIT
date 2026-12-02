@@ -88,6 +88,7 @@ export const EXERCISE_GIFS = {
   'Círculos de Ombro': 'Círculos de Ombro',
   'Abraço e Abertura de Braços': 'Abraço e Abertura de Braços',
   'Círculos de Punho': 'Círculos de Punho',
+  'Mobilidade de Quadril 90/90': 'Mobilidade de Quadril 90 90',
   // Variações que reaproveitam o GIF de um exercício acima
   'Agachamento Livre (pausa no fundo)': 'Agachamento Livre',
   'Supino Reto com Barra (pausa no peito)': 'Supino Reto com Barra',
