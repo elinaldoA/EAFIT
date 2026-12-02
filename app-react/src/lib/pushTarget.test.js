@@ -40,13 +40,27 @@ describe('pushTargetKey', () => {
       'influencer-signups-2026-10-20-9': 'programa',
       'program-message': 'programa_recados',
       'influencer-message': 'programa_recados',
+      'workout-water': 'treino',
+      'charge-abc-due': 'cobranca',
+      'charge-late-2026-12-02': 'personal_alunos',
+      'engagement-dormant-2026-12-02': 'treino',
+      'engagement-run_today-2026-12-02': 'gravar',
     };
     for (const [tag, key] of Object.entries(cases)) expect(pushTargetKey({ tag }), tag).toBe(key);
   });
 
   it('toda chave devolvida tem destino definido', () => {
-    const keys = ['agua', 'treino', 'semana', 'peso', 'recordes', 'aula', 'personal_alunos', 'personal_recados', 'amigos', 'feedback', 'programa', 'programa_recados'];
+    const keys = ['agua', 'treino', 'semana', 'peso', 'recordes', 'aula', 'personal_alunos', 'personal_recados', 'amigos', 'feedback', 'programa', 'programa_recados', 'cobranca', 'sono', 'suplementos', 'nutricao', 'corrida', 'gravar', 'desafios'];
     for (const key of keys) expect(NAV_TARGETS[key]?.tab, key).toBeTruthy();
+  });
+
+  it('todo lembrete automático cadastrado (engagement_rules.kind) abre uma tela', () => {
+    const kinds = [
+      'comeback', 'dormant', 'first_workout', 'first_workout_late', 'invite_friends', 'no_plan', 'plan_expiring',
+      'progress_photo', 'protein_today', 'run_comeback', 'run_first', 'run_goal', 'run_streak', 'run_today',
+      'run_week', 'second_workout', 'weekly_goal', 'workout_today',
+    ];
+    for (const kind of kinds) expect(NAV_TARGETS[kindTargetKey(kind)]?.tab, kind).toBeTruthy();
   });
 
   it('resposta de feedback é reconhecida pelo título', () => {

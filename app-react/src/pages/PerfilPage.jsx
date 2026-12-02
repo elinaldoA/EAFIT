@@ -334,7 +334,7 @@ export default function PerfilPage({ active }) {
 
       <ProfileAmbassadorSection />
 
-      <ProfilePreferencesGroup user={user} updateProfile={updateProfile} toast={toast} usesWorkouts={usesWorkouts} />
+      <ProfilePreferencesGroup user={user} updateProfile={updateProfile} toast={toast} usesWorkouts={usesWorkouts} cardToOpen={cardToOpen} />
 
       <CommunityGroup user={user} toast={toast} usesWorkouts={usesWorkouts} cardToOpen={cardToOpen} showTutorial={!!sport.tutorial} />
 

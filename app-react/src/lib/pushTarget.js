@@ -14,7 +14,7 @@ export const FEEDBACK_REPLY_TITLE = '💬 Resposta ao seu feedback';
 // Lembretes automáticos (engagement_rules) que falam do treino.
 const WORKOUT_KINDS = [
   'plan_expiring', 'first_workout', 'first_workout_late', 'no_plan', 'second_workout',
-  'weekly_goal', 'workout_today', 'comeback', 'activation', 'welcome',
+  'weekly_goal', 'workout_today', 'comeback', 'activation', 'welcome', 'dormant',
 ];
 
 // Destinos: aba (hash), modo do app (quem é personal usa os dois) e o que a
@@ -39,6 +39,8 @@ export const NAV_TARGETS = {
   // Desafios da comunidade do EAFIT Run (novo desafio, alguém passou você): aba Desafios.
   desafios: { mode: 'aluno', tab: 'desafios' },
   feedback: { mode: 'aluno', tab: 'perfil', profileCard: 'feedback' },
+  // Cobrança do personal (véspera e dia do vencimento): Perfil → Meu personal, onde ficam as cobranças.
+  cobranca: { mode: 'aluno', tab: 'perfil', profileCard: 'personal' },
   // Lembrete de aula vai pro aluno e pro personal: mantém o modo em que a
   // pessoa está. No modo Personal 'treino' não é aba e cai no Painel, onde
   // fica a agenda.
@@ -59,7 +61,7 @@ export function kindTargetKey(kind) {
   if (kind === 'protein_today') return 'nutricao';
   if (kind === 'run_week' || kind === 'run_goal') return 'corrida';
   if (kind === 'run_challenge') return 'desafios';
-  if (kind === 'run_first' || kind === 'run_streak' || kind === 'run_comeback') return 'gravar';
+  if (kind === 'run_first' || kind === 'run_streak' || kind === 'run_comeback' || kind === 'run_today') return 'gravar';
   if (kind === 'progress_photo') return 'peso'; // fotos moram em Evolução → Corpo
   if (kind === 'seguranca') return 'recordes'; // resposta automática a relato de dor: histórico em Dashboard → Recordes
   return WORKOUT_KINDS.includes(kind) ? 'treino' : null;
@@ -69,6 +71,9 @@ const TAG_RULES = [
   [/^water-/, 'agua'],
   [/^run-challenge-/, 'desafios'],
   [/^(streak-risk|inactivity)-/, 'treino'],
+  [/^workout-water$/, 'treino'], // água durante o treino: volta para o treino em andamento
+  [/^charge-late-/, 'personal_alunos'], // aluno em atraso: aviso para o personal
+  [/^charge-/, 'cobranca'], // vencimento da cobrança: aviso para o aluno
   [/^weekly-summary-/, 'semana'],
   [/^(supp|injection)-/, 'suplementos'],
   [/^(sleep|breath)-/, 'sono'], // descanso e respiração ficam em Dashboard → Corpo

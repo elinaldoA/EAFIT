@@ -64,6 +64,13 @@ describe('sendNativeNotification', () => {
     expect(ln.schedule.mock.calls[0][0].notifications[0]).toMatchObject({ title: 'Oi', body: 'corpo', isExactNotification: false });
   });
 
+  it('leva a tag em extra, para o toque abrir a tela do assunto', async () => {
+    await sendNativeNotification('🏆 Recorde', { body: 'x', tag: 'pr-Supino' });
+    expect(ln.schedule.mock.calls[0][0].notifications[0].extra).toEqual({ tag: 'pr-Supino' });
+    await sendNativeNotification('Teste', { body: 'x' });
+    expect(ln.schedule.mock.calls[1][0].notifications[0].extra).toBeUndefined();
+  });
+
   it('sem permissão: erro e nada é enviado', async () => {
     ln.checkPermissions.mockResolvedValue({ display: 'denied' });
     await expect(sendNativeNotification('Oi')).rejects.toThrow();

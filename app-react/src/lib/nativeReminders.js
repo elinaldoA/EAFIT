@@ -46,12 +46,16 @@ export async function scheduleNativeWaterReminders(times = WATER_TIMES) {
   await LocalNotifications.schedule({ notifications });
 }
 
-// Notificação imediata (botão "Testar notificação").
+// Notificação imediata (teste, recorde, conquista, água no treino). A tag vai em
+// extra: o toque abre a tela do assunto (nativePush.js), como no service worker.
 export async function sendNativeNotification(title, options = {}) {
   const permission = await requestNativeNotificationPermission();
   if (permission !== 'granted') throw new Error(t('Permissão de notificação: {permission}', { permission }));
   await LocalNotifications.schedule({
-    notifications: [{ id: 9000 + Math.floor(Math.random() * 99), title, body: options.body || '', isExactNotification: false }],
+    notifications: [{
+      id: 9000 + Math.floor(Math.random() * 99), title, body: options.body || '', isExactNotification: false,
+      ...(options.tag ? { extra: { tag: options.tag } } : {}),
+    }],
   });
 }
 
