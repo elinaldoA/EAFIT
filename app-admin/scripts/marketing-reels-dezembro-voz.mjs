@@ -10,51 +10,53 @@ import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const VOICE = process.env.VOICE || 'pt-BR-AntonioNeural';
+const RATE = process.env.RATE || '+14%'; // um pouco mais rápida e animada
+const PITCH = process.env.PITCH || '+3Hz';
 const GAP = 0.12; // pausa mínima entre duas falas
-const SCENE_TAIL = 0.3; // respiro antes de trocar de cena
-const END_TAIL = 1; // o final do vídeo faz fade: a última fala termina antes
+const SCENE_TAIL = 0.2; // respiro antes de trocar de cena
+const END_TAIL = 0.9; // o final do vídeo faz fade: a última fala termina antes
 
 export const SCRIPT = {
   fantasma: [
-    [[0.2, 'Tem alguém querendo te ultrapassar.']],
-    [[0.2, 'E essa pessoa é você.']],
-    [[0.2, 'Escolha uma corrida antiga e toque em: correr de novo contra esta.']],
-    [[0.2, 'Veja na hora se está ganhando.'], [2.4, 'No mesmo ponto.'], [4.4, 'Doze segundos à frente!']],
-    [[0.2, 'Fim da corrida: doze segundos mais rápido que a sua melhor versão anterior.'], [1.2, 'Hoje você ganhou de você?']],
-    [[0.2, 'Aceita o duelo? Link na bio.']],
+    [[0.1, 'Tem alguém querendo te passar.']],
+    [[0.1, 'E essa pessoa é você.']],
+    [[0.1, 'Escolha uma corrida antiga.']],
+    [[0.1, 'Está ganhando?'], [1.7, 'Doze segundos à frente!']],
+    [[0.1, 'Fim da corrida: doze segundos mais rápido.'], [1.4, 'Ganhou de você!']],
+    [[0.1, 'Aceita o duelo? Link na bio.']],
   ],
   'peito-perna': [
-    [[0.2, 'Eu treino o corpo todo.']],
-    [[0.1, 'O corpo todo: segunda, supino. Terça, supino. Quinta, supino inclinado. Sexta, supino de novo.']],
-    [[0.2, 'Dia de perna?'], [1.6, 'Silêncio constrangedor.']],
-    [[0.2, 'O É A Fit conta as séries de cada músculo.']],
-    [[0.2, 'E entrega quem foi esquecido: posterior de coxa e quadríceps.']],
-    [[0.2, 'Tá bom.'], [0.9, 'Perna.']],
-    [[0.2, 'Marque quem foge do dia de perna. Link na bio.']],
+    [[0.1, 'Eu treino o corpo todo.']],
+    [[0.1, 'O corpo todo: supino, supino, supino e supino.']],
+    [[0.1, 'Dia de perna?'], [1.4, 'Silêncio.']],
+    [[0.1, 'O app conta cada série.']],
+    [[0.1, 'E entrega: ficando para trás, posterior de coxa e quadríceps.']],
+    [[0.1, 'Tá bom.'], [0.7, 'Perna.']],
+    [[0.1, 'Marque quem foge do dia de perna. Link na bio.']],
   ],
   anilhas: [
-    [[0.1, 'Oitenta quilos no supino.'], [1.8, 'Barra de vinte, sobram sessenta, vai um...']],
-    [[0.1, 'Resultado da conta:'], [1.3, 'deu errado.']],
-    [[0.2, 'Um toque no botão Anilhas.']],
-    [[0.2, 'Pronto.'], [1.1, 'Vinte e cinco mais cinco de cada lado.']],
-    [[0.2, 'Gaste a energia no supino, não na conta.']],
-    [[0.2, 'Já montou a barra torta? Link na bio.']],
+    [[0.1, 'Oitenta quilos.'], [1.2, 'Barra de vinte, sobram sessenta, vai um...']],
+    [[0.1, 'Resultado da conta:'], [0.9, 'deu errado!']],
+    [[0.1, 'Um toque em Anilhas.']],
+    [[0.1, 'Pronto: vinte e cinco mais cinco de cada lado.']],
+    [[0.1, 'Energia no supino, não na conta.']],
+    [[0.1, 'Já montou a barra torta? Link na bio.']],
   ],
   personal: [
-    [[0.1, 'Vida de personal: que horas é a aula mesmo? Já te paguei, né? Pode remarcar? Qual era o Pix?']],
-    [[0.2, 'Chega de depender da memória.']],
-    [[0.2, 'Agende, e o aluno confirma no aplicativo.']],
-    [[0.2, 'Registre o que vence.'], [2.9, 'Recebeu? Dê baixa.'], [4, 'O pagamento é feito por fora. No aplicativo, você vê os atrasos.']],
-    [[0.2, 'Organize seus alunos. Personal, o link está na bio.']],
+    [[0.1, 'Vida de personal: que horas é a aula? Já paguei? Pode remarcar?']],
+    [[0.1, 'Chega de depender da memória.']],
+    [[0.1, 'Agende, e o aluno confirma.']],
+    [[0.1, 'Cobre e dê baixa.'], [2, 'O pagamento é fora do app.']],
+    [[0.1, 'Organize seus alunos. Link na bio.']],
   ],
   desenho: [
-    [[0.2, 'O que o seu percurso parece?']],
-    [[0.2, 'Um coração?']],
-    [[0.2, 'Um peixe?']],
-    [[0.2, 'Um macarrão?']],
-    [[0.2, 'Monte o cartão da sua corrida.']],
-    [[0.2, 'Grave, poste nos stories e marque a gente.']],
-    [[0.2, 'Qual desenho sai da sua rua? Link na bio.']],
+    [[0.1, 'O que o seu percurso parece?']],
+    [[0.1, 'Um coração?']],
+    [[0.1, 'Um peixe?']],
+    [[0.1, 'Um macarrão?']],
+    [[0.1, 'Monte o cartão da corrida.']],
+    [[0.1, 'Poste e marque a gente.']],
+    [[0.1, 'Qual desenho sai da sua rua? Link na bio.']],
   ],
 };
 
@@ -62,7 +64,7 @@ export const SCRIPT = {
 // internet (o texto das falas é enviado ao serviço). Sem ele, a voz Daniel do Windows, que é mais robótica.
 function speak(lines, json) {
   if (process.env.EDGE_TTS) {
-    for (const { text, out } of lines) execFileSync(process.env.EDGE_TTS, ['--voice', VOICE, '--text', text, '--write-media', out]);
+    for (const { text, out } of lines) execFileSync(process.env.EDGE_TTS, ['--voice', VOICE, `--rate=${RATE}`, `--pitch=${PITCH}`, '--text', text, '--write-media', out]);
     return;
   }
   writeFileSync(json, JSON.stringify(lines.map(({ text, out }) => ({ text, out }))));
