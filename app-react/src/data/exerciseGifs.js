@@ -83,6 +83,11 @@ export const EXERCISE_GIFS = {
   'Joelhos ao Peito Deitado': 'Joelhos ao Peito Deitado',
   'Postura da Cobra': 'Postura da Cobra',
   'Postura da Criança': 'Postura da Criança',
+  'Minhoca (Inchworm)': 'Minhoca (Inchworm)',
+  'Livro Aberto': 'Livro Aberto',
+  'Círculos de Ombro': 'Círculos de Ombro',
+  'Abraço e Abertura de Braços': 'Abraço e Abertura de Braços',
+  'Círculos de Punho': 'Círculos de Punho',
   // Variações que reaproveitam o GIF de um exercício acima
   'Agachamento Livre (pausa no fundo)': 'Agachamento Livre',
   'Supino Reto com Barra (pausa no peito)': 'Supino Reto com Barra',
