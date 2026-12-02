@@ -59,6 +59,7 @@ export const EXERCISE_GIFS = {
   'Maior Alongamento do Mundo': 'Maior Alongamento do Mundo',
   'Balanço de Pernas Frontal': 'Balanço de pernas frontal',
   'Balanço de Pernas Lateral': 'Balanço de Pernas Lateral',
+  'Afundo com Alcance Lateral': 'Afundo com Alcance Lateral',
 };
 
 // Os GIFs mantêm o nome ao serem trocados; o ?v= faz o navegador buscar de novo.
