@@ -3,6 +3,8 @@
 Formato de todos: vertical 9:16, de 15 a 30 segundos, com texto grande na tela (muita gente assiste sem som).
 Gravar a tela com uma conta de teste: nenhum nome, foto, valor ou percurso de pessoa real.
 
+Versões animadas (sem gravação): `app-react/public/landing/img/marketing/reel-dez-*.mp4`, geradas por `app-admin/scripts/marketing-reels-dezembro.mjs`.
+
 ---
 
 ## 1. Corrida fantasma (Run)
