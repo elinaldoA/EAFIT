@@ -57,6 +57,8 @@ export const EXERCISE_GIFS = {
   'Agachamento Sumô com Halter': 'Agachamento Sumô com Halter',
   'Afundo Búlgaro (foco glúteo)': 'Afundo Búlgaro (foco glúteo)',
   'Maior Alongamento do Mundo': 'Maior Alongamento do Mundo',
+  'Balanço de Pernas Frontal': 'Balanço de pernas frontal',
+  'Balanço de Pernas Lateral': 'Balanço de Pernas Lateral',
 };
 
 // Os GIFs mantêm o nome ao serem trocados; o ?v= faz o navegador buscar de novo.
