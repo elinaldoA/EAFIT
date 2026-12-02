@@ -85,6 +85,18 @@ function phone(ctx, img, lt, { top = 470, maxH = 1330, maxW = 640 } = {}) {
   drawPhone(ctx, img, (W - w) / 2, top + (1 - slide) * 900, w, h, { glow: 'rgba(249,115,22,.4)', blur: 60 });
 }
 
+// O cartão da corrida é 9:16: dentro de uma tela de celular de verdade (a mesma proporção dos outros
+// prints), senão a moldura fica larga como um tablet.
+function inScreen(img, w = 580, h = 1255) {
+  const canvas = createCanvas(w, h);
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#0e0e12';
+  ctx.fillRect(0, 0, w, h);
+  const ih = (img.height * w) / img.width;
+  ctx.drawImage(img, 0, (h - ih) / 2, w, ih);
+  return canvas;
+}
+
 // Barra olímpica vista de frente, com as anilhas de cada lado (kg).
 function barbell(ctx, y, left, right, tilt = 0, drop = 1) {
   const size = { 25: 300, 20: 270, 15: 230, 10: 190, 5: 140 };
@@ -342,7 +354,7 @@ export const REELS = {
     }],
     [6, (ctx, lt, { img }) => {
       title(ctx, 'Monte o cartão da sua corrida', lt);
-      phone(ctx, img['run-cartao'], lt, { top: 400, maxH: 1430, maxW: 700 });
+      phone(ctx, img['run-cartao'], lt, { top: 520 });
     }],
     [3.5, (ctx, lt) => {
       big(ctx, 'Grave, poste nos stories e marque a gente', 720, lt);
@@ -383,6 +395,7 @@ export function makeFrame(scenes, assets) {
 async function main() {
   const img = {};
   for (const key of ['run-ao-vivo', 'pt-agenda', 'run-cartao']) img[key] = await loadImage(readFileSync(join(PRINTS, `${key}.webp`)));
+  img['run-cartao'] = inScreen(img['run-cartao']);
   const assets = { img, logo: await loadImage(join(root, 'app-react', 'public', 'icon-512.png')) };
   const names = Object.keys(REELS).filter(n => !process.env.ONLY || n === process.env.ONLY);
   for (const [i, name] of names.entries()) {
