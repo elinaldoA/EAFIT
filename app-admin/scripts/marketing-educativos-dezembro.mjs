@@ -58,11 +58,11 @@ function quiz(question, options, right) {
 export const STORIES = {
   'quiz-musculo': {
     scenes: [...quiz('Qual é o maior músculo do corpo?', ['Costas (grande dorsal)', 'Glúteo máximo', 'Quadríceps'], 1), end('Conheça o seu treino')],
-    voice: [['Quiz! Qual é o maior músculo do corpo?'], ['Três, dois, um.'], ['É o glúteo máximo. Acertou?'], ['Conheça o seu treino. Link na bio.']],
+    voice: [['Quiz! Qual é o maior músculo do corpo?'], [[0.05, 'Três.'], [1.05, 'Dois.'], [2.05, 'Um.']], ['É o glúteo máximo. Acertou?'], ['Conheça o seu treino. Link na bio.']],
   },
   'quiz-supino': {
     scenes: [...quiz('O supino é um exercício...', ['Composto', 'Isolado'], 0), end('Entenda cada exercício')],
-    voice: [['Quiz! O supino é um exercício composto ou isolado?'], ['Três, dois, um.'], ['Composto: usa mais de uma articulação. Acertou?'], ['Entenda cada exercício. Link na bio.']],
+    voice: [['Quiz! O supino é um exercício composto ou isolado?'], [[0.05, 'Três.'], [1.05, 'Dois.'], [2.05, 'Um.']], ['Composto: usa mais de uma articulação. Acertou?'], ['Entenda cada exercício. Link na bio.']],
   },
   'cur-600': {
     scenes: [hook('Você sabia?'), fact('O corpo humano tem', '600+', 'músculos'), end('Cuide dos seus')],

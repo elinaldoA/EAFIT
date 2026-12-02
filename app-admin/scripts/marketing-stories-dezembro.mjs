@@ -239,7 +239,7 @@ export async function renderStories(STORIES_TO_RENDER) {
   const assets = { logo: await loadImage(join(root, 'app-react', 'public', 'icon-512.png')) };
   for (const [i, [name, story]] of Object.entries(STORIES_TO_RENDER).entries()) {
     if (process.env.ONLY && name !== process.env.ONLY) continue;
-    const script = story.voice.map(scene => scene.map(line => [0.1, line]));
+    const script = story.voice.map(scene => scene.map(line => (Array.isArray(line) ? line : [0.1, line])));
     const voice = narration(`story-${name}`, story.scenes.map(([d]) => d), script);
     const timed = story.scenes.map(([, draw], n) => [voice.durations[n], draw]);
     const file = `story-dez-${name}.mp4`;
