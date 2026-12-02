@@ -7,7 +7,7 @@ import { names, techniques, focos, focoParts } from '../i18n/en/exercises';
 // dos planos prontos e da biblioteca) precisa ter inglês — senão o app em
 // inglês mostra o exercício em português.
 const sources = import.meta.glob(
-  ['./treinoData.js', './workoutTemplates.js', './workoutAdjustments.js', './exerciseMedia.js', './exerciseVideos.js'],
+  ['./treinoData.js', './workoutTemplates.js', './workoutAdjustments.js', './exerciseMedia.js', './exerciseVideos.js', './exerciseGifs.js'],
   { query: '?raw', import: 'default', eager: true },
 );
 

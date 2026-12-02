@@ -1,10 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import { exerciseTokens, matchCatalogExercise } from './exerciseMatch';
 import { EXERCISE_MEDIA, getExerciseMedia } from './exerciseMedia';
+import { EXERCISE_GIFS } from './exerciseGifs';
 import { EXERCISE_VIDEOS } from './exerciseVideos';
 import { EXERCISE_YOUTUBE } from './exerciseYoutube';
 
-const CATALOG = [...new Set([...Object.keys(EXERCISE_VIDEOS), ...Object.keys(EXERCISE_YOUTUBE), ...Object.keys(EXERCISE_MEDIA)])];
+const CATALOG = [...new Set([...Object.keys(EXERCISE_GIFS), ...Object.keys(EXERCISE_VIDEOS), ...Object.keys(EXERCISE_YOUTUBE), ...Object.keys(EXERCISE_MEDIA)])];
 const match = nome => matchCatalogExercise(nome, CATALOG);
 
 describe('exerciseTokens', () => {

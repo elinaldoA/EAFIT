@@ -6,6 +6,7 @@
 // vite.config.js). Se o app-react mover ou renomear esses arquivos, o erro
 // aparece aqui (e em appCatalog.test.js), não espalhado pelo painel.
 export { EXERCISE_MEDIA, normalizeExerciseName, getExerciseMedia } from '../../../app-react/src/data/exerciseMedia.js';
+export { EXERCISE_GIFS } from '../../../app-react/src/data/exerciseGifs.js';
 export { EXERCISE_VIDEOS, videoCredit } from '../../../app-react/src/data/exerciseVideos.js';
 export { EXERCISE_YOUTUBE, youtubeEmbedUrl } from '../../../app-react/src/data/exerciseYoutube.js';
 export { matchCatalogExercise } from '../../../app-react/src/data/exerciseMatch.js';

@@ -1,6 +1,6 @@
 import { db } from './supabase';
 import { parseWorkoutPlanText, planDaysFromTreinos } from './planTextParser';
-import { EXERCISE_VIDEOS } from './appCatalog';
+import { EXERCISE_GIFS, EXERCISE_VIDEOS } from './appCatalog';
 import { EXERCISE_YOUTUBE } from './appCatalog';
 import { EXERCISE_MEDIA, normalizeExerciseName } from './appCatalog';
 import { matchCatalogExercise } from './appCatalog';
@@ -17,8 +17,8 @@ const MAX_EXERCISES = 60;
 
 // Exercícios com demonstração no app ("Ver execução"): o mesmo catálogo e o
 // mesmo casamento de nomes do app (data/exerciseMedia.js + exerciseMatch.js).
-const CATALOG = [...new Set([...Object.keys(EXERCISE_VIDEOS), ...Object.keys(EXERCISE_YOUTUBE), ...Object.keys(EXERCISE_MEDIA)])];
-const hasExact = key => !!(EXERCISE_VIDEOS[key] || EXERCISE_YOUTUBE[key] || EXERCISE_MEDIA[key]);
+const CATALOG = [...new Set([...Object.keys(EXERCISE_GIFS), ...Object.keys(EXERCISE_VIDEOS), ...Object.keys(EXERCISE_YOUTUBE), ...Object.keys(EXERCISE_MEDIA)])];
+const hasExact = key => !!(EXERCISE_GIFS[key] || EXERCISE_VIDEOS[key] || EXERCISE_YOUTUBE[key] || EXERCISE_MEDIA[key]);
 
 // Nome digitado -> nome do catálogo quando é o mesmo exercício escrito de outro
 // jeito ("supino reto barra" -> "Supino Reto com Barra"); assim o treino

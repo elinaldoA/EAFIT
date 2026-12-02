@@ -6,6 +6,7 @@ import * as catalog from './appCatalog';
 describe('appCatalog (ponte com o app-react)', () => {
   it('expõe tudo o que o painel usa do catálogo do app', () => {
     expect(Object.keys(catalog.EXERCISE_MEDIA).length).toBeGreaterThan(0);
+    expect(Object.keys(catalog.EXERCISE_GIFS).length).toBeGreaterThan(0);
     expect(Object.keys(catalog.EXERCISE_VIDEOS).length).toBeGreaterThan(0);
     expect(Object.keys(catalog.EXERCISE_YOUTUBE).length).toBeGreaterThan(0);
     for (const fn of ['normalizeExerciseName', 'getExerciseMedia', 'videoCredit', 'youtubeEmbedUrl', 'matchCatalogExercise']) {

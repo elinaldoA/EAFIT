@@ -766,6 +766,7 @@ export const names = {
   'Remada Baixa com Pegada Aberta': 'Wide-Grip Seated Cable Row',
   'Remada Baixa com Pegada Supinada': 'Underhand Seated Cable Row',
   'Remada Baixa na Polia': 'Seated Cable Row',
+  'Remada baixa triangulo': 'Triangle-Grip Seated Cable Row',
   'Remada Curvada Unilateral na Polia': 'Bent-Over Single-Arm Cable Row',
   'Remada Curvada com Barra': 'Barbell Bent-Over Row',
   'Remada Curvada com Barra (pegada supinada)': 'Barbell Bent-Over Row (Underhand)',

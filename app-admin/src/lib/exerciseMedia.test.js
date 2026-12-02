@@ -60,9 +60,9 @@ describe('buildRows', () => {
       [{ nome: 'Supino Reto com Barra', storage_path: 's.mp4' }, { nome: 'Afundo Búlgaro (foco glúteo)', storage_path: 'a.gif' }],
     );
     expect(rows.map(r => [r.nome, r.grupo, r.media?.storage_path ?? null, r.padrao])).toEqual([
-      ['Afundo Búlgaro (foco glúteo)', null, 'a.gif', 'video'],
+      ['Afundo Búlgaro (foco glúteo)', null, 'a.gif', 'gif'],
       ['Crucifixo Reto com Halteres', 'peito', null, 'youtube'],
-      ['Supino Reto com Barra', 'peito', 's.mp4', 'youtube'],
+      ['Supino Reto com Barra', 'peito', 's.mp4', 'gif'],
     ]);
   });
 });
