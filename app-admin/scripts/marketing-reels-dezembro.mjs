@@ -9,20 +9,39 @@
 // Saída: app-react/public/landing/img/marketing/reel-dez-<nome>.mp4. Não entra na fila de publicação.
 import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FONT, H, W, background, drawPhone, easeOut, clamp, roundRect, text } from '../src/lib/reelRender.js';
 import { renderVideo } from './marketing-corrida-launch.mjs';
+import { makeWav } from './marketing-reels-audio.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PRINTS = join(root, 'app-react', 'public', 'landing', 'img', 'app');
-const SONG = join(root, 'app-admin', 'music', 'song-3.mp3');
+const MUSIC = join(root, 'app-admin', 'music');
 const ACCENT = '#f97316';
 const GREEN = '#4ade80';
 const RED = '#f87171';
 const YELLOW = '#facc15';
 const MUTED = '#a1a1aa';
 const CARD = '#1c1c22';
+
+// Uma trilha diferente por Reel: as faixas de app-admin/music (fora do git) e duas originais sintetizadas.
+const TRACKS = {
+  fantasma: { file: 'song-3.mp3', start: 8 },
+  'peito-perna': { file: 'song.mp3', start: 30 },
+  anilhas: { style: 'bright' },
+  personal: { file: 'song-2.mp3', start: 20 },
+  desenho: { style: 'energy' },
+};
+
+function audioFor(name, seconds) {
+  const { file, start, style } = TRACKS[name];
+  if (file) return { song: join(MUSIC, file), start };
+  const wav = join(tmpdir(), `eafit-reel-dez-${name}.wav`);
+  writeFileSync(wav, makeWav(seconds, { style }));
+  return { song: wav, start: 0 };
+}
 
 // ---------- peças de desenho ----------
 
@@ -395,7 +414,7 @@ async function main() {
   img['run-cartao'] = inScreen(img['run-cartao']);
   const assets = { img, logo: await loadImage(join(root, 'app-react', 'public', 'icon-512.png')) };
   const names = Object.keys(REELS).filter(n => !process.env.ONLY || n === process.env.ONLY);
-  for (const [i, name] of names.entries()) {
+  for (const name of names) {
     const scenes = REELS[name];
     const frame = makeFrame(scenes, assets);
     if (process.env.PREVIEW) {
@@ -411,7 +430,7 @@ async function main() {
       continue;
     }
     const total = Math.round(duration(scenes));
-    await renderVideo(`reel-dez-${name}.mp4`, total, { song: SONG, start: 8 + i * 17 }, frame, null);
+    await renderVideo(`reel-dez-${name}.mp4`, total, audioFor(name, total), frame, null);
     console.log('ok', `reel-dez-${name}.mp4`, total, 's');
   }
 }
