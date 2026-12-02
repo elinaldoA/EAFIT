@@ -810,7 +810,6 @@ export const EXERCISE_YOUTUBE = {
   'Liberação Miofascial de Posterior': { id: '6NxiLQ5FpeI', canal: 'Runner\'s World' },
   'Liberação Miofascial de Quadríceps': { id: 'D67EaqRR-fY', canal: 'Peak Functional' },
   'Liberação Miofascial de Tibial': { id: 'tQHLi4FL1UM', canal: 'Mobility Doc' },
-  'Mobilidade de Punho em 4 Apoios': { id: 'ZQhxaxmrzSw', canal: 'Athlete Ready Global' },
   'Mobilidade de Tornozelo na Parede': { id: 'Yun5ajVNA7M', canal: 'Morrill Performance - 4 Spheres Curriculum' },
   'Passagem de Ombro com Bastão': { id: 'edBF2z4-HRg', canal: 'Quasar Fitness' },
   'Postura da Esfinge': { id: '7a_WhOoegHE', canal: 'Leap Fitness' },
