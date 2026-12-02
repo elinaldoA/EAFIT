@@ -56,6 +56,12 @@ export function readSleepPrefs() {
   }
 }
 
+// Hora de dormir que vale para o lembrete: a da conta (user_metadata.sleepBedAt, que o
+// servidor também usa para o push) ou, sem ela, a deste aparelho.
+export function bedAtOf(meta) {
+  return normalizeTime(meta?.sleepBedAt) || readSleepPrefs().bedAt;
+}
+
 export function saveSleepPrefs(prefs) {
   try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch { /* sem storage: só não lembra */ }
   try { window.dispatchEvent(new Event('sleep-changed')); } catch { /* sem window */ }

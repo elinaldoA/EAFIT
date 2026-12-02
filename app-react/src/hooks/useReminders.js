@@ -13,6 +13,7 @@ export function useReminders(toast, user) {
     if (enabled) {
       localStorage.setItem('reminders_enabled', 'false');
       setEnabled(false);
+      window.dispatchEvent(new Event('reminders-changed'));
       toast(t('🔕 Lembretes desativados'));
       if (isNative()) { cancelNativeWaterReminders(); unregisterNativePush(); }
       else unsubscribeFromPush().catch(err => console.error('unsubscribeFromPush:', err));
@@ -27,12 +28,15 @@ export function useReminders(toast, user) {
 
     localStorage.setItem('reminders_enabled', 'true');
     setEnabled(true);
+    // O ReminderScheduler agenda (ou cancela) os lembretes do aparelho na hora, sem reabrir o app.
+    window.dispatchEvent(new Event('reminders-changed'));
 
     // App Android: push do servidor por FCM (os mesmos avisos do PWA). Se o FCM
     // não registrar (sem Google Play Services, sem rede), cai nos lembretes de
     // água agendados no próprio aparelho.
     if (isNative()) {
       if (await registerNativePush()) {
+        window.dispatchEvent(new Event('reminders-changed')); // com FCM, sono e respiração vêm do servidor
         await cancelNativeWaterReminders();
         toast(t('🔔 Lembretes ativados (funcionam mesmo com o app fechado)'));
         return;
@@ -51,6 +55,7 @@ export function useReminders(toast, user) {
     if (user) {
       try {
         await subscribeToPush(user.id);
+        window.dispatchEvent(new Event('reminders-changed')); // com push, sono e respiração vêm do servidor
         toast(t('🔔 Lembretes ativados (funcionam mesmo com o app fechado)'));
       } catch (err) {
         console.error('subscribeToPush:', err);

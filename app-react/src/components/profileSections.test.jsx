@@ -581,6 +581,23 @@ describe('ProfilePreferencesSection', () => {
     expect(screen.getByLabelText('🧘 Lembrete de respiração')).toBeTruthy();
   });
 
+  it('NotificationsSection: sono e respiração salvam ao escolher a hora, na conta e no aparelho', async () => {
+    localStorage.removeItem('sleep_prefs');
+    localStorage.removeItem('breath_prefs');
+    const updateProfile = vi.fn().mockResolvedValue({});
+    const toast = vi.fn();
+    render(<NotificationsSection user={user({ sleepBedAt: '23:30' })} updateProfile={updateProfile} toast={toast} remindersEnabled toggleReminders={vi.fn()} />);
+    expect(screen.getByLabelText('😴 Hora de dormir').value).toBe('23:30');
+    expect(screen.getByText(/chega às 23:00/)).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('😴 Hora de dormir'), { target: { value: '22:00' } });
+    await waitFor(() => expect(updateProfile).toHaveBeenCalledWith({ sleepBedAt: '22:00' }));
+    expect(JSON.parse(localStorage.getItem('sleep_prefs')).bedAt).toBe('22:00');
+    await waitFor(() => expect(toast).toHaveBeenCalledWith('😴 Hora de dormir salva'));
+    fireEvent.change(screen.getByLabelText('🧘 Lembrete de respiração'), { target: { value: '07:15' } });
+    await waitFor(() => expect(updateProfile).toHaveBeenCalledWith({ breathAt: '07:15' }));
+    expect(JSON.parse(localStorage.getItem('breath_prefs')).remindAt).toBe('07:15');
+  });
+
   it('NotificationsSection: escolher o nível grava na conta, limpa as chaves antigas e liga/desliga o aparelho', async () => {
     const updateProfile = vi.fn().mockResolvedValue({});
     const toggleReminders = vi.fn();

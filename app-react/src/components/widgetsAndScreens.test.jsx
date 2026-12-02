@@ -637,6 +637,34 @@ describe('ReminderScheduler', () => {
     delete navigator.serviceWorker;
   });
 
+  it('descanso e respiração: disparam no horário gravado na conta', async () => {
+    h.auth.user = { id: 'u1', user_metadata: { sleepBedAt: '22:00', breathAt: '21:00' } };
+    vi.setSystemTime(at(21, 0));
+    const { unmount } = render(<ReminderScheduler />);
+    await advance(0);
+    expect(h.notif.sendNotification).toHaveBeenCalledWith('🧘 Hora de respirar', expect.objectContaining({ tag: 'breath-2026-10-07' }));
+    unmount();
+    vi.setSystemTime(at(21, 30));
+    render(<ReminderScheduler />);
+    await advance(0);
+    expect(h.notif.sendNotification).toHaveBeenCalledWith('😴 Hora de descansar', expect.objectContaining({ tag: 'sleep-2026-10-07' }));
+  });
+
+  it('descanso e respiração: com push ativo ficam com o servidor', async () => {
+    h.auth.user = { id: 'u1', user_metadata: { breathAt: '21:00' } };
+    h.push.supported = true;
+    Object.defineProperty(navigator, 'serviceWorker', {
+      configurable: true,
+      value: { ready: Promise.resolve({ pushManager: { getSubscription: () => Promise.resolve({ endpoint: 'x' }) } }) },
+    });
+    vi.setSystemTime(at(20, 59));
+    render(<ReminderScheduler />);
+    await advance(0);
+    await advance(60000);
+    expect(h.notif.sendNotification).not.toHaveBeenCalled();
+    delete navigator.serviceWorker;
+  });
+
   it('erro ao enviar notificação é registrado sem quebrar', async () => {
     h.notif.sendNotification.mockRejectedValue(new Error('bloqueada'));
     vi.setSystemTime(at(9, 0));

@@ -27,6 +27,7 @@ import {
   DIARY_LOOKBACK_DAYS, MEAL_REMINDERS, NUTRITION_SUMMARY_TIME, PROTEIN_GAP_TIME,
   mealText, nutritionSummaryText, shouldRemindMeal, proteinGap, proteinGapText, proteinGoal, summarizeWeek,
 } from '../_shared/nutritionReminders.ts';
+import { breathReminderAt, breathText, sleepReminderAt, sleepText } from '../_shared/wellbeingReminders.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -259,6 +260,19 @@ Deno.serve(async (req) => {
     }
   }
 
+  // Respiração: quem tem o lembrete agora e já respirou hoje não recebe.
+  const breathDueIds = userIds.filter((id) => breathReminderAt(metaById.get(id)) === time);
+  const breathedToday = new Set();
+  if (breathDueIds.length) {
+    const { data: sessions, error: breathErr } = await supabase
+      .from('breathing_sessions')
+      .select('user_id')
+      .in('user_id', breathDueIds)
+      .eq('session_date', date);
+    if (breathErr) console.error('breathing_sessions:', breathErr.message);
+    for (const s of sessions || []) breathedToday.add(s.user_id);
+  }
+
   for (const userId of userIds) {
     const meta = metaById.get(userId) || {};
     // Quem está no módulo de corrida não tem água, nutrição nem treino no app:
@@ -268,7 +282,46 @@ Deno.serve(async (req) => {
     const userSubs = subs.filter((s) => s.user_id === userId);
     const lang = langOf(meta);
 
-    // Horário silencioso da pessoa (Perfil → Notificações): nenhum lembrete sai agora.
+    async function deliver(list) {
+      for (const payload of list) {
+        for (const sub of userSubs) {
+          // App Android: token FCM guardado como 'fcm:<token>' (ver _shared/fcm.ts).
+          if (isFcmEndpoint(sub.endpoint)) {
+            const result = await sendFcm(sub.endpoint, { title: payload.title, body: payload.body, tag: payload.tag });
+            if (result === 'sent') sent++;
+            else if (result === 'stale') await supabase.rpc('push_drop_stale', { p_endpoints: [sub.endpoint] });
+            continue;
+          }
+          try {
+            await webpush.sendNotification(
+              { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
+              JSON.stringify({ title: payload.title, body: payload.body, tag: payload.tag })
+            );
+            sent++;
+          } catch (err) {
+            if (err.statusCode === 404 || err.statusCode === 410) {
+              await supabase.rpc('push_drop_stale', { p_endpoints: [sub.endpoint] });
+            } else {
+              console.error('sendNotification error:', err);
+            }
+          }
+        }
+      }
+    }
+
+    // Sono e respiração: horários escolhidos pela pessoa (Perfil → Notificações), então
+    // saem mesmo no horário silencioso e no modo pausa. O app só agenda no aparelho
+    // quem não tem push (ver app-react/src/components/ReminderScheduler.jsx).
+    const wellbeing = [];
+    if (time === sleepReminderAt(meta) && isNotifyEnabled(meta, 'notifySleep')) {
+      wellbeing.push({ ...sleepText(lang), tag: `sleep-${date}` });
+    }
+    if (time === breathReminderAt(meta) && isNotifyEnabled(meta, 'notifyBreathing') && !breathedToday.has(userId)) {
+      wellbeing.push({ ...breathText(lang), tag: `breath-${date}` });
+    }
+    await deliver(wellbeing);
+
+    // Horário silencioso da pessoa (Perfil → Notificações): nenhum outro lembrete sai agora.
     if (isQuietHour(readQuiet(meta), Number(time.slice(0, 2)))) continue;
 
     const payloads = [];
@@ -352,30 +405,7 @@ Deno.serve(async (req) => {
     const NUTRITION_TAGS = ['water-', 'meal-', 'protein-gap-', 'nutrition-week-'];
     const toSend = paused ? payloads.filter((p) => NUTRITION_TAGS.some((t) => String(p.tag).startsWith(t))) : payloads;
 
-    for (const payload of toSend) {
-      for (const sub of userSubs) {
-        // App Android: token FCM guardado como 'fcm:<token>' (ver _shared/fcm.ts).
-        if (isFcmEndpoint(sub.endpoint)) {
-          const result = await sendFcm(sub.endpoint, { title: payload.title, body: payload.body, tag: payload.tag });
-          if (result === 'sent') sent++;
-          else if (result === 'stale') await supabase.rpc('push_drop_stale', { p_endpoints: [sub.endpoint] });
-          continue;
-        }
-        try {
-          await webpush.sendNotification(
-            { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
-            JSON.stringify({ title: payload.title, body: payload.body, tag: payload.tag })
-          );
-          sent++;
-        } catch (err) {
-          if (err.statusCode === 404 || err.statusCode === 410) {
-            await supabase.rpc('push_drop_stale', { p_endpoints: [sub.endpoint] });
-          } else {
-            console.error('sendNotification error:', err);
-          }
-        }
-      }
-    }
+    await deliver(toSend);
   }
 
   return new Response(JSON.stringify({ sent }), { status: 200, headers: { 'Content-Type': 'application/json' } });

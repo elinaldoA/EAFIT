@@ -71,7 +71,7 @@ const TAG_RULES = [
   [/^(streak-risk|inactivity)-/, 'treino'],
   [/^weekly-summary-/, 'semana'],
   [/^(supp|injection)-/, 'suplementos'],
-  [/^sleep-/, 'sono'],
+  [/^(sleep|breath)-/, 'sono'], // descanso e respiração ficam em Dashboard → Corpo
   [/^(meal|protein-gap|nutrition-week|fasting)-/, 'nutricao'], // refeição, proteína, resumo da semana e fim do jejum
   [/^friend-nudge-/, 'amigos'],
   [/^weight-update-/, 'peso'],

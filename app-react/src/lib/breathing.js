@@ -71,6 +71,12 @@ export function readPrefs() {
   }
 }
 
+// Horário do lembrete de respiração: o da conta (user_metadata.breathAt, que o servidor
+// também usa para o push) ou, sem ele, o deste aparelho.
+export function breathAtOf(meta) {
+  return normalizeTime(meta?.breathAt) || readPrefs().remindAt;
+}
+
 export function savePrefs(prefs) {
   try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch { /* sem storage: só não lembra */ }
   try { window.dispatchEvent(new Event('breathing-changed')); } catch { /* sem window */ }

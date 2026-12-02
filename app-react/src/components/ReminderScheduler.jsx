@@ -8,10 +8,10 @@ import { scheduleNativeWaterReminders, cancelNativeWaterReminders, scheduleNativ
 import { readCachedFast } from '../lib/fasting';
 import { readCachedInjection } from '../lib/injections';
 import { addDays } from '../lib/pause';
-import { readPrefs as readBreathPrefs, practicedOn } from '../lib/breathing';
+import { practicedOn, breathAtOf } from '../lib/breathing';
 import { readCachedSupplements, fetchSupplementLogs, takenSet } from '../lib/supplements';
-import { readSleepPrefs, windDownTime } from '../lib/sleep';
-import { registerNativePush } from '../lib/nativePush';
+import { bedAtOf, windDownTime } from '../lib/sleep';
+import { registerNativePush, getStoredFcmToken } from '../lib/nativePush';
 
 import { t } from '../lib/i18n';
 import { isQuietAt } from '../lib/quietHours';
@@ -28,8 +28,28 @@ import { WATER_REMINDER_TIMES, readWaterPrefs, shouldRemindWater, waterTimesFor,
 // would show duplicates. Kept as the fallback for users without push
 // enabled, since nothing fires here once the app/tab is fully closed.
 export default function ReminderScheduler() {
-  const { user } = useAuth();
+  const { user, updateProfile } = useAuth();
   const waterNotifiedRef = useRef(new Set());
+  // Ligar/desligar as notificações no aparelho (Perfil) reagenda tudo na hora.
+  const [remindersOn, setRemindersOn] = useState(() => localStorage.getItem('reminders_enabled') === 'true');
+  const [remindersTick, setRemindersTick] = useState(0);
+  useEffect(() => {
+    const sync = () => { setRemindersOn(localStorage.getItem('reminders_enabled') === 'true'); setRemindersTick(n => n + 1); };
+    window.addEventListener('reminders-changed', sync);
+    return () => window.removeEventListener('reminders-changed', sync);
+  }, []);
+  // Navegador com push ativo: sono e respiração chegam pelo servidor (send-reminders),
+  // mesmo com o app fechado; o aviso local ficaria duplicado.
+  const [webPush, setWebPush] = useState(false);
+  useEffect(() => {
+    if (isNative() || !isPushSupported() || !remindersOn) { setWebPush(false); return undefined; }
+    let alive = true;
+    navigator.serviceWorker.ready
+      .then(reg => reg.pushManager.getSubscription())
+      .then(sub => alive && setWebPush(!!sub))
+      .catch(() => alive && setWebPush(false));
+    return () => { alive = false; };
+  }, [remindersOn, remindersTick]);
 
   useEffect(() => {
     // App Android: o push vem do FCM (efeito abaixo).
@@ -91,11 +111,13 @@ export default function ReminderScheduler() {
     if (!isNative() || !userId) return;
     (async () => {
       if (localStorage.getItem('reminders_enabled') !== 'true') { await cancelNativeWaterReminders(); return; }
+      const before = getStoredFcmToken();
       const token = await registerNativePush();
+      if ((token || '') !== before) setRemindersTick(n => n + 1); // sono e respiração: troca entre FCM e local
       if (token || !waterOn) await cancelNativeWaterReminders();
       else await scheduleNativeWaterReminders(waterTimesFor(readWaterPrefs({ waterFrom, waterTo })).filter(time => !isQuietAt({ quietFrom, quietTo }, time)));
     })().catch(err => console.error('lembretes no app:', err));
-  }, [userId, waterOn, waterFrom, waterTo, quietFrom, quietTo]);
+  }, [userId, waterOn, waterFrom, waterTo, quietFrom, quietTo, remindersOn]);
 
   // Suplementos e medicamentos: a lista ativa fica em cópia local (lib/supplements.js)
   // e é relida quando o card muda algo. No app Android os avisos são agendados no
@@ -117,7 +139,7 @@ export default function ReminderScheduler() {
       if (localStorage.getItem('reminders_enabled') !== 'true') { await cancelNativeSupplementReminders(); return; }
       await scheduleNativeSupplementReminders(supps);
     })().catch(err => console.error('lembretes de suplementos:', err));
-  }, [userId, supps]);
+  }, [userId, supps, remindersOn]);
 
   const suppNotifiedRef = useRef(new Set());
   useEffect(() => {
@@ -166,26 +188,49 @@ export default function ReminderScheduler() {
       if (!fast || localStorage.getItem('reminders_enabled') !== 'true') { await cancelNativeFastingReminder(); return; }
       await scheduleNativeFastingReminder(fast.goalAt);
     })().catch(err => console.error('lembrete do jejum:', err));
-  }, [userId, fast]);
+  }, [userId, fast, remindersOn]);
 
-  // Respiração: lembrete diário no horário escolhido. Android: agendado no aparelho;
-  // navegador: dispara com o app aberto, uma vez por dia e só se a pessoa ainda não respirou hoje.
-  const breathOn = isNotifyEnabled(user?.user_metadata, 'notifyBreathing');
-  const [cachedBreath, setBreath] = useState(readBreathPrefs);
-  const breath = useMemo(() => ({ ...cachedBreath, remind: breathOn }), [cachedBreath, breathOn]);
+  // Respiração e descanso: horários escolhidos em Perfil → Notificações, gravados na conta
+  // (breathAt e sleepBedAt) para o servidor mandar o push com o app fechado. Android: com
+  // FCM, o aviso vem do servidor; sem FCM, fica agendado no aparelho. Navegador: com push,
+  // vem do servidor; sem push, dispara com o app aberto, uma vez por dia.
+  // A cópia no aparelho (breath_prefs/sleep_prefs) vale até a conta ter o horário.
+  const meta = user?.user_metadata;
+  const [, setPrefsTick] = useState(0);
   useEffect(() => {
-    const reload = () => setBreath(readBreathPrefs());
+    const reload = () => setPrefsTick(n => n + 1);
     window.addEventListener('breathing-changed', reload);
-    return () => window.removeEventListener('breathing-changed', reload);
+    window.addEventListener('sleep-changed', reload);
+    return () => {
+      window.removeEventListener('breathing-changed', reload);
+      window.removeEventListener('sleep-changed', reload);
+    };
   }, []);
+  // Quem escolheu o horário antes de ele ir para a conta: leva a cópia do aparelho para lá
+  // (uma vez), para o servidor avisar no mesmo horário.
+  const migratedRef = useRef('');
+  useEffect(() => {
+    if (!userId || !meta || !updateProfile || migratedRef.current === userId) return;
+    migratedRef.current = userId;
+    const fields = {};
+    if (meta.sleepBedAt === undefined && localStorage.getItem('sleep_prefs')) fields.sleepBedAt = bedAtOf(meta);
+    if (meta.breathAt === undefined && localStorage.getItem('breath_prefs')) fields.breathAt = breathAtOf(meta);
+    if (Object.keys(fields).length) Promise.resolve(updateProfile(fields)).catch(() => {});
+  }, [userId, meta, updateProfile]);
+  const breathAt = isNotifyEnabled(meta, 'notifyBreathing') ? breathAtOf(meta) : null;
+  const windDownAt = isNotifyEnabled(meta, 'notifySleep') ? windDownTime(bedAtOf(meta)) : null;
 
   useEffect(() => {
     if (!isNative() || !userId) return;
     (async () => {
-      if (!breath.remind || localStorage.getItem('reminders_enabled') !== 'true') { await cancelNativeBreathingReminder(); return; }
-      await scheduleNativeBreathingReminder(breath.remindAt);
-    })().catch(err => console.error('lembrete de respiração:', err));
-  }, [userId, breath]);
+      // O token é renovado pelo efeito da água acima (e ao ligar os avisos, que avisa aqui).
+      const fcm = remindersOn ? getStoredFcmToken() : null;
+      if (!remindersOn || fcm || !breathAt) await cancelNativeBreathingReminder();
+      else await scheduleNativeBreathingReminder(breathAt);
+      if (!remindersOn || fcm || !windDownAt) await cancelNativeSleepReminder();
+      else await scheduleNativeSleepReminder(windDownAt);
+    })().catch(err => console.error('lembretes de sono e respiração:', err));
+  }, [userId, breathAt, windDownAt, remindersOn, remindersTick]);
 
   // Injetável semanal: lembrete no dia da semana e horário combinados. Android: agendado
   // semanalmente no aparelho; navegador: dispara com o app aberto, uma vez no dia, e só se
@@ -204,7 +249,7 @@ export default function ReminderScheduler() {
       if (!injection || localStorage.getItem('reminders_enabled') !== 'true') { await cancelNativeInjectionReminder(); return; }
       await scheduleNativeInjectionReminder(injection);
     })().catch(err => console.error('lembrete do injetável:', err));
-  }, [userId, injection]);
+  }, [userId, injection, remindersOn]);
 
   const injectionNotifiedRef = useRef('');
   useEffect(() => {
@@ -227,29 +272,10 @@ export default function ReminderScheduler() {
     return () => clearInterval(id);
   }, [userId, injection]);
 
-  // Descanso: lembrete diário 30 min antes da hora de dormir. Android: agendado no
-  // aparelho; navegador: dispara com o app aberto, uma vez por dia.
-  const [sleepPrefs, setSleepPrefs] = useState(readSleepPrefs);
-  useEffect(() => {
-    const reload = () => setSleepPrefs(readSleepPrefs());
-    window.addEventListener('sleep-changed', reload);
-    return () => window.removeEventListener('sleep-changed', reload);
-  }, []);
-  const windDownAt = isNotifyEnabled(user?.user_metadata, 'notifySleep') ? windDownTime(sleepPrefs.bedAt) : null;
-
-  useEffect(() => {
-    if (!isNative() || !userId) return;
-    (async () => {
-      if (!windDownAt || localStorage.getItem('reminders_enabled') !== 'true') { await cancelNativeSleepReminder(); return; }
-      await scheduleNativeSleepReminder(windDownAt);
-    })().catch(err => console.error('lembrete de descanso:', err));
-  }, [userId, windDownAt]);
-
   const sleepNotifiedRef = useRef('');
   useEffect(() => {
-    if (isNative() || !userId || !windDownAt) return undefined;
+    if (isNative() || !userId || !windDownAt || !remindersOn || webPush) return undefined;
     function check() {
-      if (localStorage.getItem('reminders_enabled') !== 'true') return;
       const now = new Date();
       const current = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
       if (current !== windDownAt || sleepNotifiedRef.current === todayDate()) return;
@@ -262,16 +288,15 @@ export default function ReminderScheduler() {
     check();
     const id = setInterval(check, 30000);
     return () => clearInterval(id);
-  }, [userId, windDownAt]);
+  }, [userId, windDownAt, remindersOn, webPush]);
 
   const breathNotifiedRef = useRef('');
   useEffect(() => {
-    if (isNative() || !userId || !breath.remind) return undefined;
+    if (isNative() || !userId || !breathAt || !remindersOn || webPush) return undefined;
     function check() {
-      if (localStorage.getItem('reminders_enabled') !== 'true') return;
       const now = new Date();
       const current = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-      if (current !== breath.remindAt || breathNotifiedRef.current === todayDate() || practicedOn(todayDate())) return;
+      if (current !== breathAt || breathNotifiedRef.current === todayDate() || practicedOn(todayDate())) return;
       breathNotifiedRef.current = todayDate();
       sendNotification(t('🧘 Hora de respirar'), {
         body: t('Três minutos de respiração guiada para desacelerar.'),
@@ -281,7 +306,7 @@ export default function ReminderScheduler() {
     check();
     const id = setInterval(check, 30000);
     return () => clearInterval(id);
-  }, [userId, breath]);
+  }, [userId, breathAt, remindersOn, webPush]);
 
   const fastNotifiedRef = useRef(new Set());
   useEffect(() => {

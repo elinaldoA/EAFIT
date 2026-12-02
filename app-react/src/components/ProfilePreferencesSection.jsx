@@ -11,8 +11,8 @@ import { listPtVoices } from '../lib/voice';
 import { t } from '../lib/i18n';
 import { friendlyError } from '../lib/friendlyError';
 import { readQuiet } from '../lib/quietHours';
-import { readSleepPrefs, saveSleepPrefs, windDownTime } from '../lib/sleep';
-import { readPrefs as readBreathPrefs, savePrefs as saveBreathPrefs } from '../lib/breathing';
+import { readSleepPrefs, saveSleepPrefs, windDownTime, bedAtOf } from '../lib/sleep';
+import { readPrefs as readBreathPrefs, savePrefs as saveBreathPrefs, breathAtOf } from '../lib/breathing';
 // Chaves individuais antigas (um checkbox por aviso). A central de notificações
 // substituiu os checkboxes: ao escolher um nível, elas são apagadas da conta.
 const LEGACY_NOTIFY_KEYS = [
@@ -57,16 +57,21 @@ function NotificationCenter({ user, updateProfile, toast, remindersEnabled, togg
   );
 }
 
-// Horário de um lembrete do aparelho (sono e respiração ficam no próprio aparelho).
+// Horário de um lembrete (sono, respiração). Salva ao escolher: no Android o seletor
+// de hora é um diálogo e o campo nem sempre perde o foco depois, então o blur não basta.
 function TimeField({ id, label, value, hint, onSave }) {
   const [text, setText] = useState(value);
   useEffect(() => setText(value), [value]);
+  function pick(v) {
+    setText(v);
+    if (/^\d{2}:\d{2}$/.test(v) && v !== value) onSave(v);
+  }
   return (
     <div className="profile-field">
       <label className="profile-field__label" htmlFor={id}>{label}</label>
       <input
         id={id} type="time" className="input input--sm" style={{ width: '8.5rem' }}
-        value={text} onChange={e => setText(e.target.value)} onBlur={() => (text && text !== value ? onSave(text) : setText(value))}
+        value={text} onChange={e => pick(e.target.value)} onBlur={() => !text && setText(value)}
       />
       <span className="profile-field__hint">{hint}</span>
     </div>
@@ -75,20 +80,32 @@ function TimeField({ id, label, value, hint, onSave }) {
 
 // Sono e recuperação + respiração e relaxamento: os lembretes moram aqui (Perfil →
 // Notificações) e entram no "Notificar tudo"; aqui a pessoa só escolhe o horário.
-function WellbeingReminders({ toast }) {
-  const [sleep, setSleep] = useState(readSleepPrefs);
-  const [breath, setBreath] = useState(readBreathPrefs);
+// O horário vai para a conta (sleepBedAt/breathAt: o servidor manda o push com o app
+// fechado) e para o aparelho (lembrete local de quem não tem push).
+function WellbeingReminders({ user, updateProfile, toast }) {
+  const bedAt = bedAtOf(user.user_metadata);
+  const breathAt = breathAtOf(user.user_metadata);
+  async function saveBed(v) {
+    saveSleepPrefs({ ...readSleepPrefs(), bedAt: v });
+    const { error } = await updateProfile({ sleepBedAt: v });
+    toast(error ? `❌ ${friendlyError(error)}` : t('😴 Hora de dormir salva'));
+  }
+  async function saveBreath(v) {
+    saveBreathPrefs({ ...readBreathPrefs(), remindAt: v });
+    const { error } = await updateProfile({ breathAt: v });
+    toast(error ? `❌ ${friendlyError(error)}` : t('🧘 Horário salvo'));
+  }
   return (
     <>
       <TimeField
-        id="sleepBedAt" label={t('😴 Hora de dormir')} value={sleep.bedAt}
-        hint={t('O lembrete para descansar chega às {time}, 30 min antes.', { time: windDownTime(sleep.bedAt) })}
-        onSave={v => { const next = { ...sleep, bedAt: v }; setSleep(next); saveSleepPrefs(next); toast(t('😴 Hora de dormir salva')); }}
+        id="sleepBedAt" label={t('😴 Hora de dormir')} value={bedAt}
+        hint={t('O lembrete para descansar chega às {time}, 30 min antes.', { time: windDownTime(bedAt) })}
+        onSave={saveBed}
       />
       <TimeField
-        id="breathRemindAt" label={t('🧘 Lembrete de respiração')} value={breath.remindAt}
+        id="breathRemindAt" label={t('🧘 Lembrete de respiração')} value={breathAt}
         hint={t('Três minutos de respiração guiada, todo dia neste horário (não avisa se você já respirou no dia).')}
-        onSave={v => { const next = { ...breath, remindAt: v }; setBreath(next); saveBreathPrefs(next); toast(t('🧘 Horário salvo')); }}
+        onSave={saveBreath}
       />
     </>
   );
@@ -180,7 +197,7 @@ export function NotificationsSection({ user, updateProfile, toast, remindersEnab
           </div>
           )}
 
-          {!running && level === 'all' && <WellbeingReminders toast={toast} />}
+          {!running && level === 'all' && <WellbeingReminders user={user} updateProfile={updateProfile} toast={toast} />}
 
           <QuietHoursField user={user} updateProfile={updateProfile} toast={toast} />
         </>

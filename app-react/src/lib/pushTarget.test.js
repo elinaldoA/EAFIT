@@ -23,6 +23,8 @@ describe('pushTargetKey', () => {
       'friend-nudge-abc': 'amigos',
       'water-local': 'agua',
       'sleep-winddown': 'sono',
+      'breath-2026-12-02': 'sono',
+      'breath-reminder': 'sono',
       'appt-abc-day': 'aula',
       'appt-response-abc': 'personal_alunos',
       'trainer-reply-u1': 'personal_recados',

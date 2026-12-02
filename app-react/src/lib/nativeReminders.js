@@ -132,6 +132,7 @@ export async function scheduleNativeBreathingReminder(time) {
       title: t('🧘 Hora de respirar'),
       body: t('Três minutos de respiração guiada para desacelerar.'),
       isExactNotification: false,
+      extra: { tag: 'breath-reminder' }, // o toque abre Dashboard → Corpo
       schedule: { on: { hour, minute }, allowWhileIdle: true },
     }],
   });
