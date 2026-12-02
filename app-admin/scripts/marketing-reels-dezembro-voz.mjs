@@ -8,6 +8,18 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
+const VOICE = process.env.VOICE || 'pt-BR-AntonioNeural';
+
+// Com EDGE_TTS=caminho do programa edge-tts (pip install edge-tts), usa a voz neural da Microsoft pela
+// internet (o texto das falas é enviado ao serviço). Sem ele, a voz Daniel do Windows, que é mais robótica.
+function speak(lines, json) {
+  if (process.env.EDGE_TTS) {
+    for (const { text, out } of lines) execFileSync(process.env.EDGE_TTS, ['--voice', VOICE, '--text', text, '--write-media', out]);
+    return;
+  }
+  writeFileSync(json, JSON.stringify(lines.map(({ text, out }) => ({ text, out }))));
+  execFileSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', join(here, 'marketing-reels-dezembro-tts.ps1'), '-Json', json], { stdio: 'inherit' });
+}
 
 export const LINES = {
   fantasma: [
@@ -59,8 +71,7 @@ const seconds = file => Number(execFileSync('ffprobe', ['-v', 'error', '-show_en
 export function narratedWav(name, total, { song, start }) {
   const lines = LINES[name].map(([at, end, text], i) => ({ at, end, text, out: join(tmpdir(), `eafit-dez-${name}-${i}.wav`) }));
   const json = join(tmpdir(), `eafit-dez-${name}.json`);
-  writeFileSync(json, JSON.stringify(lines.map(({ text, out }) => ({ text, out }))));
-  execFileSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', join(here, 'marketing-reels-dezembro-tts.ps1'), '-Json', json], { stdio: 'inherit' });
+  speak(lines, json);
 
   const filters = lines.map((line, i) => {
     // A voz do Windows deixa silêncio no fim de cada fala: corta antes de medir a janela.
