@@ -11,15 +11,16 @@
 import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FONT, H, W, background, drawPhone, easeOut, clamp, roundRect, text } from '../src/lib/reelRender.js';
 import { renderVideo } from './marketing-corrida-launch.mjs';
 import { makeWav } from './marketing-reels-audio.mjs';
-import { narratedWav } from './marketing-reels-dezembro-voz.mjs';
+import { narratedWav, narration } from './marketing-reels-dezembro-voz.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PRINTS = join(root, 'app-react', 'public', 'landing', 'img', 'app');
+const OUT = join(root, 'app-react', 'public', 'landing', 'img', 'marketing');
 const MUSIC = join(root, 'app-admin', 'music');
 const ACCENT = '#f97316';
 const GREEN = '#4ade80';
@@ -431,9 +432,13 @@ async function main() {
       }
       continue;
     }
-    const total = Math.round(duration(scenes));
-    await renderVideo(`reel-dez-${name}.mp4`, total, { song: narratedWav(name, total, audioFor(name, total)), start: 0 }, frame, null);
-    console.log('ok', `reel-dez-${name}.mp4`, total, 's');
+    // As cenas esticam o quanto a narração precisar. SAIDA=pasta grava lá, sem tocar nos arquivos do site.
+    const voice = narration(name, scenes.map(([d]) => d));
+    const timed = scenes.map(([, draw], i) => [voice.durations[i], draw]);
+    const file = `reel-dez-${name}.mp4`;
+    const target = process.env.SAIDA ? relative(OUT, join(process.env.SAIDA, file)) : file;
+    await renderVideo(target, voice.total, { song: narratedWav(name, voice, audioFor(name, voice.total + 6)), start: 0 }, makeFrame(timed, assets), null);
+    console.log('ok', file, voice.total, 's');
   }
 }
 
