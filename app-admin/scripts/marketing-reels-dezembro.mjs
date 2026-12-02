@@ -1,6 +1,7 @@
 // Versões animadas dos 5 Reels de dezembro (roteiros em marketing/reels-roteiros-dezembro.md): texto em
-// movimento, prints reais do app (dados fictícios) e ilustrações onde não há print, sem atores nem personagens.
-// Vertical 1080x1920, com música.
+// movimento, prints reais do app (dados fictícios) e ilustrações onde não há print, sem atores nem personagens. O áudio é de
+// marketing-reels-dezembro-audio.mjs.
+// Vertical 1080x1920.
 //
 //   node scripts/marketing-reels-dezembro.mjs          (dentro de app-admin; precisa do ffmpeg no PATH)
 //   ONLY=anilhas node scripts/marketing-reels-dezembro.mjs
@@ -14,34 +15,16 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FONT, H, W, background, drawPhone, easeOut, clamp, roundRect, text } from '../src/lib/reelRender.js';
 import { renderVideo } from './marketing-corrida-launch.mjs';
-import { makeWav } from './marketing-reels-audio.mjs';
+import { reelWav } from './marketing-reels-dezembro-audio.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PRINTS = join(root, 'app-react', 'public', 'landing', 'img', 'app');
-const MUSIC = join(root, 'app-admin', 'music');
 const ACCENT = '#f97316';
 const GREEN = '#4ade80';
 const RED = '#f87171';
 const YELLOW = '#facc15';
 const MUTED = '#a1a1aa';
 const CARD = '#1c1c22';
-
-// Uma trilha diferente por Reel: as faixas de app-admin/music (fora do git) e duas originais sintetizadas.
-const TRACKS = {
-  fantasma: { file: 'song-3.mp3', start: 8 },
-  'peito-perna': { file: 'song.mp3', start: 30 },
-  anilhas: { style: 'bright' },
-  personal: { file: 'song-2.mp3', start: 20 },
-  desenho: { style: 'energy' },
-};
-
-function audioFor(name, seconds) {
-  const { file, start, style } = TRACKS[name];
-  if (file) return { song: join(MUSIC, file), start };
-  const wav = join(tmpdir(), `eafit-reel-dez-${name}.wav`);
-  writeFileSync(wav, makeWav(seconds, { style }));
-  return { song: wav, start: 0 };
-}
 
 // ---------- peças de desenho ----------
 
@@ -430,7 +413,9 @@ async function main() {
       continue;
     }
     const total = Math.round(duration(scenes));
-    await renderVideo(`reel-dez-${name}.mp4`, total, audioFor(name, total), frame, null);
+    const wav = join(tmpdir(), `eafit-reel-dez-${name}.wav`);
+    writeFileSync(wav, reelWav(name, total));
+    await renderVideo(`reel-dez-${name}.mp4`, total, { song: wav, start: 0 }, frame, null);
     console.log('ok', `reel-dez-${name}.mp4`, total, 's');
   }
 }
