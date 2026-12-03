@@ -6,6 +6,7 @@ import { formatDate } from '../lib/userDetailHelpers';
 import Loading from '../components/Loading';
 import EmptyState from '../components/EmptyState';
 import { Paged } from '../components/ShowMore';
+import MarketingAutoReply from '../components/MarketingAutoReply';
 
 const FILTERS = [
   { key: 'open', label: 'Sem resposta' },
@@ -96,6 +97,7 @@ export default function MarketingComments() {
         </button>
       </div>
 
+      <MarketingAutoReply />
 
       <div className="actions-row">
         {FILTERS.map(f => (
@@ -124,11 +126,13 @@ export default function MarketingComments() {
               <span className="user-detail__meta"> · {PLATFORMS[c.account?.platform]?.label} {accountLabel(c.account)} · {formatDate(c.commented_at)}</span>
             </span>
             <span className="actions-row">
-              {c.answered && <span className="badge badge--ok">Respondido</span>}
+              {c.answered && <span className="badge badge--ok">{c.auto_state === 'sent' ? 'Resposta automática' : 'Respondido'}</span>}
+              {!c.answered && c.auto_state && <span className="badge badge--warning">{c.auto_state === 'failed' ? 'Envio falhou' : 'Precisa de você'}</span>}
               {c.hidden && <span className="badge badge--warning">Oculto</span>}
             </span>
           </div>
           <p className="mkt-comment__text">{c.text}</p>
+          {!c.answered && c.auto_reason && <p className="user-detail__meta">Não respondido sozinho: {c.auto_reason}.</p>}
           <p className="user-detail__meta">
             No post: “{(c.post_caption || '').slice(0, 120)}{(c.post_caption || '').length > 120 ? '…' : ''}”
             {c.post_permalink && <> · <a href={c.post_permalink} target="_blank" rel="noreferrer">abrir na rede</a></>}

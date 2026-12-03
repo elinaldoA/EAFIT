@@ -8,6 +8,7 @@ const { lib } = vi.hoisted(() => ({
     fetchAccounts: vi.fn(), fetchMedia: vi.fn(), fetchPosts: vi.fn(), createPost: vi.fn(), runPost: vi.fn(), deletePost: vi.fn(),
     cancelPost: vi.fn(), retryTarget: vi.fn(), startConnect: vi.fn(), disconnectAccount: vi.fn(),
     fetchComments: vi.fn(), syncComments: vi.fn(), replyComment: vi.fn(), hideComment: vi.fn(), fetchTikTokCreator: vi.fn(),
+    fetchAutoReply: vi.fn(), setAutoReplyEnabled: vi.fn(), saveReplyRule: vi.fn(),
     fetchAutopost: vi.fn(), setAutopostEnabled: vi.fn(),
     fetchMetrics: vi.fn(), refreshMetrics: vi.fn(), fetchAds: vi.fn(), fetchAdsConversion: vi.fn(), fetchScheduledPosts: vi.fn(), fetchConversion: vi.fn(), fetchContentConversion: vi.fn(),
     uploadMedia: vi.fn(), editPost: vi.fn(), deleteExternalPost: vi.fn(), editExternalPost: vi.fn(),
@@ -330,6 +331,8 @@ describe('MarketingAccounts', () => {
 });
 
 describe('MarketingComments', () => {
+  beforeEach(() => { lib.fetchAutoReply.mockResolvedValue({ enabled: false, rules: [] }); });
+
   const COMMENT = {
     id: 'c1', author: '@bia', text: 'Como baixo o app?', commented_at: '2026-10-30T10:00:00Z', hidden: false, answered: false,
     post_caption: 'Treino novo', post_permalink: 'https://ig/p', account: { platform: 'instagram', username: 'eafit' },
@@ -346,6 +349,20 @@ describe('MarketingComments', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Responder' }));
     await waitFor(() => expect(lib.replyComment).toHaveBeenCalledWith('c1', 'Valeu, bia! 💪 Comece agora: eafit.com.br/app'));
     expect(await screen.findByText('Resposta publicada para @bia.')).toBeTruthy();
+  });
+
+  it('liga a resposta automática e explica por que um comentário ficou para a pessoa', async () => {
+    lib.fetchComments.mockResolvedValue([{ ...COMMENT, auto_state: 'review', auto_reason: 'assunto delicado' }]);
+    lib.fetchAutoReply.mockResolvedValue({ enabled: false, rules: [{ id: 'r1', name: 'Preço', keywords: ['quanto custa'], replies: [], active: false }] });
+    lib.setAutoReplyEnabled.mockResolvedValue();
+    wrap(<MarketingComments />);
+    expect(await screen.findByText('Precisa de você')).toBeTruthy();
+    expect(screen.getByText('Não respondido sozinho: assunto delicado.')).toBeTruthy();
+    fireEvent.click(await screen.findByLabelText('Responder sozinho o que é simples'));
+    await waitFor(() => expect(lib.setAutoReplyEnabled).toHaveBeenCalledWith(true));
+    // Regra sem texto não pode ser ligada.
+    fireEvent.click(screen.getByLabelText('Regra ligada'));
+    expect(screen.getByRole('button', { name: 'Salvar regra' }).disabled).toBe(true);
   });
 
   it('oculta comentário e sincroniza sob demanda', async () => {

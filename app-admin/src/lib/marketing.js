@@ -10,7 +10,7 @@ export { APP_PRINTS, REEL_DEFAULTS, printUrl, exerciseVideoList, publicUrl, fetc
 export { ART_FORMATS, wrapLines, createArt, createTextArt } from './marketing/art';
 export { fetchAccounts, accountLabel, startConnect, disconnectAccount } from './marketing/accounts';
 export { finalCaption, countHashtags, validatePost, TIKTOK_PRIVACY_LABEL, EMPTY_TIKTOK, validateTikTok, tiktokPayload, tiktokLabel, fetchTikTokCreator, createPost, runPost, fetchPosts, fetchScheduledPosts, cancelPost, deletePost, editPost, deleteExternalPost, editExternalPost, editSummary, retryTarget } from './marketing/posts';
-export { fetchComments, firstName, fillReply, syncComments, replyComment, hideComment } from './marketing/comments';
+export { fetchComments, firstName, fillReply, syncComments, replyComment, hideComment, fetchAutoReply, setAutoReplyEnabled, saveReplyRule } from './marketing/comments';
 export { POSTED_SHOWN, fetchAutopost, publishableNow, setAutopostEnabled, SLOT_LABEL, NUTRI_SLOTS, AUTOPOST_LANES, laneWhen, laneAt, laneRuns, laneKey, laneLabel, SEASON_LABEL, seasonTag, seasonOnDay, brtDay, autopostTheme, THEME_GAP_DAYS, autopostSchedule, nextAutopostSlots, splitCaption } from './marketing/autopost';
 export { KIND_LABEL, MEDIUM_LABEL, fetchMetrics, refreshMetrics, fetchConversion, fetchContentConversion, postScore, averageByKind, conversionRate } from './marketing/results';
 export { QUEUE_ERRORS, updateQueueCaption, moveQueueItem, removeQueueItem, restoreQueueItem, addQueueItem, queuePosition } from './marketing/queue';

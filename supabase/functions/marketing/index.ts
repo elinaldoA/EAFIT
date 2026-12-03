@@ -3,7 +3,7 @@
 //
 //   cron (header x-cron-secret, ver 20261222010000_marketing.sql)
 //     { job: 'publish' }  alvos vencidos da fila (agendados e containers em processamento)
-//     { job: 'sync' }     comentários de todas as contas
+//     { job: 'sync' }     comentários de todas as contas e, se ligada, a resposta automática
 //     { job: 'metrics' }  desempenho dos últimos posts de cada conta (Marketing → Resultados)
 //     { job: 'refresh' }  renova token do TikTok perto de vencer
 //   admin logado com a área 'marketing'
@@ -28,6 +28,7 @@ import {
   type Account, baseFor, checkPost, continuePublish, decryptToken, deletePublished, editPublished, encryptToken, fetchAds, fetchComments, fetchMetrics, GraphError, makeApi,
   type Media, type Post, replyToComment, setCommentHidden, startPublish, type Step, tiktokVersion, trackedCaption,
 } from '../_shared/marketing.ts';
+import { decide, type ReplyRule } from '../_shared/autoReply.ts';
 import { continueTikTok, creatorInfo, makeTikTokApi, oauthToken, parseToken, startTikTok, tokenFromOAuth } from '../_shared/tiktok.ts';
 import {
   deleteYouTube, oauthToken as youtubeOauthToken, parseToken as parseYouTubeToken, publishYouTube, tokenFromOAuth as youtubeTokenFromOAuth,
@@ -306,6 +307,82 @@ async function syncComments() {
   return out;
 }
 
+// ---------- resposta automática ----------
+
+// Teto por rodada (a cada 15 min) e por dia, para nunca parecer spam.
+const AUTO_PER_RUN = 10;
+const AUTO_PER_DAY = 60;
+
+type PendingComment = { id: string; account_id: string; external_id: string; post_external_id: string | null; author: string | null; text: string };
+
+async function autoReply() {
+  const out = { sent: 0, review: 0, failed: 0 };
+  const { data: config } = await db.from('marketing_auto_reply').select('enabled, enabled_at').maybeSingle();
+  if (!config?.enabled || !config.enabled_at) return out;
+
+  const day = new Date(Date.now() - 86_400_000).toISOString();
+  const { count } = await db.from('marketing_comments').select('id', { count: 'exact', head: true })
+    .eq('auto_state', 'sent').gte('replied_at', day);
+  let room = Math.min(AUTO_PER_RUN, AUTO_PER_DAY - (count || 0));
+
+  // Só o que chegou depois de ligar e há no máximo 48 h.
+  const since = new Date(Math.max(Date.parse(config.enabled_at), Date.now() - 2 * 86_400_000)).toISOString();
+  const [{ data: rules }, { data: pending }] = await Promise.all([
+    db.from('marketing_reply_rules').select('id, keywords, replies, emoji_only, praise, active').order('position'),
+    db.from('marketing_comments').select('id, account_id, external_id, post_external_id, author, text')
+      .is('auto_state', null).eq('answered', false).eq('hidden', false).gte('commented_at', since)
+      .order('commented_at').limit(100),
+  ]);
+
+  const accounts = new Map<string, Loaded>();
+  const broken = new Set<string>();
+  for (const c of (pending || []) as PendingComment[]) {
+    if (broken.has(c.account_id)) continue;
+    try {
+      if (!accounts.has(c.account_id)) accounts.set(c.account_id, await loadAccount(c.account_id));
+    } catch (err) {
+      console.error('marketing auto-reply:', errMsg(err));
+      broken.add(c.account_id);
+      continue;
+    }
+    const { account, token } = accounts.get(c.account_id)!;
+    let decision = decide({ id: c.external_id, text: c.text, author: c.author, platform: account.platform }, (rules || []) as ReplyRule[]);
+
+    // Uma resposta automática por pessoa em cada post.
+    if (decision.action === 'reply') {
+      const { count: before } = await db.from('marketing_comments').select('id', { count: 'exact', head: true })
+        .eq('account_id', c.account_id).eq('post_external_id', c.post_external_id ?? '').eq('author', c.author ?? '').eq('auto_state', 'sent');
+      if (before) decision = { action: 'review', reason: 'essa pessoa já recebeu resposta automática neste post' };
+    }
+    if (decision.action === 'review') {
+      await db.from('marketing_comments').update({ auto_state: 'review', auto_reason: decision.reason }).eq('id', c.id).is('auto_state', null);
+      out.review++;
+      continue;
+    }
+    if (room <= 0) continue; // fica para a próxima rodada
+
+    // Reserva antes de enviar: duas rodadas juntas não respondem duas vezes.
+    const { data: claimed } = await db.from('marketing_comments').update({ auto_state: 'sending' })
+      .eq('id', c.id).is('auto_state', null).eq('answered', false).select('id');
+    if (!claimed?.length) continue;
+    room--;
+    try {
+      await replyToComment(makeApi(fetch, baseFor(account.platform), token), account, c.external_id, decision.text);
+      await db.from('marketing_comments').update({
+        auto_state: 'sent', auto_reason: null, answered: true, reply_text: decision.text, replied_at: new Date().toISOString(),
+      }).eq('id', c.id);
+      out.sent++;
+    } catch (err) {
+      // Não tenta de novo: a rede pode ter publicado mesmo devolvendo erro.
+      await handleGraphError(account.id, err);
+      await db.from('marketing_comments').update({ auto_state: 'failed', auto_reason: errMsg(err).slice(0, 200) }).eq('id', c.id);
+      broken.add(c.account_id);
+      out.failed++;
+    }
+  }
+  return out;
+}
+
 // Desempenho dos últimos posts de cada conta. Falha numa conta não derruba as outras.
 async function syncMetrics() {
   const { data: accounts } = await db.from('marketing_accounts').select('id').eq('status', 'ok').not('platform', 'in', '(tiktok,youtube)');
@@ -389,7 +466,7 @@ Deno.serve(async (req) => {
     if (!isAuthorizedCronRequest(req, CRON_SECRET)) return new Response('Unauthorized', { status: 401 });
     try {
       if (body.job === 'publish') return json({ results: await runQueue(null) });
-      if (body.job === 'sync') return json({ results: await syncComments() });
+      if (body.job === 'sync') return json({ results: await syncComments(), auto: await autoReply() });
       if (body.job === 'metrics') return json({ results: await syncMetrics() });
       if (body.job === 'refresh') return json(await refreshTokens());
       return json({ error: 'Job inválido.' }, 400);
