@@ -64,6 +64,20 @@ describe('idioma inglês', () => {
   });
 });
 
+describe('plurais', () => {
+  it('um no singular, o resto (inclusive zero) no plural', async () => {
+    const i18n = await import('./i18n');
+    expect([0, 1, 2].map(i18n.nAlunos)).toEqual(['0 alunos', '1 aluno', '2 alunos']);
+    expect([1, 3].map(i18n.nTreinos)).toEqual(['1 treino', '3 treinos']);
+    expect(['1', '1,00', '1,50'].map(i18n.nQuilometros)).toEqual(['1 quilômetro', '1 quilômetro', '1,50 quilômetros']);
+  });
+
+  it('nenhum texto da interface usa "(s)" no lugar do plural', () => {
+    const hits = [...used.keys()].filter(key => /\p{L}\((s|es|ns|is)\)/u.test(key) && !key.includes('http(s)'));
+    expect(hits).toEqual([]);
+  });
+});
+
 describe('decimal', () => {
   it('vírgula em português, ponto em inglês', () => {
     expect(decimal(24.7, 'pt')).toBe('24,7');

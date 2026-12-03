@@ -10,7 +10,7 @@ import RunFitness from './RunFitness';
 import MonthlyBadges from './MonthlyBadges';
 import RunHeatmap from './RunHeatmap';
 import RunSegments from './RunSegments';
-import { t } from '../../lib/i18n';
+import { t, nCorridas } from '../../lib/i18n';
 
 // Leituras da aba Você do EAFIT Run: carga da semana, previsão de prova,
 // tendência de ritmo e conquistas. Recebe as corridas já carregadas.
@@ -198,7 +198,7 @@ function WeatherPace({ runs, today }) {
               <li key={b.key} className={`run-wx__row${w.fastest === b.key ? ' run-wx__row--best' : ''}`}>
                 <span aria-hidden="true">{icon}</span>
                 <span className="run-wx__name">{name} <small>{range}</small></span>
-                <span className="run-wx__runs">{t('{v1} corrida(s)', { v1: b.runs })}</span>
+                <span className="run-wx__runs">{nCorridas(b.runs)}</span>
                 <strong>{b.pace === null ? '–' : `${formatPace(b.pace)}/km`}</strong>
               </li>
             );

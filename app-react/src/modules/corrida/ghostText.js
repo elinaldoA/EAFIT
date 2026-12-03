@@ -1,7 +1,7 @@
 import { ghostGapS } from './ghost';
 import { formatClock } from './runs';
 import { fmtDate } from '../../lib/utils';
-import { t } from '../../lib/i18n';
+import { t, nMinutos, nSegundos } from '../../lib/i18n';
 
 // Textos do fantasma (ghost.js): na tela, no resultado e na voz.
 
@@ -26,7 +26,7 @@ export function gapText(gapS) {
 export function gapSpoken(gapS) {
   const abs = Math.abs(gapS);
   if (abs < 2) return t('Junto do fantasma.');
-  const amount = abs < 60 ? t('{v1} segundos', { v1: abs }) : t('{v1} minutos e {v2} segundos', { v1: Math.floor(abs / 60), v2: abs % 60 });
+  const amount = abs < 60 ? nSegundos(abs) : t('{minutos} e {segundos}', { minutos: nMinutos(Math.floor(abs / 60)), segundos: nSegundos(abs % 60) });
   return gapS > 0 ? t('{v1} à frente do fantasma.', { v1: amount }) : t('{v1} atrás do fantasma.', { v1: amount });
 }
 

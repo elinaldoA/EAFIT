@@ -15,7 +15,7 @@ describe('textos do fantasma', () => {
 
   it('frase falada', () => {
     expect(gapSpoken(12)).toBe('12 segundos à frente do fantasma.');
-    expect(gapSpoken(-75)).toBe('1 minutos e 15 segundos atrás do fantasma.');
+    expect(gapSpoken(-75)).toBe('1 minuto e 15 segundos atrás do fantasma.');
     expect(gapSpoken(0)).toBe('Junto do fantasma.');
   });
 

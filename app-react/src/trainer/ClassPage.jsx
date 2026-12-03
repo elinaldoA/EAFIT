@@ -10,7 +10,7 @@ import {
 import { Leaderboard } from '../components/Challenges';
 import { useDeferredRemoval } from '../lib/useDeferredRemoval';
 
-import { t, diasRestantes } from '../lib/i18n';
+import { t, diasRestantes, nAlunos } from '../lib/i18n';
 // Aba Turma do personal: cria desafios para os alunos (todos entram sozinhos),
 // acompanha o placar e encerra. O personal participa como coach, sem ranking.
 export default function ClassPage({ header }) {
@@ -91,7 +91,7 @@ export default function ClassPage({ header }) {
                 <span className="challenge__title">{c.title}</span>
                 <span className="challenge__meta">
                   {status === 'encerrado' ? t('Encerrado') : status === 'futuro' ? t('Ainda não começou') : diasRestantes(left)}
-                  {' · '}{c.members} {t('aluno(s)')}
+                  {' · '}{nAlunos(c.members)}
                 </span>
               </button>
               {expanded && (

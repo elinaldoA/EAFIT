@@ -527,7 +527,5 @@ export default {
   'Arquivo grande demais. Use um .txt ou .csv de até 200 KB.': 'File too large. Use a .txt or .csv up to 200 KB.',
   'Não consegui ler o arquivo.': 'Could not read the file.',
   'Os itens sem calorias escritas foram calculados pela tabela TACO, pela quantidade. Confira antes de salvar.': 'Items without written calories were calculated from the TACO table, by quantity. Check before saving.',
-  '{n} item(ns) não foram encontrados e ficam sem calorias. Escreva as calorias na linha (ex.: 150 kcal) para incluir.': '{n} item(s) were not found and have no calories. Write the calories on the line (e.g. 150 kcal) to include them.',
-  '{n} linha(s) ignorada(s).': '{n} line(s) ignored.',
   'A dieta é grande: parte dos itens ficou de fora (até 12 refeições e 30 itens por refeição).': 'The diet is large: some items were left out (up to 12 meals and 30 items per meal).',
 };

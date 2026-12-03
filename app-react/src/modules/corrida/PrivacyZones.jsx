@@ -39,7 +39,7 @@ export default function PrivacyZones() {
     let changed = 0;
     try { changed = await applyZonesToRuns(user.id, next); } catch (err) { console.error('applyZonesToRuns:', err); }
     if (changed) window.dispatchEvent(new CustomEvent(RUN_SAVED_EVENT));
-    toast(changed ? t('{v1} — {v2} corrida(s) atualizada(s)', { v1: message, v2: changed }) : message);
+    toast(!changed ? message : changed === 1 ? t('{v1} — 1 corrida atualizada', { v1: message }) : t('{v1} — {v2} corridas atualizadas', { v1: message, v2: changed }));
     return true;
   }
 

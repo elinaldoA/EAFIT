@@ -9,7 +9,7 @@ import {
   shouldOfferFriends, recentlyDismissed, readFriendsPromptDismissedAt, markFriendsPromptDismissed,
 } from '../lib/friendsPrompt';
 
-import { t } from '../lib/i18n';
+import { t, nTreinos } from '../lib/i18n';
 const BENEFITS = [
   ['🏆', t('Ranking da semana entre vocês')],
   ['📣', t('Feed com os treinos e recordes de cada um')],
@@ -90,7 +90,7 @@ export default function FriendsPrompt({ myWeek = 0 }) {
       <div className="friends-invite__preview">
         <div className="friends-invite__label">{t('Seu ranking da semana')}</div>
         <div className="friends-invite__rank friends-invite__rank--me">
-          <span>{t('{rank}º {name}', { rank: 1, name: t('Você') })}</span><strong>{t('{n} treino(s)', { n: myWeek })}</strong>
+          <span>{t('{rank}º {name}', { rank: 1, name: t('Você') })}</span><strong>{nTreinos(myWeek)}</strong>
         </div>
         <div className="friends-invite__rank friends-invite__rank--empty">
           <span>{t('{rank}º {name}', { rank: 2, name: t('Seu amigo aqui') })}</span><strong>?</strong>

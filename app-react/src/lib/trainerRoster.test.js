@@ -68,7 +68,7 @@ describe('trainerRoster', () => {
     expect(q.map(x => x.client.id)).toEqual(['dor', 'sumido', 'ok', 'parado', 'novo']);
     expect(q.find(x => x.client.id === 'sumido').reasons.map(r => r.kind)).toEqual(['sumido', 'plano']);
     expect(q.find(x => x.client.id === 'parado').reasons.map(r => r.kind)).toEqual(['parado', 'plano']);
-    expect(q.find(x => x.client.id === 'ok').reasons[0].label).toBe('1 resposta(s) sem ler');
+    expect(q.find(x => x.client.id === 'ok').reasons[0].label).toBe('1 resposta sem ler');
   });
 
   it('números do painel ignoram quem está em pausa na aderência e nos planos', () => {

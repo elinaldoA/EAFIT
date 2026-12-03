@@ -31,6 +31,15 @@ export const decimal = (text, language = lang) => (language === 'en' ? String(te
 export const nDias = n => (Number(n) === 1 ? t('1 dia') : t('{n} dias', { n }));
 export const nExercicios = n => (Number(n) === 1 ? t('1 exercício') : t('{n} exercícios', { n }));
 export const nSeries = n => (Number(n) === 1 ? t('1 série') : t('{n} séries', { n }));
+export const nTreinos = n => (Number(n) === 1 ? t('1 treino') : t('{n} treinos', { n }));
+export const nAlunos = n => (Number(n) === 1 ? t('1 aluno') : t('{n} alunos', { n }));
+export const nCorridas = n => (Number(n) === 1 ? t('1 corrida') : t('{n} corridas', { n }));
+export const nPessoas = n => (Number(n) === 1 ? t('1 pessoa') : t('{n} pessoas', { n }));
+export const nNaoLidos = n => (Number(n) === 1 ? t('1 não lido') : t('{n} não lidos', { n }));
+export const nMinutos = n => (Number(n) === 1 ? t('1 minuto') : t('{n} minutos', { n }));
+export const nSegundos = n => (Number(n) === 1 ? t('1 segundo') : t('{n} segundos', { n }));
+// Distância falada: recebe o texto já formatado ("1", "1,00", "2,35").
+export const nQuilometros = n => (Number(String(n).replace(',', '.')) === 1 ? t('1 quilômetro') : t('{n} quilômetros', { n }));
 // "Faltam 3 dias" / "Falta 1 dia" / "Último dia" (desafios e turmas).
 export const diasRestantes = n => (Number(n) <= 0 ? t('Último dia') : Number(n) === 1 ? t('Falta 1 dia') : t('Faltam {n} dias', { n }));
 

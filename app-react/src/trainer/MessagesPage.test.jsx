@@ -59,7 +59,7 @@ describe('MessagesPage', () => {
     render(<MessagesPage />);
     fireEvent.click(await screen.findByRole('button', { name: 'Ana' }));
     fireEvent.click(screen.getByRole('button', { name: 'Bruno' }));
-    expect(screen.getByRole('button', { name: 'Enviar para 2 aluno(s)' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Enviar para 2 alunos' })).toBeTruthy();
     expect(h.composer).toHaveBeenLastCalledWith(expect.objectContaining({ clientIds: ['a', 'b'] }));
 
     fireEvent.click(screen.getByRole('button', { name: 'Ana' }));

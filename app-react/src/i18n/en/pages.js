@@ -194,7 +194,6 @@ export default {
   '{sinal}{pct}% vs. o mesmo ponto da semana passada': '{sinal}{pct}% vs. the same point last week',
   'esta semana': 'this week',
   'suba a carga quando bater o topo das reps': 'add weight once you hit the top of the rep range',
-  'em {n} semana(s)': 'in {n} week(s)',
   '⚡ Começar treino': '⚡ Start workout',
   '💪 Revisar treino': '💪 Review workout',
   '⚡ Continuar treino': '⚡ Continue workout',

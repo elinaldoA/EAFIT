@@ -54,11 +54,11 @@ describe('MessageComposer', () => {
 
   it('envia o texto sem espaços sobrando para os alunos escolhidos, limpa e avisa', async () => {
     const onSent = vi.fn();
-    render(<MessageComposer clientIds={['a', 'b']} label="Enviar para 2 aluno(s)" onSent={onSent} />);
+    render(<MessageComposer clientIds={['a', 'b']} label="Enviar para 2 alunos" onSent={onSent} />);
     fireEvent.change(box(), { target: { value: '  Bom treino!  ' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Enviar para 2 aluno(s)' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Enviar para 2 alunos' }));
     await waitFor(() => expect(h.sendMessage).toHaveBeenCalledWith(['a', 'b'], 'Bom treino!'));
-    expect(h.toast).toHaveBeenCalledWith('✅ Recado enviado para 3 aluno(s)');
+    expect(h.toast).toHaveBeenCalledWith('✅ Recado enviado para 3 alunos');
     expect(box().value).toBe('');
     expect(onSent).toHaveBeenCalledTimes(1);
   });

@@ -11,7 +11,7 @@ import {
 } from '../lib/inbox';
 import { goTo } from '../lib/appNav';
 
-import { t } from '../lib/i18n';
+import { t, nNaoLidos } from '../lib/i18n';
 function InboxModal({ items, hasMore, onMore, onClose, onReadOne, onReadAll, onGo, remindersEnabled, onToggleReminders }) {
   useBackToClose(onClose);
   useEffect(() => {
@@ -36,7 +36,7 @@ function InboxModal({ items, hasMore, onMore, onClose, onReadOne, onReadAll, onG
         </label>
         {items.some(i => i.unread) && (
           <div className="inbox__bar">
-            <span>{t('{n} não lido(s)', { n: items.filter(i => i.unread).length })}</span>
+            <span>{nNaoLidos(items.filter(i => i.unread).length)}</span>
             <button type="button" className="link-btn" onClick={onReadAll}>{t('Marcar todos como lidos')}</button>
           </div>
         )}
@@ -172,7 +172,7 @@ export default function InboxBell({ asMenuItem = false, onUnreadChange }) {
 
   return (
     <>
-      <button type="button" className="inbox-bell" title={t('Avisos')} aria-label={unread ? t('Avisos ({unread} novo(s))', { unread }) : t('Avisos')} onClick={() => setOpen(true)}>
+      <button type="button" className="inbox-bell" title={t('Avisos')} aria-label={!unread ? t('Avisos') : unread === 1 ? t('Avisos (1 novo)') : t('Avisos ({unread} novos)', { unread })} onClick={() => setOpen(true)}>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           {remindersEnabled || !isReminderSupported()
             ? <><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.73 21a2 2 0 0 1-3.46 0" /></>

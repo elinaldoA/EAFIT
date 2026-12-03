@@ -79,7 +79,7 @@ describe('AlunosPage', () => {
     expect(names()).toEqual(['Rafa', 'Bruno', 'Ana']);
     expect(screen.getByText('Sumido há 9 dias')).toBeTruthy();
     expect(screen.getByText('Treinou hoje')).toBeTruthy();
-    expect(screen.getByText('3 de 3 aluno(s)')).toBeTruthy();
+    expect(screen.getByText('3 de 3 alunos')).toBeTruthy();
   });
 
   it('avisa o shell quantos alunos precisam de atenção', async () => {
@@ -150,7 +150,7 @@ describe('AlunosPage', () => {
   it('mostra respostas novas dos alunos', async () => {
     h.api.fetchUnreadReplies.mockResolvedValue({ c2: 2 });
     render(<AlunosPage />);
-    expect(await screen.findByText(/2 resposta\(s\) nova\(s\)/)).toBeTruthy();
+    expect(await screen.findByText(/2 respostas novas/)).toBeTruthy();
   });
 
   it('servidor sem a versão nova avisa e esconde plano e últimos dias', async () => {
@@ -213,7 +213,7 @@ describe('AlunosPage', () => {
     fireEvent.click(screen.getByText('Ana'));
     fireEvent.click(screen.getByText('Rafa'));
     expect(screen.queryByTestId('detail')).toBeNull();
-    expect(screen.getByText('2 selecionado(s)')).toBeTruthy();
+    expect(screen.getByText('2 selecionados')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: '💬 Recado' }));
     expect(h.composer).toHaveBeenLastCalledWith(expect.objectContaining({ clientIds: ['c1', 'c3'] }));
   });

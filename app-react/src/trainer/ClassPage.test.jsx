@@ -49,7 +49,7 @@ describe('ClassPage', () => {
     await setup();
     const head = await screen.findByRole('button', { name: /Outubro firme/ });
     expect(head.textContent).toMatch(/Faltam 5 dias/);
-    expect(head.textContent).toMatch(/12 aluno\(s\)/);
+    expect(head.textContent).toMatch(/12 alunos/);
   });
 
   it('sem desafios mostra a orientação', async () => {

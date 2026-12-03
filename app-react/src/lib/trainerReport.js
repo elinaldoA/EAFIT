@@ -4,7 +4,7 @@ import { addDays } from './pause';
 import { weeklyCounts } from './trainerRoster';
 import { fmtDate } from './utils';
 
-import { t, decimal, tEx, locale, nDias } from './i18n';
+import { t, decimal, tEx, locale, nDias, nTreinos } from './i18n';
 // Relatório de acompanhamento do aluno em PDF, para o personal mostrar o
 // resultado (compartilhar pelo celular ou imprimir). Só traz o que é de
 // treino e corpo: sem e-mail, lesões, restrições nem contato de emergência,
@@ -236,7 +236,7 @@ export async function renderReportPdf(model) {
 
   if (model.loads.length) {
     heading(t('Cargas máximas (90 dias)'));
-    model.loads.forEach(l => row(l.exercise, `${num(l.max)} kg · ${t('{n} treino(s)', { n: l.sessions })}`));
+    model.loads.forEach(l => row(l.exercise, `${num(l.max)} kg · ${nTreinos(l.sessions)}`));
   }
 
   if (model.checkins) {

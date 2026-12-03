@@ -27,7 +27,7 @@ import { gpsStatusText } from './gpsStatus';
 import { requestMotionPermission } from './cadence';
 import { GPS_KEY, readPref } from './runPrefs';
 
-import { t } from '../../lib/i18n';
+import { t, nCorridas } from '../../lib/i18n';
 const PAGE = 20;
 
 function KudosButton({ run, onToggle }) {
@@ -51,7 +51,7 @@ function WeekSummary({ runs }) {
   return (
     <div className="dash-card run-summary">
       <span className="run-summary__label">{t('Sua semana passada')}</span>
-      <strong>{t('{v1} km em {v2} corrida(s)', { v1: formatKm(s.meters, 1), v2: s.runs })}</strong>
+      <strong>{t('{v1} km em {corridas}', { v1: formatKm(s.meters, 1), corridas: nCorridas(s.runs) })}</strong>
       <span className="run-summary__meta">
         {formatClock(s.seconds)}
         {s.change !== null && (

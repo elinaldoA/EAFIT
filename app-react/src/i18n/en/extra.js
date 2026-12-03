@@ -2,7 +2,6 @@
 export default {
   'Nenhuma medida registrada ainda.': 'No measurements logged yet.',
   '{reps} reps · desc. {descanso}': '{reps} reps · rest {descanso}',
-  '{n} pessoa(s)': '{n} person(s)',
   '{n} min': '{n} min',
   'novo': 'new',
   '= igual': '= same',

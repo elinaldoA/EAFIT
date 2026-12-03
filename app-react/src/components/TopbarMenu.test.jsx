@@ -28,7 +28,7 @@ describe('TopbarMenu', () => {
 
   it('fechado: só o botão, com a bolinha dos avisos não lidos', () => {
     render(<TopbarMenu />);
-    const btn = screen.getByRole('button', { name: 'Menu (3 aviso(s) novo(s))' });
+    const btn = screen.getByRole('button', { name: 'Menu (3 avisos novos)' });
     expect(btn.getAttribute('aria-expanded')).toBe('false');
     expect(btn.textContent).toContain('3');
     expect(screen.queryByRole('menuitem', { name: 'Tema claro' })).toBeNull();

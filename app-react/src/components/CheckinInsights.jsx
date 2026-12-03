@@ -40,7 +40,7 @@ export default function CheckinInsights({ userId, trainedDates }) {
               {t('Energia média: {v1} nos dias de treino × {v2} nos outros dias.', { v1: fmt(insights.compare.energyOn), v2: fmt(insights.compare.energyOff) })}
             </p>
           )}
-          <p className="dash-empty" style={{ marginTop: 8 }}>{t('{days} check-in(s) no período.', { days: insights.days })}</p>
+          <p className="dash-empty" style={{ marginTop: 8 }}>{insights.days === 1 ? t('1 check-in no período.') : t('{days} check-ins no período.', { days: insights.days })}</p>
         </>
       )}
     </div>

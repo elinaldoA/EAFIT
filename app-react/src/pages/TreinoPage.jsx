@@ -263,7 +263,7 @@ export default function TreinoPage() {
         <strong>{t('Progressão:')}</strong> {t('suba a carga quando bater o topo das reps')}
         {deload && (deload.active
           ? <> · <strong>{t('Deload')}</strong> {t('esta semana')}</>
-          : <> · <strong>{t('Deload')}</strong> {t('em {n} semana(s)', { n: deload.weeksAway })}</>)}
+          : <> · <strong>{t('Deload')}</strong> {deload.weeksAway === 1 ? t('em 1 semana') : t('em {n} semanas', { n: deload.weeksAway })}</>)}
       </footer>
       {restSession && (
         <RestTimer session={restSession} onClose={() => setRestSession(null)} />

@@ -98,8 +98,8 @@ describe('BottomNav', () => {
 
   it('mostra a bolinha de não lidos só quando maior que zero', () => {
     render(<BottomNav active="treino" onChange={() => {}} badges={{ perfil: 2, dash: 0 }} />);
-    expect(screen.getByLabelText('2 não lido(s)')).toBeTruthy();
-    expect(screen.queryByLabelText('0 não lido(s)')).toBeNull();
+    expect(screen.getByLabelText('2 não lidos')).toBeTruthy();
+    expect(screen.queryByLabelText('0 não lidos')).toBeNull();
   });
 });
 

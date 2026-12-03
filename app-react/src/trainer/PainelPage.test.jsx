@@ -157,7 +157,7 @@ describe('PainelPage', () => {
   it('resposta sem ler entra na fila', async () => {
     h.api.fetchUnreadReplies.mockResolvedValue({ c1: 2 });
     setup();
-    expect(await screen.findByText('💬 2 resposta(s) sem ler')).toBeTruthy();
+    expect(await screen.findByText('💬 2 respostas sem ler')).toBeTruthy();
   });
 
   it('tudo em dia mostra a mensagem de parabéns', async () => {

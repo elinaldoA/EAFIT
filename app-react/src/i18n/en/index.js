@@ -25,5 +25,6 @@ import respiracao2 from './respiracao2';
 import injetavel from './injetavel';
 import forca from './forca';
 import aovivo from './aovivo';
+import plurais from './plurais';
 
-export default { ...components, ...libs, ...pages, ...dates, ...extra, ...trainer, ...tools, ...nutrition, ...run, ...treino, ...personal, ...nutricao2, ...hidratacao2, ...social2, ...corrida2, ...amigos3, ...sono, ...suplementos, ...jejum, ...respiracao, ...respiracao2, ...injetavel, ...forca, ...aovivo };
+export default { ...components, ...libs, ...pages, ...dates, ...extra, ...trainer, ...tools, ...nutrition, ...run, ...treino, ...personal, ...nutricao2, ...hidratacao2, ...social2, ...corrida2, ...amigos3, ...sono, ...suplementos, ...jejum, ...respiracao, ...respiracao2, ...injetavel, ...forca, ...aovivo, ...plurais };

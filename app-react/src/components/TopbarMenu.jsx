@@ -39,7 +39,7 @@ export default function TopbarMenu({ modes = [] }) {
     <div className="topbar-menu" ref={rootRef}>
       <button
         type="button" className="topbar-menu__btn" aria-haspopup="menu" aria-expanded={open}
-        aria-label={unread ? t('Menu ({v1} aviso(s) novo(s))', { v1: unread }) : t('Menu')}
+        aria-label={!unread ? t('Menu') : unread === 1 ? t('Menu (1 aviso novo)') : t('Menu ({v1} avisos novos)', { v1: unread })}
         onClick={() => setOpen(o => !o)}
       >
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">

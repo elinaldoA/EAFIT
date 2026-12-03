@@ -967,7 +967,7 @@ describe('RunFeedPage (aba Início)', () => {
     h.fetchRuns.mockResolvedValue([{ client_id: 'x', run_date: date, distance_m: 8000, duration_s: 2700, splits: [], route: [] }]);
     render(<RunFeedPage />);
     expect(await screen.findByText('Sua semana passada')).toBeTruthy();
-    expect(screen.getByText('8,0 km em 1 corrida(s)')).toBeTruthy();
+    expect(screen.getByText('8,0 km em 1 corrida')).toBeTruthy();
     h.fetchRuns.mockResolvedValue([]);
   });
 

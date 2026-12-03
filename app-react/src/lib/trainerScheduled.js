@@ -1,7 +1,7 @@
 import { db } from './supabase';
 import { MAX_MESSAGE } from './trainerMessages';
 
-import { t, locale } from './i18n';
+import { t, locale, nAlunos } from './i18n';
 export const MAX_PENDING = 20;
 export const MIN_LEAD_MINUTES = 5;
 export const MAX_DAYS_AHEAD = 60;
@@ -55,7 +55,7 @@ export function whenLabel(iso) {
 // Quem recebe: "Todos os alunos", "Ana", "Ana, Bruno" ou "Ana, Bruno e mais 3".
 export function scheduledTarget(item) {
   if (item.all) return t('Todos os alunos');
-  const names = item.names || t('{n} aluno(s)', { n: item.count });
+  const names = item.names || nAlunos(item.count);
   const extra = item.count - String(item.names || '').split(', ').filter(Boolean).length;
   return extra > 0 ? t('{v1} e mais {n}', { v1: names, n: extra }) : names;
 }

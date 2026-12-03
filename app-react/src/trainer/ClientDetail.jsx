@@ -30,7 +30,7 @@ import ClientTags from './ClientTags';
 import ClientProfileEdit from './ClientProfileEdit';
 import ClientPlanHistory from './ClientPlanHistory';
 
-import { t, decimal, tEx, nDias } from '../lib/i18n';
+import { t, decimal, tEx, nDias, nTreinos } from '../lib/i18n';
 const GOALS = {
   massa: t('Ganho de massa'), forca: t('Aumento de força'), emagrecer: t('Emagrecimento'),
   definicao: t('Definição muscular'), saude: t('Saúde e bem-estar'), resistencia: t('Resistência / Condicionamento'),
@@ -55,7 +55,7 @@ function WeeklyBars({ weeks, goal }) {
     <div className="week-bars" role="img" aria-label={t('Treinos por semana nas últimas 8 semanas')}>
       {goal ? <span className="week-bars__goal" style={{ bottom: `${(goal / max) * 100}%` }} /> : null}
       {weeks.map(w => (
-        <span key={w.end} className="week-bars__col" title={t('{n} treino(s) na semana até {d}', { n: w.count, d: fmtDate(w.end) })}>
+        <span key={w.end} className="week-bars__col" title={t('{treinos} na semana até {d}', { treinos: nTreinos(w.count), d: fmtDate(w.end) })}>
           <span className={`week-bars__bar${goal && w.count >= goal ? ' week-bars__bar--hit' : ''}`} style={{ height: `${(w.count / max) * 100}%` }} />
           <small>{w.count}</small>
         </span>
@@ -300,7 +300,7 @@ export default function ClientDetail({ client, onBack, onRemoved, initialTab }) 
               <div className="dash-card__title">{t('Cargas máximas (90 dias)')}</div>
               <ul className="measure-deltas">
                 {detail.loads.map(l => (
-                  <li key={l.exercise}><span>{tEx(l.exercise)}</span><span><strong>{fmt(l.max)} kg</strong> · {t('{n} treino(s)', { n: l.sessions })}</span></li>
+                  <li key={l.exercise}><span>{tEx(l.exercise)}</span><span><strong>{fmt(l.max)} kg</strong> · {nTreinos(l.sessions)}</span></li>
                 ))}
               </ul>
             </div>

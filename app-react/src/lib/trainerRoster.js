@@ -104,7 +104,7 @@ export function buildActionQueue(roster, { replies = {}, overdue = {}, renewals 
     const att = clientAttention(c, today);
     const plan = planStatus(c, today);
     if (c.pain7 > 0) reasons.push({ kind: 'dor', priority: 0, icon: '🩹', label: t('Relatou dor forte ou lesão') });
-    if (replies[c.id] > 0) reasons.push({ kind: 'resposta', priority: 1, icon: '💬', label: t('{n} resposta(s) sem ler', { n: replies[c.id] }) });
+    if (replies[c.id] > 0) reasons.push({ kind: 'resposta', priority: 1, icon: '💬', label: replies[c.id] === 1 ? t('1 resposta sem ler') : t('{n} respostas sem ler', { n: replies[c.id] }) });
     if (overdue[c.id]) reasons.push({ kind: 'cobranca', priority: 2, icon: '💰', label: t('Pagamento em atraso: {v1}', { v1: moneyShort(overdue[c.id].cents) }) });
     if (renewals[c.id]) {
       const r = renewals[c.id];

@@ -13,7 +13,7 @@ import Skeleton from '../components/Skeleton';
 import MessageComposer from './MessageComposer';
 import ClientDetail from './ClientDetail';
 
-import { t } from '../lib/i18n';
+import { t, nAlunos } from '../lib/i18n';
 
 // Carteira de alunos: busca, filtros, ordenação, etiquetas e ações em lote.
 // `openClient` (vindo do Painel) abre direto a ficha daquele aluno.
@@ -98,7 +98,7 @@ export default function AlunosPage({ onClientsLoaded, openClient, onClientOpened
       catch (err) { failed += 1; console.error('setClientTags:', friendlyRosterError(err)); }
     }
     setBusy(false);
-    toast(failed ? t('⚠️ Etiqueta aplicada, mas {n} aluno(s) falharam', { n: failed }) : t('🏷️ Etiqueta "{tag}" aplicada', { tag: value }));
+    toast(!failed ? t('🏷️ Etiqueta "{tag}" aplicada', { tag: value }) : failed === 1 ? t('⚠️ Etiqueta aplicada, mas 1 aluno falhou') : t('⚠️ Etiqueta aplicada, mas {n} alunos falharam', { n: failed }));
     stopPicking();
     reload();
   }
@@ -160,7 +160,7 @@ export default function AlunosPage({ onClientsLoaded, openClient, onClientOpened
           )}
 
           <div className="roster-head">
-            <span>{t('{n} de {total} aluno(s)', { n: visible.length, total: list.length })}</span>
+            <span>{list.length === 1 ? t('{n} de 1 aluno', { n: visible.length }) : t('{n} de {total} alunos', { n: visible.length, total: list.length })}</span>
             <div style={{ display: 'flex', gap: 6 }}>
               <button type="button" className="btn btn--ghost btn--sm" disabled={!code} onClick={handleShare}>{t('📤 Convidar')}</button>
               <button type="button" className="btn btn--outline btn--sm" aria-pressed={picking} onClick={() => (picking ? stopPicking() : setPicking(true))}>
@@ -207,7 +207,7 @@ export default function AlunosPage({ onClientsLoaded, openClient, onClientOpened
             {(c.tags.length > 0 || c.pain7 > 0 || replies[c.id] > 0) && (
               <div className="client-row__tags">
                 {c.pain7 > 0 && <span className="reason-chip reason-chip--alert">{t('🩹 Dor relatada')}</span>}
-                {replies[c.id] > 0 && <span className="client-row__reply">💬 {replies[c.id]} {t('resposta(s) nova(s)')}</span>}
+                {replies[c.id] > 0 && <span className="client-row__reply">💬 {replies[c.id]} {replies[c.id] === 1 ? t('resposta nova') : t('respostas novas')}</span>}
                 {c.tags.map(x => <span key={x} className="tag-chip tag-chip--static">{x}</span>)}
               </div>
             )}
@@ -220,7 +220,7 @@ export default function AlunosPage({ onClientsLoaded, openClient, onClientOpened
 
             <div className="client-row__meta">
               <span>
-                {target ? t('{n}/{target} treinos na semana', { n: c.days7, target }) : t('{days7} treino(s) nos últimos 7 dias', { days7: c.days7 })}
+                {target ? t('{n}/{target} treinos na semana', { n: c.days7, target }) : c.days7 === 1 ? t('1 treino nos últimos 7 dias') : t('{days7} treinos nos últimos 7 dias', { days7: c.days7 })}
                 {adh !== null && <strong className={adh >= 80 ? 'adh adh--ok' : adh >= 50 ? 'adh adh--mid' : 'adh adh--low'}> · {adh}%</strong>}
               </span>
               <span>{c.days30} {t('em 30 dias')}</span>
@@ -237,7 +237,7 @@ export default function AlunosPage({ onClientsLoaded, openClient, onClientOpened
       {picking && (
         <div className="bulk-bar" role="region" aria-label={t('Ações em lote')}>
           <div className="bulk-bar__head">
-            <strong>{t('{n} selecionado(s)', { n: picked.length })}</strong>
+            <strong>{picked.length === 1 ? t('1 selecionado') : t('{n} selecionados', { n: picked.length })}</strong>
             <button type="button" className="btn btn--ghost btn--sm"
               onClick={() => setPicked(picked.length === visible.length ? [] : visible.map(c => c.id))}>
               {picked.length === visible.length && visible.length > 0 ? t('Limpar') : t('Todos da lista')}
@@ -252,7 +252,7 @@ export default function AlunosPage({ onClientsLoaded, openClient, onClientOpened
           {bulk === 'recado' && (
             <MessageComposer
               clientIds={picked}
-              label={t('Enviar para {length} aluno(s)', { length: picked.length })}
+              label={t('Enviar para {alunos}', { alunos: nAlunos(picked.length) })}
               onSent={stopPicking}
             />
           )}

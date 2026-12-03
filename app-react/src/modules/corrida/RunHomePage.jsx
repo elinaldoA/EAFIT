@@ -313,7 +313,7 @@ export default function RunHomePage() {
       <div className="dash-card run-record">
         <div className="run-record__week">
           <span><strong>{formatKm(weekMeters, 1)}</strong> {t('km nesta semana')}</span>
-          <span><strong>{weekRuns.length}</strong> {t('corrida(s)')}</span>
+          <span><strong>{weekRuns.length}</strong> {weekRuns.length === 1 ? t('corrida') : t('corridas')}</span>
         </div>
         <button type="button" className="run-record__start" onClick={() => begin(planned)} aria-label={planned ? t('Começar a corrida de hoje') : t('Começar corrida')}>
           <span className="run-record__play" aria-hidden="true">▶</span>

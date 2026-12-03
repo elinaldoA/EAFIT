@@ -5,7 +5,7 @@ import { scheduleMessage, scheduleToIso, whenLabel, friendlyScheduleError } from
 import QuickReplyTools from './QuickReplyTools';
 import SchedulePicker from './SchedulePicker';
 
-import { t } from '../lib/i18n';
+import { t, nAlunos } from '../lib/i18n';
 // Caixa de recado do personal. `clientIds` = destinatários fixos (ficha do
 // aluno) ou a seleção da tela de Recados; vazio/nulo = todos os alunos.
 // Acima da caixa ficam as respostas prontas; abaixo, "Agendar para depois".
@@ -26,7 +26,7 @@ export default function MessageComposer({ clientIds, label, onSent, initialText 
     try {
       const n = await sendMessage(clientIds, body);
       setText('');
-      toast(t('✅ Recado enviado para {n} aluno(s)', { n }));
+      toast(t('✅ Recado enviado para {alunos}', { alunos: nAlunos(n) }));
       onSent?.();
     } catch (err) {
       setError(friendlyMessageError(err));

@@ -96,7 +96,6 @@ export default {
   'Perfil': 'Profile',
   'Navegação principal': 'Main navigation',
   'Mais': 'More',
-  '{v1} não lido(s)': '{v1} unread',
 
   // CardioRow
   'Inicie o treino para registrar o cardio': 'Start the workout to log your cardio',
@@ -150,7 +149,6 @@ export default {
   'Responda o check-in na aba Treino para ver suas médias de energia, sono e humor.': 'Answer the check-in on the Workout tab to see your energy, sleep and mood averages.',
   '{label} · média': '{label} · average',
   'Energia média: {v1} nos dias de treino × {v2} nos outros dias.': 'Average energy: {v1} on workout days vs {v2} on other days.',
-  '{days} check-in(s) no período.': '{days} check-in(s) in the period.',
   '✅ Check-in registrado': '✅ Check-in saved',
   '❌ Não foi possível salvar o check-in': '❌ Could not save the check-in',
   'Refazer': 'Redo',
@@ -317,7 +315,6 @@ export default {
   'Treine com um amigo': 'Train with a friend',
   'Com alguém acompanhando, fica mais difícil faltar. Chame um amigo pra disputar a semana com você.': "With someone watching, it's harder to skip. Invite a friend to compete with you this week.",
   'Seu ranking da semana': 'Your weekly ranking',
-  '{n} treino(s)': '{n} workout(s)',
   'Seu amigo aqui': 'Your friend here',
   'Ranking da semana entre vocês': 'A weekly ranking between you',
   'Feed com os treinos e recordes de cada um': "A feed with each other's workouts and records",
@@ -357,7 +354,6 @@ export default {
   'Treino, água e incentivos, mesmo com o app fechado.': 'Workouts, water and nudges, even with the app closed.',
   'Notificações não são suportadas neste navegador.': 'Notifications are not supported in this browser.',
   'Nenhum aviso por enquanto.': 'No notices for now.',
-  '{n} não lido(s)': '{n} unread',
   'Marcar todos como lidos': 'Mark all as read',
   'Marcar como lido': 'Mark as read',
   'Ver resposta': 'See reply',
@@ -371,7 +367,6 @@ export default {
   'Gravar uma corrida': 'Record a run',
   'Ver avisos mais antigos': 'See older notices',
   '⚠️ Não foi possível marcar como lido. Tente de novo.': '⚠️ Could not mark as read. Try again.',
-  'Avisos ({unread} novo(s))': 'Notices ({unread} new)',
   'Nenhum registro disponível': 'No data available',
 
   // LiveWorkoutModal
@@ -1085,7 +1080,6 @@ export default {
   '⏱ Fazer a versão de 30 min': '⏱ Do the 30-min version',
   '⚡ Recuperar treino de {dia}': "⚡ Make up {dia}'s workout",
   "Menu": "Menu",
-  "Menu ({v1} aviso(s) novo(s))": "Menu ({v1} new notice(s))",
   "Tema escuro": "Dark theme",
   "Tema claro": "Light theme",
   '💡 Primeira vez neste exercício: comece com uma carga leve e anote o que usou. Se sobrarem 2 ou 3 repetições na última série, a carga está boa.': '💡 First time on this exercise: start light and note what you used. If you have 2 or 3 reps left on the last set, the weight is right.',

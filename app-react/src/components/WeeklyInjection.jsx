@@ -9,7 +9,7 @@ import {
   doseSummary, weightChange, fetchTreatments, createTreatment, updateTreatment, deleteTreatment, fetchDoses, saveDose,
   deleteDose, cacheInjection,
 } from '../lib/injections';
-import { t, locale, decimal } from '../lib/i18n';
+import { t, locale, decimal, nDias } from '../lib/i18n';
 
 const weekdayName = d => new Date(2024, 0, 7 + d).toLocaleDateString(locale, { weekday: 'long' });
 const dayLabel = dateStr => `${weekdayName(parseLocalDate(dateStr).getDay())}, ${fmtDate(dateStr)}`;
@@ -175,12 +175,12 @@ export default function WeeklyInjection({ userId }) {
           </p>
 
           {status.state === 'future' && (
-            <p className="dash-card__subtitle">{t('Próxima aplicação: {date} (em {n} dia(s)).', { date: dayLabel(status.due), n: status.days })}</p>
+            <p className="dash-card__subtitle">{t('Próxima aplicação: {date} (em {dias}).', { date: dayLabel(status.due), dias: nDias(status.days) })}</p>
           )}
           {status.state === 'today' && <p className="recap__delta"><strong>{t('💉 Dia de aplicar hoje.')}</strong></p>}
           {status.state === 'late' && (
             <p className="recap__delta">
-              <strong>{t('Aplicação atrasada há {n} dia(s).', { n: status.days })}</strong>{' '}
+              <strong>{t('Aplicação atrasada há {dias}.', { dias: nDias(status.days) })}</strong>{' '}
               {brand.graceDays
                 ? t('Pela bula do {brand}, uma dose esquecida pode ser aplicada em até {g} dias do dia combinado. Confirme com seu médico.', { brand: brand.name, g: brand.graceDays })
                 : t('Fale com seu médico sobre como proceder.')}

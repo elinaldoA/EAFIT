@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { t } from '../../lib/i18n';
+import { t, nQuilometros, nMinutos, nSegundos } from '../../lib/i18n';
 import { speak as speakRaw } from '../../lib/voice';
 import { coachVoiceOptions } from '../../lib/coach';
 
@@ -20,8 +20,8 @@ import { kmMotivation, timeMotivation, startMotivation, TIME_INTERVAL_S } from '
 function kmAnnouncement(km, totalS, splitS) {
   const m = Math.floor(totalS / 60);
   const s = totalS % 60;
-  return t('{v1} quilômetro(s). Tempo {v2} minutos e {v3} segundos. Último quilômetro em {v4}.', {
-    v1: km, v2: m, v3: s, v4: spoken(formatPace(splitS)),
+  return t('{distancia}. Tempo {minutos} e {segundos}. Último quilômetro em {v4}.', {
+    distancia: nQuilometros(km), minutos: nMinutos(m), segundos: nSegundos(s), v4: spoken(formatPace(splitS)),
   });
 }
 

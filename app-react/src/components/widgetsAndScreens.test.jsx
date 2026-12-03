@@ -158,13 +158,13 @@ describe('CheckinInsights', () => {
     render(<CheckinInsights userId="u1" trainedDates={new Set()} />);
     expect(await screen.findByText('3,5/5')).toBeTruthy();
     expect(screen.getByText('Energia média: 4 nos dias de treino × 3,2 nos outros dias.')).toBeTruthy();
-    expect(screen.getByText('12 check-in(s) no período.')).toBeTruthy();
+    expect(screen.getByText('12 check-ins no período.')).toBeTruthy();
   });
 
   it('sem comparação não mostra a frase de energia', async () => {
     h.checkin.buildCheckinInsights.mockReturnValue({ ...insights, compare: null });
     render(<CheckinInsights userId="u1" trainedDates={new Set()} />);
-    await screen.findByText('12 check-in(s) no período.');
+    await screen.findByText('12 check-ins no período.');
     expect(screen.queryByText(/nos dias de treino/)).toBeNull();
   });
 

@@ -9,7 +9,7 @@ import {
 import { useDeferredRemoval } from '../lib/useDeferredRemoval';
 import Loading from './Loading';
 
-import { t, diasRestantes } from '../lib/i18n';
+import { t, diasRestantes, nPessoas } from '../lib/i18n';
 export function Leaderboard({ id, metric = 'dias' }) {
   const [rows, setRows] = useState(null);
   useEffect(() => {
@@ -136,7 +136,7 @@ export default function Challenges() {
             <span className="challenge__meta">
               {t('Desafio oficial do EAFIT')}{' · '}
               {challengeStatus(c, today) === 'futuro' ? t('Ainda não começou') : diasRestantes(daysLeft(c, today))}
-              {' · '}{t('{n} pessoa(s)', { n: c.members })}
+              {' · '}{nPessoas(c.members)}
             </span>
           </div>
           <div className="challenge__actions">
@@ -162,7 +162,7 @@ export default function Challenges() {
               <span className="challenge__title">{c.title}</span>
               <span className="challenge__meta">
                 {status === 'encerrado' ? t('Encerrado') : status === 'futuro' ? t('Ainda não começou') : diasRestantes(left)}
-                {' · '}{t('{n} pessoa(s)', { n: c.members })}{c.rank === null ? t('· você é o coach') : t('· você em {rank}º ({score})', { rank: c.rank, score: c.score })}
+                {' · '}{nPessoas(c.members)}{c.rank === null ? t('· você é o coach') : t('· você em {rank}º ({score})', { rank: c.rank, score: c.score })}
               </span>
             </button>
             {expanded && (

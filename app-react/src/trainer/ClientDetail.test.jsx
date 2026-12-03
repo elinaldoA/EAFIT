@@ -145,7 +145,7 @@ describe('ClientDetail', () => {
     expect(screen.getByText('Forte')).toBeTruthy();
     tab('Treinos');
     expect(screen.getByText('100,5 kg')).toBeTruthy();
-    expect(screen.getByText('4 treino(s)', { exact: false })).toBeTruthy();
+    expect(screen.getByText('4 treinos', { exact: false })).toBeTruthy();
     tab('Evolução');
     expect(screen.getByText(/90 → 86.5 cm/)).toBeTruthy();
     expect(screen.getByText('Como ele tem se sentido (30 dias)')).toBeTruthy();

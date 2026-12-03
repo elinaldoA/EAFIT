@@ -39,7 +39,7 @@ describe('FriendsPrompt', () => {
     expect(await screen.findByText(TITLE)).toBeTruthy();
     expect(screen.getByText('K7M2QX')).toBeTruthy();
     expect(screen.getByText('1º Você')).toBeTruthy();
-    expect(screen.getByText('3 treino(s)')).toBeTruthy();
+    expect(screen.getByText('3 treinos')).toBeTruthy();
     expect(screen.getByText('2º Seu amigo aqui')).toBeTruthy();
   });
 

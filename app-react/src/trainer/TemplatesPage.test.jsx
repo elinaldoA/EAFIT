@@ -162,34 +162,34 @@ describe('TemplatesPage', () => {
     const confirm = vi.spyOn(window, 'confirm');
     await openSend();
     // sem ninguém escolhido o envio fica desabilitado
-    expect(screen.getByRole('button', { name: 'Enviar para 0 aluno(s)' }).disabled).toBe(true);
+    expect(screen.getByRole('button', { name: 'Enviar para 0 alunos' }).disabled).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: 'Todos' }));
-    expect(screen.getByRole('button', { name: 'Enviar para 2 aluno(s)' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Enviar para 2 alunos' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Bruno' }));
-    const send = screen.getByRole('button', { name: 'Enviar para 1 aluno(s)' });
+    const send = screen.getByRole('button', { name: 'Enviar para 1 aluno' });
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {
       fireEvent.click(send);
       expect(confirm).not.toHaveBeenCalled();
       expect(screen.getByRole('button', { name: 'Enviando…' }).disabled).toBe(true);
-      expect(h.toast).toHaveBeenCalledWith('Enviando "Hipertrofia A" para 1 aluno(s)…', 6000, expect.objectContaining({ action: expect.objectContaining({ label: 'Desfazer' }) }));
+      expect(h.toast).toHaveBeenCalledWith('Enviando "Hipertrofia A" para 1 aluno…', 6000, expect.objectContaining({ action: expect.objectContaining({ label: 'Desfazer' }) }));
       expect(h.api.assignPlanBulk).not.toHaveBeenCalled();
       await act(async () => { await vi.advanceTimersByTimeAsync(6100); });
       expect(h.api.assignPlanBulk).toHaveBeenCalledWith(['a'], expect.objectContaining({ ok: true, name: 'Hipertrofia A' }));
       expect(h.sendMessage).toHaveBeenCalledWith(['a', 'b'], expect.stringContaining('Hipertrofia A'), 'treino');
-      expect(h.toast).toHaveBeenCalledWith('✅ Treino enviado para 2 aluno(s)');
+      expect(h.toast).toHaveBeenCalledWith('✅ Treino enviado para 2 alunos');
     } finally { vi.useRealTimers(); }
   });
 
   it('Desfazer cancela o envio e nenhum aluno é avisado', async () => {
     await openSend();
     fireEvent.click(screen.getByRole('button', { name: 'Ana' }));
-    const send = screen.getByRole('button', { name: 'Enviar para 1 aluno(s)' });
+    const send = screen.getByRole('button', { name: 'Enviar para 1 aluno' });
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {
       fireEvent.click(send);
       act(() => { h.toast.mock.calls.at(-1)[2].action.onClick(); });
-      expect(screen.getByRole('button', { name: 'Enviar para 1 aluno(s)' }).disabled).toBe(false);
+      expect(screen.getByRole('button', { name: 'Enviar para 1 aluno' }).disabled).toBe(false);
       await act(async () => { await vi.advanceTimersByTimeAsync(7000); });
       expect(h.api.assignPlanBulk).not.toHaveBeenCalled();
       expect(h.sendMessage).not.toHaveBeenCalled();
@@ -200,7 +200,7 @@ describe('TemplatesPage', () => {
     h.api.assignPlanBulk.mockRejectedValue(new Error('not_authorized'));
     await openSend();
     fireEvent.click(screen.getByRole('button', { name: 'Ana' }));
-    const send = screen.getByRole('button', { name: 'Enviar para 1 aluno(s)' });
+    const send = screen.getByRole('button', { name: 'Enviar para 1 aluno' });
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {
       fireEvent.click(send);

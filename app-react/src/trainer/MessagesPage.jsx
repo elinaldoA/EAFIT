@@ -8,7 +8,7 @@ import MessageComposer from './MessageComposer';
 import Loading from '../components/Loading';
 import { useDeferredRemoval } from '../lib/useDeferredRemoval';
 
-import { t } from '../lib/i18n';
+import { t, nAlunos } from '../lib/i18n';
 // Aba Recados do personal: escolhe quem recebe (todos ou alunos específicos),
 // envia e acompanha o histórico com o "lido" de cada aluno.
 export default function MessagesPage({ header }) {
@@ -74,7 +74,7 @@ export default function MessagesPage({ header }) {
             </div>
             <MessageComposer
               clientIds={selected}
-              label={selected.length ? t('Enviar para {length} aluno(s)', { length: selected.length }) : t('Enviar para todos')}
+              label={selected.length ? t('Enviar para {alunos}', { alunos: nAlunos(selected.length) }) : t('Enviar para todos')}
               onSent={reload}
             />
           </>

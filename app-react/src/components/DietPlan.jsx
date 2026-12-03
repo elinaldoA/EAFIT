@@ -165,8 +165,8 @@ export default function DietPlan({ plan, onSave, onClear, onRegister, foods, toa
             <>
               <MealList meals={preview.meals} />
               {estimated && <p className="dash-card__subtitle">{t('Os itens sem calorias escritas foram calculados pela tabela TACO, pela quantidade. Confira antes de salvar.')}</p>}
-              {unknown > 0 && <p className="custom-food__save">{t('{n} item(ns) não foram encontrados e ficam sem calorias. Escreva as calorias na linha (ex.: 150 kcal) para incluir.', { n: unknown })}</p>}
-              {preview.skipped > 0 && <p className="dash-card__subtitle">{t('{n} linha(s) ignorada(s).', { n: preview.skipped })}</p>}
+              {unknown > 0 && <p className="custom-food__save">{unknown === 1 ? t('1 item não foi encontrado e fica sem calorias. Escreva as calorias na linha (ex.: 150 kcal) para incluir.') : t('{n} itens não foram encontrados e ficam sem calorias. Escreva as calorias na linha (ex.: 150 kcal) para incluir.', { n: unknown })}</p>}
+              {preview.skipped > 0 && <p className="dash-card__subtitle">{preview.skipped === 1 ? t('1 linha ignorada.') : t('{n} linhas ignoradas.', { n: preview.skipped })}</p>}
               {preview.truncated && <p className="dash-card__subtitle">{t('A dieta é grande: parte dos itens ficou de fora (até 12 refeições e 30 itens por refeição).')}</p>}
               <div className="water-actions">
                 <button type="button" className="btn btn--primary btn--sm" onClick={save}>{plan.length ? t('Substituir minha dieta') : t('Salvar minha dieta')}</button>

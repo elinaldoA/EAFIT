@@ -13,7 +13,7 @@ import { speak } from '../../lib/voice';
 import { startPosition, weatherShort, weatherDetail } from './weather';
 import { useStartWeather } from './useStartWeather';
 import { batteryState, batteryMessage, nudgeMessage } from './battery';
-import { t } from '../../lib/i18n';
+import { t, nMinutos, nSegundos, nQuilometros } from '../../lib/i18n';
 import LiveShareCard from './LiveShareCard';
 
 // Tela da corrida em andamento: tempo, distância, ritmo, GPS, treino guiado e os botões (LiveRunHost.jsx).
@@ -83,7 +83,7 @@ export default function LiveRunScreen({ run, now, geo, phase, voiceOn, onToggleV
     buzz('resume');
     if (voiceOn) {
       const lap = lapsOf(next).at(-1);
-      speak(t('Parcial {v1}. {v2} minutos e {v3} segundos. {v4} quilômetro(s).', { v1: lap.n, v2: Math.floor(lap.seconds / 60), v3: lap.seconds % 60, v4: formatKm(lap.meters) }), { queue: true });
+      speak(t('Parcial {v1}. {minutos} e {segundos}. {distancia}.', { v1: lap.n, minutos: nMinutos(Math.floor(lap.seconds / 60)), segundos: nSegundos(lap.seconds % 60), distancia: nQuilometros(formatKm(lap.meters)) }), { queue: true });
     }
   }
   // Clima de onde a corrida começou (só com GPS: precisa do percurso); busca de novo a cada 20 min.

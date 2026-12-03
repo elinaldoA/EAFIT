@@ -10,7 +10,7 @@ import PlanBuilder from './PlanBuilder';
 import Loading from '../components/Loading';
 import { useDeferredRemoval } from '../lib/useDeferredRemoval';
 
-import { t, tFoco, locale, nExercicios } from '../lib/i18n';
+import { t, tFoco, locale, nExercicios, nAlunos } from '../lib/i18n';
 const fold = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLocaleLowerCase(locale);
 
 // Aba Modelos do personal: biblioteca de treinos prontos, que podem ser
@@ -72,7 +72,7 @@ export default function TemplatesPage() {
         // aviso aos alunos (melhor esforço: os treinos já foram enviados)
         sendMessage(done, t('Seu personal montou um novo treino para você: "{name}". Bons treinos!', { name: payload.name }), 'treino')
           .catch(err => console.warn('aviso de novo treino:', err));
-        toast(t('✅ Treino enviado para {length} aluno(s)', { length: done.length }));
+        toast(t('✅ Treino enviado para {alunos}', { alunos: nAlunos(done.length) }));
         setSendingId(null); setSelected([]);
       } catch (err) {
         setError(friendlyTemplateError(err));
@@ -80,7 +80,7 @@ export default function TemplatesPage() {
         setBusy(false);
       }
     });
-    toast(t('Enviando "{name}" para {length} aluno(s)…', { name: tpl.name, length: ids.length }), 6000, {
+    toast(t('Enviando "{name}" para {alunos}…', { name: tpl.name, alunos: nAlunos(ids.length) }), 6000, {
       action: { label: t('Desfazer'), onClick: () => { removal.undo('send'); setBusy(false); } },
     });
   }
@@ -149,7 +149,7 @@ export default function TemplatesPage() {
               </div>
               {error && <p className="profile-field__hint text-error" role="alert">{error}</p>}
               <button type="button" className="btn btn--primary btn--sm" disabled={busy || selected.length === 0} onClick={() => handleSend(tpl)}>
-                {busy ? t('Enviando…') : t('Enviar para {length} aluno(s)', { length: selected.length })}
+                {busy ? t('Enviando…') : t('Enviar para {alunos}', { alunos: nAlunos(selected.length) })}
               </button>
             </div>
           )}

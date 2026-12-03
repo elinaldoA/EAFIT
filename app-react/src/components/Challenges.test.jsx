@@ -56,7 +56,7 @@ describe('Challenges — lista', () => {
     ]);
     await setup();
     expect(screen.getByText('⭐ Outubro EAFIT')).toBeTruthy();
-    expect(screen.getByText(/Desafio oficial do EAFIT/).textContent).toMatch(/Faltam 24 dias · 40 pessoa\(s\)/);
+    expect(screen.getByText(/Desafio oficial do EAFIT/).textContent).toMatch(/Faltam 24 dias · 40 pessoas/);
     fireEvent.click(screen.getByText('Participar'));
     await waitFor(() => expect(h.api.joinChallenge).toHaveBeenCalledWith('OFI001'));
     expect(h.toast).toHaveBeenCalledWith('🎉 Você entrou no desafio!');
@@ -73,7 +73,7 @@ describe('Challenges — lista', () => {
     await setup();
     const head = screen.getByRole('button', { name: /Outubro firme/ });
     expect(head.textContent).toMatch(/Faltam 5 dias/);
-    expect(head.textContent).toMatch(/4 pessoa\(s\)/);
+    expect(head.textContent).toMatch(/4 pessoas/);
     expect(head.textContent).toMatch(/você em 2º \(3\)/);
   });
 

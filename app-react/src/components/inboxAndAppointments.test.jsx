@@ -62,7 +62,7 @@ describe('InboxBell', () => {
   it('mostra quantos são novos e "9+" acima de nove', async () => {
     h.api.fetchInbox.mockResolvedValue([item(1), item(2, { read_at: 'x' })]);
     render(<InboxBell />);
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Avisos (1 novo(s))' })).toBeTruthy());
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Avisos (1 novo)' })).toBeTruthy());
     expect(document.querySelector('.inbox-bell__badge').textContent).toBe('1');
     cleanup();
 
@@ -84,7 +84,7 @@ describe('InboxBell', () => {
     expect(screen.getByRole('dialog')).toBeTruthy();
     expect(screen.getByText('Aviso 1')).toBeTruthy();
     expect(document.querySelectorAll('.inbox__item--unread')).toHaveLength(2);
-    expect(screen.getByText('2 não lido(s)')).toBeTruthy();
+    expect(screen.getByText('2 não lidos')).toBeTruthy();
     expect(h.api.markInboxRead).not.toHaveBeenCalled();
     expect(document.body.classList.contains('modal-open')).toBe(true);
 

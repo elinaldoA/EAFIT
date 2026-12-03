@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { t } from '../lib/i18n';
+import { t, nNaoLidos } from '../lib/i18n';
 import { useSeason } from '../hooks/useSeason';
 import { seasonNavIcon } from './seasonIcons';
 
@@ -36,7 +36,6 @@ export default function NavBar({ items, more = [], active, onChange, label }) {
   }, [moreOpen]);
 
   const icon = item => seasonNavIcon(theme, item.key, item.icon);
-  const badgeLabel = n => t('{v1} não lido(s)', { v1: n });
 
   return (
     <nav className="bottom-nav" aria-label={label} ref={navRef}>
@@ -50,7 +49,7 @@ export default function NavBar({ items, more = [], active, onChange, label }) {
         >
           <span className="nav-item__icon" aria-hidden="true">{icon(item)}</span>
           <span>{item.label}</span>
-          {item.badge > 0 && <span className="trainer-badge" aria-label={badgeLabel(item.badge)}>{item.badge}</span>}
+          {item.badge > 0 && <span className="trainer-badge" aria-label={nNaoLidos(item.badge)}>{item.badge}</span>}
         </button>
       ))}
       {moreItems.length > 0 && (
@@ -65,7 +64,7 @@ export default function NavBar({ items, more = [], active, onChange, label }) {
           >
             <span className="nav-item__icon" aria-hidden="true">{MORE_ICON}</span>
             <span>{t('Mais')}</span>
-            {moreBadge > 0 && <span className="trainer-badge" aria-label={badgeLabel(moreBadge)}>{moreBadge}</span>}
+            {moreBadge > 0 && <span className="trainer-badge" aria-label={nNaoLidos(moreBadge)}>{moreBadge}</span>}
           </button>
           {moreOpen && (
             <div className="nav-more" role="menu" aria-label={t('Mais')}>
