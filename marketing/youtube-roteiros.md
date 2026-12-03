@@ -7,6 +7,7 @@ Regras de todos os vídeos:
 - **Objetivo: converter o espectador em usuário.** Um único chamado (criar a conta em eafit.com.br/app), no começo e no fim, com o link na 1ª linha da descrição e no comentário fixado.
 - **Nunca usar a palavra "grátis"** (nem falar de preço).
 - **Nada do Run** (corrida) por enquanto.
+- **QR Code de cadastro em todo vídeo:** `marketing/youtube-qr.png` (gerado por `app-admin/scripts/youtube-qr.mjs`, aponta para `https://eafit.com.br/app/?origem=youtube`, então os cadastros aparecem como "YouTube"). A mixagem coloca o QR no canto nos 15 s iniciais e nos 20 s finais (`QR=marketing/youtube-qr.png`). Na narração do começo e do fim, acrescentar: "ou aponte a câmera do celular para o QR Code na tela". Deixar o canto inferior direito livre na gravação de tela.
 - Gravar tela e voz separadas. Usar contas de teste, nunca dados pessoais.
 
 ---
@@ -320,3 +321,41 @@ Duração: ~2 min 50 s · Não mostrar o link real do personal
 > 00:00 Apresentação · 00:20 Marcar aula · 01:02 Agenda do painel · 01:18 Recado para a turma · 01:38 Desafio da turma · 02:02 Link de divulgação · 02:38 Visitas e alunos pelo link
 
 **Comentário fixado:** Personal, crie sua conta e peça o acesso para organizar suas aulas e trazer novos alunos: https://eafit.com.br/app/ 💪
+
+---
+
+# Série Embaixador e Influenciador
+
+O programa é o mesmo nos dois papéis, só muda o nome. Nos vídeos, falar "influenciador ou embaixador" na abertura e depois só "o programa". Usar conta de teste; nunca mostrar o link real de ninguém.
+
+Plano da série (um roteiro por vez, só escrevo o próximo depois da aprovação):
+- 12: Como entrar no programa e conhecer o painel
+- 13: Divulgar: link, canais, QR Code, card de treino e textos prontos
+- 14: Resultados: metas, ranking do mês e números por canal
+
+## Tutorial 12 (Programa 1/3): Como virar influenciador ou embaixador do EAFIT App
+Duração: ~2 min 30 s · Tom de conversa com quem já posta conteúdo de treino
+
+| Tempo | Na tela | Narração |
+|---|---|---|
+| 0:00 | Logo + "eafit.com.br/app" | "Oi! Esse é o canal do EAFIT App. Se você fala de treino na internet, seja no Instagram, no TikTok, no WhatsApp ou aqui no YouTube, esse vídeo é pra você. Eu vou te mostrar como entrar no programa de influenciadores e embaixadores do EAFIT e o que você ganha de ferramenta pra divulgar." |
+| 0:20 | Seção "Influenciadores e embaixadores" do site | "O programa é o mesmo nos dois casos. Só muda o nome que aparece pra você no app. Você ganha um link seu, um painel com os números e material pronto pra postar." |
+| 0:38 | Criar conta | "Primeiro passo: criar a sua conta no EAFIT App. É a mesma conta de quem treina: e-mail e senha, direto no navegador, em eafit ponto com ponto br barra app." |
+| 0:55 | Página Sobre, formulário de contato | "Com a conta criada, vá até a página de contato do site, no endereço eafit ponto com ponto br barra sobre. Lá tem um formulário." |
+| 1:10 | Assunto "Quero ser influenciador ou embaixador" | "No assunto, escolha: quero ser influenciador ou embaixador. Conte rapidinho quem você é e onde você posta, e use o mesmo e-mail da sua conta." |
+| 1:30 | Aviso/espera | "A equipe do EAFIT analisa o seu pedido e libera o acesso. Não é automático, então é normal esperar um pouco." |
+| 1:45 | Topo do app com botão "📣" | "Quando for liberado, aparece no topo do app o botão com o megafone: Influenciador ou Embaixador, conforme o seu caso. É por ele que você entra no seu painel." |
+| 2:00 | Abas do painel | "O painel tem quatro áreas. Resultados, com os seus números. Divulgar, com o seu link e o material. Recados, com os avisos da equipe. E Conta, com as suas configurações." |
+| 2:15 | Conta → Usar como aluno | "E se você também quer treinar, é só tocar em usar como aluno. É a mesma conta, o mesmo app. Você volta ao painel pelo botão do topo." |
+| 2:25 | Tela final | "Nos próximos vídeos eu mostro cada área, começando por como divulgar o seu link. Crie a sua conta em eafit ponto com ponto br barra app e peça o seu acesso, que o link também está na descrição e no comentário fixado. Se inscreva no canal pra não perder. Bons treinos!" |
+
+**Título:** Como virar influenciador ou embaixador do EAFIT App (passo a passo)
+
+**Descrição:**
+> 👉 Crie sua conta e peça o acesso ao programa: https://eafit.com.br/app/
+>
+> Veja como entrar no programa de influenciadores e embaixadores do EAFIT App: crie a conta, peça o acesso pelo formulário de contato do site e conheça o painel com seu link próprio, resultados, material pronto para postar e recados da equipe.
+>
+> 00:00 Apresentação · 00:38 Criar a conta · 00:55 Pedir o acesso · 01:45 Botão no topo do app · 02:00 Conhecendo o painel · 02:15 Usar como aluno
+
+**Comentário fixado:** Crie sua conta e peça o acesso ao programa de influenciadores e embaixadores: https://eafit.com.br/app/ 💪
