@@ -343,7 +343,6 @@ export const EXERCISE_YOUTUBE = {
   'Caminhada na Parede (Wall Walk)': { id: 'VpuoE246W1Y', canal: 'Bodybuilding.com' },
   'Crucifixo Invertido Deitado de Lado': { id: 'hQ1wK5dDPm4', canal: 'FİTRİTİM' },
   'Crucifixo Invertido na Fita de Suspensão': { id: 'pGYWMjBJbGA', canal: 'Champion Physical Therapy and Performance' },
-  'Crucifixo Invertido no Banco Inclinado': { id: 'iLAX3TO_xJM', canal: 'LEGACY HEALTH AND PERFORMANCE' },
   'Crucifixo Invertido Unilateral na Polia': { id: 'qz1OLup4W_M', canal: 'Renaissance Periodization' },
   'Desenvolvimento Alternado com Halteres': { id: 'yQg0mHo-fjQ', canal: 'Functional Bodybuilding' },
   'Desenvolvimento Bottoms-Up com Kettlebell': { id: 'k5PcL_WIx94', canal: 'Onnit Academy' },
