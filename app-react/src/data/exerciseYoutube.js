@@ -607,7 +607,6 @@ export const EXERCISE_YOUTUBE = {
   'Flexora com Deslizamento': { id: 'UaecXxAgsKA', canal: 'Theory of Motion Exercise Library' },
   'Flexora com Elástico': { id: 'fV--eazSoWk', canal: 'UCLA Recreation' },
   'Flexora Deitado com Halter': { id: 'z6MvXsikOk0', canal: 'PureGym' },
-  'Flexora Deitado na Polia': { id: 'qOu-89KQsIg', canal: 'Josh Avison' },
   'Flexora em Pé com Elástico': { id: 'BCGWoSRC_P4', canal: 'Olympia Gymnastics' },
   'Flexora em Pé na Polia': { id: 'OA7c_8HfdOw', canal: 'GCP Fitness' },
   'Flexora na Fita de Suspensão': { id: '5Sp5VlNabdI', canal: 'Theory of Motion Exercise Library' },
