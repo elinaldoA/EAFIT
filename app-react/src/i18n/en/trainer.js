@@ -28,6 +28,8 @@ export default {
   'alunos treinaram (7 dias)': 'clients trained (7 days)',
   'precisam de atenção': 'need attention',
   'Filtro de alunos': 'Client filter',
+  'Filtros': 'Filters',
+  'Filtros ({n})': 'Filters ({n})',
   'Nenhum aluno vinculado ainda. Compartilhe seu código para começar.': 'No linked clients yet. Share your code to get started.',
   'Nenhum aluno neste filtro.': 'No clients in this filter.',
   '{days7} treino(s) nos últimos 7 dias': '{days7} workout(s) in the last 7 days',

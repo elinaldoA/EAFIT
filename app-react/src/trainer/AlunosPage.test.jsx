@@ -63,6 +63,9 @@ afterEach(() => {
 const names = () => [...document.querySelectorAll('.client-row strong')].filter(e => !e.className).map(e => e.textContent);
 const chip = label => screen.getAllByRole('button').find(b => b.textContent.startsWith(label) && b.className.includes('recap__btn'));
 
+// Situação, etiquetas e ordenação ficam recolhidas atrás do botão "Filtros".
+const openFilters = () => fireEvent.click(screen.getByRole('button', { name: /^Filtros/ }));
+
 describe('AlunosPage', () => {
   it('mostra o esqueleto enquanto carrega', () => {
     h.api.fetchRoster.mockReturnValue(new Promise(() => {}));
@@ -102,9 +105,15 @@ describe('AlunosPage', () => {
   it('filtros com contagem: atenção, em dia, plano vencendo e sem plano', async () => {
     render(<AlunosPage />);
     await screen.findByText('Ana');
+    expect(chip('Precisam de atenção')).toBeUndefined(); // começa recolhido
+    openFilters();
     expect(chip('Precisam de atenção').textContent).toContain('2');
     fireEvent.click(chip('Precisam de atenção'));
     expect(names()).toEqual(['Rafa', 'Bruno']);
+    openFilters(); // fechado, o botão mostra que há filtro ligado
+    expect(screen.getByRole('button', { name: 'Filtros (1)' })).toBeTruthy();
+    expect(names()).toEqual(['Rafa', 'Bruno']);
+    openFilters();
     fireEvent.click(chip('Em dia'));
     expect(names()).toEqual(['Ana']);
     fireEvent.click(chip('Plano vencendo'));
@@ -130,6 +139,7 @@ describe('AlunosPage', () => {
   it('filtra por etiqueta e ordena por nome', async () => {
     render(<AlunosPage />);
     await screen.findByText('Ana');
+    openFilters();
     fireEvent.click(screen.getByRole('button', { name: '🏷️ Presencial' }));
     expect(names()).toEqual(['Bruno']);
     fireEvent.click(screen.getByRole('button', { name: '🏷️ Presencial' }));

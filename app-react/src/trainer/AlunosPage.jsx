@@ -25,6 +25,7 @@ export default function AlunosPage({ onClientsLoaded, openClient, onClientOpened
   const [tag, setTag] = useState('');
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState('prioridade');
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [selected, setSelected] = useState(null);
   const [replies, setReplies] = useState({});
   const [picking, setPicking] = useState(false);
@@ -73,6 +74,7 @@ export default function AlunosPage({ onClientsLoaded, openClient, onClientOpened
     [list, today],
   );
   const legacy = list.some(c => c.legacy);
+  const activeFilters = (filter !== 'todos' ? 1 : 0) + (tag ? 1 : 0);
 
   async function handleShare() {
     const result = await shareTrainerInvite(code);
@@ -116,33 +118,44 @@ export default function AlunosPage({ onClientsLoaded, openClient, onClientOpened
     <section className="page active trainer-page">
       {roster && roster.length > 0 && (
         <>
+          {/* Só a busca e "Filtros" à vista: o primeiro aluno aparece sem rolar. */}
           <div className="roster-toolbar">
             <input
               type="search" className="input input--sm" placeholder={t('Buscar por nome, e-mail ou etiqueta')}
               aria-label={t('Buscar aluno')} value={query} onChange={e => setQuery(e.target.value)}
             />
-            <button type="button" className="btn btn--ghost btn--sm" onClick={handleExportCsv} aria-label={t('Exportar alunos em CSV')} title={t('Exportar alunos em CSV')}>📥</button>
-            <select className="input input--sm roster-toolbar__sort" aria-label={t('Ordenar por')} value={sort} onChange={e => setSort(e.target.value)}>
-              {SORTS.map(s => <option key={s.key} value={s.key}>{s.label}</option>)}
-            </select>
+            <button
+              type="button" className={`btn btn--sm ${activeFilters ? 'btn--primary' : 'btn--ghost'}`}
+              aria-expanded={filtersOpen} aria-controls="roster-filters" onClick={() => setFiltersOpen(o => !o)}
+            >{activeFilters ? t('Filtros ({n})', { n: activeFilters }) : t('Filtros')}</button>
           </div>
 
-          <div className="measure-chips roster-chips" role="group" aria-label={t('Filtro de alunos')}>
-            {FILTERS.map(f => (
-              <button
-                key={f.key} type="button" aria-pressed={filter === f.key}
-                className={filter === f.key ? 'recap__btn recap__btn--active' : 'recap__btn'}
-                onClick={() => setFilter(f.key)}
-              >{f.label} <span className="chip-count">{counts[f.key]}</span></button>
-            ))}
-          </div>
-          {tags.length > 0 && (
-            <div className="measure-chips roster-chips" role="group" aria-label={t('Filtrar por etiqueta')}>
-              {tags.map(x => (
-                <button key={x} type="button" aria-pressed={tag === x}
-                  className={tag === x ? 'tag-chip tag-chip--active' : 'tag-chip'}
-                  onClick={() => setTag(tag === x ? '' : x)}>🏷️ {x}</button>
-              ))}
+          {filtersOpen && (
+            <div id="roster-filters" className="roster-filters">
+              <div className="measure-chips roster-chips" role="group" aria-label={t('Filtro de alunos')}>
+                {FILTERS.map(f => (
+                  <button
+                    key={f.key} type="button" aria-pressed={filter === f.key}
+                    className={filter === f.key ? 'recap__btn recap__btn--active' : 'recap__btn'}
+                    onClick={() => setFilter(f.key)}
+                  >{f.label} <span className="chip-count">{counts[f.key]}</span></button>
+                ))}
+              </div>
+              {tags.length > 0 && (
+                <div className="measure-chips roster-chips" role="group" aria-label={t('Filtrar por etiqueta')}>
+                  {tags.map(x => (
+                    <button key={x} type="button" aria-pressed={tag === x}
+                      className={tag === x ? 'tag-chip tag-chip--active' : 'tag-chip'}
+                      onClick={() => setTag(tag === x ? '' : x)}>🏷️ {x}</button>
+                  ))}
+                </div>
+              )}
+              <div className="roster-filters__row">
+                <select className="input input--sm roster-toolbar__sort" aria-label={t('Ordenar por')} value={sort} onChange={e => setSort(e.target.value)}>
+                  {SORTS.map(x => <option key={x.key} value={x.key}>{x.label}</option>)}
+                </select>
+                <button type="button" className="btn btn--ghost btn--sm" onClick={handleExportCsv} aria-label={t('Exportar alunos em CSV')} title={t('Exportar alunos em CSV')}>📥 CSV</button>
+              </div>
             </div>
           )}
 

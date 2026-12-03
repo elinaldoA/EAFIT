@@ -192,6 +192,10 @@ button.kpi { cursor: pointer; }
 .revenue__key--late { background: var(--danger, #c53030); }
 .roster-toolbar input { flex: 1; min-width: 0; }
 .roster-toolbar__sort { flex: 0 0 auto; width: auto; max-width: 46%; }
+.roster-filters { display: flex; flex-direction: column; gap: var(--sp-3); }
+/* Aberto de propósito, tudo à vista: as opções quebram linha em vez de rolar para o lado. */
+.roster-filters .roster-chips { flex-wrap: wrap; overflow: visible; row-gap: var(--sp-3); }
+.roster-filters__row { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-2); }
 .roster-chips { margin: 0; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
 .roster-chips::-webkit-scrollbar { display: none; }
 .roster-chips .recap__btn { white-space: nowrap; flex-shrink: 0; }
