@@ -107,7 +107,9 @@
 .avatar--lg { width: 48px; height: 48px; font-size: 1rem; }
 
 /* painel */
-.painel-hello small { color: var(--text-muted); font-size: var(--fs-sm); text-transform: capitalize; }
+/* Só a primeira letra: capitalize em tudo virava "Quinta-Feira, 3 De Dezembro". */
+.painel-hello small { display: block; color: var(--text-muted); font-size: var(--fs-sm); }
+.painel-hello small::first-letter { text-transform: uppercase; }
 .painel-hello h2 { margin: 2px 0 0; font-size: 1.35rem; font-weight: 800; }
 .painel-count {
   min-width: 22px; padding: 2px var(--sp-2); border-radius: var(--r-full);

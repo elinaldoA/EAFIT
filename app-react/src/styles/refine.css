@@ -342,6 +342,9 @@ h1, h2, h3, h4 { overflow-wrap: anywhere; text-wrap: balance; }
 }
 .today-card .train-coach, .today-card .train-coach * { color: var(--hero-ink); }
 .today-card .train-coach .btn--primary { background: #fff; }
+/* Botão discreto ("Ouvir"): o fundo padrão dele é escuro no tema escuro e a tinta do herói sumia. */
+.today-card .train-coach .btn--ghost,
+.today-card .train-coach .btn--ghost:hover:not(:disabled) { background: rgba(255, 255, 255, .55); border-color: rgba(26, 10, 0, .25); }
 
 /* ---------- Treino: faixa da semana ---------- */
 .progress-card { padding: 16px; border-radius: 22px; }
@@ -843,7 +846,7 @@ h1, h2, h3, h4 { overflow-wrap: anywhere; text-wrap: balance; }
 .trainer-topbar__title span { font-weight: 700; }
 
 /* ---------- Personal: painel ---------- */
-.painel-hello small { font-weight: 500; text-transform: capitalize; }
+.painel-hello small { font-weight: 500; }
 .painel-hello h2 { font-size: 1.75rem; font-weight: 800; letter-spacing: -.035em; }
 .kpi {
   flex-direction: column-reverse; justify-content: flex-end;
