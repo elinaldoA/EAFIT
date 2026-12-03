@@ -45,7 +45,7 @@ export function applyAdminSeason(theme) {
   const icon = document.querySelector('link[rel="icon"]');
   if (!icon) return;
   if (originalIcon === undefined) originalIcon = icon.getAttribute('href');
-  icon.setAttribute('href', theme
+  icon.setAttribute('href', theme === 'natal' ? 'favicon-natal.png' : theme
     ? `data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>${EMOJI[theme]}</text></svg>`)}`
     : originalIcon);
 }

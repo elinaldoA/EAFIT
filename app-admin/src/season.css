@@ -380,9 +380,9 @@
   content: '';
   position: absolute;
   z-index: 1;
-  left: -34%;
-  top: -73%;
-  width: 138%;
+  left: -36.5%;
+  top: -46.4%;
+  width: 143.9%;
   aspect-ratio: 1;
   pointer-events: none;
   filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .35));

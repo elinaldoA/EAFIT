@@ -26,7 +26,7 @@ describe('tema de temporada no painel', () => {
   it('liga e desliga <html data-season> e o favicon do tema', () => {
     applyAdminSeason('natal');
     expect(document.documentElement.getAttribute('data-season')).toBe('natal');
-    expect(decodeURIComponent(document.querySelector('link[rel="icon"]').getAttribute('href'))).toContain('🎄');
+    expect(document.querySelector('link[rel="icon"]').getAttribute('href')).toBe('favicon-natal.png');
     applyAdminSeason('');
     expect(document.documentElement.hasAttribute('data-season')).toBe(false);
     expect(document.querySelector('link[rel="icon"]').getAttribute('href')).toBe('favicon.svg?v=2');

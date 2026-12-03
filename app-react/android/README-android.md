@@ -6,7 +6,7 @@ cd app-react
 npm run cap:sync        # build nativo + copia para android/
 npx cap open android    # abre no Android Studio; Run para instalar no celular
 ```
-Os ícones/splash vêm de `python scripts/gen-android-icons.py`.
+Os ícones/splash vêm de `python scripts/gen-brand.py` (com `--natal` em dezembro).
 
 ## Login com Google (obrigatório no Supabase)
 Authentication > URL Configuration > Redirect URLs: adicionar
