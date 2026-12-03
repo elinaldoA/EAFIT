@@ -84,7 +84,7 @@
   transition: border-color var(--t), transform var(--t), background var(--t);
   -webkit-tap-highlight-color: transparent;
 }
-.water-quick__btn:hover { border-color: rgba(56, 189, 248, .6); }
+@media (hover: hover) and (pointer: fine) { .water-quick__btn:hover { border-color: rgba(56, 189, 248, .6); } }
 .water-quick__btn:active { transform: scale(0.95); background: rgba(56, 189, 248, .1); }
 .water-quick__icon { font-size: 1.4rem; line-height: 1.2; }
 .water-quick__ml { font-size: var(--fs-sm); font-weight: 800; color: var(--water); }

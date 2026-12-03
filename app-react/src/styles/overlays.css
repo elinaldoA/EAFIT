@@ -292,7 +292,7 @@ body.modal-open { overflow: hidden; }
   line-height: 1;
   cursor: pointer;
 }
-.announce__close:hover { color: var(--text); }
+@media (hover: hover) and (pointer: fine) { .announce__close:hover { color: var(--text); } }
 
 .maintenance { z-index: 2000; padding: var(--sp-5); text-align: center; }
 .maintenance__title { margin: var(--sp-1) 0 0; font-size: var(--fs-xl); }

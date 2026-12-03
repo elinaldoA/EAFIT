@@ -16,7 +16,7 @@
   flex-shrink: 0;
   transition: background var(--t), color var(--t);
 }
-.inbox-bell:hover { background: var(--border-2); color: var(--text); }
+@media (hover: hover) and (pointer: fine) { .inbox-bell:hover { background: var(--border-2); color: var(--text); } }
 .inbox-bell svg { width: 16px; height: 16px; pointer-events: none; }
 .inbox-bell__badge {
   position: absolute; top: -4px; right: -4px;

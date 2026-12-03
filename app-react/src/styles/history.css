@@ -113,7 +113,7 @@ button.history-cal__cell:not(:disabled) { cursor: pointer; }
   -webkit-tap-highlight-color: transparent;
   animation: fadeUp 0.2s ease both;
 }
-.history-item:hover { border-color: var(--border-2); }
+@media (hover: hover) and (pointer: fine) { .history-item:hover { border-color: var(--border-2); } }
 .history-item:active { transform: scale(0.99); }
 
 .history-item__date {

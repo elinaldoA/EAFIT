@@ -170,6 +170,22 @@ small { font-size: var(--fs-xs); }
 summary { position: relative; }
 summary::after { content: ''; position: absolute; inset: 50% 0 auto 0; height: max(100%, var(--tap-min)); transform: translateY(-50%); }
 
+/* Abas segmentadas, filtros e atalhos baixos: o alvo cresce só na vertical. */
+.seg__btn,
+.tag-chip,
+.quick-reply__use,
+.today-card__link { position: relative; }
+.seg__btn::after,
+.tag-chip::after,
+.quick-reply__use::after,
+.today-card__link::after {
+  content: '';
+  position: absolute;
+  inset: 50% 0 auto 0;
+  height: max(100%, var(--tap-min));
+  transform: translateY(-50%);
+}
+
 /* ---------- caixa de seleção desenhada ----------
    Substitui o checkbox nativo (13–17px, sem como ampliar o toque): caixa de
    22px com a cor da marca e alvo de 44px (::after invisível). Cores por

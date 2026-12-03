@@ -165,7 +165,8 @@
 /* Excluir plano: lixeira (o ✕ de antes se confundia com o fechar da janela,
    logo acima); fica vermelho ao apontar, antes da confirmação. */
 .plan-row__del { font-size: var(--fs-sm); line-height: 1; }
-.plan-row__del:hover, .plan-row__del:focus-visible { border-color: var(--error); background: color-mix(in srgb, var(--error) 12%, var(--surface)); }
+.plan-row__del:focus-visible { border-color: var(--error); background: color-mix(in srgb, var(--error) 12%, var(--surface)); }
+@media (hover: hover) and (pointer: fine) { .plan-row__del:hover { border-color: var(--error); background: color-mix(in srgb, var(--error) 12%, var(--surface)); } }
 
 .plan-new-form {
   display: flex;
@@ -288,4 +289,5 @@
   cursor: pointer;
 }
 .plan-ex-row__del { font-size: var(--fs-sm); line-height: 1; }
-.plan-ex-row__del:hover, .plan-ex-row__del:focus-visible { border-color: var(--error); background: color-mix(in srgb, var(--error) 12%, var(--surface)); }
+.plan-ex-row__del:focus-visible { border-color: var(--error); background: color-mix(in srgb, var(--error) 12%, var(--surface)); }
+@media (hover: hover) and (pointer: fine) { .plan-ex-row__del:hover { border-color: var(--error); background: color-mix(in srgb, var(--error) 12%, var(--surface)); } }

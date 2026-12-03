@@ -20,6 +20,16 @@ button, input { font-family: inherit; }
 /* Sem o atraso/zoom de toque duplo em botões; a pinça continua dando zoom. */
 html { touch-action: manipulation; }
 
+/* Base de toque (cara de app, não de site): sem o retângulo de destaque do
+   navegador, sem "puxar para atualizar" nem elástico na página, e segurar um
+   botão não seleciona o rótulo. Texto de conteúdo continua selecionável. */
+html { -webkit-tap-highlight-color: transparent; }
+html, body { overscroll-behavior: none; }
+button, summary { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+/* Sem o destaque do navegador, todo alvo precisa responder ao toque. :where()
+   tem especificidade zero: quem já tem o próprio :active continua valendo. */
+:where(button:not(:disabled), summary, a[href], [role="button"]):where(:active) { opacity: .72; }
+
 /* iOS amplia a página ao focar um campo com fonte menor que 16px — e como o
    app não rola (html/body com overflow:hidden), ela fica ampliada e cortada
    até a pessoa desfazer o zoom com os dedos. Só no iOS: -webkit-touch-callout

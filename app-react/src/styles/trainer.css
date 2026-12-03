@@ -122,7 +122,7 @@
   text-align: left; color: inherit; font: inherit;
 }
 button.kpi { cursor: pointer; }
-button.kpi:hover { border-color: var(--border-2); }
+@media (hover: hover) and (pointer: fine) { button.kpi:hover { border-color: var(--border-2); } }
 .kpi__value { font-size: 1.5rem; font-weight: 800; line-height: 1.1; }
 .kpi__value small { font-size: var(--fs-md); color: var(--text-muted); font-weight: 700; }
 .kpi__value--warn { color: var(--warning); }
@@ -133,7 +133,7 @@ button.kpi:hover { border-color: var(--border-2); }
   border: 1px solid var(--border); border-left: 3px solid var(--border-2); border-radius: var(--r-md);
   background: var(--surface-2); color: inherit; font: inherit; text-align: left; cursor: pointer;
 }
-.action-row:hover { border-color: var(--border-2); }
+@media (hover: hover) and (pointer: fine) { .action-row:hover { border-color: var(--border-2); } }
 .quick-replies { display: flex; flex-wrap: wrap; gap: var(--sp-1); align-items: center; }
 .quick-reply { display: inline-flex; align-items: center; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface-2); }
 .quick-reply__use, .quick-reply__del { border: 0; background: transparent; color: inherit; font: inherit; font-size: var(--fs-sm); padding: 6px 10px; cursor: pointer; }
@@ -163,7 +163,7 @@ button.kpi:hover { border-color: var(--border-2); }
   color: var(--text); font: inherit; font-size: var(--fs-sm); font-weight: 700; text-align: left; cursor: pointer;
 }
 .quick span { font-size: var(--fs-lg); }
-.quick:hover:not(:disabled) { border-color: var(--primary); }
+@media (hover: hover) and (pointer: fine) { .quick:hover:not(:disabled) { border-color: var(--primary); } }
 .quick:disabled { opacity: .5; cursor: not-allowed; }
 
 /* carteira */

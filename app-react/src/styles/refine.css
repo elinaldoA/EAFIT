@@ -107,7 +107,7 @@ body { font-feature-settings: 'cv11', 'ss01'; letter-spacing: -.003em; }
   background: linear-gradient(180deg, var(--primary-h), var(--primary));
   box-shadow: 0 1px 0 rgba(255, 255, 255, .25) inset, 0 6px 16px -8px var(--primary);
 }
-.btn--primary:hover:not(:disabled) { background: linear-gradient(180deg, var(--primary-h), var(--primary-h)); }
+@media (hover: hover) and (pointer: fine) { .btn--primary:hover:not(:disabled) { background: linear-gradient(180deg, var(--primary-h), var(--primary-h)); } }
 .btn--outline { border-width: 1px; border-color: var(--border-2); }
 .btn--ghost { background: var(--surface-2); border: 1px solid var(--border); }
 .today-card .btn--primary.btn--full { min-height: 46px; font-size: var(--fs-base); }
@@ -332,7 +332,7 @@ h1, h2, h3, h4 { overflow-wrap: anywhere; text-wrap: balance; }
   font-weight: 700;
   box-shadow: 0 12px 26px -12px rgba(0, 0, 0, .5);
 }
-.today-card .btn--primary.btn--full:hover:not(:disabled) { background: #fff7f0; box-shadow: 0 12px 26px -12px rgba(0, 0, 0, .55); }
+@media (hover: hover) and (pointer: fine) { .today-card .btn--primary.btn--full:hover:not(:disabled) { background: #fff7f0; box-shadow: 0 12px 26px -12px rgba(0, 0, 0, .55); } }
 .today-card .btn--outline.btn--full { border-color: rgba(26, 10, 0, .4); color: var(--hero-ink); background: rgba(255, 255, 255, .18); }
 .today-card__link { color: rgba(26, 10, 0, .78); }
 .today-card .train-coach {
@@ -343,8 +343,8 @@ h1, h2, h3, h4 { overflow-wrap: anywhere; text-wrap: balance; }
 .today-card .train-coach, .today-card .train-coach * { color: var(--hero-ink); }
 .today-card .train-coach .btn--primary { background: #fff; }
 /* Botão discreto ("Ouvir"): o fundo padrão dele é escuro no tema escuro e a tinta do herói sumia. */
-.today-card .train-coach .btn--ghost,
-.today-card .train-coach .btn--ghost:hover:not(:disabled) { background: rgba(255, 255, 255, .55); border-color: rgba(26, 10, 0, .25); }
+.today-card .train-coach .btn--ghost { background: rgba(255, 255, 255, .55); border-color: rgba(26, 10, 0, .25); }
+@media (hover: hover) and (pointer: fine) { .today-card .train-coach .btn--ghost:hover:not(:disabled) { background: rgba(255, 255, 255, .55); border-color: rgba(26, 10, 0, .25); } }
 
 /* ---------- Treino: faixa da semana ---------- */
 .progress-card { padding: 16px; border-radius: 22px; }
@@ -819,7 +819,7 @@ h1, h2, h3, h4 { overflow-wrap: anywhere; text-wrap: balance; }
   font-weight: 600;
   text-align: left;
 }
-.run-record > .btn.btn--ghost.btn--sm:hover:not(:disabled) { background: rgba(255, 255, 255, .36); }
+@media (hover: hover) and (pointer: fine) { .run-record > .btn.btn--ghost.btn--sm:hover:not(:disabled) { background: rgba(255, 255, 255, .36); } }
 .run-record__tip .btn { background: rgba(255, 255, 255, .3); color: var(--hero-ink); border: 0; }
 
 /* ---------- Início, Desafios e Você ---------- */

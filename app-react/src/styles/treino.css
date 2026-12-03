@@ -666,7 +666,7 @@
   font-weight: 600;
   cursor: pointer;
 }
-.ex-swap__toggle:hover { color: var(--primary-text); }
+@media (hover: hover) and (pointer: fine) { .ex-swap__toggle:hover { color: var(--primary-text); } }
 .ex-swap__panel {
   margin-top: 6px;
   padding: 10px;
@@ -691,7 +691,7 @@
   text-align: left;
   cursor: pointer;
 }
-.ex-swap__option:hover:not(:disabled) { border-color: var(--primary); }
+@media (hover: hover) and (pointer: fine) { .ex-swap__option:hover:not(:disabled) { border-color: var(--primary); } }
 .ex-swap__option:disabled { opacity: .6; cursor: default; }
 .ex-swap__meta { color: var(--text-dim); font-size: var(--fs-xs); text-transform: capitalize; white-space: nowrap; }
 .progress-card__load { margin: 6px 0 0; font-size: var(--fs-xs); color: var(--text-dim); line-height: 1.35; }

@@ -26,33 +26,29 @@
   background: var(--primary);
   color: var(--on-primary);
 }
-.btn--primary:hover:not(:disabled) {
-  background: var(--primary-h);
-  box-shadow: 0 4px 18px var(--primary-glow);
-}
+@media (hover: hover) and (pointer: fine) { .btn--primary:hover:not(:disabled) { background: var(--primary-h);
+  box-shadow: 0 4px 18px var(--primary-glow); } }
 
 .btn--outline {
   background: transparent;
   color: var(--text-muted);
   border: 1.5px solid var(--border-2);
 }
-.btn--outline:hover:not(:disabled) {
-  border-color: var(--text-muted);
-  color: var(--text);
-}
+@media (hover: hover) and (pointer: fine) { .btn--outline:hover:not(:disabled) { border-color: var(--text-muted);
+  color: var(--text); } }
 
 .btn--ghost {
   background: var(--surface-3);
   color: var(--text);
   border: 1px solid var(--border);
 }
-.btn--ghost:hover:not(:disabled) { background: var(--border-2); }
+@media (hover: hover) and (pointer: fine) { .btn--ghost:hover:not(:disabled) { background: var(--border-2); } }
 
 .btn--danger {
   background: var(--error-solid);
   color: var(--on-accent);
 }
-.btn--danger:hover:not(:disabled) { background: var(--error-h); }
+@media (hover: hover) and (pointer: fine) { .btn--danger:hover:not(:disabled) { background: var(--error-h); } }
 
 .btn--full { width: 100%; }
 
@@ -112,7 +108,7 @@ select.input {
   transition: background var(--t), color var(--t), border-color var(--t);
   flex-shrink: 0;
 }
-.theme-toggle:hover { background: var(--border-2); color: var(--text); }
+@media (hover: hover) and (pointer: fine) { .theme-toggle:hover { background: var(--border-2); color: var(--text); } }
 .theme-toggle svg { width: 16px; height: 16px; pointer-events: none; }
 
 .sync-dot {
@@ -187,7 +183,7 @@ select.input {
   cursor: pointer;
   transition: background var(--t), opacity var(--t);
 }
-.icon-btn:hover:not(:disabled) { background: var(--border-2); }
+@media (hover: hover) and (pointer: fine) { .icon-btn:hover:not(:disabled) { background: var(--border-2); } }
 .icon-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 
 /* Ação secundária em texto (ex.: "Ver todas", "Finalizar") */

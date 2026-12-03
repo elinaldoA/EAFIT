@@ -123,10 +123,8 @@
   cursor: pointer;
 }
 
-.muscle:hover {
-  opacity: 0.25;
-  stroke-opacity: 0.5;
-}
+@media (hover: hover) and (pointer: fine) { .muscle:hover { opacity: 0.25;
+  stroke-opacity: 0.5; } }
 
 .muscle--active {
   opacity: 0.55;
@@ -191,11 +189,9 @@
   transition: transform 0.23s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.23s ease, box-shadow 0.23s ease;
 }
 
-.stat-card:hover {
-  transform: translateY(-2px);
+@media (hover: hover) and (pointer: fine) { .stat-card:hover { transform: translateY(-2px);
   border-color: var(--primary);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-}
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05); } }
 
 .stat-card__icon {
   font-size: 1.5rem;
@@ -247,7 +243,7 @@
   background: var(--surface-3);
   transition: transform 0.1s;
 }
-.heatmap-cell:hover { transform: scale(1.15); }
+@media (hover: hover) and (pointer: fine) { .heatmap-cell:hover { transform: scale(1.15); } }
 
 .heatmap-cell--done   { background: var(--primary); }
 .heatmap-cell--miss   { background: var(--primary-glow); box-shadow: inset 0 0 0 1px rgba(249, 115, 22, .35); }

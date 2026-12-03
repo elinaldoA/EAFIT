@@ -106,7 +106,8 @@
   text-align: left;
   cursor: pointer;
 }
-.topbar-menu__item:hover, .topbar-menu__item:focus-visible { background: var(--surface-3); }
+.topbar-menu__item:focus-visible { background: var(--surface-3); }
+@media (hover: hover) and (pointer: fine) { .topbar-menu__item:hover { background: var(--surface-3); } }
 .topbar-menu__text { flex: 1; }
 .topbar-menu__count {
   min-width: 20px;
