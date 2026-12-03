@@ -8,6 +8,7 @@ import { formatDate } from '../lib/userDetailHelpers';
 import Loading from '../components/Loading';
 import PushCapCard from '../components/PushCapCard';
 import LoadError from '../components/LoadError';
+import RequireArea from '../components/RequireArea';
 
 function RuleCard({ rule, stats, onSaved }) {
   const saved = rule;
@@ -199,7 +200,9 @@ function RuleCard({ rule, stats, onSaved }) {
         <div className="actions-row">
           {msg && <span className={`form-msg ${msg.startsWith('Erro') ? 'form-msg--error' : 'form-msg--ok'}`} role={msg.startsWith('Erro') ? 'alert' : 'status'}>{msg}</span>}
           <button className="btn btn--ghost btn--small" disabled={busy || !dirty} onClick={() => { setDraft(rule); setMsg(''); }}>Desfazer</button>
-          <button className="btn btn--primary btn--small" disabled={busy || !dirty || !valid} onClick={handleSave}>Salvar</button>
+          <RequireArea area="settings" quiet>
+            <button className="btn btn--primary btn--small" disabled={busy || !dirty || !valid} onClick={handleSave}>Salvar</button>
+          </RequireArea>
         </div>
       </div>
     </div>

@@ -12,6 +12,7 @@ import PromoMaterialsAdmin from '../components/PromoMaterialsAdmin';
 import PersonStat from '../components/PersonStat';
 import { useConfirm } from '../context/confirmContext';
 import LoadError from '../components/LoadError';
+import RequireArea from '../components/RequireArea';
 
 const PERIODS = [
   { days: 7, label: '7 dias' },
@@ -434,9 +435,11 @@ function ProgramMessageForm({ counts, loading }) {
       </label>
       <div className="form-grid__actions">
         <span className="card-note" style={{ margin: 0 }}>{body.length}/{MESSAGE_BODY_MAX}</span>
-        <button className="btn btn--primary" type="submit" disabled={busy || !count || !title.trim() || !body.trim()}>
-          {busy ? 'Enviando…' : 'Enviar recado'}
-        </button>
+        <RequireArea area="notifications" quiet>
+          <button className="btn btn--primary" type="submit" disabled={busy || !count || !title.trim() || !body.trim()}>
+            {busy ? 'Enviando…' : 'Enviar recado'}
+          </button>
+        </RequireArea>
       </div>
       {result && <p className={`form-msg ${result.startsWith('Erro') ? 'form-msg--error' : 'form-msg--ok'}`} role={result.startsWith('Erro') ? 'alert' : 'status'}>{result}</p>}
     </form>

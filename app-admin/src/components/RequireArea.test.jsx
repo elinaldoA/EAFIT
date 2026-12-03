@@ -29,6 +29,18 @@ describe('RequireArea', () => {
     expect(screen.queryByRole('note')).toBeNull();
   });
 
+  it('lista de áreas: basta ter uma delas', () => {
+    const view = role => (
+      <AdminAccessContext.Provider value={{ role, extraAreas: [], hiddenScreens: [], loaded: true }}>
+        <RequireArea area={['content', 'marketing']} quiet><button>Enviar {role}</button></RequireArea>
+      </AdminAccessContext.Provider>
+    );
+    render(view('conteudo'));
+    expect(screen.getByText('Enviar conteudo').closest('fieldset')).toBeNull();
+    render(view('suporte'));
+    expect(screen.getByText('Enviar suporte').closest('fieldset').disabled).toBe(true);
+  });
+
   it('sem papel carregado, libera', () => {
     renderWith({ role: null });
     expect(screen.getByText('Salvar').disabled).toBe(false);

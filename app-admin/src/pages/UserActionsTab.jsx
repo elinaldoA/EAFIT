@@ -1,4 +1,5 @@
 import { formatDate } from '../lib/userDetailHelpers';
+import RequireArea from '../components/RequireArea';
 
 export default function UserActionsTab({
   detail, adminUser, busy, recoveryLink, isBanned, hasProfile,
@@ -41,9 +42,11 @@ export default function UserActionsTab({
           <button className="btn" disabled={busy} onClick={() => onRunAction('confirmUser', {}, 'Confirmar o e-mail deste usuário manualmente?')}>Confirmar e-mail</button>
         )}
         {!isSelf && (
-          <button className="btn" disabled={busy} onClick={onToggleAdmin}>
-            {detail.is_admin ? 'Remover admin' : 'Tornar admin'}
-          </button>
+          <RequireArea area="admins" quiet>
+            <button className="btn" disabled={busy} onClick={onToggleAdmin}>
+              {detail.is_admin ? 'Remover admin' : 'Tornar admin'}
+            </button>
+          </RequireArea>
         )}
         <button className="btn" disabled={busy} onClick={onToggleTrainer}>
           {trainerCode ? `Remover personal (código ${trainerCode})` : 'Tornar personal trainer'}

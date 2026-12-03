@@ -139,15 +139,17 @@ export default function Support() {
                     </td>
                     <td data-label="Situação"><span className={STATUS_BADGE[i.status]}>{STATUS_LABELS[i.status]}</span></td>
                     <td data-label="Responsável">
-                      <select
-                        className="input input--sm" aria-label={`Responsável por ${i.name}`} value={i.assignedTo || ''}
-                        onChange={e => act(() => assignItem(i, e.target.value, adminUser?.id))}
-                      >
-                        <option value="">Ninguém</option>
-                        {adminUser && <option value={adminUser.id}>Eu</option>}
-                        {data.admins.filter(a => a.id !== adminUser?.id).map(a => <option key={a.id} value={a.id}>{a.label}</option>)}
-                        {i.assignedTo && i.assignedTo !== adminUser?.id && !data.admins.some(a => a.id === i.assignedTo) && <option value={i.assignedTo}>{adminName(i.assignedTo)}</option>}
-                      </select>
+                      <RequireArea area="users" quiet>
+                        <select
+                          className="input input--sm" aria-label={`Responsável por ${i.name}`} value={i.assignedTo || ''}
+                          onChange={e => act(() => assignItem(i, e.target.value, adminUser?.id))}
+                        >
+                          <option value="">Ninguém</option>
+                          {adminUser && <option value={adminUser.id}>Eu</option>}
+                          {data.admins.filter(a => a.id !== adminUser?.id).map(a => <option key={a.id} value={a.id}>{a.label}</option>)}
+                          {i.assignedTo && i.assignedTo !== adminUser?.id && !data.admins.some(a => a.id === i.assignedTo) && <option value={i.assignedTo}>{adminName(i.assignedTo)}</option>}
+                        </select>
+                      </RequireArea>
                     </td>
                     <td data-label="">
                       <div className="actions-row">

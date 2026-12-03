@@ -16,6 +16,7 @@ import { toggleId, toggleAll, bulkAction, bulkNotify, summarize } from '../lib/b
 import { softFail } from '../lib/softFail';
 import { useConfirm, usePrompt } from '../context/confirmContext';
 import LoadError from '../components/LoadError';
+import RequireArea from '../components/RequireArea';
 
 const CSV_COLUMNS = [
   { key: 'nome', label: 'Nome' }, { key: 'sobrenome', label: 'Sobrenome' },
@@ -281,13 +282,15 @@ export default function UsersList() {
           <p className="page-subtitle">Busque, filtre e acompanhe a base. Clique no nome para abrir a ficha completa.</p>
         </div>
         <div className="actions-row">
-          <button
-            className="btn btn--small" onClick={handleSaveSegment}
-            disabled={!hasFilters({ search, status, nivel, meta, country })}
-            title="Guarda os filtros atuais como um segmento reutilizável"
-          >
-            Salvar segmento
-          </button>
+          <RequireArea area="segments" quiet>
+            <button
+              className="btn btn--small" onClick={handleSaveSegment}
+              disabled={!hasFilters({ search, status, nivel, meta, country })}
+              title="Guarda os filtros atuais como um segmento reutilizável"
+            >
+              Salvar segmento
+            </button>
+          </RequireArea>
           <button className="btn btn--small" onClick={handleExport} disabled={total === 0}>Exportar CSV</button>
         </div>
       </div>

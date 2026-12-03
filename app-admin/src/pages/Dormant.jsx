@@ -21,7 +21,9 @@ const fmtDay = d => (d ? new Date(`${d}T12:00:00`).toLocaleDateString('pt-BR') :
 // manual (push + e-mail) e o liga/desliga do envio automático (regra 'dormant').
 export default function Dormant() {
   const ask = useConfirm();
-  const canSend = useAdminAccess().can('notifications');
+  const { can } = useAdminAccess();
+  const canSend = can('notifications');
+  const canRule = can('settings');
   const [days, setDays] = useState(7);
   const [people, setPeople] = useState(null);
   const [selected, setSelected] = useState(() => new Set());
@@ -133,7 +135,7 @@ export default function Dormant() {
               para voltar até 4 semanas parado e, depois, a pesquisa <Link to="/inatividade">Por que pararam</Link>).
             </p>
             <div className="actions-row">
-              <button type="button" className={`btn ${rule.enabled ? 'btn--ghost' : 'btn--primary'}`} disabled={!canSend} onClick={toggleRule}>
+              <button type="button" className={`btn ${rule.enabled ? 'btn--ghost' : 'btn--primary'}`} disabled={!canRule} onClick={toggleRule}>
                 {rule.enabled ? 'Desligar envio automático' : 'Ligar envio automático'}
               </button>
               <Link className="btn btn--ghost" to="/automacoes">Editar texto e horário</Link>

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { db } from '../lib/supabase';
 import { useConfirm } from '../context/confirmContext';
+import RequireArea from './RequireArea';
 
 const STATUS = {
   friend: { label: 'amigos', badge: 'badge--ok' },
@@ -53,7 +54,7 @@ export default function UserFriendsCard({ userId }) {
                 </td>
                 <td data-label="Situação"><span className={`badge ${STATUS[r.uf_status]?.badge || ''}`}>{STATUS[r.uf_status]?.label || r.uf_status}</span></td>
                 <td data-label="Desde">{r.uf_since ? new Date(r.uf_since).toLocaleDateString('pt-BR') : '—'}</td>
-                <td data-label=""><button className="btn btn--ghost btn--small" onClick={() => handleRemove(r)}>Remover</button></td>
+                <td data-label=""><RequireArea area="users" quiet><button className="btn btn--ghost btn--small" onClick={() => handleRemove(r)}>Remover</button></RequireArea></td>
               </tr>
             ))}
           </tbody>

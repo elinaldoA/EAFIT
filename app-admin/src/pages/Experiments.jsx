@@ -8,6 +8,7 @@ import {
   rolloutVariants, updateExperiment,
 } from '../lib/experiments';
 import { useConfirm } from '../context/confirmContext';
+import RequireArea from '../components/RequireArea';
 
 const STATUS_BADGE = { rascunho: 'badge', rodando: 'badge badge--ok', encerrado: 'badge badge--warning' };
 const EMPTY = {
@@ -218,15 +219,19 @@ function ExperimentCard({ experiment, onChanged }) {
         </div>
         <div className="actions-row">
           {experiment.status === 'rascunho' && (
-            <button type="button" className="btn btn--primary btn--small" disabled={busy} onClick={() => run({ status: 'rodando' }, 'Iniciar agora? O sorteio passa a valer no app em até 5 minutos.')}>Iniciar</button>
+            <RequireArea area="settings" quiet>
+              <button type="button" className="btn btn--primary btn--small" disabled={busy} onClick={() => run({ status: 'rodando' }, 'Iniciar agora? O sorteio passa a valer no app em até 5 minutos.')}>Iniciar</button>
+            </RequireArea>
           )}
           {experiment.status === 'rodando' && experiment.variants.map(v => (
-            <button key={v.key} type="button" className="btn btn--ghost btn--small" disabled={busy}
-              onClick={() => run({ status: 'encerrado', winner: v.key }, `Encerrar com "${v.key}" como vencedora? O app volta à configuração normal.`)}>
-              Encerrar: {rollout ? (v.key === 'on' ? 'ligada' : 'desligada') : v.key.toUpperCase()} vence
-            </button>
+            <RequireArea key={v.key} area="settings" quiet>
+              <button type="button" className="btn btn--ghost btn--small" disabled={busy}
+                onClick={() => run({ status: 'encerrado', winner: v.key }, `Encerrar com "${v.key}" como vencedora? O app volta à configuração normal.`)}>
+                Encerrar: {rollout ? (v.key === 'on' ? 'ligada' : 'desligada') : v.key.toUpperCase()} vence
+              </button>
+            </RequireArea>
           ))}
-          {experiment.status !== 'rodando' && <button type="button" className="btn btn--ghost btn--small" onClick={remove}>Apagar</button>}
+          {experiment.status !== 'rodando' && <RequireArea area="settings" quiet><button type="button" className="btn btn--ghost btn--small" onClick={remove}>Apagar</button></RequireArea>}
           {experiment.status !== 'rascunho' && <button type="button" className="btn btn--ghost btn--small" onClick={() => setOpen(o => !o)}>{open ? 'Ocultar resultados' : 'Resultados'}</button>}
         </div>
       </div>
@@ -237,8 +242,10 @@ function ExperimentCard({ experiment, onChanged }) {
             <span className="field__label">Ajustar: ligada para {onPct}%</span>
             <input type="range" min={0} max={100} step={5} value={onPct} aria-label="Ajustar percentual" onChange={e => setOnPct(Number(e.target.value))} />
           </label>
-          <button type="button" className="btn btn--small" disabled={busy || onPct === experiment.variants.find(v => v.key === 'on')?.weight}
-            onClick={() => run({ variants: rolloutVariants(onPct) })}>Aplicar</button>
+          <RequireArea area="settings" quiet>
+            <button type="button" className="btn btn--small" disabled={busy || onPct === experiment.variants.find(v => v.key === 'on')?.weight}
+              onClick={() => run({ variants: rolloutVariants(onPct) })}>Aplicar</button>
+          </RequireArea>
           <span className="user-detail__meta">Aumentar só acrescenta pessoas: quem já tinha a função continua com ela.</span>
         </div>
       )}
@@ -272,7 +279,7 @@ export default function Experiments() {
             recebeu treina mais.
           </p>
         </div>
-        {!creating && <button type="button" className="btn btn--primary" onClick={() => setCreating(true)}>Novo experimento</button>}
+        {!creating && <RequireArea area="settings" quiet><button type="button" className="btn btn--primary" onClick={() => setCreating(true)}>Novo experimento</button></RequireArea>}
       </div>
       {error && <p className="form-msg form-msg--error" role="alert">{error}</p>}
       {creating && <NewExperiment onSaved={() => { setCreating(false); load(); }} onCancel={() => setCreating(false)} />}

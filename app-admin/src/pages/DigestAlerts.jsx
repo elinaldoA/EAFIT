@@ -3,6 +3,7 @@ import { useAdminAuth } from '../context/useAdminAuth';
 import Loading from '../components/Loading';
 import { ALERT_RULES, LOG_LABELS, fetchDigestPage, saveRule, savePrefs, sendDigestToMe, trend } from '../lib/digest';
 import LoadError from '../components/LoadError';
+import RequireArea from '../components/RequireArea';
 
 const fmtDateTime = iso => (iso ? new Date(iso).toLocaleString('pt-BR') : '—');
 
@@ -53,7 +54,9 @@ function RuleRow({ rule, onSaved }) {
       </td>
       <td data-label="Último disparo">{fmtDateTime(rule.lastFiredAt)}</td>
       <td data-label="">
-        <button type="button" className="btn btn--small" disabled={busy || !dirty} onClick={save}>Salvar</button>
+        <RequireArea area="settings" quiet>
+          <button type="button" className="btn btn--small" disabled={busy || !dirty} onClick={save}>Salvar</button>
+        </RequireArea>
         {msg && <div role={msg.startsWith('Erro') ? 'alert' : 'status'} className={msg.startsWith('Erro') ? 'form-msg form-msg--error' : 'user-detail__meta'}>{msg}</div>}
       </td>
     </tr>

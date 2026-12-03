@@ -6,6 +6,7 @@ import {
 } from '../lib/promoMaterials';
 import { formatDate } from '../lib/userDetailHelpers';
 import { useConfirm } from '../context/confirmContext';
+import RequireArea from './RequireArea';
 
 // Pessoas → Embaixadores e influenciadores → Material de divulgação: o que
 // embaixadores e influenciadores baixam no app (modo do programa → Divulgar),
@@ -123,9 +124,11 @@ export default function PromoMaterialsAdmin() {
           <span role={fileError ? 'alert' : undefined} className={`card-note ${fileError ? 'form-msg--error' : ''}`} style={{ margin: 0 }}>
             {fileError || (file ? `${file.name} · ${formatSize(file.size)}` : 'Imagem, vídeo, PDF ou ZIP.')}
           </span>
-          <button className="btn btn--primary" type="submit" disabled={busy || !title.trim() || !file || !!fileError}>
-            {busy ? 'Enviando…' : 'Publicar material'}
-          </button>
+          <RequireArea area={['content', 'marketing']} quiet>
+            <button className="btn btn--primary" type="submit" disabled={busy || !title.trim() || !file || !!fileError}>
+              {busy ? 'Enviando…' : 'Publicar material'}
+            </button>
+          </RequireArea>
         </div>
       </form>
 
@@ -152,7 +155,9 @@ export default function PromoMaterialsAdmin() {
                   <td>
                     <div className="actions-row">
                       <button className="btn btn--ghost btn--small" onClick={() => handleOpen(item)}>Abrir</button>
-                      <button className="btn btn--danger btn--small" disabled={busy} onClick={() => handleRemove(item)}>Remover</button>
+                      <RequireArea area={['content', 'marketing']} quiet>
+                        <button className="btn btn--danger btn--small" disabled={busy} onClick={() => handleRemove(item)}>Remover</button>
+                      </RequireArea>
                     </div>
                   </td>
                 </tr>

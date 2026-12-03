@@ -10,6 +10,7 @@ import {
   KIND_LABELS, PAYOUT_BADGE, PAYOUT_LABELS,
   closeMonth, currentMonth, fetchCommissions, money, saveOverride, saveRule, summarize, updatePayout,
 } from '../lib/commissions';
+import RequireArea from '../components/RequireArea';
 
 function RulesCard({ rules, onSaved }) {
   const { adminUser } = useAdminAuth();
@@ -35,7 +36,7 @@ function RulesCard({ rules, onSaved }) {
             <input className="input" inputMode="decimal" value={draft[k]} onChange={e => setDraft({ ...draft, [k]: e.target.value })} aria-label={`Valor para ${l}`} />
           </label>
         ))}
-        <button type="button" className="btn btn--primary btn--small" onClick={save}>Salvar</button>
+        <RequireArea area="settings" quiet><button type="button" className="btn btn--primary btn--small" onClick={save}>Salvar</button></RequireArea>
         {msg && <span className={msg.startsWith('Erro') ? 'form-msg form-msg--error' : 'form-msg'} role={msg.startsWith('Erro') ? 'alert' : 'status'}>{msg}</span>}
       </div>
       <p className="card-note">

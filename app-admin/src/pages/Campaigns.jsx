@@ -5,6 +5,7 @@ import EmptyState from '../components/EmptyState';
 import { downloadCsv, toCsv } from '../lib/csv';
 import { fetchCampaigns, formatMoney, saveCost } from '../lib/campaigns';
 import { useLatest } from '../lib/useLatest';
+import RequireArea from '../components/RequireArea';
 
 const PERIODS = [
   { days: 7, label: '7 dias' },
@@ -27,9 +28,11 @@ function CostCell({ item, onSaved }) {
 
   if (!editing) {
     return (
-      <button type="button" className="btn btn--ghost btn--small" onClick={() => setEditing(true)} aria-label={`Custo de ${item.label} ${item.campaign}`}>
-        {item.cost == null ? 'Informar' : formatMoney(item.cost)}
-      </button>
+      <RequireArea area="settings" quiet>
+        <button type="button" className="btn btn--ghost btn--small" onClick={() => setEditing(true)} aria-label={`Custo de ${item.label} ${item.campaign}`}>
+          {item.cost == null ? 'Informar' : formatMoney(item.cost)}
+        </button>
+      </RequireArea>
     );
   }
   return (

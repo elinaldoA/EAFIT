@@ -1,16 +1,20 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 // Paginação "ver mais" no cliente: só desenha `size` itens por vez, para listas
 // longas de mídia/posts não pesarem a tela. Volta à primeira página quando
 // `resetKey` muda (filtro, busca, ordem).
 function usePaged(items, size = 24, resetKey = '') {
-  const [shown, setShown] = useState(size);
-  useEffect(() => { setShown(size); }, [resetKey, size]);
+  const key = `${size}|${resetKey}`;
+  const [page, setPage] = useState({ key, shown: size });
+  // Reinicia durante a renderização, não num efeito: o efeito rodava depois da
+  // tela aparecer e desfazia um "Ver mais" clicado antes dele.
+  if (page.key !== key) setPage({ key, shown: size });
+  const shown = page.key === key ? page.shown : size;
   return {
     visible: items.slice(0, shown),
     hasMore: items.length > shown,
     remaining: Math.max(0, items.length - shown),
-    more: () => setShown(n => n + size),
+    more: () => setPage(p => ({ ...p, shown: p.shown + size })),
   };
 }
 

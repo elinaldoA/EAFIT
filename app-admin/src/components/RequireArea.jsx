@@ -8,10 +8,12 @@ import { AREA_LABELS } from '../lib/adminAccess';
 // para consulta; só desabilita e explica na dica.
 export default function RequireArea({ area, quiet = false, children }) {
   const { can } = useAdminAccess();
-  if (can(area)) return children;
+  const areas = [].concat(area); // lista = basta ter uma delas
+  if (areas.some(a => can(a))) return children;
+  const needed = areas.map(a => `“${AREA_LABELS[a] || a}”`).join(' ou ');
   if (quiet) {
     return (
-      <fieldset disabled title={`Seu perfil não tem a área “${AREA_LABELS[area] || area}”.`} style={{ display: 'contents' }}>
+      <fieldset disabled title={`Seu perfil não tem a área ${needed}.`} style={{ display: 'contents' }}>
         {children}
       </fieldset>
     );
@@ -19,7 +21,7 @@ export default function RequireArea({ area, quiet = false, children }) {
   return (
     <>
       <p className="form-msg" role="note">
-        Somente leitura: seu perfil não tem a área “{AREA_LABELS[area] || area}”.
+        Somente leitura: seu perfil não tem a área {needed}.
       </p>
       <fieldset disabled style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}>{children}</fieldset>
     </>

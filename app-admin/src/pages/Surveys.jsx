@@ -11,6 +11,7 @@ import {
   AUDIENCE_LABELS, BREAKDOWNS, KIND_LABELS, MAX_OPTIONS, NPS_QUESTION, STATUS_LABELS,
   buildResults, buildSurveyRow, deleteSurvey, fetchSurveyAnswers, fetchSurveys, saveSurvey, setSurveyActive, surveyStatus,
 } from '../lib/surveys';
+import RequireArea from '../components/RequireArea';
 
 const STATUS_BADGE = { no_ar: 'badge badge--ok', agendada: 'badge badge--warning', encerrada: 'badge', pausada: 'badge' };
 const EMPTY = {
@@ -291,7 +292,7 @@ export default function Surveys() {
             resultados podem ser recortados por objetivo, nível, local, personal, atividade e tempo de conta.
           </p>
         </div>
-        {!editing && <button type="button" className="btn btn--primary" onClick={() => setEditing(EMPTY)}>Nova pesquisa</button>}
+        {!editing && <RequireArea area="content" quiet><button type="button" className="btn btn--primary" onClick={() => setEditing(EMPTY)}>Nova pesquisa</button></RequireArea>}
       </div>
 
       {error && <p className="form-msg form-msg--error" role="alert">{error}</p>}
@@ -325,9 +326,15 @@ export default function Surveys() {
                         <button type="button" className="btn btn--ghost btn--small" onClick={() => setOpenId(openId === s.id ? null : s.id)}>
                           {openId === s.id ? 'Fechar' : 'Resultados'}
                         </button>
-                        <button type="button" className="btn btn--ghost btn--small" onClick={() => setEditing({ ...s, options: s.options.length ? s.options : ['', ''] })}>Editar</button>
-                        <button type="button" className="btn btn--ghost btn--small" onClick={() => toggle(s)}>{s.active ? 'Pausar' : 'Ativar'}</button>
-                        <button type="button" className="btn btn--ghost btn--small" onClick={() => remove(s)}>Apagar</button>
+                        <RequireArea area="content" quiet>
+                          <button type="button" className="btn btn--ghost btn--small" onClick={() => setEditing({ ...s, options: s.options.length ? s.options : ['', ''] })}>Editar</button>
+                        </RequireArea>
+                        <RequireArea area="content" quiet>
+                          <button type="button" className="btn btn--ghost btn--small" onClick={() => toggle(s)}>{s.active ? 'Pausar' : 'Ativar'}</button>
+                        </RequireArea>
+                        <RequireArea area="content" quiet>
+                          <button type="button" className="btn btn--ghost btn--small" onClick={() => remove(s)}>Apagar</button>
+                        </RequireArea>
                       </div>
                     </td>
                   </tr>

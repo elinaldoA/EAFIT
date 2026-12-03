@@ -9,6 +9,7 @@ import {
 } from '../lib/trainerVerification';
 import { useConfirm } from '../context/confirmContext';
 import { useLatest } from '../lib/useLatest';
+import RequireArea from '../components/RequireArea';
 
 function RequestRow({ r, onDone }) {
   const ask = useConfirm();
@@ -41,8 +42,12 @@ function RequestRow({ r, onDone }) {
           <div className="stack" style={{ gap: 6 }}>
             <div className="actions-row">
               <a className="btn btn--ghost btn--small" href={CONFEF_URL} target="_blank" rel="noreferrer">Conferir no CONFEF ↗</a>
-              <button type="button" className="btn btn--primary btn--small" disabled={busy} onClick={() => decide(true)}>Aprovar</button>
-              <button type="button" className="btn btn--danger btn--small" disabled={busy} onClick={() => setRejecting(!rejecting)}>Recusar</button>
+              <RequireArea area="users" quiet>
+                <button type="button" className="btn btn--primary btn--small" disabled={busy} onClick={() => decide(true)}>Aprovar</button>
+              </RequireArea>
+              <RequireArea area="users" quiet>
+                <button type="button" className="btn btn--danger btn--small" disabled={busy} onClick={() => setRejecting(!rejecting)}>Recusar</button>
+              </RequireArea>
             </div>
             {rejecting && (
               <div className="actions-row">
@@ -79,9 +84,11 @@ function CrefCell({ t, onSaved }) {
   }
   if (!editing) {
     return (
-      <button type="button" className="btn btn--ghost btn--small" aria-label={`CREF de ${t.email}`} onClick={() => setEditing(true)}>
-        {t.cref || 'Registrar CREF'}
-      </button>
+      <RequireArea area="users" quiet>
+        <button type="button" className="btn btn--ghost btn--small" aria-label={`CREF de ${t.email}`} onClick={() => setEditing(true)}>
+          {t.cref || 'Registrar CREF'}
+        </button>
+      </RequireArea>
     );
   }
   return (

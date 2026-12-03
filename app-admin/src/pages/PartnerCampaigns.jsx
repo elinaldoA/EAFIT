@@ -11,6 +11,7 @@ import { ACCEPT, formatSize, promoMaterialUrl, removePromoMaterial, validateProm
 import { MESSAGE_BODY_MAX, MESSAGE_TITLE_MAX } from '../lib/ambassadors';
 import { useConfirm } from '../context/confirmContext';
 import LoadError from '../components/LoadError';
+import RequireArea from '../components/RequireArea';
 
 const fmtDay = iso => (iso ? iso.split('-').reverse().join('/') : '');
 const period = c => (c.ends_on ? `${fmtDay(c.starts_on)} a ${fmtDay(c.ends_on)}` : `Desde ${fmtDay(c.starts_on)}`);
@@ -199,9 +200,11 @@ function Materials({ campaign }) {
           <span role={fileError ? 'alert' : undefined} className={`card-note ${fileError ? 'form-msg--error' : ''}`} style={{ margin: 0 }}>
             {fileError || (file ? `${file.name} · ${formatSize(file.size)}` : 'Imagem, vídeo, PDF ou ZIP.')}
           </span>
-          <button className="btn btn--primary" type="submit" disabled={busy || !title.trim() || !file || !!fileError}>
-            {busy ? 'Enviando…' : 'Adicionar material'}
-          </button>
+          <RequireArea area={['content', 'marketing']} quiet>
+            <button className="btn btn--primary" type="submit" disabled={busy || !title.trim() || !file || !!fileError}>
+              {busy ? 'Enviando…' : 'Adicionar material'}
+            </button>
+          </RequireArea>
         </div>
       </form>
       {msg && <p className="form-msg form-msg--error" role="alert">{msg}</p>}
@@ -214,7 +217,9 @@ function Materials({ campaign }) {
                 <span><strong>{item.title}</strong> · {item.file_name} · {formatSize(item.size_bytes)}</span>
                 <span className="actions-row">
                   <button type="button" className="btn btn--ghost btn--small" onClick={() => open(item)}>Abrir</button>
-                  <button type="button" className="btn btn--danger btn--small" onClick={() => remove(item)}>Remover</button>
+                  <RequireArea area={['content', 'marketing']} quiet>
+                    <button type="button" className="btn btn--danger btn--small" onClick={() => remove(item)}>Remover</button>
+                  </RequireArea>
                 </span>
               </li>
             ))}
@@ -262,9 +267,11 @@ function Notify({ campaign, onDone }) {
         <textarea className="input" rows={3} value={notice.body} maxLength={MESSAGE_BODY_MAX} onChange={e => setNotice({ ...notice, body: e.target.value })} />
       </label>
       <div className="actions-row">
-        <button type="submit" className="btn btn--primary" disabled={busy || !notice.title.trim() || !notice.body.trim()}>
-          {busy ? 'Enviando…' : 'Enviar aviso'}
-        </button>
+        <RequireArea area="notifications" quiet>
+          <button type="submit" className="btn btn--primary" disabled={busy || !notice.title.trim() || !notice.body.trim()}>
+            {busy ? 'Enviando…' : 'Enviar aviso'}
+          </button>
+        </RequireArea>
         {msg && <span className={`form-msg ${msg.startsWith('Erro') ? 'form-msg--error' : 'form-msg--ok'}`} role={msg.startsWith('Erro') ? 'alert' : 'status'}>{msg}</span>}
       </div>
     </form>
@@ -374,7 +381,7 @@ export default function PartnerCampaigns() {
             da campanha, o texto e o material, e aqui você vê quem trouxe visitas, cadastros e gente treinando.
           </p>
         </div>
-        {!editing && <button type="button" className="btn btn--primary" onClick={() => { setMsg(''); setEditing(emptyDraft()); }}>Nova campanha</button>}
+        {!editing && <RequireArea area="content" quiet><button type="button" className="btn btn--primary" onClick={() => { setMsg(''); setEditing(emptyDraft()); }}>Nova campanha</button></RequireArea>}
       </div>
 
       {editing && <CampaignForm key={editing.id || 'nova'} initial={editing} onSaved={handleSaved} onCancel={() => setEditing(null)} />}
@@ -405,11 +412,17 @@ export default function PartnerCampaigns() {
                           <button type="button" className="btn btn--ghost btn--small" onClick={() => setOpenId(openId === c.id ? null : c.id)}>
                             {openId === c.id ? 'Fechar' : 'Detalhes'}
                           </button>
-                          <button type="button" className="btn btn--ghost btn--small" onClick={() => { setMsg(''); setEditing(draftFrom(c)); }}>Editar</button>
-                          <button type="button" className="btn btn--ghost btn--small" onClick={() => togglePublish(c)}>
-                            {c.published_at ? 'Tirar do ar' : 'Publicar'}
-                          </button>
-                          <button type="button" className="btn btn--danger btn--small" onClick={() => remove(c)}>Excluir</button>
+                          <RequireArea area="content" quiet>
+                            <button type="button" className="btn btn--ghost btn--small" onClick={() => { setMsg(''); setEditing(draftFrom(c)); }}>Editar</button>
+                          </RequireArea>
+                          <RequireArea area="content" quiet>
+                            <button type="button" className="btn btn--ghost btn--small" onClick={() => togglePublish(c)}>
+                              {c.published_at ? 'Tirar do ar' : 'Publicar'}
+                            </button>
+                          </RequireArea>
+                          <RequireArea area="content" quiet>
+                            <button type="button" className="btn btn--danger btn--small" onClick={() => remove(c)}>Excluir</button>
+                          </RequireArea>
                         </div>
                       </td>
                     </tr>
@@ -433,7 +446,7 @@ export default function PartnerCampaigns() {
           <Materials campaign={c} />
           {c.published_at && (notifyId === c.id
             ? <Notify campaign={c} />
-            : <button type="button" className="btn btn--ghost" style={{ alignSelf: 'flex-start' }} onClick={() => setNotifyId(c.id)}>Avisar os parceiros</button>)}
+            : <RequireArea area="notifications" quiet><button type="button" className="btn btn--ghost" style={{ alignSelf: 'flex-start' }} onClick={() => setNotifyId(c.id)}>Avisar os parceiros</button></RequireArea>)}
         </div>
       ))}
     </div>

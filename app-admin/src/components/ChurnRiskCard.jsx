@@ -7,6 +7,7 @@ import LoadError from './LoadError';
 import {
   LEVEL_LABELS, REASON_LABELS, contactQueue, contactedRecently, fetchChurnRisk, riskLevel, sendRiskNudge, suggestedMessage,
 } from '../lib/churnRisk';
+import RequireArea from './RequireArea';
 
 const LEVEL_BADGE = { high: 'badge badge--danger', medium: 'badge badge--warning', low: 'badge badge--ok' };
 const VIEWS = [
@@ -155,7 +156,7 @@ export default function ChurnRiskCard() {
                       <td data-label="">
                         {open === r.id
                           ? <NudgeForm row={r} onSent={handleSent} onCancel={() => setOpen(null)} />
-                          : <button type="button" className="btn btn--ghost btn--small" disabled={sent} onClick={() => setOpen(r.id)}>Mandar push</button>}
+                          : <RequireArea area="notifications" quiet><button type="button" className="btn btn--ghost btn--small" disabled={sent} onClick={() => setOpen(r.id)}>Mandar push</button></RequireArea>}
                       </td>
                     </tr>
                   );
