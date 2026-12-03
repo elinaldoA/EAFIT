@@ -190,10 +190,10 @@ export default function ExerciseBlock({ ex, day, bump, onRestStart, onSetDone, o
       {canSwap && <ExerciseSwap ex={ex} day={day} user={user} toast={toast} onSwapped={refreshPlan} onSwappedToday={bump} />}
     </>
   );
-  // Modo ao vivo: uma dica principal por vez (platô/sugestão de carga, que ficam
+  // Uma dica principal por vez (platô/sugestão de carga, que ficam
   // no cabeçalho). As demais — meta da semana, faixa de reps, cadência, meta de
-  // carga — vão para "Mais dicas", fechado, e a intensidade não repete (o modal
-  // já mostra). A semana leve fica à vista: muda o número de séries.
+  // carga — vão para "Mais dicas", fechado; no modo ao vivo a intensidade não repete
+  // (o modal já mostra). A semana leve fica à vista: muda o número de séries.
   const deloadLine = !timed && setCount > 0 && ex.deload ? (
     <p className="ex-block__intensity">{t('🌿 Semana leve: {n} séries (eram {m}), mesma carga e sem ir à falha', { n: ex.series, m: ex.seriesPlanned })}</p>
   ) : null;
@@ -232,7 +232,6 @@ export default function ExerciseBlock({ ex, day, bump, onRestStart, onSetDone, o
             </>
           )}
           {deloadLine}
-          {!hideName && hints}
           {!hideName && intensityLine}
           {plateau ? (
             <p className="ex-block__suggestion ex-block__suggestion--plateau">
@@ -251,7 +250,7 @@ export default function ExerciseBlock({ ex, day, bump, onRestStart, onSetDone, o
               {' '}<button type="button" className="ex-block__apply-btn" disabled={!started} onClick={() => onApplySuggestion(suggestion.suggestedCarga, suggestion.suggestedReps)}>{t('🎯 Usar sugestão')}</button>
             </p>
           )}
-          {hideName && hasHints && (
+          {hasHints && (
             <details className="ex-block__more">
               <summary>{t('ⓘ Mais dicas')}</summary>
               {hints}
@@ -268,14 +267,13 @@ export default function ExerciseBlock({ ex, day, bump, onRestStart, onSetDone, o
         </button>
       </div>
 
-      {warmups > 0 && (hideName ? (
-        // Ao vivo: o aquecimento fica fechado até a pessoa querer (menos coisa na tela).
+      {/* O aquecimento fica fechado até a pessoa querer (menos coisa na tela). */}
+      {warmups > 0 && (
         <details className="ex-block__more">
           <summary>{t('🔥 Aquecimento ({n} séries)', { n: warmups })}</summary>
           {warmupBlock}
         </details>
-      ) : warmupBlock)}
-      {!hideName && repeatBtn}
+      )}
 
       <div className="ex-block__sets">
         {Array.from({ length: setCount }, (_, i) => i + 1).map(n => (timed
@@ -284,14 +282,14 @@ export default function ExerciseBlock({ ex, day, bump, onRestStart, onSetDone, o
         ))}
       </div>
 
-      {/* Ao vivo: o que não é a série em andamento fica recolhido em "Mais". */}
-      {hideName ? (
+      {/* O que não é a série em si fica recolhido em "Mais", na lista e ao vivo. */}
+      {(user || repeatBtn || isFlagOn(config.flags, 'anilhas')) && (
         <details className="ex-block__more">
           <summary>{t('⋯ Mais')}</summary>
           {repeatBtn}
           {tools}
         </details>
-      ) : tools}
+      )}
       {showSwap && (
         <button type="button" className="ex-block__swap-btn" disabled={substituting} onClick={handleSubstitute}>
           {substituting ? t('Trocando…') : t('🔄 Trocar por: {nome}', { nome: tEx(alternative.nome) })}

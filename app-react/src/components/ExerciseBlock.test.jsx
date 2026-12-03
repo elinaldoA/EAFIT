@@ -75,7 +75,7 @@ describe('ExerciseBlock', () => {
     expect(screen.getAllByTestId('set-row')).toHaveLength(3);
   });
 
-  it('ao vivo: troca de exercício e painel de desconforto ficam dentro de "Mais" (fechado); na lista, soltos', () => {
+  it('ao vivo: troca de exercício e painel de desconforto ficam dentro de "Mais" (fechado), também na lista', () => {
     const { unmount } = render(<ExerciseBlock ex={EX} day={DAY} open version={0} started hideName bump={vi.fn()} onRestStart={vi.fn()} onToggleAll={vi.fn()} onFillOthers={vi.fn()} onApplySuggestion={vi.fn()} />);
     const more = screen.getByText('⋯ Mais').closest('details');
     expect(more.open).toBe(false);
@@ -83,11 +83,12 @@ describe('ExerciseBlock', () => {
     expect(more.contains(screen.getByTestId('discomfort-panel'))).toBe(true);
     unmount();
     setup();
-    expect(screen.queryByText('⋯ Mais')).toBeNull();
-    expect(screen.getByTestId('swap')).toBeTruthy();
+    const listMore = screen.getByText('⋯ Mais').closest('details');
+    expect(listMore.open).toBe(false);
+    expect(listMore.contains(screen.getByTestId('swap'))).toBe(true);
   });
 
-  it('aquecimento: ao vivo fica recolhido; na lista, solto', () => {
+  it('aquecimento fica recolhido, ao vivo e na lista', () => {
     const exW = { ...EX, aquecimento: 2 };
     const props = { day: DAY, open: true, version: 0, started: true, bump: vi.fn(), onRestStart: vi.fn(), onToggleAll: vi.fn(), onFillOthers: vi.fn(), onApplySuggestion: vi.fn() };
     const { unmount } = render(<ExerciseBlock ex={exW} hideName {...props} />);
@@ -96,8 +97,9 @@ describe('ExerciseBlock', () => {
     expect(det.contains(screen.getByTestId('warmup'))).toBe(true);
     unmount();
     render(<ExerciseBlock ex={exW} {...props} />);
-    expect(screen.queryByText('🔥 Aquecimento (2 séries)')).toBeNull();
-    expect(screen.getByTestId('warmup')).toBeTruthy();
+    const listDet = screen.getByText('🔥 Aquecimento (2 séries)').closest('details');
+    expect(listDet.open).toBe(false);
+    expect(listDet.contains(screen.getByTestId('warmup'))).toBe(true);
   });
 
   it('Marcar todas dispara o callback; vira ✓ Todas quando todas as séries estão feitas', () => {

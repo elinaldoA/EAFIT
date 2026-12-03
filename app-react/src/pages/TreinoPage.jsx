@@ -229,7 +229,7 @@ export default function TreinoPage() {
         planStartDate={planStartDate} planEndDate={planEndDate} planExpired={planExpired} planByTrainer={planByTrainer}
       />
       {today && !loading && todayHasSets && !todayDone && (
-        <TodayExercises day={today} onOpen={ex => { setLiveStart(today.exercicios.findIndex(e => e.nome === ex.nome)); setLiveDay(today.dia); }} onEdit={() => setShowPlanEditor(true)} />
+        <TodayExercises day={today} onOpen={ex => { setLiveStart(today.exercicios.findIndex(e => e.nome === ex.nome)); setLiveDay(today.dia); }} />
       )}
       <NamePrompt />
       {isFlagOn(config.flags, 'checkin_diario') && <DailyCheckin onChange={setCheckin} />}

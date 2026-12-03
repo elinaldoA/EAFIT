@@ -5,7 +5,7 @@ import { t, tEx, tReps } from '../lib/i18n';
 // Lista "Exercícios de hoje" da tela de Treino: uma linha por exercício, com o
 // nome em até 2 linhas e o resumo (séries × reps · descanso). Tocar abre o modo
 // treino do dia. O próximo exercício a fazer fica em destaque, os feitos em verde.
-export default function TodayExercises({ day, onOpen, onEdit }) {
+export default function TodayExercises({ day, onOpen }) {
   const items = (day?.exercicios || []).filter(ex => setCountOf(ex) > 0 || isCardioItem(ex));
   if (!items.length) return null;
   const doneOf = ex => allSetsDone(ex, setCountOf(ex), day.dia);
@@ -15,7 +15,6 @@ export default function TodayExercises({ day, onOpen, onEdit }) {
     <section className="today-list" aria-label={t('Exercícios de hoje')}>
       <div className="today-list__head">
         <h2 className="today-list__title">{t('Exercícios de hoje')}</h2>
-        {onEdit && <button type="button" className="today-list__edit" onClick={onEdit}>{t('Editar')}</button>}
       </div>
       {items.map((ex, i) => {
         const done = doneOf(ex);

@@ -35,7 +35,6 @@ export default function DayCard({ day, isToday, bump, onRestStart, onRestAdjust,
   const { saveWorkoutStatus, saveWorkoutTimer, saveWorkoutNotes, activePlanDays, markPending, periodization } = useWorkout();
   const toast = useToast();
   const { config } = useAppConfig();
-  const [open, setOpen] = useState(isToday);
   const [checked, setChecked] = useState(() => localStorage.getItem(`treino_${day.dia}`) === 'true');
   const { markVersions, toggleAllSets, fillOtherSets, applySuggestion, repeatLast } = useSetActions({ day, bump });
   const [notesOpen, setNotesOpen] = useState(false);
@@ -44,6 +43,9 @@ export default function DayCard({ day, isToday, bump, onRestStart, onRestAdjust,
   // localStorage só na montagem e ficariam com os valores de antes.
   const [liveEpoch, setLiveEpoch] = useState(0);
   const timer = useWorkoutTimer(day.dia);
+  // Fechado por padrão: os exercícios de hoje já estão no destaque e na lista
+  // "Exercícios de hoje". Só abre sozinho com o treino de hoje em andamento.
+  const [open, setOpen] = useState(() => isToday && (timer.status === 'running' || timer.status === 'paused'));
   // Fim do descanso em andamento (lista ou modo ao vivo), para o lembrete de
   // água preferir esse momento a interromper uma série.
   const restUntil = useRef(0);

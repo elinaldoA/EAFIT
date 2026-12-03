@@ -33,8 +33,9 @@ async function waitForServiceWorker(page) {
 
 async function openWorkout(page) {
   await page.goto('/app/');
-  // O botão do card do dia (o card "Treino de hoje" tem outro com o mesmo nome e a mesma ação).
-  const start = page.locator('.day-card').getByRole('button', { name: '⚡ Começar treino' });
+  // O botão do card "Treino de hoje" (o card do dia começa fechado). Com séries já
+  // feitas o rótulo vira "Continuar treino".
+  const start = page.locator('.today-card').getByRole('button', { name: /(Começar|Continuar) treino/ });
   await expect(start).toBeVisible();
   await waitForServiceWorker(page);
   await start.click();
