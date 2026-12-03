@@ -102,11 +102,11 @@ describe('MessageComposer', () => {
       h.qr.fetch.mockResolvedValueOnce([]).mockResolvedValueOnce([{ id: 'n1', body: 'Texto novo' }]);
       render(<MessageComposer clientIds={[]} label="Enviar" />);
       fireEvent.change(box(), { target: { value: '  Texto novo ' } });
-      fireEvent.click(screen.getByRole('button', { name: '💾 Salvar como resposta pronta' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Salvar como resposta pronta' }));
       await waitFor(() => expect(h.qr.add).toHaveBeenCalledWith('Texto novo'));
       expect(await screen.findByRole('button', { name: 'Texto novo' })).toBeTruthy();
       // já salva: o botão de salvar some
-      expect(screen.queryByRole('button', { name: '💾 Salvar como resposta pronta' })).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Salvar como resposta pronta' })).toBeNull();
     });
 
     it('apaga uma resposta pronta pelo modo Editar lista', async () => {
@@ -124,7 +124,7 @@ describe('MessageComposer', () => {
       h.qr.add.mockRejectedValue(new Error('too_many'));
       render(<MessageComposer clientIds={[]} label="Enviar" />);
       fireEvent.change(box(), { target: { value: 'Mais uma' } });
-      fireEvent.click(screen.getByRole('button', { name: '💾 Salvar como resposta pronta' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Salvar como resposta pronta' }));
       expect((await screen.findByRole('alert')).textContent).toContain('20 respostas prontas');
     });
 
@@ -141,7 +141,7 @@ describe('MessageComposer', () => {
       const p = n => String(n).padStart(2, '0');
       return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
     };
-    const openSchedule = () => fireEvent.click(screen.getByRole('button', { name: '🕒 Agendar para depois' }));
+    const openSchedule = () => fireEvent.click(screen.getByRole('button', { name: 'Agendar para depois' }));
 
     it('abre o campo de horário, troca o botão e volta ao envio imediato', () => {
       render(<MessageComposer clientIds={['a']} label="Enviar" />);

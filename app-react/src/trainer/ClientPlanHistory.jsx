@@ -3,6 +3,7 @@ import { fmtDate } from '../lib/utils';
 import { fetchClientPlans } from '../lib/trainerRoster';
 
 import { t, nDias } from '../lib/i18n';
+import IconText from '../components/IconText';
 const author = p => (p.byMe ? t('por você') : t('pelo aluno ou pelo app'));
 
 // Ciclos de treino do aluno, do ativo para os mais antigos: quem montou,
@@ -22,7 +23,7 @@ export default function ClientPlanHistory({ clientId, version = 0 }) {
 
   return (
     <div className="dash-card">
-      <div className="dash-card__title">{t('🗂️ Histórico de planos')}</div>
+      <div className="dash-card__title"><IconText>{t('🗂️ Histórico de planos')}</IconText></div>
       <ul className="plan-history">
         {plans.map(p => (
           <li key={p.id} className={p.active ? 'plan-history__item plan-history__item--active' : 'plan-history__item'}>

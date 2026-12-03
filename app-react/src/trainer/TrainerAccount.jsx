@@ -10,6 +10,7 @@ import {
 } from '../lib/trainerSettings';
 
 import { t } from '../lib/i18n';
+import IconText from '../components/IconText';
 // Conta do personal: notificações e alertas, troca para o modo aluno e saída.
 export default function TrainerAccount({ onSwitchToStudent }) {
   const { user, logout } = useAuth();
@@ -38,7 +39,7 @@ export default function TrainerAccount({ onSwitchToStudent }) {
   return (
     <section className="page active trainer-page">
       <div className="dash-card">
-        <div className="dash-card__title">{t('🧑‍🏫 Modo Personal')}</div>
+        <div className="dash-card__title"><IconText>{t('🧑‍🏫 Modo Personal')}</IconText></div>
         <p className="profile-field__hint mt-0">{getDisplayName(user)}<br />{user?.email}</p>
         <p className="profile-field__hint">
           {t('Quer treinar também? Troque para o modo aluno para usar o app de treino normal. Você volta ao modo Personal quando quiser.')}
@@ -47,13 +48,13 @@ export default function TrainerAccount({ onSwitchToStudent }) {
       </div>
 
       <div className="dash-card">
-        <div className="dash-card__title">{t('🔔 Alertas sobre seus alunos')}</div>
+        <div className="dash-card__title"><IconText>{t('🔔 Alertas sobre seus alunos')}</IconText></div>
         <p className="profile-field__hint mt-0">
           {t('Receba uma notificação quando um aluno precisar de você. Os avisos chegam entre 8h e 20h.')}
         </p>
         <button type="button" className={notifyOn ? 'btn btn--outline btn--full' : 'btn btn--primary btn--full'}
           disabled={!isNotificationSupported()} onClick={toggleNotify}>
-          {notifyOn ? t('🔕 Desativar notificações neste aparelho') : t('🔔 Ativar notificações neste aparelho')}
+          <IconText>{notifyOn ? t('🔕 Desativar notificações neste aparelho') : t('🔔 Ativar notificações neste aparelho')}</IconText>
         </button>
 
         {settings && ALERT_OPTIONS.map(o => (
@@ -75,7 +76,7 @@ export default function TrainerAccount({ onSwitchToStudent }) {
       </div>
 
       <div className="dash-card">
-        <div className="dash-card__title">{t('🎓 Ajuda')}</div>
+        <div className="dash-card__title"><IconText>{t('🎓 Ajuda')}</IconText></div>
         <p className="profile-field__hint mt-0">{t('Reveja o passo a passo de todas as funções do painel.')}</p>
         <button type="button" className="btn btn--outline btn--full" onClick={startTutorial}>{t('Ver tutorial')}</button>
       </div>

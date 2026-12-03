@@ -3,6 +3,7 @@ import { useToast } from '../context/useToast';
 import { updateClientProfile, friendlyTrainerError } from '../lib/trainer';
 
 import { t } from '../lib/i18n';
+import IconText from '../components/IconText';
 const GOALS = {
   massa: t('Ganho de massa'), forca: t('Aumento de força'), emagrecer: t('Emagrecimento'),
   definicao: t('Definição muscular'), saude: t('Saúde e bem-estar'), resistencia: t('Resistência / Condicionamento'),
@@ -69,7 +70,7 @@ export default function ClientProfileEdit({ clientId, profile, onSaved }) {
 
   return (
     <div className="dash-card">
-      <div className="dash-card__title">{t('✏️ Dados do aluno')}</div>
+      <div className="dash-card__title"><IconText>{t('✏️ Dados do aluno')}</IconText></div>
       <p className="profile-field__hint m-0">{t('Você pode corrigir o cadastro do aluno. O e-mail de login só o próprio aluno troca.')}</p>
       {text('nome', t('Nome'), { maxLength: 80 })}
       <div className="profile-field">

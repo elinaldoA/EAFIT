@@ -41,7 +41,7 @@ afterEach(() => {
 
 async function setup() {
   render(<ClassPage />);
-  await screen.findByText('🏆 Desafios da turma');
+  await screen.findByText('Desafios da turma');
 }
 
 describe('ClassPage', () => {

@@ -54,7 +54,7 @@ describe('ClientSessions', () => {
     expect(head.textContent).toContain('60 min');
     expect(head.textContent).toContain('★★★★');
     expect(head.textContent).toContain('↑ 1 evoluíram');
-    expect(head.textContent).toContain('📝 com observação');
+    expect(head.textContent).toContain('com observação');
   });
 
   it('sessão incompleta é marcada', async () => {

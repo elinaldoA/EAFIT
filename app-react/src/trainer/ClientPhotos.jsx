@@ -4,6 +4,7 @@ import { fetchClientPhotos, beforeAfter } from '../lib/trainerPhotos';
 import Skeleton from '../components/Skeleton';
 
 import { t } from '../lib/i18n';
+import IconText from '../components/IconText';
 // Fotos de evolução que o aluno escolheu compartilhar (só leitura): antes e
 // depois no topo e a linha do tempo completa embaixo. Toque numa foto para ampliar.
 export default function ClientPhotos({ client }) {
@@ -22,7 +23,7 @@ export default function ClientPhotos({ client }) {
 
   return (
     <div className="dash-card">
-      <div className="dash-card__title">{t('📸 Fotos de evolução')}</div>
+      <div className="dash-card__title"><IconText>{t('📸 Fotos de evolução')}</IconText></div>
       {!state && <Skeleton height={80} />}
       {state && !state.shared && (
         <p className="dash-empty">

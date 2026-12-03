@@ -149,13 +149,13 @@ describe('TemplatesPage', () => {
     h.api.fetchClients.mockResolvedValue([]);
     await setup();
     await waitFor(() => expect(h.api.fetchClients).toHaveBeenCalled());
-    expect(screen.getByRole('button', { name: '📤 Enviar a alunos' }).disabled).toBe(true);
+    expect(screen.getByRole('button', { name: 'Enviar a alunos' }).disabled).toBe(true);
   });
 
   async function openSend() {
     await setup();
-    await waitFor(() => expect(screen.getByRole('button', { name: '📤 Enviar a alunos' }).disabled).toBe(false));
-    fireEvent.click(screen.getByRole('button', { name: '📤 Enviar a alunos' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Enviar a alunos' }).disabled).toBe(false));
+    fireEvent.click(screen.getByRole('button', { name: 'Enviar a alunos' }));
   }
 
   it('enviar a alunos: escolhe quem recebe, sem confirmação, envia só em 6s e avisa por recado', async () => {

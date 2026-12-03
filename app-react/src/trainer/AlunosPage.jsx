@@ -14,6 +14,8 @@ import MessageComposer from './MessageComposer';
 import ClientDetail from './ClientDetail';
 
 import { t, nAlunos } from '../lib/i18n';
+import IconText from '../components/IconText';
+import UiIcon from '../components/UiIcon';
 
 // Carteira de alunos: busca, filtros, ordenação, etiquetas e ações em lote.
 // `openClient` (vindo do Painel) abre direto a ficha daquele aluno.
@@ -146,7 +148,7 @@ export default function AlunosPage({ onClientsLoaded, openClient, onClientOpened
                   {tags.map(x => (
                     <button key={x} type="button" aria-pressed={tag === x}
                       className={tag === x ? 'tag-chip tag-chip--active' : 'tag-chip'}
-                      onClick={() => setTag(tag === x ? '' : x)}>🏷️ {x}</button>
+                      onClick={() => setTag(tag === x ? '' : x)}><UiIcon icon="🏷️" inline /> {x}</button>
                   ))}
                 </div>
               )}
@@ -154,7 +156,7 @@ export default function AlunosPage({ onClientsLoaded, openClient, onClientOpened
                 <select className="input input--sm roster-toolbar__sort" aria-label={t('Ordenar por')} value={sort} onChange={e => setSort(e.target.value)}>
                   {SORTS.map(x => <option key={x.key} value={x.key}>{x.label}</option>)}
                 </select>
-                <button type="button" className="btn btn--ghost btn--sm" onClick={handleExportCsv} aria-label={t('Exportar alunos em CSV')} title={t('Exportar alunos em CSV')}>📥 CSV</button>
+                <button type="button" className="btn btn--ghost btn--sm" onClick={handleExportCsv} aria-label={t('Exportar alunos em CSV')} title={t('Exportar alunos em CSV')}><UiIcon icon="📥" inline /> CSV</button>
               </div>
             </div>
           )}
@@ -162,7 +164,7 @@ export default function AlunosPage({ onClientsLoaded, openClient, onClientOpened
           <div className="roster-head">
             <span>{list.length === 1 ? t('{n} de 1 aluno', { n: visible.length }) : t('{n} de {total} alunos', { n: visible.length, total: list.length })}</span>
             <div style={{ display: 'flex', gap: 6 }}>
-              <button type="button" className="btn btn--ghost btn--sm" disabled={!code} onClick={handleShare}>{t('📤 Convidar')}</button>
+              <button type="button" className="btn btn--ghost btn--sm" disabled={!code} onClick={handleShare}><IconText>{t('📤 Convidar')}</IconText></button>
               <button type="button" className="btn btn--outline btn--sm" aria-pressed={picking} onClick={() => (picking ? stopPicking() : setPicking(true))}>
                 {picking ? t('Cancelar') : t('Selecionar')}
               </button>
@@ -176,7 +178,7 @@ export default function AlunosPage({ onClientsLoaded, openClient, onClientOpened
       {roster && roster.length === 0 && (
         <div className="dash-card">
           <p className="dash-empty">{t('Nenhum aluno vinculado ainda. Compartilhe seu código para começar.')}</p>
-          <button type="button" className="btn btn--primary btn--sm" disabled={!code} onClick={handleShare}>{t('📤 Convidar aluno')}</button>
+          <button type="button" className="btn btn--primary btn--sm" disabled={!code} onClick={handleShare}><IconText>{t('📤 Convidar aluno')}</IconText></button>
         </div>
       )}
       {roster && roster.length > 0 && visible.length === 0 && <p className="dash-empty">{t('Nenhum aluno neste filtro.')}</p>}
@@ -206,8 +208,8 @@ export default function AlunosPage({ onClientsLoaded, openClient, onClientOpened
 
             {(c.tags.length > 0 || c.pain7 > 0 || replies[c.id] > 0) && (
               <div className="client-row__tags">
-                {c.pain7 > 0 && <span className="reason-chip reason-chip--alert">{t('🩹 Dor relatada')}</span>}
-                {replies[c.id] > 0 && <span className="client-row__reply">💬 {replies[c.id]} {replies[c.id] === 1 ? t('resposta nova') : t('respostas novas')}</span>}
+                {c.pain7 > 0 && <span className="reason-chip reason-chip--alert"><IconText tone="danger">{t('🩹 Dor relatada')}</IconText></span>}
+                {replies[c.id] > 0 && <span className="client-row__reply"><UiIcon icon="💬" inline /> {replies[c.id]} {replies[c.id] === 1 ? t('resposta nova') : t('respostas novas')}</span>}
                 {c.tags.map(x => <span key={x} className="tag-chip tag-chip--static">{x}</span>)}
               </div>
             )}
@@ -226,7 +228,7 @@ export default function AlunosPage({ onClientsLoaded, openClient, onClientOpened
               <span>{c.days30} {t('em 30 dias')}</span>
               {!c.legacy && (
                 <span className={`plan-chip plan-chip--${plan.level}`}>
-                  📋 {c.planName ? `${c.planName} · ${plan.label}` : plan.label}
+                  <UiIcon icon="📋" inline /> {c.planName ? `${c.planName} · ${plan.label}` : plan.label}
                 </span>
               )}
             </div>
@@ -245,8 +247,8 @@ export default function AlunosPage({ onClientsLoaded, openClient, onClientOpened
           </div>
           {bulk === null && (
             <div className="bulk-bar__actions">
-              <button type="button" className="btn btn--primary btn--sm" disabled={!picked.length} onClick={() => setBulk('recado')}>{t('💬 Recado')}</button>
-              <button type="button" className="btn btn--outline btn--sm" disabled={!picked.length} onClick={() => setBulk('etiqueta')}>{t('🏷️ Etiqueta')}</button>
+              <button type="button" className="btn btn--primary btn--sm" disabled={!picked.length} onClick={() => setBulk('recado')}><IconText>{t('💬 Recado')}</IconText></button>
+              <button type="button" className="btn btn--outline btn--sm" disabled={!picked.length} onClick={() => setBulk('etiqueta')}><IconText>{t('🏷️ Etiqueta')}</IconText></button>
             </div>
           )}
           {bulk === 'recado' && (

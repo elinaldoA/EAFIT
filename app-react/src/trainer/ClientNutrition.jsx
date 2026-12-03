@@ -4,6 +4,7 @@ import { fetchClientNutrition, summarizeNutrition } from '../lib/trainerNutritio
 import { RESTRICTION_LABEL } from '../lib/dietRestrictions';
 import Skeleton from '../components/Skeleton';
 import { t } from '../lib/i18n';
+import IconText from '../components/IconText';
 
 const MEAL = () => ({
   cafe: t('Café da manhã'), almoco: t('Almoço'), lanche: t('Lanche'), jantar: t('Jantar'), ceia: t('Ceia'), outro: t('Outros'),
@@ -27,7 +28,7 @@ export default function ClientNutrition({ client }) {
 
   return (
     <div className="dash-card">
-      <div className="dash-card__title">{t('🍽️ Alimentação')}</div>
+      <div className="dash-card__title"><IconText>{t('🍽️ Alimentação')}</IconText></div>
       {!state && <Skeleton height={80} />}
       {state && !state.shared && (
         <p className="dash-empty">

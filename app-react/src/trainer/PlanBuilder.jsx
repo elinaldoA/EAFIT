@@ -14,6 +14,7 @@ import ExerciseExtras from '../components/ExerciseExtras';
 import { useDeferredRemoval } from '../lib/useDeferredRemoval';
 import { repeatedNames, isRepeatedName } from '../lib/planDuplicates';
 import { t, nExercicios, nSeries } from '../lib/i18n';
+import IconText from '../components/IconText';
 // Montagem de treino: dias da semana, foco, exercícios (com sugestão da
 // biblioteca do app) e prazo. Com `client`, ao enviar vira o plano ativo do
 // aluno (RPC trainer_assign_plan; o plano anterior dele continua salvo) e dá
@@ -128,7 +129,7 @@ export default function PlanBuilder({ client, initialPlan, templateId, onBack, o
     <section className="page active trainer-page">
       <button type="button" className="btn btn--ghost btn--sm" onClick={onBack}>{client ? t('‹ Voltar à ficha') : t('‹ Voltar aos modelos')}</button>
       <div className="dash-card">
-        <div className="dash-card__title">{client ? t('📋 Treino de {name}', { name: client.name }) : templateId ? t('🧩 Editar modelo') : t('🧩 Modelo de treino')}</div>
+        <div className="dash-card__title"><IconText>{client ? t('📋 Treino de {name}', { name: client.name }) : templateId ? t('🧩 Editar modelo') : t('🧩 Modelo de treino')}</IconText></div>
         {templates.length > 0 && (
           <div className="profile-field">
             <label className="profile-field__label" htmlFor="loadTemplate">{t('Começar de um modelo')}</label>
@@ -200,7 +201,7 @@ export default function PlanBuilder({ client, initialPlan, templateId, onBack, o
                 </div>
                 <input className="input input--sm" aria-label={t('Técnica / observação (opcional)')} placeholder={t('Técnica (opcional)')} value={ex.tecnica}
                   onChange={e => setEx(di, ei, { tecnica: e.target.value })} />
-                {isRepeatedName(ex.nome, repeatedNames(day.exercicios)) && <p className="plan-ex-row__warn" role="alert">{t('⚠️ Há outro exercício com este nome neste dia: eles dividem as mesmas séries. Mude o nome (ex.: "{nome} (2)").', { nome: ex.nome })}</p>}
+                {isRepeatedName(ex.nome, repeatedNames(day.exercicios)) && <p className="plan-ex-row__warn" role="alert"><IconText tone="warning">{t('⚠️ Há outro exercício com este nome neste dia: eles dividem as mesmas séries. Mude o nome (ex.: "{nome} (2)").', { nome: ex.nome })}</IconText></p>}
                 <ExerciseExtras grupo={ex.grupo} aquecimento={ex.aquecimento} intensidade={ex.intensidade} onChange={patch => setEx(di, ei, patch)} />
               </div>
               <button type="button" className="plan-row__dup" aria-label={t('Duplicar exercício')} disabled={day.exercicios.length >= MAX_EXERCISES}
@@ -217,7 +218,7 @@ export default function PlanBuilder({ client, initialPlan, templateId, onBack, o
 
       {volume.length > 0 && (
         <div className="dash-card">
-          <div className="dash-card__title">{t('📊 Volume da semana (séries por grupo)')}</div>
+          <div className="dash-card__title"><IconText>{t('📊 Volume da semana (séries por grupo)')}</IconText></div>
           <ul className="volume-list">
             {volume.map(v => (
               <li key={v.grupo}>
@@ -234,11 +235,11 @@ export default function PlanBuilder({ client, initialPlan, templateId, onBack, o
       {error && <p className="profile-field__hint text-error" role="alert">{error}</p>}
       {client && (
         <button type="button" className="btn btn--primary btn--full" disabled={sending} onClick={handleSend}>
-          {sending ? t('Enviando…') : t('📤 Enviar treino para o aluno')}
+          <IconText>{sending ? t('Enviando…') : t('📤 Enviar treino para o aluno')}</IconText>
         </button>
       )}
       <button type="button" className={client ? 'btn btn--outline btn--full' : 'btn btn--primary btn--full'} disabled={sending} onClick={handleSaveTemplate}>
-        {client ? t('💾 Salvar como modelo') : (sending ? t('Salvando…') : templateId ? t('💾 Salvar alterações') : t('💾 Salvar modelo'))}
+        <IconText>{client ? t('💾 Salvar como modelo') : (sending ? t('Salvando…') : templateId ? t('💾 Salvar alterações') : t('💾 Salvar modelo'))}</IconText>
       </button>
     </section>
   );

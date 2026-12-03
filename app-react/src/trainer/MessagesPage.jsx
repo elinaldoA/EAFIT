@@ -9,6 +9,8 @@ import Loading from '../components/Loading';
 import { useDeferredRemoval } from '../lib/useDeferredRemoval';
 
 import { t, nAlunos } from '../lib/i18n';
+import IconText from '../components/IconText';
+import UiIcon from '../components/UiIcon';
 // Aba Recados do personal: escolhe quem recebe (todos ou alunos específicos),
 // envia e acompanha o histórico com o "lido" de cada aluno.
 export default function MessagesPage({ header }) {
@@ -56,7 +58,7 @@ export default function MessagesPage({ header }) {
     <section className="page active trainer-page">
       {header}
       <div className="dash-card">
-        <div className="dash-card__title">{t('💬 Enviar recado')}</div>
+        <div className="dash-card__title"><IconText>{t('💬 Enviar recado')}</IconText></div>
         {clients && clients.length === 0 ? (
           <p className="dash-empty">{t('Você ainda não tem alunos vinculados.')}</p>
         ) : (
@@ -83,7 +85,7 @@ export default function MessagesPage({ header }) {
 
       {liveScheduled.length > 0 && (
         <div className="dash-card">
-          <div className="dash-card__title">{t('🕒 Agendados')}</div>
+          <div className="dash-card__title"><IconText>{t('🕒 Agendados')}</IconText></div>
           {liveScheduled.map(s => (
             <div className="sent-msg" key={s.id}>
               <div className="sent-msg__head">
@@ -108,7 +110,7 @@ export default function MessagesPage({ header }) {
           return (
             <div className="sent-msg" key={g.key}>
               <div className="sent-msg__head">
-                <span>{g.kind === 'treino' ? '📋 ' : ''}{recipientsLabel(g.recipients)}</span>
+                <span>{g.kind === 'treino' && <><UiIcon icon="📋" inline /> </>}{recipientsLabel(g.recipients)}</span>
                 <small>{fmtDate(String(g.at).slice(0, 10))}</small>
               </div>
               <p className="sent-msg__body">{g.body}</p>

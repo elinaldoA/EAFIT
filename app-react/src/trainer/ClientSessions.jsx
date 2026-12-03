@@ -5,6 +5,8 @@ import Loading from '../components/Loading';
 import MessageComposer from './MessageComposer';
 
 import { t, decimal, tEx } from '../lib/i18n';
+import IconText from '../components/IconText';
+import UiIcon from '../components/UiIcon';
 // Últimos treinos do aluno, série a série, com a evolução de carga em relação
 // à sessão anterior de cada exercício.
 export default function ClientSessions({ clientId }) {
@@ -29,7 +31,7 @@ export default function ClientSessions({ clientId }) {
     <>
     {suggestions.length > 0 && (
       <div className="dash-card">
-        <div className="dash-card__title">{t('📈 Sugestões de carga')}</div>
+        <div className="dash-card__title"><IconText>{t('📈 Sugestões de carga')}</IconText></div>
         <p className="profile-field__hint mt-0">{t('Baseadas nos últimos treinos. Você decide se faz sentido para o aluno.')}</p>
         <ul className="measure-deltas">
           {suggestions.map(s => (
@@ -68,7 +70,7 @@ export default function ClientSessions({ clientId }) {
             </button>
             {expanded && (
               <div className="challenge__body">
-                {s.notes && <p className="session-note">📝 {s.notes}</p>}
+                {s.notes && <p className="session-note"><UiIcon icon="📝" inline /> {s.notes}</p>}
                 <ul className="measure-deltas">
                   {s.exercises.map(e => (
                     <li key={e.name} className="session-ex session-ex--wrap">
@@ -82,7 +84,7 @@ export default function ClientSessions({ clientId }) {
                         type="button" className="btn btn--ghost btn--sm" aria-expanded={commenting === `${s.id}|${e.name}`}
                         aria-label={t('Comentar {nome} com o aluno', { nome: tEx(e.name) })}
                         onClick={() => setCommenting(v => (v === `${s.id}|${e.name}` ? null : `${s.id}|${e.name}`))}
-                      >💬</button>
+                      ><UiIcon icon="💬" inline /></button>
                       {commenting === `${s.id}|${e.name}` && (
                         <div className="session-ex__composer">
                           <MessageComposer

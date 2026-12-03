@@ -11,6 +11,7 @@ import Loading from '../components/Loading';
 import { useDeferredRemoval } from '../lib/useDeferredRemoval';
 
 import { t, tFoco, locale, nExercicios, nAlunos } from '../lib/i18n';
+import IconText from '../components/IconText';
 const fold = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLocaleLowerCase(locale);
 
 // Aba Modelos do personal: biblioteca de treinos prontos, que podem ser
@@ -99,7 +100,7 @@ export default function TemplatesPage() {
   return (
     <section className="page active trainer-page">
       <div className="dash-card">
-        <div className="dash-card__title">{t('🧩 Modelos de treino')}</div>
+        <div className="dash-card__title"><IconText>{t('🧩 Modelos de treino')}</IconText></div>
         <p className="profile-field__hint mt-0">{t('Salve treinos prontos e envie para um ou vários alunos, ajustando só o que muda.')}</p>
         <button type="button" className="btn btn--primary btn--sm" onClick={() => setBuilder({ initialPlan: null })}>{t('+ Novo modelo')}</button>
       </div>
@@ -128,7 +129,7 @@ export default function TemplatesPage() {
           </ul>
           <div className="challenge__actions">
             <button type="button" className="btn btn--primary btn--sm" disabled={clients.length === 0}
-              onClick={() => { setSendingId(sendingId === tpl.id ? null : tpl.id); setSelected([]); setError(''); }}>{t('📤 Enviar a alunos')}</button>
+              onClick={() => { setSendingId(sendingId === tpl.id ? null : tpl.id); setSelected([]); setError(''); }}><IconText>{t('📤 Enviar a alunos')}</IconText></button>
             <button type="button" className="btn btn--outline btn--sm" onClick={() => setBuilder({ initialPlan: templateToPlan(tpl), templateId: tpl.id })}>{t('Editar')}</button>
             <button type="button" className="btn btn--ghost btn--sm" onClick={() => setBuilder({ initialPlan: { ...templateToPlan(tpl), name: t('{name} (cópia)', { name: tpl.name }).slice(0, 60) } })}>{t('Duplicar')}</button>
             <button type="button" className="btn btn--ghost btn--sm" onClick={() => handleDelete(tpl)}>{t('Apagar')}</button>

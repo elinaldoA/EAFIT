@@ -78,7 +78,7 @@ describe('renovar mensalidade', () => {
   it('preenche a cobrança a partir da última, um mês depois', async () => {
     h.charges.fetch.mockResolvedValue([mk('1', '2026-10-10'), mk('2', '2026-11-10'), mk('3', '2026-12-10', 'open')]);
     render(<ClientCharges client={CLIENT} />);
-    fireEvent.click(await screen.findByText('🔁 Renovar mensalidade (mesmo valor, próximo mês)'));
+    fireEvent.click(await screen.findByText('Renovar mensalidade (mesmo valor, próximo mês)'));
     expect(screen.getByPlaceholderText('Descrição (ex.: Mensalidade)').value).toBe('Mensalidade');
     expect(screen.getByPlaceholderText('Valor (R$)').value).toBe('150,00');
     expect(screen.getByLabelText('Vencimento').value).toBe('2027-01-10');
@@ -119,7 +119,7 @@ describe('RevenueCard', () => {
     render(<RevenueCard charges={charges} today="2026-11-30" onExport={onExport} />);
     expect(screen.getAllByRole('listitem')).toHaveLength(8);
     expect(screen.getByText(/Recebido nesse período: R\$\s?100,00\. Previsto para os próximos meses: R\$\s?100,00\./)).toBeTruthy();
-    fireEvent.click(screen.getByText('📥 CSV'));
+    fireEvent.click(screen.getByText('CSV'));
     expect(onExport).toHaveBeenCalled();
   });
   it('sem cobranças não aparece', () => {

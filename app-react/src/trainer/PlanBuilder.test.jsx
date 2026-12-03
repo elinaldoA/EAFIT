@@ -82,7 +82,7 @@ describe('PlanBuilder — com aluno', () => {
     const confirm = vi.spyOn(window, 'confirm');
     const { onSent } = setup({ client: CLIENT });
     await screen.findByLabelText('Nome do plano');
-    const btn = screen.getByRole('button', { name: '📤 Enviar treino para o aluno' });
+    const btn = screen.getByRole('button', { name: 'Enviar treino para o aluno' });
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {
       fireEvent.click(btn);
@@ -104,12 +104,12 @@ describe('PlanBuilder — com aluno', () => {
   it('Desfazer cancela o envio, mantém o rascunho e o aluno nunca é avisado', async () => {
     const { onSent } = setup({ client: CLIENT });
     await screen.findByLabelText('Nome do plano');
-    const btn = screen.getByRole('button', { name: '📤 Enviar treino para o aluno' });
+    const btn = screen.getByRole('button', { name: 'Enviar treino para o aluno' });
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {
       fireEvent.click(btn);
       act(() => { h.toast.mock.calls.at(-1)[2].action.onClick(); });
-      expect(screen.getByRole('button', { name: '📤 Enviar treino para o aluno' }).disabled).toBe(false);
+      expect(screen.getByRole('button', { name: 'Enviar treino para o aluno' }).disabled).toBe(false);
       await act(async () => { await vi.advanceTimersByTimeAsync(7000); });
       expect(h.api.assignPlan).not.toHaveBeenCalled();
       expect(h.sendMessage).not.toHaveBeenCalled();
@@ -121,7 +121,7 @@ describe('PlanBuilder — com aluno', () => {
   it('o que for editado durante os 6s também vai no envio', async () => {
     setup({ client: CLIENT });
     await screen.findByLabelText('Nome do plano');
-    const btn = screen.getByRole('button', { name: '📤 Enviar treino para o aluno' });
+    const btn = screen.getByRole('button', { name: 'Enviar treino para o aluno' });
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {
       fireEvent.click(btn);
@@ -135,10 +135,10 @@ describe('PlanBuilder — com aluno', () => {
     h.api.fetchClientPlan.mockResolvedValue(null);
     setup({ client: CLIENT });
     await screen.findByLabelText('Nome do plano');
-    fireEvent.click(screen.getByRole('button', { name: '📤 Enviar treino para o aluno' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Enviar treino para o aluno' }));
     expect(screen.getByRole('alert').textContent).toBe('Dê um nome ao plano.');
     fireEvent.change(screen.getByLabelText('Nome do plano'), { target: { value: 'Teste' } });
-    fireEvent.click(screen.getByRole('button', { name: '📤 Enviar treino para o aluno' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Enviar treino para o aluno' }));
     expect(screen.getByRole('alert').textContent).toBe('Marque pelo menos um dia de treino.');
     expect(h.api.assignPlan).not.toHaveBeenCalled();
   });
@@ -147,7 +147,7 @@ describe('PlanBuilder — com aluno', () => {
     h.api.assignPlan.mockRejectedValue(new Error('not_authorized'));
     const { onSent } = setup({ client: CLIENT });
     await screen.findByLabelText('Nome do plano');
-    const btn = screen.getByRole('button', { name: '📤 Enviar treino para o aluno' });
+    const btn = screen.getByRole('button', { name: 'Enviar treino para o aluno' });
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {
       fireEvent.click(btn);
@@ -161,7 +161,7 @@ describe('PlanBuilder — com aluno', () => {
   it('salvar como modelo mantém na ficha e recarrega os modelos', async () => {
     const { onSent } = setup({ client: CLIENT });
     await screen.findByLabelText('Nome do plano');
-    fireEvent.click(screen.getByRole('button', { name: '💾 Salvar como modelo' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar como modelo' }));
     await waitFor(() => expect(h.api.saveTemplate).toHaveBeenCalledWith(expect.objectContaining({ name: 'Hipertrofia' })));
     expect(h.toast).toHaveBeenCalledWith('💾 Modelo salvo');
     expect(onSent).not.toHaveBeenCalled();
@@ -246,7 +246,7 @@ describe('PlanBuilder — modelo (sem aluno)', () => {
   it('salvar modelo sem aluno grava e fecha', async () => {
     const { onSent } = setup({ initialPlan: PLAN });
     await screen.findByLabelText('Nome do plano');
-    fireEvent.click(screen.getByRole('button', { name: '💾 Salvar modelo' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar modelo' }));
     await waitFor(() => expect(h.api.saveTemplate).toHaveBeenCalled());
     await waitFor(() => expect(onSent).toHaveBeenCalledTimes(1));
   });
@@ -308,7 +308,7 @@ describe('PlanBuilder — ferramentas de montagem', () => {
     setup({ client: CLIENT });
     await screen.findByDisplayValue('Supino Reto com Barra');
     expect(screen.getByText('· 2 exercícios, 7 séries')).toBeTruthy();
-    await waitFor(() => expect(screen.getByText('📊 Volume da semana (séries por grupo)')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('Volume da semana (séries por grupo)')).toBeTruthy());
     await waitFor(() => {
       const rows = [...document.querySelectorAll('.volume-list li')].map(li => li.textContent);
       expect(rows).toEqual(['Peito4', 'Outros3']);
@@ -318,8 +318,8 @@ describe('PlanBuilder — ferramentas de montagem', () => {
   it('editando um modelo existente, salvar atualiza em vez de criar', async () => {
     const { onSent } = setup({ initialPlan: PLAN, templateId: 't9' });
     await screen.findByDisplayValue('Peito');
-    expect(screen.getByText('🧩 Editar modelo')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: '💾 Salvar alterações' }));
+    expect(screen.getByText('Editar modelo')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar alterações' }));
     await waitFor(() => expect(h.api.updateTemplate).toHaveBeenCalledWith('t9', expect.objectContaining({ name: 'Hipertrofia' })));
     expect(h.api.saveTemplate).not.toHaveBeenCalled();
     expect(h.toast).toHaveBeenCalledWith('💾 Modelo atualizado');

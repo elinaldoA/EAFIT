@@ -65,12 +65,12 @@ describe('TrainerAccount', () => {
 
   it('o botão de notificações reflete o estado e dispara o liga/desliga', async () => {
     render(<TrainerAccount onSwitchToStudent={() => {}} />);
-    fireEvent.click(screen.getByRole('button', { name: '🔔 Ativar notificações neste aparelho' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ativar notificações neste aparelho' }));
     expect(h.toggleNotify).toHaveBeenCalledTimes(1);
     cleanup();
     h.notifyOn.value = true;
     render(<TrainerAccount onSwitchToStudent={() => {}} />);
-    expect(screen.getByRole('button', { name: '🔕 Desativar notificações neste aparelho' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Desativar notificações neste aparelho' })).toBeTruthy();
     await waitFor(() => expect(h.api.fetchTrainerSettings).toHaveBeenCalled());
   });
 

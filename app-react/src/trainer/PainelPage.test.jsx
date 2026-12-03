@@ -82,11 +82,11 @@ describe('PainelPage', () => {
 
   it('fila "Precisam de você" do mais urgente ao menos, com os motivos', async () => {
     const { onOpenClient, onQueueLoaded } = setup();
-    await screen.findByText('⚡ Precisam de você');
+    await screen.findByText('Precisam de você');
     const rows = [...document.querySelectorAll('.action-row strong')].map(e => e.textContent);
     expect(rows).toEqual(['Rafa', 'Bruno']);
-    expect(screen.getByText('🩹 Relatou dor forte ou lesão')).toBeTruthy();
-    expect(screen.getByText('📋 Plano vencido')).toBeTruthy();
+    expect(screen.getByText('Relatou dor forte ou lesão')).toBeTruthy();
+    expect(screen.getByText('Plano vencido')).toBeTruthy();
     await waitFor(() => expect(onQueueLoaded).toHaveBeenCalledWith(2));
     fireEvent.click(screen.getByText('Rafa'));
     expect(onOpenClient).toHaveBeenCalledWith(expect.objectContaining({ id: 'c3' }));
@@ -96,7 +96,7 @@ describe('PainelPage', () => {
     const send = vi.fn().mockResolvedValue(1);
     h.api.sendMessage = send;
     setup();
-    await screen.findByText('⚡ Precisam de você');
+    await screen.findByText('Precisam de você');
     fireEvent.click(screen.getByRole('button', { name: 'Mandar recado para Rafa' }));
     const box = await screen.findByLabelText('Mensagem');
     expect(box.value).toContain('Oi, Rafa!');
@@ -109,7 +109,7 @@ describe('PainelPage', () => {
   it('renovar plano: só quem tem plano vencendo/vencido, sem confirmação, renova em 6s e recarrega', async () => {
     const confirm = vi.spyOn(window, 'confirm');
     setup();
-    await screen.findByText('⚡ Precisam de você');
+    await screen.findByText('Precisam de você');
     // Rafa (dor) não tem plano vencendo; Bruno (plano vencido, montado por mim) tem
     expect(screen.queryByRole('button', { name: 'Renovar plano de Rafa' })).toBeNull();
     const btn = screen.getByRole('button', { name: 'Renovar plano de Bruno' });
@@ -128,7 +128,7 @@ describe('PainelPage', () => {
 
   it('renovar plano: Desfazer cancela e nada é enviado', async () => {
     setup();
-    await screen.findByText('⚡ Precisam de você');
+    await screen.findByText('Precisam de você');
     const btn = screen.getByRole('button', { name: 'Renovar plano de Bruno' });
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {
@@ -143,7 +143,7 @@ describe('PainelPage', () => {
   it('renovar plano: erro mostra o motivo e não recarrega', async () => {
     h.api.renewPlan.mockRejectedValue(new Error('no_duration'));
     setup();
-    await screen.findByText('⚡ Precisam de você');
+    await screen.findByText('Precisam de você');
     const btn = screen.getByRole('button', { name: 'Renovar plano de Bruno' });
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {
@@ -157,7 +157,7 @@ describe('PainelPage', () => {
   it('resposta sem ler entra na fila', async () => {
     h.api.fetchUnreadReplies.mockResolvedValue({ c1: 2 });
     setup();
-    expect(await screen.findByText('💬 2 respostas sem ler')).toBeTruthy();
+    expect(await screen.findByText('2 respostas sem ler')).toBeTruthy();
   });
 
   it('tudo em dia mostra a mensagem de parabéns', async () => {
@@ -201,7 +201,7 @@ describe('PainelPage', () => {
     setup();
     expect(await screen.findByText('P7K2QX')).toBeTruthy();
     expect(screen.getByText('visitas pelo link (30 dias)').previousSibling.textContent).toBe('10');
-    fireEvent.click(screen.getByRole('button', { name: '📤 Convidar aluno' }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Convidar aluno' }).at(-1)); // o do cartão do código
     await waitFor(() => expect(share).toHaveBeenCalledWith(expect.objectContaining({ text: expect.stringContaining('P7K2QX') })));
   });
 

@@ -18,6 +18,11 @@ import MessageComposer from './MessageComposer';
 
 import { useDeferredRemoval } from '../lib/useDeferredRemoval';
 import { t, locale, nTreinos } from '../lib/i18n';
+import IconText from '../components/IconText';
+import UiIcon from '../components/UiIcon';
+
+// Cor do ícone do motivo: vermelho pede ação já, amarelo pede atenção.
+const REASON_TONE = { dor: 'danger', sumido: 'danger', cobranca: 'warning', plano: 'warning', parado: 'warning', cansaco: 'warning' };
 const QUEUE_PREVIEW = 6;
 
 function dayLabel(iso, today) {
@@ -190,13 +195,13 @@ export default function PainelPage({ userName, onOpenClient, onNavigate, onQueue
       {roster && roster.length > 0 && (
         <div className="dash-card">
           <div className="dash-card__title-row">
-            <div className="dash-card__title">{t('⚡ Precisam de você')}</div>
+            <div className="dash-card__title"><IconText>{t('⚡ Precisam de você')}</IconText></div>
             {queue.length > 0 && <span className="painel-count">{queue.length}</span>}
           </div>
           {queue.length === 0 && <p className="dash-empty">{t('Tudo em dia: ninguém parado, sem dor relatada e planos no prazo. 🎉')}</p>}
           {renewable.length >= 2 && (
             <button type="button" className="btn btn--primary btn--sm" style={{ alignSelf: 'flex-start' }} disabled={!!renewing} onClick={handleRenewAll}>
-              {renewing === 'all' ? t('Renovando…') : t('🔄 Renovar os {n} planos de uma vez', { n: renewable.length })}
+              <IconText>{renewing === 'all' ? t('Renovando…') : t('🔄 Renovar os {n} planos de uma vez', { n: renewable.length })}</IconText>
             </button>
           )}
           {visibleQueue.map(({ client, reasons, priority }) => (
@@ -206,7 +211,7 @@ export default function PainelPage({ userName, onOpenClient, onNavigate, onQueue
                 <span className="action-row__body">
                   <strong>{client.name}</strong>
                   <span className="action-row__reasons">
-                    {reasons.map(r => <span key={r.kind + r.label} className="reason-chip">{r.icon} {r.label}</span>)}
+                    {reasons.map(r => <span key={r.kind + r.label} className="reason-chip"><UiIcon icon={r.icon} tone={REASON_TONE[r.kind]} inline /> {r.label}</span>)}
                   </span>
                 </span>
                 <span className="action-row__go" aria-hidden="true">›</span>
@@ -214,13 +219,13 @@ export default function PainelPage({ userName, onOpenClient, onNavigate, onQueue
               {reasons.some(r => r.renew) && (
                 <button type="button" className="btn btn--outline btn--sm action-item__msg" disabled={!!renewing}
                   aria-label={t('Renovar plano de {name}', { name: client.name })} onClick={() => handleRenew(client)}>
-                  {renewing === client.id ? t('Renovando…') : t('🔄 Renovar plano')}
+                  <IconText>{renewing === client.id ? t('Renovando…') : t('🔄 Renovar plano')}</IconText>
                 </button>
               )}
               <button type="button" className="btn btn--ghost btn--sm action-item__msg" aria-expanded={composing === client.id}
                 aria-label={t('Mandar recado para {name}', { name: client.name })}
                 onClick={() => setComposing(v => (v === client.id ? null : client.id))}>
-                {composing === client.id ? t('Fechar') : t('💬 Mandar recado')}
+                <IconText>{composing === client.id ? t('Fechar') : t('💬 Mandar recado')}</IconText>
               </button>
               {composing === client.id && (
                 <div className="action-item__composer">
@@ -241,7 +246,7 @@ export default function PainelPage({ userName, onOpenClient, onNavigate, onQueue
       {roster && roster.length > 0 && (
         <div className="dash-card">
           <div className="dash-card__title-row">
-            <div className="dash-card__title">{t('💰 Cobranças')}</div>
+            <div className="dash-card__title"><IconText>{t('💰 Cobranças')}</IconText></div>
             {billing.overdueClients > 0 && <span className="painel-count">{t('{n} em atraso', { n: billing.overdueClients })}</span>}
           </div>
           {charges.length === 0 && <p className="dash-empty">{t('Nenhuma cobrança registrada.')}</p>}
@@ -251,7 +256,7 @@ export default function PainelPage({ userName, onOpenClient, onNavigate, onQueue
             <div className="recap__stat"><span className="recap__value">{formatMoney(billing.receivedMonth)}</span><span className="recap__label">{t('recebido no mês')}</span></div>
           </div>}
           <p className="profile-field__hint m-0">{t('Registre e dê baixa pela ficha do aluno, na aba Cobrança.')}</p>
-          {charges.length > 0 && <button type="button" className="btn btn--ghost btn--sm" style={{ alignSelf: 'flex-start' }} onClick={handleChargesCsv}>{t('📥 Baixar cobranças (CSV)')}</button>}
+          {charges.length > 0 && <button type="button" className="btn btn--ghost btn--sm" style={{ alignSelf: 'flex-start' }} onClick={handleChargesCsv}><IconText>{t('📥 Baixar cobranças (CSV)')}</IconText></button>}
         </div>
       )}
 
@@ -259,11 +264,11 @@ export default function PainelPage({ userName, onOpenClient, onNavigate, onQueue
 
       <div className="dash-card">
         <div className="dash-card__title-row">
-          <div className="dash-card__title">{t('📅 Agenda')}</div>
+          <div className="dash-card__title"><IconText>{t('📅 Agenda')}</IconText></div>
           {todayCount > 0 && <span className="painel-count">{t('{n} hoje', { n: todayCount })}</span>}
         </div>
         {appts.length === 0 && <p className="dash-empty">{t('Nenhuma aula marcada. Marque pela ficha do aluno, na aba Plano.')}</p>}
-        {appts.length > 0 && <button type="button" className="btn btn--ghost btn--sm" style={{ alignSelf: 'flex-start' }} onClick={handleAgendaIcs}>{t('📅 Exportar agenda (.ics)')}</button>}
+        {appts.length > 0 && <button type="button" className="btn btn--ghost btn--sm" style={{ alignSelf: 'flex-start' }} onClick={handleAgendaIcs}><IconText>{t('📅 Exportar agenda (.ics)')}</IconText></button>}
         {appts.slice(0, 6).map(a => (
           <div className="appt" key={a.id}>
             <div className="appt__when">
@@ -280,10 +285,10 @@ export default function PainelPage({ userName, onOpenClient, onNavigate, onQueue
       </div>
 
       <div className="quick-grid">
-        <button type="button" className="quick" onClick={() => onNavigate('modelos')}><span aria-hidden="true">🧩</span>{t('Modelos de treino')}</button>
-        <button type="button" className="quick" onClick={() => onNavigate('turma')}><span aria-hidden="true">💬</span>{t('Recado para a turma')}</button>
-        <button type="button" className="quick" onClick={() => onNavigate('turma', 'desafios')}><span aria-hidden="true">🏆</span>{t('Novo desafio')}</button>
-        <button type="button" className="quick" disabled={!code} onClick={handleShare}><span aria-hidden="true">📤</span>{t('Convidar aluno')}</button>
+        <button type="button" className="quick" onClick={() => onNavigate('modelos')}><span aria-hidden="true"><UiIcon icon="🧩" /></span>{t('Modelos de treino')}</button>
+        <button type="button" className="quick" onClick={() => onNavigate('turma')}><span aria-hidden="true"><UiIcon icon="💬" /></span>{t('Recado para a turma')}</button>
+        <button type="button" className="quick" onClick={() => onNavigate('turma', 'desafios')}><span aria-hidden="true"><UiIcon icon="🏆" /></span>{t('Novo desafio')}</button>
+        <button type="button" className="quick" disabled={!code} onClick={handleShare}><span aria-hidden="true"><UiIcon icon="📤" /></span>{t('Convidar aluno')}</button>
       </div>
 
       {roster && roster.length === 0 && (
@@ -295,17 +300,17 @@ export default function PainelPage({ userName, onOpenClient, onNavigate, onQueue
           <span className="trainer-code__label">{t('Seu código de convite')}</span>
           <strong className="trainer-code__value">{code || '…'}</strong>
         </div>
-        <button type="button" className="btn btn--primary btn--sm" disabled={!code} onClick={handleShare}>{t('📤 Convidar aluno')}</button>
+        <button type="button" className="btn btn--primary btn--sm" disabled={!code} onClick={handleShare}><IconText>{t('📤 Convidar aluno')}</IconText></button>
       </div>
 
       {code && (
         <div className="dash-card trainer-link">
-          <div className="dash-card__title">{t('🔗 Seu link de divulgação')}</div>
+          <div className="dash-card__title"><IconText>{t('🔗 Seu link de divulgação')}</IconText></div>
           <code className="trainer-link__url">{trainerInviteLink(code)}</code>
           <div className="trainer-link__actions">
             <button type="button" className="btn btn--outline btn--sm" onClick={handleCopyLink}>{t('Copiar link')}</button>
             <button type="button" className="btn btn--ghost btn--sm" onClick={handleShare}>{t('Compartilhar')}</button>
-            <button type="button" className="btn btn--ghost btn--sm" disabled={posterBusy} onClick={handlePoster}>{posterBusy ? t('Gerando…') : t('🖼️ Cartaz com QR')}</button>
+            <button type="button" className="btn btn--ghost btn--sm" disabled={posterBusy} onClick={handlePoster}><IconText>{posterBusy ? t('Gerando…') : t('🖼️ Cartaz com QR')}</IconText></button>
           </div>
           <p className="profile-field__hint">{t('Poste na bio, nos stories ou mande no WhatsApp. Quem cria a conta pelo link recebe o pedido para autorizar você e já entra na sua lista.')}</p>
           {inviteStats && (

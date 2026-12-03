@@ -11,6 +11,7 @@ import { Leaderboard } from '../components/Challenges';
 import { useDeferredRemoval } from '../lib/useDeferredRemoval';
 
 import { t, diasRestantes, nAlunos } from '../lib/i18n';
+import IconText from '../components/IconText';
 // Aba Turma do personal: cria desafios para os alunos (todos entram sozinhos),
 // acompanha o placar e encerra. O personal participa como coach, sem ranking.
 export default function ClassPage({ header }) {
@@ -76,7 +77,7 @@ export default function ClassPage({ header }) {
     <section className="page active trainer-page">
       {header}
       <div className="dash-card">
-        <div className="dash-card__title">{t('🏆 Desafios da turma')}</div>
+        <div className="dash-card__title"><IconText>{t('🏆 Desafios da turma')}</IconText></div>
         {items && shown.length === 0 && !creating && (
           <p className="dash-empty">{t('Crie um desafio: todos os seus alunos entram e vence quem treinar mais dias no período.')}</p>
         )}

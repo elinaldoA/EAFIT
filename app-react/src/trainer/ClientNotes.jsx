@@ -5,6 +5,7 @@ import { fetchNotes, addNote, deleteNote, friendlyInsightError } from '../lib/tr
 
 import { useDeferredRemoval } from '../lib/useDeferredRemoval';
 import { t } from '../lib/i18n';
+import IconText from '../components/IconText';
 // Anotações privadas do personal sobre o aluno (lesões, combinados…). O aluno
 // nunca vê isto.
 export default function ClientNotes({ clientId }) {
@@ -43,7 +44,7 @@ export default function ClientNotes({ clientId }) {
 
   return (
     <div className="dash-card">
-      <div className="dash-card__title">{t('📝 Anotações privadas')}</div>
+      <div className="dash-card__title"><IconText>{t('📝 Anotações privadas')}</IconText></div>
       <p className="profile-field__hint mt-0">{t('Só você vê. Use para lesões, combinados e observações.')}</p>
       <textarea className="input input--sm" rows={2} maxLength={1000} aria-label={t('Nova anotação')}
         placeholder={t('Ex.: dor no ombro direito, evitar desenvolvimento por 2 semanas')} value={text} onChange={e => setText(e.target.value)} />

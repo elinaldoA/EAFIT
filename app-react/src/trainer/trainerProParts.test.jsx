@@ -33,8 +33,8 @@ describe('TurmaPage', () => {
     const onView = vi.fn();
     render(<TurmaPage view="recados" onView={onView} />);
     expect(screen.getByTestId('recados')).toBeTruthy();
-    expect(screen.getByRole('tab', { name: '💬 Recados' }).getAttribute('aria-selected')).toBe('true');
-    fireEvent.click(screen.getByRole('tab', { name: '🏆 Desafios' }));
+    expect(screen.getByRole('tab', { name: 'Recados' }).getAttribute('aria-selected')).toBe('true');
+    fireEvent.click(screen.getByRole('tab', { name: 'Desafios' }));
     expect(onView).toHaveBeenCalledWith('desafios');
     cleanup();
     render(<TurmaPage view="desafios" onView={onView} />);

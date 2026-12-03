@@ -91,7 +91,7 @@ describe('ChatThread do personal (tools e schedule)', () => {
     render(<ChatThread me="trainer" load={load} send={send} schedule={schedule} sendLabel="Enviar recado" />);
     await screen.findByText('Bom treino!');
     fireEvent.change(box(), { target: { value: 'Oi' } });
-    fireEvent.click(screen.getByRole('button', { name: '🕒 Agendar para depois' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Agendar para depois' }));
     const go = () => screen.getByRole('button', { name: 'Agendar recado' });
     expect(go().disabled).toBe(true);
     fireEvent.change(screen.getByLabelText('Enviar em'), { target: { value: future() } });
@@ -104,7 +104,7 @@ describe('ChatThread do personal (tools e schedule)', () => {
     await screen.findByText('Bom treino!');
     const when = future();
     fireEvent.change(box(), { target: { value: ' Bom treino amanhã ' } });
-    fireEvent.click(screen.getByRole('button', { name: '🕒 Agendar para depois' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Agendar para depois' }));
     fireEvent.change(screen.getByLabelText('Enviar em'), { target: { value: when } });
     fireEvent.click(screen.getByRole('button', { name: 'Agendar recado' }));
     await waitFor(() => expect(schedule.send).toHaveBeenCalledWith('Bom treino amanhã', new Date(when).toISOString()));
@@ -119,7 +119,7 @@ describe('ChatThread do personal (tools e schedule)', () => {
     render(<ChatThread me="trainer" load={load} send={send} schedule={schedule} />);
     await screen.findByText('Bom treino!');
     fireEvent.change(box(), { target: { value: 'Oi' } });
-    fireEvent.click(screen.getByRole('button', { name: '🕒 Agendar para depois' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Agendar para depois' }));
     fireEvent.change(screen.getByLabelText('Enviar em'), { target: { value: '2020-01-01T08:00' } });
     fireEvent.click(screen.getByRole('button', { name: 'Agendar recado' }));
     expect(screen.getByRole('alert').textContent).toContain('Escolha um horário');
@@ -131,7 +131,7 @@ describe('ChatThread do personal (tools e schedule)', () => {
     render(<ChatThread me="trainer" load={load} send={send} schedule={schedule} />);
     await screen.findByText('Bom treino!');
     fireEvent.change(box(), { target: { value: 'Oi' } });
-    fireEvent.click(screen.getByRole('button', { name: '🕒 Agendar para depois' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Agendar para depois' }));
     fireEvent.change(screen.getByLabelText('Enviar em'), { target: { value: future() } });
     fireEvent.click(screen.getByRole('button', { name: 'Agendar recado' }));
     expect((await screen.findByRole('alert')).textContent).toContain('20 recados agendados');
@@ -143,7 +143,7 @@ describe('ChatThread do personal (tools e schedule)', () => {
     const schedule = { send: vi.fn(), onDone: vi.fn() };
     render(<ChatThread me="trainer" load={load} send={send} schedule={schedule} sendLabel="Enviar recado" />);
     await screen.findByText('Bom treino!');
-    fireEvent.click(screen.getByRole('button', { name: '🕒 Agendar para depois' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Agendar para depois' }));
     fireEvent.click(screen.getByRole('button', { name: 'Enviar agora' }));
     fireEvent.change(box(), { target: { value: 'Oi' } });
     fireEvent.click(screen.getByRole('button', { name: 'Enviar recado' }));

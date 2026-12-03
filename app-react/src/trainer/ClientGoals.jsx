@@ -3,6 +3,7 @@ import { useToast } from '../context/useToast';
 import { fetchGoals, setGoals, friendlyInsightError } from '../lib/trainerInsights';
 
 import { t } from '../lib/i18n';
+import IconText from '../components/IconText';
 const WEEKLY = [1, 2, 3, 4, 5, 6, 7];
 
 // Metas que o personal combina com o aluno: treinos por semana e peso alvo.
@@ -48,7 +49,7 @@ export default function ClientGoals({ clientId, onSaved }) {
 
   return (
     <div className="dash-card">
-      <div className="dash-card__title">{t('🎯 Metas do aluno')}</div>
+      <div className="dash-card__title"><IconText>{t('🎯 Metas do aluno')}</IconText></div>
       <div className="profile-field">
         <label className="profile-field__label" htmlFor="goalWeekly">{t('Treinos por semana')}</label>
         <select id="goalWeekly" className="input input--sm" value={weekly} onChange={e => setWeekly(e.target.value)}>

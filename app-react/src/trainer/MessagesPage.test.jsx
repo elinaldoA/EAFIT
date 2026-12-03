@@ -110,13 +110,13 @@ describe('MessagesPage', () => {
     it('sem agendamentos o cartão não aparece', async () => {
       render(<MessagesPage />);
       await screen.findByRole('button', { name: 'Enviar para todos' });
-      expect(screen.queryByText('🕒 Agendados')).toBeNull();
+      expect(screen.queryByText('Agendados')).toBeNull();
     });
 
     it('lista os agendados com destinatário e texto', async () => {
       h.api.fetchScheduled.mockResolvedValue(SCHEDULED);
       render(<MessagesPage />);
-      expect(await screen.findByText('🕒 Agendados')).toBeTruthy();
+      expect(await screen.findByText('Agendados')).toBeTruthy();
       expect(screen.getByText('Ana, Bruno e mais 1')).toBeTruthy();
       expect(screen.getByText('Semana de teste')).toBeTruthy();
       expect(screen.getByText('Bom treino amanhã!')).toBeTruthy();

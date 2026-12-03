@@ -8,6 +8,7 @@ import {
 import { SERIES_CHOICES } from '../lib/trainerTools';
 import { useDeferredRemoval } from '../lib/useDeferredRemoval';
 import { t } from '../lib/i18n';
+import IconText from '../components/IconText';
 // Aulas marcadas com um aluno: o personal agenda (o aluno recebe notificação e
 // confirma ou recusa no app) e acompanha o status de cada uma.
 export default function ClientAppointments({ client }) {
@@ -74,7 +75,7 @@ export default function ClientAppointments({ client }) {
 
   return (
     <div className="dash-card">
-      <div className="dash-card__title">{t('📅 Aulas com {name}', { name: client.name })}</div>
+      <div className="dash-card__title"><IconText>{t('📅 Aulas com {name}', { name: client.name })}</IconText></div>
 
       {rows && rows.length === 0 && <p className="dash-empty">{t('Nenhuma aula marcada.')}</p>}
       {(rows || []).map(row => {

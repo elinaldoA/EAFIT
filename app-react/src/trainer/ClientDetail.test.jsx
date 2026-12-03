@@ -173,9 +173,9 @@ describe('ClientDetail', () => {
     await screen.findByText('Frequência');
     expect(screen.getByTestId('tags').textContent).toBe('Online');
     expect(screen.getByText(/Relatou dor forte ou lesão: Supino Reto com Barra/)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: '💬 Recado' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Recado' }));
     expect(screen.getByTestId('chat')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: '📅 Aula' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Aula' }));
     expect(screen.getByTestId('appointments')).toBeTruthy();
   });
 
@@ -218,9 +218,9 @@ describe('ClientDetail', () => {
 
   it('relatório: o botão só habilita com a ficha carregada, gera o PDF e baixa', async () => {
     setup();
-    expect(screen.getByRole('button', { name: '📄 Relatório' }).disabled).toBe(true);
+    expect(screen.getByRole('button', { name: 'Relatório' }).disabled).toBe(true);
     await screen.findByText('Frequência');
-    fireEvent.click(screen.getByRole('button', { name: '📄 Relatório' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Relatório' }));
     await waitFor(() => expect(h.api.renderReportPdf).toHaveBeenCalledTimes(1));
     const model = h.api.renderReportPdf.mock.calls[0][0];
     expect(model.name).toBe('Ana');
@@ -240,7 +240,7 @@ describe('ClientDetail', () => {
     expect([...select.options].map(o => o.value)).toEqual(['30', '60', '90']);
     expect(select.value).toBe('30');
     fireEvent.change(select, { target: { value: '90' } });
-    fireEvent.click(screen.getByRole('button', { name: '📄 Relatório' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Relatório' }));
     await waitFor(() => expect(h.api.renderReportPdf).toHaveBeenCalledTimes(1));
     expect(h.api.renderReportPdf.mock.calls[0][0].period).toBe(90);
     expect(h.api.renderReportPdf.mock.calls[0][0].weeks).toHaveLength(13);
@@ -264,7 +264,7 @@ describe('ClientDetail', () => {
     h.api.shareOrDownloadPdf.mockResolvedValue('shared');
     setup();
     await screen.findByText('Frequência');
-    fireEvent.click(screen.getByRole('button', { name: '📄 Relatório' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Relatório' }));
     await waitFor(() => expect(h.api.shareOrDownloadPdf).toHaveBeenCalled());
     expect(h.toast).not.toHaveBeenCalled();
   });
@@ -273,9 +273,9 @@ describe('ClientDetail', () => {
     h.api.renderReportPdf.mockRejectedValue(new Error('boom'));
     setup();
     await screen.findByText('Frequência');
-    fireEvent.click(screen.getByRole('button', { name: '📄 Relatório' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Relatório' }));
     await waitFor(() => expect(h.toast).toHaveBeenCalledWith('❌ Não foi possível gerar o relatório'));
-    await waitFor(() => expect(screen.getByRole('button', { name: '📄 Relatório' }).disabled).toBe(false));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Relatório' }).disabled).toBe(false));
     expect(h.api.shareOrDownloadPdf).not.toHaveBeenCalled();
   });
 
@@ -346,7 +346,7 @@ describe('ClientDetail', () => {
   it('montar o treino abre o editor; ao enviar volta à ficha e recarrega os dados', async () => {
     setup();
     await screen.findByText('Frequência');
-    fireEvent.click(screen.getByRole('button', { name: '📋 Treino' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Treino' }));
     expect(h.builder).toHaveBeenLastCalledWith(expect.objectContaining({ client: CLIENT }));
     expect(h.api.fetchClientDetail).toHaveBeenCalledTimes(1);
 
@@ -424,7 +424,7 @@ describe('ClientDetail', () => {
   it('aluno em pausa mostra até quando', async () => {
     h.api.fetchClientDetail.mockResolvedValue({ ...DETAIL, profile: { ...DETAIL.profile, pausedUntil: '2026-10-24' } });
     setup();
-    expect(await screen.findByText('⏸ Em pausa até 24/10')).toBeTruthy();
+    expect(await screen.findByText('Em pausa até 24/10')).toBeTruthy();
   });
 
   it('seções sem dados não aparecem', async () => {

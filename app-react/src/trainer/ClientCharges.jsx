@@ -9,6 +9,7 @@ import {
 import { nextChargeDraft } from '../lib/trainerTools';
 import { useDeferredRemoval } from '../lib/useDeferredRemoval';
 import { t, nDias } from '../lib/i18n';
+import IconText from '../components/IconText';
 
 // Cobranças de um aluno: o personal registra o que ele deve (uma ou várias
 // mensais), dá baixa ao receber (Pix, dinheiro... fora do app) e acompanha o
@@ -83,7 +84,7 @@ export default function ClientCharges({ client }) {
 
   return (
     <div className="dash-card">
-      <div className="dash-card__title">{t('💰 Cobrança de {name}', { name: client.name })}</div>
+      <div className="dash-card__title"><IconText>{t('💰 Cobrança de {name}', { name: client.name })}</IconText></div>
       <p className="profile-field__hint m-0">{t('Controle manual: o app não recebe nem repassa dinheiro. Registre aqui o que combinou com o aluno e dê baixa quando receber.')}</p>
 
       {rows && live.length > 0 && (
@@ -131,7 +132,7 @@ export default function ClientCharges({ client }) {
       <div className="appt-form">
         <span className="profile-field__label">{t('Nova cobrança')}</span>
         {visible.length > 0 && (
-          <button type="button" className="btn btn--outline btn--sm" style={{ alignSelf: 'flex-start' }} onClick={handleRenewDraft}>{t('🔁 Renovar mensalidade (mesmo valor, próximo mês)')}</button>
+          <button type="button" className="btn btn--outline btn--sm" style={{ alignSelf: 'flex-start' }} onClick={handleRenewDraft}><IconText>{t('🔁 Renovar mensalidade (mesmo valor, próximo mês)')}</IconText></button>
         )}
         <input className="input input--sm" placeholder={t('Descrição (ex.: Mensalidade)')} aria-label={t('Descrição')} maxLength={80} value={description} onChange={e => setDescription(e.target.value)} />
         <div className="charge-form__row">

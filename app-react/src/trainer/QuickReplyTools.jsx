@@ -6,6 +6,7 @@ import {
 } from '../lib/trainerQuickReplies';
 
 import { t } from '../lib/i18n';
+import IconText from '../components/IconText';
 // Respostas prontas do personal: tocar insere o texto na caixa (que segue
 // editável); "Salvar como resposta pronta" guarda o que está digitado; "Editar
 // lista" apaga. Enquanto ele não salvou nenhuma, mostra 3 sugestões.
@@ -73,7 +74,7 @@ export default function QuickReplyTools({ text, setText }) {
       </div>
       {body && !alreadySaved && replies.length < MAX_QUICK_REPLIES && (
         <button type="button" className="btn btn--ghost btn--sm" style={{ alignSelf: 'flex-start' }} onClick={handleSave}>
-          {t('💾 Salvar como resposta pronta')}
+          <IconText>{t('💾 Salvar como resposta pronta')}</IconText>
         </button>
       )}
       {error && <p className="profile-field__hint text-error" role="alert">{error}</p>}

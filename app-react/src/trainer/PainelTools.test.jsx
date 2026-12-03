@@ -49,7 +49,7 @@ describe('renovar vários planos de uma vez', () => {
   it('só renova depois dos 6 segundos, de todos os que vencem', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     setup();
-    const btn = await screen.findByRole('button', { name: '🔄 Renovar os 2 planos de uma vez' });
+    const btn = await screen.findByRole('button', { name: 'Renovar os 2 planos de uma vez' });
     fireEvent.click(btn);
     expect(h.api.renewPlans).not.toHaveBeenCalled();
     await act(async () => { await vi.advanceTimersByTimeAsync(6100); });
@@ -60,7 +60,7 @@ describe('renovar vários planos de uma vez', () => {
   it('desfazer cancela a renovação em lote', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     setup();
-    fireEvent.click(await screen.findByRole('button', { name: '🔄 Renovar os 2 planos de uma vez' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Renovar os 2 planos de uma vez' }));
     const undo = h.toast.mock.calls.find(c => c[0] === 'Renovando 2 planos…')[2].action;
     act(() => undo.onClick());
     await act(async () => { await vi.advanceTimersByTimeAsync(7000); });
@@ -78,7 +78,7 @@ describe('renovar vários planos de uma vez', () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     h.api.renewPlans.mockResolvedValue({ ok: ['c1'], failed: [{ id: 'c2', error: new Error('no_duration') }] });
     setup();
-    fireEvent.click(await screen.findByRole('button', { name: '🔄 Renovar os 2 planos de uma vez' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Renovar os 2 planos de uma vez' }));
     await act(async () => { await vi.advanceTimersByTimeAsync(6100); });
     expect(h.toast).toHaveBeenCalledWith('✅ 1 planos renovados · 1 não deu para renovar (abra a ficha)');
   });
@@ -99,15 +99,15 @@ describe('exportações do painel', () => {
     h.api.charges = [mk('1', '2026-11-10')];
     h.api.appts = [{ id: 'a1', clientId: 'c1', name: 'Ana', starts: '2099-12-01T21:00:00Z', duration: 60, place: '', note: '', status: 'confirmed' }];
     setup();
-    fireEvent.click((await screen.findAllByText('📥 Baixar cobranças (CSV)'))[0]);
+    fireEvent.click((await screen.findAllByText('Baixar cobranças (CSV)'))[0]);
     expect(h.dl.csv).toHaveBeenCalledWith(expect.stringContaining('Mensalidade'), 'eafit-cobrancas-2026-11-30.csv');
-    fireEvent.click(await screen.findByText('📅 Exportar agenda (.ics)'));
+    fireEvent.click(await screen.findByText('Exportar agenda (.ics)'));
     expect(h.dl.ics).toHaveBeenCalledWith(expect.stringContaining('BEGIN:VCALENDAR'));
   });
 
   it('sem aulas não há botão de agenda', async () => {
     setup();
     await screen.findByText('Nenhuma aula marcada. Marque pela ficha do aluno, na aba Plano.');
-    expect(screen.queryByText('📅 Exportar agenda (.ics)')).toBeNull();
+    expect(screen.queryByText('Exportar agenda (.ics)')).toBeNull();
   });
 });

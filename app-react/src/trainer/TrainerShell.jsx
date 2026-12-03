@@ -13,6 +13,7 @@ import TurmaPage from './TurmaPage';
 import TemplatesPage from './TemplatesPage';
 
 import { t } from '../lib/i18n';
+import IconText from '../components/IconText';
 const TABS = ['painel', 'alunos', 'modelos', 'turma', 'conta'];
 
 // Casca do app no modo Personal: outra navegação e outras páginas, mas o mesmo
@@ -49,7 +50,7 @@ export default function TrainerShell({ onSwitchToStudent }) {
   return (
     <div className="app-screen" style={{ display: 'flex' }}>
       <header className="topbar">
-        <div className="trainer-topbar__title">{t('🧑‍🏫 EAFIT')} <span>{t('Personal')}</span></div>
+        <div className="trainer-topbar__title"><IconText>{t('🧑‍🏫 EAFIT')}</IconText> <span>{t('Personal')}</span></div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <ThemeToggle />
         </div>

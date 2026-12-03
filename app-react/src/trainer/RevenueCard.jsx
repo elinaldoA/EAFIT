@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { revenueByMonth, monthLabel } from '../lib/trainerTools';
 import { formatMoney } from '../lib/trainerCharges';
 import { t } from '../lib/i18n';
+import IconText from '../components/IconText';
 
 // Receita por mês: o que entrou (pelo dia do pagamento) nos últimos meses e o
 // que está previsto para os próximos (cobranças abertas, pelo vencimento).
@@ -17,8 +18,8 @@ export default function RevenueCard({ charges, today, onExport }) {
   return (
     <div className="dash-card revenue">
       <div className="dash-card__title-row">
-        <div className="dash-card__title">{t('📊 Receita por mês')}</div>
-        {onExport && <button type="button" className="btn btn--ghost btn--sm" onClick={onExport}>{t('📥 CSV')}</button>}
+        <div className="dash-card__title"><IconText>{t('📊 Receita por mês')}</IconText></div>
+        {onExport && <button type="button" className="btn btn--ghost btn--sm" onClick={onExport}><IconText>{t('📥 CSV')}</IconText></button>}
       </div>
       <div className="revenue__rows" role="list">
         {months.map(m => (

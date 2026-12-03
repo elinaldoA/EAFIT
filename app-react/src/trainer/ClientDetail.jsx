@@ -31,6 +31,8 @@ import ClientProfileEdit from './ClientProfileEdit';
 import ClientPlanHistory from './ClientPlanHistory';
 
 import { t, decimal, tEx, nDias, nTreinos } from '../lib/i18n';
+import IconText from '../components/IconText';
+import UiIcon from '../components/UiIcon';
 const GOALS = {
   massa: t('Ganho de massa'), forca: t('Aumento de força'), emagrecer: t('Emagrecimento'),
   definicao: t('Definição muscular'), saude: t('Saúde e bem-estar'), resistencia: t('Resistência / Condicionamento'),
@@ -209,41 +211,41 @@ export default function ClientDetail({ client, onBack, onRemoved, initialTab }) 
         )}
         {(profile.lesoes || profile.restricoes) && (
           <p className="client-head__alert">
-            {[profile.lesoes && t('🦴 Lesões: {v}', { v: profile.lesoes }), profile.restricoes && t('⚠️ Restrições: {v}', { v: profile.restricoes })].filter(Boolean).join(' · ')}
+            <IconText>{[profile.lesoes && t('🦴 Lesões: {v}', { v: profile.lesoes }), profile.restricoes && t('⚠️ Restrições: {v}', { v: profile.restricoes })].filter(Boolean).join(' · ')}</IconText>
           </p>
         )}
-        {profile.medicamentos && <p className="profile-field__hint m-0">{t('🩺 Medicamentos: {v}', { v: profile.medicamentos })}</p>}
+        {profile.medicamentos && <p className="profile-field__hint m-0"><IconText>{t('🩺 Medicamentos: {v}', { v: profile.medicamentos })}</IconText></p>}
         {profile.parqAt && (
           <p className={profile.parqAlert === true || profile.parqAlert === 'true' ? 'client-head__alert' : 'profile-field__hint m-0'}>
-            {profile.parqAlert === true || profile.parqAlert === 'true'
+            <IconText tone="warning">{profile.parqAlert === true || profile.parqAlert === 'true'
               ? t('⚠️ PAR-Q com alerta ({d})', { d: fmtDate(String(profile.parqAt).slice(0, 10)) })
-              : t('PAR-Q sem alertas ({d})', { d: fmtDate(String(profile.parqAt).slice(0, 10)) })}
+              : t('PAR-Q sem alertas ({d})', { d: fmtDate(String(profile.parqAt).slice(0, 10)) })}</IconText>
             {yesQuestions(profile.parqAnswers).map(q => <small key={q} style={{ display: "block" }}>• {q}</small>)}
           </p>
         )}
         {(profile.emergenciaNome || profile.emergenciaTel) && (
           <p className="profile-field__hint m-0">
-            {t('🚑 Emergência:')} {[profile.emergenciaNome, profile.emergenciaTel && (
+            <IconText>{t('🚑 Emergência:')}</IconText> {[profile.emergenciaNome, profile.emergenciaTel && (
               <a key="tel" href={`tel:${String(profile.emergenciaTel).replace(/[^0-9+]/g, '')}`}>{profile.emergenciaTel}</a>
             )].filter(Boolean).reduce((acc, x, i) => (i ? [...acc, ' · ', x] : [x]), [])}
           </p>
         )}
         {client.since && <p className="profile-field__hint m-0">{t('Seu aluno desde {d}', { d: fmtDate(String(client.since).slice(0, 10)) })}</p>}
         {profile.pausedUntil && profile.pausedUntil >= today && (
-          <p className="pause-status">{t('⏸ Em pausa até {v1}', { v1: profile.pausedUntil.split('-').reverse().slice(0, 2).join('/') })}</p>
+          <p className="pause-status"><IconText>{t('⏸ Em pausa até {v1}', { v1: profile.pausedUntil.split('-').reverse().slice(0, 2).join('/') })}</IconText></p>
         )}
-        {pain.length > 0 && <p className="client-head__alert">{t('🩹 Relatou dor forte ou lesão: {ex}', { ex: [...new Set(pain.map(x => tEx(x.exercise)))].slice(0, 3).join(', ') })}</p>}
+        {pain.length > 0 && <p className="client-head__alert"><IconText tone="danger">{t('🩹 Relatou dor forte ou lesão: {ex}', { ex: [...new Set(pain.map(x => tEx(x.exercise)))].slice(0, 3).join(', ') })}</IconText></p>}
         {!client.legacy && <ClientTags clientId={client.id} initial={client.tags || []} />}
         <div className="client-head__actions">
-          <button type="button" className="btn btn--primary btn--sm" disabled={!detail} onClick={() => setBuilding(true)}>{t('📋 Treino')}</button>
-          <button type="button" className="btn btn--outline btn--sm" onClick={() => setTab('conversa')}>{t('💬 Recado')}</button>
-          <button type="button" className="btn btn--outline btn--sm" onClick={() => setTab('plano')}>{t('📅 Aula')}</button>
+          <button type="button" className="btn btn--primary btn--sm" disabled={!detail} onClick={() => setBuilding(true)}><IconText>{t('📋 Treino')}</IconText></button>
+          <button type="button" className="btn btn--outline btn--sm" onClick={() => setTab('conversa')}><IconText>{t('💬 Recado')}</IconText></button>
+          <button type="button" className="btn btn--outline btn--sm" onClick={() => setTab('plano')}><IconText>{t('📅 Aula')}</IconText></button>
           <select className="input input--sm client-head__period" aria-label={t('Período do relatório')} value={reportDays}
             disabled={reporting} onChange={e => setReportDays(Number(e.target.value))}>
             {REPORT_PERIODS.map(d => <option key={d} value={d}>{t('{n} dias', { n: d })}</option>)}
           </select>
           <button type="button" className="btn btn--outline btn--sm" disabled={!summary || reporting} onClick={handleReport}>
-            {reporting ? t('Gerando…') : t('📄 Relatório')}
+            <IconText>{reporting ? t('Gerando…') : t('📄 Relatório')}</IconText>
           </button>
         </div>
       </div>
@@ -265,7 +267,7 @@ export default function ClientDetail({ client, onBack, onRemoved, initialTab }) 
             <div className="recap__grid">
               <div className="recap__stat"><span className="recap__value">{summary.last7}{goal ? `/${goal}` : ''}</span><span className="recap__label">{t('treinos em 7 dias{v1}', { v1: goal ? ' (meta)' : '' })}</span></div>
               <div className="recap__stat"><span className="recap__value">{summary.last30}</span><span className="recap__label">{t('treinos em 30 dias')}</span></div>
-              <div className="recap__stat"><span className="recap__value">{summary.streak ? `🔥 ${summary.streak}` : '—'}</span><span className="recap__label">{t('dias de sequência')}</span></div>
+              <div className="recap__stat"><span className="recap__value"><IconText>{summary.streak ? `🔥 ${summary.streak}` : '—'}</IconText></span><span className="recap__label">{t('dias de sequência')}</span></div>
               <div className="recap__stat"><span className="recap__value">{summary.lastDay ? fmtDate(summary.lastDay) : '—'}</span><span className="recap__label">{t('último treino')}</span></div>
             </div>
             <WeeklyBars weeks={weeks} goal={goal} />
@@ -379,16 +381,16 @@ export default function ClientDetail({ client, onBack, onRemoved, initialTab }) 
               <p className="profile-field__hint m-0">{t('O aluno ainda não tem plano ativo.')}</p>
             )}
             <button type="button" className="btn btn--primary btn--sm" style={{ alignSelf: 'flex-start' }} onClick={() => setBuilding(true)}>
-              📋 {detail.plan ? t('Editar / enviar novo treino') : t('Montar treino')}
+              <UiIcon icon="📋" inline /> {detail.plan ? t('Editar / enviar novo treino') : t('Montar treino')}
             </button>
             {detail.plan && (
               <button type="button" className="btn btn--outline btn--sm" style={{ alignSelf: 'flex-start' }} disabled={sheeting} onClick={handleSheet}>
-                {sheeting ? t('Gerando…') : t('📄 Ficha de treino em PDF')}
+                <IconText>{sheeting ? t('Gerando…') : t('📄 Ficha de treino em PDF')}</IconText>
               </button>
             )}
             {detail.plan && client.planByMe && !client.legacy && version === 0 && ['ending', 'expired'].includes(plan.level) && (
               <button type="button" className="btn btn--outline btn--sm" style={{ alignSelf: 'flex-start' }} disabled={renewing} onClick={handleRenew}>
-                {renewing ? t('Renovando…') : t('🔄 Renovar plano (mesmo treino, recomeça hoje)')}
+                <IconText>{renewing ? t('Renovando…') : t('🔄 Renovar plano (mesmo treino, recomeça hoje)')}</IconText>
               </button>
             )}
           </div>
@@ -406,7 +408,7 @@ export default function ClientDetail({ client, onBack, onRemoved, initialTab }) 
 
       {summary && tab === 'conversa' && (
         <div className="dash-card">
-          <div className="dash-card__title">{t('💬 Conversa com {name}', { name: client.name })}</div>
+          <div className="dash-card__title"><IconText>{t('💬 Conversa com {name}', { name: client.name })}</IconText></div>
           <ChatThread
             me="trainer" sendLabel={t('Enviar recado')} onError={friendlyMessageError}
             placeholder={t('Escreva um recado, incentivo ou orientação… (o aluno recebe uma notificação)')}

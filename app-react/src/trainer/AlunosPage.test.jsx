@@ -95,8 +95,8 @@ describe('AlunosPage', () => {
     expect(screen.getByText('· 75%')).toBeTruthy();
     expect(screen.getByText(/Hipertrofia · Vence em 55 dias/)).toBeTruthy();
     expect(screen.getByText(/Força · Vence em 3 dias/)).toBeTruthy();
-    expect(screen.getByText(/📋 Sem plano/)).toBeTruthy();
-    expect(screen.getByText('🩹 Dor relatada')).toBeTruthy();
+    expect(screen.getByText(/Sem plano/)).toBeTruthy();
+    expect(screen.getByText('Dor relatada')).toBeTruthy();
     const ana = screen.getByText('Ana').closest('.client-row');
     expect(ana.querySelectorAll('.strip__day')).toHaveLength(14);
     expect(ana.querySelectorAll('.strip__day--on')).toHaveLength(3);
@@ -140,9 +140,9 @@ describe('AlunosPage', () => {
     render(<AlunosPage />);
     await screen.findByText('Ana');
     openFilters();
-    fireEvent.click(screen.getByRole('button', { name: '🏷️ Presencial' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Presencial' }));
     expect(names()).toEqual(['Bruno']);
-    fireEvent.click(screen.getByRole('button', { name: '🏷️ Presencial' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Presencial' }));
     fireEvent.change(screen.getByLabelText('Ordenar por'), { target: { value: 'nome' } });
     expect(names()).toEqual(['Ana', 'Bruno', 'Rafa']);
   });
@@ -168,7 +168,7 @@ describe('AlunosPage', () => {
     navigator.share = share;
     render(<AlunosPage />);
     expect(await screen.findByText(/Nenhum aluno vinculado ainda/)).toBeTruthy();
-    const btn = screen.getByRole('button', { name: '📤 Convidar aluno' });
+    const btn = screen.getByRole('button', { name: 'Convidar aluno' });
     await waitFor(() => expect(btn.disabled).toBe(false));
     fireEvent.click(btn);
     await waitFor(() => expect(share).toHaveBeenCalledWith(expect.objectContaining({ text: expect.stringContaining('P7K2QX') })));
@@ -214,7 +214,7 @@ describe('AlunosPage', () => {
     fireEvent.click(screen.getByText('Rafa'));
     expect(screen.queryByTestId('detail')).toBeNull();
     expect(screen.getByText('2 selecionados')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: '💬 Recado' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Recado' }));
     expect(h.composer).toHaveBeenLastCalledWith(expect.objectContaining({ clientIds: ['c1', 'c3'] }));
   });
 
@@ -223,7 +223,7 @@ describe('AlunosPage', () => {
     await screen.findByText('Ana');
     fireEvent.click(screen.getByRole('button', { name: 'Selecionar' }));
     fireEvent.click(screen.getByRole('button', { name: 'Todos da lista' }));
-    fireEvent.click(screen.getByRole('button', { name: '🏷️ Etiqueta' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Etiqueta' }));
     fireEvent.change(screen.getByLabelText('Etiqueta'), { target: { value: 'VIP' } });
     fireEvent.click(screen.getByRole('button', { name: 'Aplicar' }));
     await waitFor(() => expect(h.api.setClientTags).toHaveBeenCalledTimes(3));
