@@ -30,7 +30,7 @@ A mixagem não corta nem alinha nada: ela só junta voz, música e QR. Por isso 
 
 **1.** Oi! Esse é o EAFIT App. Em três minutos você vai sair daqui com a conta criada e o seu treino pronto. Se puder, abra o app no celular agora e vá fazendo junto comigo: o endereço é eafit ponto com ponto br barra app. Ou aponte a câmera do celular para o QR Code na tela.
 
-**2.** O EAFIT App monta o seu plano de treino pro seu objetivo, mostra como fazer cada exercício e guarda a sua evolução. Tudo no navegador do celular, sem baixar nada, sem cartão de crédito.
+**2.** O EAFIT App monta o seu plano de treino pro seu objetivo, mostra como fazer cada exercício e guarda a sua evolução. Tudo no navegador do celular, sem baixar nada.
 
 **3.** Primeiro passo: criar a conta. É só e-mail e senha. Faz agora, leva menos de um minuto.
 
