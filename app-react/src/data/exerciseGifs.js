@@ -78,6 +78,7 @@ export const EXERCISE_GIFS = {
   'Alongamento de Quadríceps em Pé': 'Alongamento de Quadríceps em Pé',
   'Alongamento Lateral de Pescoço': 'Alongamento Lateral de Pescoço',
   'Alongamento Lateral de Tronco': 'Alongamento Lateral de Tronco',
+  'Abdominal Supra com Halter': 'Abdominal Supra com Halter',
   'Bicicleta no Solo': 'Bicicleta no Solo',
   'Roda (Ab Wheel)': 'Roda Abdominal (Ab Wheel)',
   'Roda Abdominal (Ab Wheel)': 'Roda Abdominal (Ab Wheel)',

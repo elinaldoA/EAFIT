@@ -87,7 +87,6 @@ export const EXERCISE_YOUTUBE = {
   'Panturrilha Unilateral com Halter': { id: 'aF8R0jBwdes', canal: 'Critical Bench Compound' },
   'Panturrilha Burrinho (Donkey Calf Raise)': { id: 'WbBJmFQsIMA', canal: 'Functional Bodybuilding' },
   'Panturrilha no Leg Press': { id: 'KxEYX_cuesM', canal: 'Renaissance Periodization' },
-  'Abdominal Supra com Halter': { id: '1YSxi0qv3wg', canal: 'Live Lean TV Daily Exercises' },
   'Abdominal na Polia (Corda)': { id: 'W-frrCtNmic', canal: 'Testosterone Nation' },
   'Abdominal Canivete (V-Up)': { id: '51Ryd2Ds2CI', vertical: true, canal: 'Ricardo Cipolli' },
   'Abdominal Infra (Elevação de Pernas)': { id: 'MC5hF4JDLm4', vertical: true, canal: 'Ricardo Cipolli' },
