@@ -4,6 +4,7 @@
 //   cron (header x-cron-secret, ver 20261222010000_marketing.sql)
 //     { job: 'publish' }  alvos vencidos da fila (agendados e containers em processamento)
 //     { job: 'sync' }     comentários de todas as contas e, se ligada, a resposta automática
+//     { job: 'cleanup' }  apaga do painel o que já foi publicado (e a mídia sem uso)
 //     { job: 'metrics' }  desempenho dos últimos posts de cada conta (Marketing → Resultados)
 //     { job: 'refresh' }  renova token do TikTok perto de vencer
 //   admin logado com a área 'marketing'
@@ -286,6 +287,26 @@ async function deletePost(postId: string): Promise<{ removed: boolean; results: 
   return { removed, results };
 }
 
+// ---------- limpeza ----------
+
+const STORAGE_PUBLIC = '/storage/v1/object/public/marketing-media/';
+
+// Postou, apagou: o banco tira os posts publicados do painel (nas redes eles ficam) e
+// aqui saem os arquivos que só eles usavam.
+async function cleanupPublished() {
+  const { data, error } = await db.rpc('marketing_purge_published');
+  if (error) throw error;
+  const { removed, unused } = data as { removed: number; unused: string[] };
+  const paths = unused.filter((u) => u.includes(STORAGE_PUBLIC)).map((u) => decodeURIComponent(u.split(STORAGE_PUBLIC)[1]));
+  if (paths.length) {
+    const { error: rowErr } = await db.from('marketing_media').delete().in('storage_path', paths);
+    if (rowErr) throw rowErr;
+    const { error: fileErr } = await db.storage.from('marketing-media').remove(paths);
+    if (fileErr) throw fileErr;
+  }
+  return { removed, files: paths.length };
+}
+
 // ---------- comentários ----------
 
 async function syncComments() {
@@ -469,6 +490,7 @@ Deno.serve(async (req) => {
       if (body.job === 'sync') return json({ results: await syncComments(), auto: await autoReply() });
       if (body.job === 'metrics') return json({ results: await syncMetrics() });
       if (body.job === 'refresh') return json(await refreshTokens());
+      if (body.job === 'cleanup') return json(await cleanupPublished());
       return json({ error: 'Job inválido.' }, 400);
     } catch (err) {
       console.error('marketing cron:', err);
