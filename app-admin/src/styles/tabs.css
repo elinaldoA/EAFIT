@@ -2,16 +2,16 @@
 
 .tabs {
   display: flex;
-  gap: 4px;
+  gap: 2px;
   border-bottom: 1px solid var(--border);
-  margin-bottom: 20px;
+  margin-bottom: 16px;
   overflow-x: auto;
   overscroll-behavior-x: contain;
 }
 
 .tabs__btn {
   text-decoration: none;
-  padding: 10px 16px;
+  padding: 8px 12px;
   background: none;
   border: none;
   border-bottom: 2px solid transparent;
@@ -19,7 +19,7 @@
   color: var(--text-muted);
   cursor: pointer;
   font: inherit;
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 500;
   white-space: nowrap;
   transition: color .15s ease, border-color .15s ease;

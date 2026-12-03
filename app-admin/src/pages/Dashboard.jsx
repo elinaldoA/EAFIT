@@ -48,7 +48,7 @@ const BASE_GROUPS = [
 ];
 
 const RADAR_PREVIEW = 5;
-const TONE_ICON = { danger: '⚠', warning: '●', info: '→', good: '▲' };
+const TONE_LABEL = { danger: 'Urgente', warning: 'Atenção', info: 'Para ver', good: 'Boa notícia' };
 
 // Radar: o que mudou e o que fazer, em ordem de prioridade (lib/radar.js).
 function Radar({ radar, severe30 }) {
@@ -69,7 +69,8 @@ function Radar({ radar, severe30 }) {
       )}
       {shown.map(a => (
         <Link key={a.key} to={a.to} className={`dash-alert dash-alert--${a.tone}`}>
-          <span><span className="dash-alert__icon" aria-hidden="true">{TONE_ICON[a.tone]}</span>{a.text}</span>
+          <span className="dash-alert__tone">{TONE_LABEL[a.tone]}</span>
+          <span className="dash-alert__text">{a.text}</span>
           <span className="dash-alert__cta">{a.cta} →</span>
         </Link>
       ))}

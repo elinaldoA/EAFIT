@@ -9,6 +9,7 @@ import { todayStr } from '../lib/community';
 import { SEASON_CHANGE_EVENT, isAdminSeasonOff, setAdminSeasonOff } from '../lib/season';
 import Loading from '../components/Loading';
 import MinVersionCard from '../components/MinVersionCard';
+import Panels from '../components/Panels';
 
 function SectionMessage({ msg }) {
   if (!msg) return null;
@@ -548,13 +549,23 @@ export default function AppSettings() {
           <p className="page-subtitle">Controles que mudam o comportamento do app dos usuários sem publicar uma nova versão. Toda alteração fica registrada na Auditoria.</p>
         </div>
       </div>
-      <MaintenanceCard key={`m-${JSON.stringify(settings.maintenance)}`} saved={settings.maintenance} adminId={adminUser?.id} onSaved={load} />
-      <BannerCard key={`b-${settings.banner.version}-${settings.banner.enabled}`} saved={settings.banner} adminId={adminUser?.id} onSaved={load} />
-      <ModulesCard saved={settings.modules} adminId={adminUser?.id} onSaved={load} />
-      <FlagsCard saved={settings.flags} adminId={adminUser?.id} onSaved={load} />
-      <MinVersionCard key={`v-${JSON.stringify(settings.minVersion)}`} saved={settings.minVersion} adminId={adminUser?.id} onSaved={load} />
-      <MovedCard key={`mv-${JSON.stringify(settings.moved)}`} saved={settings.moved} adminId={adminUser?.id} onSaved={load} />
-      <SeasonCard key={`s-${JSON.stringify(settings.season)}`} saved={settings.season} adminId={adminUser?.id} onSaved={load} today={todayStr()} />
+      <Panels label="Grupo de configurações" panels={[
+        { key: 'avisos', label: 'Avisos', content: <>
+          <MaintenanceCard key={`m-${JSON.stringify(settings.maintenance)}`} saved={settings.maintenance} adminId={adminUser?.id} onSaved={load} />
+          <BannerCard key={`b-${settings.banner.version}-${settings.banner.enabled}`} saved={settings.banner} adminId={adminUser?.id} onSaved={load} />
+        </> },
+        { key: 'recursos', label: 'Módulos e recursos', content: <>
+          <ModulesCard saved={settings.modules} adminId={adminUser?.id} onSaved={load} />
+          <FlagsCard saved={settings.flags} adminId={adminUser?.id} onSaved={load} />
+        </> },
+        { key: 'versao', label: 'Versão e endereço', content: <>
+          <MinVersionCard key={`v-${JSON.stringify(settings.minVersion)}`} saved={settings.minVersion} adminId={adminUser?.id} onSaved={load} />
+          <MovedCard key={`mv-${JSON.stringify(settings.moved)}`} saved={settings.moved} adminId={adminUser?.id} onSaved={load} />
+        </> },
+        { key: 'temporada', label: 'Temporada', content: (
+          <SeasonCard key={`s-${JSON.stringify(settings.season)}`} saved={settings.season} adminId={adminUser?.id} onSaved={load} today={todayStr()} />
+        ) },
+      ]} />
     </div>
   );
 }

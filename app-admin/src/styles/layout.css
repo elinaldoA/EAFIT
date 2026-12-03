@@ -19,7 +19,7 @@
 }
 
 .shell__content {
-  padding: 28px 32px 48px;
+  padding: 20px 32px 40px;
   flex: 1;
   width: 100%;
   max-width: var(--content-max);

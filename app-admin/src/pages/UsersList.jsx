@@ -82,7 +82,7 @@ function formatDay(iso) {
 
 function initials(u) {
   const base = [u.nome, u.sobrenome].filter(Boolean).join(' ') || u.email || '?';
-  const parts = base.split(/[s@.]+/).filter(Boolean);
+  const parts = base.split(/[\s@.]+/).filter(Boolean);
   return ((parts[0]?.[0] || '?') + (parts.length > 1 ? parts[1][0] : '')).toUpperCase();
 }
 
@@ -328,7 +328,7 @@ export default function UsersList() {
       </div>
 
       {countrySummary.length > 0 && (
-        <div className="card actions-row" role="region" aria-label="Usuários por país">
+        <div className="users-countries" role="region" aria-label="Usuários por país">
           <strong>Países:</strong>
           {countrySummary.map(c => (
             <span key={c.country || 'none'} className="badge">
@@ -404,8 +404,8 @@ export default function UsersList() {
                           {[u.nome, u.sobrenome].filter(Boolean).join(' ') || u.email}
                         </Link>
                         {u.apelido && <span className="user-detail__meta"> ({u.apelido})</span>}
+                        <span className="users-table__badges"><StatusBadges u={u} /></span>
                         <div className="user-detail__meta">{u.email}</div>
-                        <div className="users-table__badges"><StatusBadges u={u} /></div>
                       </div>
                     </div>
                   </td>

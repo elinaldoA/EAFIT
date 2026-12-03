@@ -2,6 +2,7 @@ import { useState } from 'react';
 import VisitorsSection from '../components/behavior/VisitorsSection';
 import EmailsSection from '../components/behavior/EmailsSection';
 import UsersSection from '../components/behavior/UsersSection';
+import Panels from '../components/Panels';
 
 const PERIODS = [
   { days: 7, label: '7 dias' },
@@ -36,9 +37,11 @@ export default function Behavior() {
         </div>
       </div>
 
-      <VisitorsSection days={days} />
-      <EmailsSection days={days} />
-      <UsersSection days={days} />
+      <Panels label="Parte do relatório" panels={[
+        { key: 'visitantes', label: 'Visitantes', content: <VisitorsSection days={days} /> },
+        { key: 'usuarios', label: 'Usuários registrados', content: <UsersSection days={days} /> },
+        { key: 'emails', label: 'E-mails', content: <EmailsSection days={days} /> },
+      ]} />
     </div>
   );
 }

@@ -1,9 +1,9 @@
 /* ---------- sidebar ---------- */
 
 .sidebar {
-  width: 248px;
+  width: 224px;
   flex-shrink: 0;
-  background: var(--surface);
+  background: var(--bg);
   border-right: 1px solid var(--border);
   color: var(--text);
   display: flex;
@@ -38,7 +38,7 @@
 .sidebar__nav {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 14px;
   padding: 8px 12px 16px;
   overflow-y: auto;
   /* no fim do menu, o gesto não passa a rolar a página atrás da gaveta */
@@ -50,10 +50,8 @@
 
 .sidebar__group-label {
   padding: 0 10px 6px;
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: .09em;
-  text-transform: uppercase;
+  font-size: 11.5px;
+  font-weight: 500;
   color: var(--text-dim);
 }
 
@@ -62,8 +60,8 @@
   display: flex;
   align-items: center;
   gap: 11px;
-  padding: 8px 10px;
-  border-radius: 8px;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
   color: var(--text-muted);
   text-decoration: none;
   font-size: 13.5px;
@@ -145,6 +143,7 @@
 
 @media (max-width: 900px) {
   .sidebar {
+    background: var(--surface);
     position: fixed;
     inset: 0 20% 0 0;
     /* inset já define a altura; com height fixo o rodapé ficava atrás da

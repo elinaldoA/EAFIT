@@ -95,7 +95,7 @@ export default function KpiPanel() {
           <div className="tile-grid tile-grid--kpi">
             {cards.map(c => (
               <div className="tile tile--kpi" key={c.label}>
-                <div className="tile__label">{c.label} · {c.hint}</div>
+                <div className="tile__label">{c.label}<small>{c.hint}</small></div>
                 <div className="tile__value">{c.value ?? '—'}</div>
                 <Delta cur={c.cur} prev={c.prev} />
               </div>

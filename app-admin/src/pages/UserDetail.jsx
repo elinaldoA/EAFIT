@@ -339,8 +339,8 @@ export default function UserDetail() {
     <div>
       <div className="page-header">
         <div>
-          <h1 className="page-title">{detail.email}</h1>
-          {fullName && <p className="page-subtitle" style={{ margin: '2px 0 4px' }}>{fullName}{md.apelido ? ` · "${md.apelido}"` : ''}</p>}
+          <h1 className="page-title">{fullName || detail.email}</h1>
+          {fullName && <p className="page-subtitle" style={{ margin: '2px 0 4px' }}>{detail.email}{md.apelido ? ` · "${md.apelido}"` : ''}</p>}
           <p className="user-detail__meta">
             Criado em {formatDate(detail.created_at)} · Último login {formatDate(detail.last_sign_in_at)}
             {' · '}{pushCount > 0 ? `📲 ${pushCount} dispositivo(s) com push ativo` : '📴 sem push ativo'}

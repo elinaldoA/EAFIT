@@ -1,12 +1,22 @@
 /* Paleta idêntica à de app-react/src/index.css — mesmo :root/[data-theme]
    pra os dois apps lerem como um produto só, não dois estilos diferentes. */
+/* Inter vem do próprio painel (a CSP só aceita font-src 'self'). */
+@font-face {
+  font-family: 'Inter Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2-variations');
+}
+
 :root {
   --bg:           #0e0e12;
-  --surface:      #17171b;
+  --surface:      #151519;
   --surface-2:    #1c1c21;
   --surface-3:    #27272a;
-  --border:       #26262b;
-  --border-2:     #3f3f46;
+  --border:       rgba(255,255,255,.08);   /* quase some; aparece quando a estrutura precisa */
+  --border-2:     rgba(255,255,255,.16);
+  --control-bg:   #101014;                  /* campo é rebaixado: mais escuro que o cartão */
   --text:         #ececef;
   --text-muted:   #a1a1aa;
   --text-dim:     #8a8a94;
@@ -22,8 +32,10 @@
   --danger-solid-h: #b91c1c;
   --ok:           #22c55e;
   --warning:      #eab308;
-  --radius: 10px;
-  --radius-lg: 14px;
+  --radius-sm: 6px;   /* botões, campos */
+  --radius: 8px;      /* itens e avisos */
+  --radius-lg: 10px;  /* cartões */
+  --control-h: 34px;
   --shadow-sm: 0 1px 2px rgba(0,0,0,.35);
   --shadow-md: 0 8px 24px -12px rgba(0,0,0,.55);
   --content-max: 1320px;
@@ -38,8 +50,9 @@
   --surface:      #ffffff;
   --surface-2:    #f4f4f6;
   --surface-3:    #e9e9ed;
-  --border:       #e2e2e7;
-  --border-2:     #c4c4cc;
+  --border:       rgba(24,24,27,.10);
+  --border-2:     rgba(24,24,27,.22);
+  --control-bg:   #ffffff;
   --text:         #18181b;
   --text-muted:   #52525b;
   --text-dim:     #686872;
@@ -62,7 +75,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   font-size: 14px;
   line-height: 1.45;
   font-feature-settings: 'cv11', 'ss01';
@@ -71,6 +84,9 @@ body {
 }
 
 a { color: var(--primary-text); }
+
+table, dd, .tile__value { font-variant-numeric: tabular-nums; }
+h1, h2, h3 { text-wrap: balance; }
 
 ::selection { background: var(--primary-glow); }
 

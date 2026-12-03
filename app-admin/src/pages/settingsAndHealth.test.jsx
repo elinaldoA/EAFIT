@@ -23,6 +23,11 @@ beforeEach(() => {
   vi.spyOn(window, 'confirm').mockReturnValue(true);
 });
 
+// As configurações são divididas em grupos: abre o grupo antes de mexer nele.
+async function openGroup(name) {
+  fireEvent.click(await screen.findByRole('button', { name }));
+}
+
 describe('AppSettings', () => {
   const base = {
     maintenance: { enabled: false, message: '' },
@@ -98,6 +103,7 @@ describe('AppSettings', () => {
 
   it('tema de temporada: agenda vários períodos, recusa sobreposição e salva em ordem', async () => {
     render(<AppSettings />);
+    await openGroup('Temporada');
     await screen.findByText('Tema de temporada');
     fireEvent.click(screen.getAllByRole('checkbox', { name: 'Ligado' }).at(-1));
     expect(screen.getByText(/Adicione pelo menos um período/)).toBeTruthy();
@@ -149,6 +155,7 @@ describe('AppSettings', () => {
 
   it('tema de temporada: preenche a agenda do ano sem duplicar', async () => {
     render(<AppSettings />);
+    await openGroup('Temporada');
     await screen.findByText('Tema de temporada');
     const year = new Date().getFullYear() + 1;
     fireEvent.click(screen.getByRole('button', { name: `Preencher ${year}` }));
@@ -193,10 +200,11 @@ describe('AppSettings', () => {
 
   it('recursos: alterna uma flag preservando as demais', async () => {
     render(<AppSettings />);
+    await openGroup('Módulos e recursos');
     await screen.findByText('Recursos do app');
     expect(screen.getAllByText('Desligado').length).toBe(1); // a flag
     expect(screen.getByText(/Desligado para todos/)).toBeTruthy(); // o módulo de corrida
-    const flagBoxes = screen.getAllByRole('checkbox').slice(2);
+    const flagBoxes = screen.getAllByRole('checkbox'); // só o grupo aberto
     fireEvent.click(flagBoxes[0]);
     await waitFor(() => expect(st.saveSetting).toHaveBeenCalledWith('flags', { feedback: false, fotos_progresso: false }, 'adm1'));
   });
@@ -218,6 +226,7 @@ describe('AppSettings → corrida só para algumas contas', () => {
 
   it('lista quem tem acesso e tira o acesso de uma conta', async () => {
     render(<AppSettings />);
+    await openGroup('Módulos e recursos');
     expect(await screen.findByText('1 conta(s) com acesso liberado')).toBeTruthy();
     expect(screen.getByText('ana@x.com')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Tirar acesso' }));
@@ -226,6 +235,7 @@ describe('AppSettings → corrida só para algumas contas', () => {
 
   it('busca uma conta e libera o módulo só para ela', async () => {
     render(<AppSettings />);
+    await openGroup('Módulos e recursos');
     await screen.findByText('1 conta(s) com acesso liberado');
     fireEvent.change(screen.getByLabelText('Buscar conta para liberar o módulo'), { target: { value: 'bia' } });
     fireEvent.click(await screen.findByRole('button', { name: 'Liberar' }));
@@ -251,6 +261,7 @@ describe('AppSettings → ligar para todos', () => {
     st.fetchSettings.mockResolvedValue(settings([]));
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
     render(<AppSettings />);
+    await openGroup('Módulos e recursos');
     fireEvent.click(await screen.findByRole('button', { name: 'Ligar para todos' }));
     expect(confirm).toHaveBeenCalled();
     expect(st.saveSetting).not.toHaveBeenCalled();
@@ -260,6 +271,7 @@ describe('AppSettings → ligar para todos', () => {
   it('com o módulo ligado, o botão desliga sem pedir confirmação', async () => {
     st.fetchSettings.mockResolvedValue(settings(['corrida']));
     render(<AppSettings />);
+    await openGroup('Módulos e recursos');
     expect(await screen.findByText(/Liberado para todos/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Desligar para todos' }));
     await waitFor(() => expect(st.saveSetting).toHaveBeenCalledWith('modules', { enabled: [] }, 'adm1'));
@@ -277,6 +289,7 @@ describe('AppSettings → módulos de esporte', () => {
     st.saveSetting.mockResolvedValue();
     st.fetchModuleStats.mockResolvedValue({ corrida: { users: 4, new30: 2, program: 3, runners30: 3, runs30: 9, km30: 41.5 } });
     render(<AppSettings />);
+    await openGroup('Módulos e recursos');
     await screen.findByText('Módulos de esporte');
     expect(await screen.findByText(/4 contas no módulo · 3 com programa/)).toBeTruthy();
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);

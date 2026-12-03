@@ -8,7 +8,6 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   overflow: hidden;
-  box-shadow: var(--shadow-sm);
 }
 
 .card > .table-wrap > .resp-table,
@@ -16,9 +15,9 @@
 
 .resp-table th, .resp-table td {
   text-align: left;
-  padding: 12px 16px;
+  padding: 8px 12px;
   border-bottom: 1px solid var(--border);
-  font-size: 13.5px;
+  font-size: 13px;
   vertical-align: middle;
 }
 
@@ -28,10 +27,8 @@
 .table-wrap > .resp-table td { overflow-wrap: normal; }
 
 .resp-table thead th {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: .06em;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 500;
   color: var(--text-dim);
   background: var(--surface-2);
   white-space: nowrap;
@@ -95,11 +92,13 @@
 
 /* Lista de usuários: uma coluna "Usuário" (nome, status, e-mail) no lugar de
    cinco; no celular ela é o topo do cartão e o resto é só acompanhamento. */
-.users-table td.users-table__head { min-width: 200px; }
-.users-table th, .users-table td { padding-left: 12px; padding-right: 12px; }
+.users-table td.users-table__head { min-width: 240px; }
+.users-table td { white-space: nowrap; }
+@media (max-width: 900px) { .users-table td { white-space: normal; } }
+.users-table th, .users-table td { padding-left: 9px; padding-right: 9px; }
 .users-table thead th { white-space: normal; }
-.users-table__name { font-weight: 700; font-size: 15px; color: var(--text); text-decoration: none; }
-.users-table__badges { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 2px; }
+.users-table__name { font-weight: 600; font-size: 13.5px; color: var(--text); text-decoration: none; }
+.users-table__badges { display: inline-flex; flex-wrap: wrap; gap: 4px; margin-left: 8px; vertical-align: 1px; }
 .users-table__badges .badge { margin-left: 0; }
 @media (max-width: 900px) {
   .users-table tr { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; }
@@ -113,8 +112,15 @@
 
 
 /* ---------- Usuários: filtros em card, avatar e tabela em card ---------- */
-.users-filters { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; margin-bottom: 14px; }
-.users-filters__search { width: 100%; max-width: 420px; }
+.users-filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px; margin-bottom: 10px; }
+.users-countries { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 4px; font-size: 12px; color: var(--text-muted); }
+.users-countries .badge { margin: 0; background: var(--surface-2); font-weight: 500; }
+.users-filters__search { flex: 1 1 260px; width: auto; max-width: 100%; }
+.users-filters .users-filters__row select.input { max-width: 190px; }
+@media (max-width: 640px) {
+  .users-filters .users-filters__row { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+  .users-filters .users-filters__row select.input { width: 100%; max-width: none; }
+}
 .users-filters__row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .users-filters__row .input { width: auto; max-width: 100%; }
 .users-card { padding: 0; overflow: hidden; margin-bottom: 14px; }

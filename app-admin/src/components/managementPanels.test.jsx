@@ -35,7 +35,7 @@ describe('KpiPanel', () => {
   it('mostra os indicadores, variações e razões de uso', async () => {
     mockKpiRpc();
     render(<KpiPanel />);
-    expect(await screen.findByText('Usuários ativos · treinaram no período')).toBeTruthy();
+    expect(await screen.findByText('Usuários ativos')).toBeTruthy();
     expect(screen.getByText(/▲ 100% vs\. período anterior/)).toBeTruthy();
     expect(screen.getByText(/▼ 50% vs\. período anterior/)).toBeTruthy();
     expect(screen.getByText('novo')).toBeTruthy();
@@ -49,7 +49,7 @@ describe('KpiPanel', () => {
   it('duração nula vira travessão', async () => {
     mockKpiRpc();
     render(<KpiPanel />);
-    await screen.findByText('Duração média · por treino');
+    await screen.findByText('Duração média');
     expect(screen.getAllByText('—').length).toBeGreaterThan(0);
   });
 
@@ -57,7 +57,7 @@ describe('KpiPanel', () => {
     mockKpiRpc();
     render(<KpiPanel />);
     await screen.findByText('Visão gerencial');
-    await screen.findByText('Usuários ativos · treinaram no período');
+    await screen.findByText('Usuários ativos');
     fireEvent.click(screen.getByRole('button', { name: '7 dias' }));
     await waitFor(() => expect(mockRpc).toHaveBeenCalledWith('admin_kpis', { days_back: 7 }));
     expect(mockRpc).toHaveBeenCalledWith('admin_activity_by_day', { days_back: 7 });

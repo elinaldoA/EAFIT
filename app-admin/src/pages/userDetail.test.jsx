@@ -367,7 +367,7 @@ describe('UserDetail', () => {
 
   it('mostra cabeçalho com push ativo e horário de treino', async () => {
     renderPage();
-    expect(await screen.findByRole('heading', { name: 'u@x.com' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Ana' })).toBeTruthy();
     expect(screen.getByText(/2 dispositivo\(s\) com push ativo/)).toBeTruthy();
     expect(screen.getByText(/treina por volta das 07h/)).toBeTruthy();
     expect(screen.getByDisplayValue('Ana')).toBeTruthy();
@@ -395,7 +395,7 @@ describe('UserDetail', () => {
 
   it('salvar perfil chama a função admin-users com os campos', async () => {
     renderPage();
-    await screen.findByRole('heading', { name: 'u@x.com' });
+    await screen.findByRole('heading', { name: 'Ana' });
     fireEvent.change(screen.getByDisplayValue('Ana'), { target: { value: 'Bia' } });
     fireEvent.click(screen.getByText('Salvar perfil'));
     await waitFor(() => expect(mockInvoke).toHaveBeenCalledWith('admin-users', expect.objectContaining({
@@ -406,7 +406,7 @@ describe('UserDetail', () => {
 
   it('salvar perfil envia o e-mail novo fora dos campos do metadata', async () => {
     renderPage();
-    await screen.findByRole('heading', { name: 'u@x.com' });
+    await screen.findByRole('heading', { name: 'Ana' });
     fireEvent.change(screen.getByDisplayValue('u@x.com'), { target: { value: ' novo@x.com ' } });
     fireEvent.click(screen.getByText('Salvar perfil'));
     await waitFor(() => expect(mockInvoke).toHaveBeenCalledWith('admin-users', expect.objectContaining({
@@ -416,7 +416,7 @@ describe('UserDetail', () => {
 
   it('aba Treinos: carrega séries sob demanda e exporta CSV', async () => {
     renderPage();
-    await screen.findByRole('heading', { name: 'u@x.com' });
+    await screen.findByRole('heading', { name: 'Ana' });
     goTab('Treinos');
     fireEvent.click(screen.getByText('Ver séries'));
     expect(await screen.findByText('Supino', { selector: 'td[data-label="Exercício"]' })).toBeTruthy();
@@ -428,7 +428,7 @@ describe('UserDetail', () => {
 
   it('aba Treinos: calcula recordes pessoais a partir das séries', async () => {
     renderPage();
-    await screen.findByRole('heading', { name: 'u@x.com' });
+    await screen.findByRole('heading', { name: 'Ana' });
     goTab('Treinos');
     expect(await screen.findByText('60kg')).toBeTruthy();
     expect(screen.getByText('80kg')).toBeTruthy();
@@ -436,7 +436,7 @@ describe('UserDetail', () => {
 
   it('aba Ações: banir confirma e chama a função', async () => {
     renderPage();
-    await screen.findByRole('heading', { name: 'u@x.com' });
+    await screen.findByRole('heading', { name: 'Ana' });
     goTab('Ações');
     fireEvent.click(screen.getByText('Banir usuário'));
     await waitFor(() => expect(mockInvoke).toHaveBeenCalledWith('admin-users', { body: { action: 'ban', targetUserId: 'u1' } }));
@@ -445,7 +445,7 @@ describe('UserDetail', () => {
   it('aba Ações: desativar pede o motivo e chama a função', async () => {
     vi.spyOn(window, 'prompt').mockReturnValue('  Pediu um tempo  ');
     renderPage();
-    await screen.findByRole('heading', { name: 'u@x.com' });
+    await screen.findByRole('heading', { name: 'Ana' });
     goTab('Ações');
     fireEvent.click(screen.getByText('Desativar usuário'));
     await waitFor(() => expect(mockInvoke).toHaveBeenCalledWith('admin-users', {
@@ -456,7 +456,7 @@ describe('UserDetail', () => {
   it('aba Ações: cancelar o motivo não desativa', async () => {
     vi.spyOn(window, 'prompt').mockReturnValue(null);
     renderPage();
-    await screen.findByRole('heading', { name: 'u@x.com' });
+    await screen.findByRole('heading', { name: 'Ana' });
     goTab('Ações');
     fireEvent.click(screen.getByText('Desativar usuário'));
     expect(mockInvoke).not.toHaveBeenCalled();
@@ -476,7 +476,7 @@ describe('UserDetail', () => {
   it('aba Ações: cancelar a confirmação não chama a função', async () => {
     window.confirm.mockReturnValue(false);
     renderPage();
-    await screen.findByRole('heading', { name: 'u@x.com' });
+    await screen.findByRole('heading', { name: 'Ana' });
     goTab('Ações');
     fireEvent.click(screen.getByText('Banir usuário'));
     expect(mockInvoke).not.toHaveBeenCalled();
@@ -485,7 +485,7 @@ describe('UserDetail', () => {
   it('aba Ações: redefinição de senha mostra o link', async () => {
     mockInvoke.mockResolvedValue({ data: { actionLink: 'https://x/recover' }, error: null });
     renderPage();
-    await screen.findByRole('heading', { name: 'u@x.com' });
+    await screen.findByRole('heading', { name: 'Ana' });
     goTab('Ações');
     fireEvent.click(screen.getByText('Gerar link de redefinição de senha'));
     expect(await screen.findByDisplayValue('https://x/recover')).toBeTruthy();
@@ -493,7 +493,7 @@ describe('UserDetail', () => {
 
   it('aba Ações: excluir conta volta para a lista', async () => {
     renderPage();
-    await screen.findByRole('heading', { name: 'u@x.com' });
+    await screen.findByRole('heading', { name: 'Ana' });
     goTab('Ações');
     fireEvent.click(screen.getByText('Excluir conta'));
     expect(await screen.findByText('lista-usuarios')).toBeTruthy();
@@ -502,7 +502,7 @@ describe('UserDetail', () => {
   it('aba Ações: erro da função aparece como mensagem', async () => {
     mockInvoke.mockResolvedValue({ data: { error: 'proibido' }, error: null });
     renderPage();
-    await screen.findByRole('heading', { name: 'u@x.com' });
+    await screen.findByRole('heading', { name: 'Ana' });
     goTab('Ações');
     fireEvent.click(screen.getByText('Banir usuário'));
     expect(await screen.findByText('Erro: proibido')).toBeTruthy();
@@ -510,7 +510,7 @@ describe('UserDetail', () => {
 
   it('aba Ações: tornar admin atualiza profiles e registra auditoria', async () => {
     renderPage();
-    await screen.findByRole('heading', { name: 'u@x.com' });
+    await screen.findByRole('heading', { name: 'Ana' });
     goTab('Ações');
     fireEvent.click(screen.getByText('Tornar admin'));
     expect(await screen.findByText('Ação concluída.')).toBeTruthy();
@@ -521,7 +521,7 @@ describe('UserDetail', () => {
 
   it('aba Ações: liberar personal usa a RPC admin_set_trainer', async () => {
     renderPage();
-    await screen.findByRole('heading', { name: 'u@x.com' });
+    await screen.findByRole('heading', { name: 'Ana' });
     goTab('Ações');
     fireEvent.click(screen.getByText('Tornar personal trainer'));
     await waitFor(() => expect(mockRpc).toHaveBeenCalledWith('admin_set_trainer', { p_user: 'u1', p_on: true }));
@@ -530,7 +530,7 @@ describe('UserDetail', () => {
   it('aba Ações: remover personal existente', async () => {
     tables.trainers = { data: { code: 'XYZ' } };
     renderPage();
-    await screen.findByRole('heading', { name: 'u@x.com' });
+    await screen.findByRole('heading', { name: 'Ana' });
     goTab('Ações');
     fireEvent.click(await screen.findByText('Remover personal (código XYZ)'));
     await waitFor(() => expect(mockRpc).toHaveBeenCalledWith('admin_set_trainer', { p_user: 'u1', p_on: false }));
@@ -538,7 +538,7 @@ describe('UserDetail', () => {
 
   it('aba Ações: gerar plano chama admin-generate-plan', async () => {
     renderPage();
-    await screen.findByRole('heading', { name: 'u@x.com' });
+    await screen.findByRole('heading', { name: 'Ana' });
     goTab('Ações');
     fireEvent.click(screen.getByText('Gerar novo treino'));
     await waitFor(() => expect(mockInvoke).toHaveBeenCalledWith('admin-generate-plan', { body: { kind: 'workout', targetUserId: 'u1' } }));
@@ -547,7 +547,7 @@ describe('UserDetail', () => {
   it('aba Notas renderiza as notas do usuário', async () => {
     tables.admin_user_notes = { data: [{ id: 'n1', note: 'Nota X', admin_email: 'a@x.com', created_at: '2026-03-01T12:00:00Z' }] };
     renderPage();
-    await screen.findByRole('heading', { name: 'u@x.com' });
+    await screen.findByRole('heading', { name: 'Ana' });
     goTab('Notas');
     expect(await screen.findByText('Nota X')).toBeTruthy();
   });

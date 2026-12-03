@@ -203,7 +203,10 @@ export default function MarketingAutopost({ posts = [], accounts = [], onOpenHis
             <button type="button" className="btn btn--small" onClick={toggle} disabled={busy}>{state.enabled ? 'Pausar' : 'Ligar'}</button>
           </div>
         </div>
-        <p className="user-detail__meta">
+        {state.pending.length === 0 && <p className="form-msg form-msg--error">A fila acabou: o painel não publica mais sozinho.</p>}
+        <details className="disclosure">
+          <summary>Horários e regras da publicação automática</summary>
+          <p className="user-detail__meta">
           Publicação automática no Instagram e no Facebook, nos horários de maior alcance (Brasília):
           {' '}de segunda a sexta, feed às 11h30 e Reel às 20h45; no sábado e no domingo, feed às 10h30 e Reel às 18h30.
           {' '}Stories: bom dia às 7h30 (8h no fim de semana), café às 6h30 (9h no fim de semana), criar conta às 10h, hidratação às 15h, hora do treino às 16h30 e três stories gerais, às 12h30, 17h30 e 19h30.
@@ -212,8 +215,8 @@ export default function MarketingAutopost({ posts = [], accounts = [], onOpenHis
           {' '}Peças de temporada só saem enquanto o tema estiver no ar no app e, nesse período, passam na frente.
           {waitingSeason.length > 0 && ` ${waitingSeason.length} esperando uma temporada que não está programada no app.`}
           {held > 0 && ` ${held} peça(s) na fila não entram na agenda agora: aguardam o foco numa campanha ou a liberação de um módulo.`}
-          {state.pending.length === 0 && ' A fila acabou: o painel não publica mais sozinho.'}
-        </p>
+          </p>
+        </details>
         {msg && <p role="alert" className="form-msg form-msg--error">{msg}</p>}
       </section>
 

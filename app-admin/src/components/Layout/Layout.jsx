@@ -88,8 +88,22 @@ function Shell() {
           <SoftFailNotice />
           {showTabs ? (
             <>
-              <div className="section-head">
-                <h1 className="section-title-main">{section.label}</h1>
+              {/* O menu e o topo já dizem a seção: o título fica só para leitor de tela. */}
+              <h1 className="sr-only">{section.label}</h1>
+              <div className="section-nav">
+                <nav className="tabs" aria-label={section.label} ref={tabsRef}>
+                  {tabs.map(t => (
+                    <NavLink
+                      key={t.to}
+                      to={t.to}
+                      end
+                      title={hintForPath(t.to) || undefined}
+                      className={({ isActive }) => `tabs__btn ${isActive ? 'tabs__btn--active' : ''}`}
+                    >
+                      {t.label}
+                    </NavLink>
+                  ))}
+                </nav>
                 <button
                   type="button" className={`pin-btn ${pinned ? 'pin-btn--on' : ''}`}
                   aria-pressed={pinned}
@@ -100,19 +114,6 @@ function Shell() {
                   {pinned ? '★ Fixada' : '☆ Fixar'}
                 </button>
               </div>
-              <nav className="tabs" aria-label={section.label} ref={tabsRef}>
-                {tabs.map(t => (
-                  <NavLink
-                    key={t.to}
-                    to={t.to}
-                    end
-                    title={hintForPath(t.to) || undefined}
-                    className={({ isActive }) => `tabs__btn ${isActive ? 'tabs__btn--active' : ''}`}
-                  >
-                    {t.label}
-                  </NavLink>
-                ))}
-              </nav>
               {hint && <p className="tabs__hint">{hint}</p>}
               <div className="section-body">{content}</div>
             </>

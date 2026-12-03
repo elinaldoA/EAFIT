@@ -6,25 +6,25 @@
   gap: 12px;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 20px;
+  margin-bottom: 16px;
 }
 
 /* sem isso um título longo (e-mail do usuário) empurra a página pro lado */
 .page-header > * { min-width: 0; }
 
-.page-title { font-size: 24px; font-weight: 700; letter-spacing: -.02em; margin: 0; overflow-wrap: anywhere; }
+.page-title { font-size: 20px; font-weight: 700; letter-spacing: -.02em; margin: 0; overflow-wrap: anywhere; }
 
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  padding: 20px;
-  box-shadow: var(--shadow-sm);
+  padding: 16px;
 }
 
-.stack { display: flex; flex-direction: column; gap: 20px; }
+.stack { display: flex; flex-direction: column; gap: 16px; }
+[hidden] { display: none !important; } /* classe com display próprio não pode reexibir o que está escondido */
 
-.section-title { font-size: 15px; font-weight: 600; margin: 0 0 10px; color: var(--text); letter-spacing: -.005em; }
+.section-title { font-size: 14px; font-weight: 600; margin: 0 0 10px; color: var(--text); letter-spacing: -.005em; }
 
 .section-label {
   margin: 8px 0 -6px;
@@ -40,42 +40,46 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 8px 14px;
-  border-radius: 8px;
+  min-height: var(--control-h);
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--border-2);
   background: var(--surface-2);
   color: var(--text);
   font: inherit;
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 500;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease, opacity .15s ease;
+  transition: background-color .15s ease, border-color .15s ease, opacity .15s ease, transform .12s ease;
 }
+.btn:active:not(:disabled) { transform: scale(.97); }
 
 .btn:hover:not(:disabled) { background: var(--surface-3); }
 .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .btn--primary { background: var(--primary); border-color: var(--primary); color: #09090b; }
-.btn--primary:hover:not(:disabled) { background: var(--primary-h); border-color: var(--primary-h); box-shadow: 0 4px 18px var(--primary-glow); }
+.btn--primary:hover:not(:disabled) { background: var(--primary-h); border-color: var(--primary-h); }
 
 .btn--danger { background: var(--danger-solid); border-color: var(--danger-solid); color: #fff; }
 .btn--danger:hover:not(:disabled) { background: var(--danger-solid-h); border-color: var(--danger-solid-h); }
 
 .btn--ghost { background: transparent; border-color: var(--border); color: var(--text-muted); }
 .btn--ghost:hover:not(:disabled) { color: var(--text); }
-.btn--small { padding: 5px 10px; font-size: 12.5px; }
+.btn--small { min-height: 28px; padding: 3px 10px; font-size: 12.5px; }
+@media (pointer: coarse) { .btn, .input { min-height: 40px; } .btn--small { min-height: 36px; } }
 .btn--full { width: 100%; justify-content: center; }
 
 .input {
   width: 100%;
-  padding: 8px 12px;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  background: var(--surface-2);
+  min-height: var(--control-h);
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-2);
+  background: var(--control-bg);
   color: var(--text);
   font: inherit;
-  font-size: 13.5px;
+  font-size: 13px;
   transition: border-color .15s ease, box-shadow .15s ease;
 }
 
