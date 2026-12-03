@@ -80,6 +80,7 @@ export const EXERCISE_GIFS = {
   'Alongamento Lateral de Tronco': 'Alongamento Lateral de Tronco',
   'Abdominal Supra com Halter': 'Abdominal Supra com Halter',
   'Bicicleta no Solo': 'Bicicleta no Solo',
+  'Flexão de Quadril na Polia': 'Flexão de Quadril na Polia',
   'Cadeira Extensora Unilateral': 'Cadeira Extensora Unilateral',
   'Cardio — Esteira': 'Cardio — Esteira',
   'Prancha com Braços Estendidos': 'Prancha com Braços Estendidos',
