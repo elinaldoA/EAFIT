@@ -79,7 +79,6 @@ export const EXERCISE_VIDEOS = {
   'Elíptico': 'eliptico',
   'Aula de Dança': 'aula-danca',
   'Sit-Up com Peso': 'abdominal-sit-up-peso',
-  'Cardio — Esteira': 'esteira-caminhada',
   // Variações cuja execução é a mesma de um vídeo acima (pausa, carga extra
   // ou ritmo não mudam o movimento)
   'Bicicleta Ergométrica': 'bike-spinning',
