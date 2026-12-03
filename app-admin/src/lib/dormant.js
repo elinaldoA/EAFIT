@@ -1,5 +1,6 @@
 import { db } from './supabase';
 import { saveRule } from './autoNotifications';
+import { invokeFunction } from './invokeFunction';
 
 // Comunicação → Sumidos: quem está há N dias sem treinar e sem abrir o app
 // (regra no banco, public.dormant_users). Daqui sai o envio manual (push +
@@ -50,7 +51,7 @@ export function summarize(people, selected = null) {
 }
 
 export async function sendToDormant({ ids, title, body, email }) {
-  const { data, error } = await db.functions.invoke('admin-broadcast', {
+  const { data, error } = await invokeFunction('admin-broadcast', {
     body: { title, body, targetUserIds: ids, email: email ? 'aviso' : undefined },
   });
   if (error) throw error;

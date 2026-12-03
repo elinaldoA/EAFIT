@@ -1,4 +1,5 @@
 import { db } from './supabase';
+import { invokeFunction } from './invokeFunction';
 
 // Embaixadores e influenciadores: código + link de divulgação e as contas que
 // chegaram por ele. Os dois tipos têm exatamente o mesmo programa; só muda o
@@ -117,7 +118,7 @@ export const MESSAGE_AUDIENCES = [
 ];
 
 export async function sendProgramMessage({ title, body, audience }) {
-  const { data, error } = await db.functions.invoke('admin-broadcast', {
+  const { data, error } = await invokeFunction('admin-broadcast', {
     body: { title: title.trim(), body: body.trim(), audience },
   });
   if (error) throw error;

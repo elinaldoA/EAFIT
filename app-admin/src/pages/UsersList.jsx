@@ -124,7 +124,9 @@ export default function UsersList() {
   const [bulkMsg, setBulkMsg] = useState('');
   const seenRows = useRef(new Map());
   const { adminUser } = useAdminAuth();
-  const canWrite = useAdminAccess().can('users');
+  const { can } = useAdminAccess();
+  const canWrite = can('users');
+  const canNotify = can('notifications');
   const [searchParams, setSearchParams] = useSearchParams();
 
   // Debounce simples: só dispara a busca 300ms depois do usuário parar de
@@ -350,7 +352,7 @@ export default function UsersList() {
       {selected.size > 0 && (
         <div className="card actions-row" role="region" aria-label="Ações em massa">
           <strong>{selected.size} selecionado(s)</strong>
-          <button className="btn btn--small" disabled={bulkBusy || !canWrite} onClick={handleBulkNotify}>Notificar</button>
+          <button className="btn btn--small" disabled={bulkBusy || !canNotify} onClick={handleBulkNotify}>Notificar</button>
           <button className="btn btn--small" disabled={bulkBusy} onClick={handleExportSelected}>Exportar seleção</button>
           <button
             className="btn btn--small" disabled={bulkBusy || !canWrite || bannable.length === 0}

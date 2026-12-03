@@ -5,6 +5,7 @@
 // user_id direto e dependem de deletar via os ids do pai.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeadersFor } from '../_shared/cors.ts';
+import { isLastSuperadmin } from '../_shared/adminGuard.ts';
 import { deleteUserData } from '../_shared/deleteUserData.ts';
 import { countWorkouts, logAccountDeletion } from '../_shared/accountDeletion.ts';
 import { sendEmail } from '../_shared/email.ts';
@@ -37,6 +38,13 @@ Deno.serve(async (req) => {
   const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
 
   try {
+    // O painel não pode ficar sem dono. Conferido antes de apagar qualquer coisa.
+    const { data: supers, error: supersErr } = await admin.from('profiles').select('id').eq('is_admin', true).eq('admin_role', 'superadmin');
+    if (supersErr) throw supersErr;
+    if (isLastSuperadmin((supers || []).map((r) => r.id as string), userId)) {
+      return json({ error: 'Esta é a única conta superadmin do painel. Passe o papel para outra pessoa antes de excluir.' }, 403);
+    }
+
     const workouts = await countWorkouts(admin, userId);
     await deleteUserData(admin, userId);
 

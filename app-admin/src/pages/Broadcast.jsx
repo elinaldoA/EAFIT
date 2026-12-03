@@ -10,6 +10,7 @@ import { READY_SEGMENTS, fetchSegments, resolveSegment } from '../lib/segments';
 import { softFail } from '../lib/softFail';
 import { useConfirm, usePrompt } from '../context/confirmContext';
 import { useLatest } from '../lib/useLatest';
+import { invokeFunction } from '../lib/invokeFunction';
 
 function formatDate(value) {
   if (!value) return '—';
@@ -150,7 +151,7 @@ export default function Broadcast() {
         setMsg('Notificação agendada.');
         await refreshExtras();
       } else {
-        const { data, error } = await db.functions.invoke('admin-broadcast', {
+        const { data, error } = await invokeFunction('admin-broadcast', {
           body: { title, body, targetUserIds: scope !== 'all' ? selectedIds : undefined, email: alsoEmail ? 'aviso' : undefined },
         });
         if (error) throw error;
@@ -204,7 +205,7 @@ export default function Broadcast() {
     setBusy(true);
     setMsg('');
     try {
-      const { data, error } = await db.functions.invoke('admin-broadcast', {
+      const { data, error } = await invokeFunction('admin-broadcast', {
         body: { title, body, targetUserIds: [adminUser.id], email: alsoEmail ? 'aviso' : undefined },
       });
       if (error) throw error;

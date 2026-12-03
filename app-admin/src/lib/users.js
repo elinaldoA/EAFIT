@@ -3,12 +3,11 @@ import { fetchAllRows } from './paged';
 
 export const PAGE_SIZE = 50;
 
-// Lista SEM paginação — usada pelo picklist de destinatários do Broadcast,
-// que precisa da base inteira, não de uma página de cada vez.
+// A base inteira, usada pelo picklist de destinatários do Broadcast e pelo
+// histórico de envios. O servidor corta cada resposta em 1000 linhas, então
+// busca em páginas (a função já devolve na ordem de cadastro).
 export async function fetchUsers() {
-  const { data, error } = await db.rpc('admin_list_users');
-  if (error) throw error;
-  return data || [];
+  return fetchAllRows(() => db.rpc('admin_list_users'));
 }
 
 // Ids das contas desativadas pelo admin. A lista paginada só traz

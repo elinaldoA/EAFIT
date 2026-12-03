@@ -1,6 +1,7 @@
 import { db } from './supabase';
 import { uploadPromoMaterial } from './promoMaterials';
 import { MESSAGE_BODY_MAX, MESSAGE_TITLE_MAX } from './ambassadors';
+import { invokeFunction } from './invokeFunction';
 
 // Campanhas de parceiros (Pessoas → Campanhas de parceiros): a equipe cria,
 // publica e elas aparecem no app de embaixadores, influenciadores e personais,
@@ -234,7 +235,7 @@ export function noticeFor(c) {
 export async function notifyPartners(c, { title, body }) {
   let recipients = 0;
   const call = async payload => {
-    const { data, error } = await db.functions.invoke('admin-broadcast', { body: { title: title.trim(), body: body.trim(), ...payload } });
+    const { data, error } = await invokeFunction('admin-broadcast', { body: { title: title.trim(), body: body.trim(), ...payload } });
     if (error) throw error;
     if (data?.error) throw new Error(data.error);
     return data;

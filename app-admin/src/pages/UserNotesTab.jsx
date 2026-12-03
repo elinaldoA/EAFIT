@@ -3,6 +3,7 @@ import { db } from '../lib/supabase';
 import { formatDate } from '../lib/userDetailHelpers';
 import Loading from '../components/Loading';
 import { useConfirm } from '../context/confirmContext';
+import RequireArea from '../components/RequireArea';
 
 // Notas internas do time sobre o usuário (suporte, contexto de atendimento).
 // Nunca aparecem no app do usuário: a tabela só tem policy de admin.
@@ -56,7 +57,9 @@ export default function UserNotesTab({ userId, adminUser }) {
           />
         </label>
         <div className="actions-row">
-          <button className="btn" type="submit" disabled={saving || !draft.trim()}>Adicionar nota</button>
+          <RequireArea area="users" quiet>
+            <button className="btn" type="submit" disabled={saving || !draft.trim()}>Adicionar nota</button>
+          </RequireArea>
         </div>
       </form>
 
@@ -72,7 +75,9 @@ export default function UserNotesTab({ userId, adminUser }) {
               <div className="user-detail__meta">
                 {n.admin_email || 'admin'} · {formatDate(n.created_at)}
                 {' · '}
-                <button type="button" className="btn btn--ghost btn--small" onClick={() => handleDelete(n.id)}>Excluir</button>
+                <RequireArea area="users" quiet>
+                  <button type="button" className="btn btn--ghost btn--small" onClick={() => handleDelete(n.id)}>Excluir</button>
+                </RequireArea>
               </div>
             </div>
           ))}

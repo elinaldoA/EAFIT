@@ -8,6 +8,7 @@ import Loading from '../components/Loading';
 import EmptyState from '../components/EmptyState';
 import { useConfirm } from '../context/confirmContext';
 import { todaySp } from '../lib/geo';
+import RequireArea from '../components/RequireArea';
 
 export default function RunWaitlist() {
   const ask = useConfirm();
@@ -129,19 +130,21 @@ export default function RunWaitlist() {
                   </div>
                 </div>
                 <div className="actions-row">
-                  <button
-                    className="btn btn--small" disabled={busyId === item.id}
-                    onClick={() => run(item.id, () => setNotified(item.id, !item.notified_at))}
-                  >
-                    {item.notified_at ? 'Voltar para a avisar' : 'Marcar como avisado'}
-                  </button>
-                  <button
-                    className="btn btn--ghost btn--small" disabled={busyId === item.id}
-                    onClick={async () => {
-                      if (!await ask('Remover esta pessoa da lista?')) return;
-                      run(item.id, () => deleteWaitlistEntry(item.id));
-                    }}
-                  >Remover</button>
+                  <RequireArea area="users" quiet>
+                    <button
+                      className="btn btn--small" disabled={busyId === item.id}
+                      onClick={() => run(item.id, () => setNotified(item.id, !item.notified_at))}
+                    >
+                      {item.notified_at ? 'Voltar para a avisar' : 'Marcar como avisado'}
+                    </button>
+                    <button
+                      className="btn btn--ghost btn--small" disabled={busyId === item.id}
+                      onClick={async () => {
+                        if (!await ask('Remover esta pessoa da lista?')) return;
+                        run(item.id, () => deleteWaitlistEntry(item.id));
+                      }}
+                    >Remover</button>
+                  </RequireArea>
                 </div>
               </div>
             ))

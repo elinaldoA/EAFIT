@@ -17,6 +17,18 @@ import { afterEach } from 'vitest';
 afterEach(cleanup);
 
 describe('RequireArea', () => {
+  it('modo discreto: desabilita o botão e explica na dica, sem aviso na tela', () => {
+    render(
+      <AdminAccessContext.Provider value={{ role: 'leitura', extraAreas: [], hiddenScreens: [], loaded: true }}>
+        <RequireArea area="users" quiet><button>Excluir</button></RequireArea>
+      </AdminAccessContext.Provider>
+    );
+    const fieldset = screen.getByText('Excluir').closest('fieldset');
+    expect(fieldset.disabled).toBe(true);
+    expect(fieldset.title).toContain('não tem a área');
+    expect(screen.queryByRole('note')).toBeNull();
+  });
+
   it('sem papel carregado, libera', () => {
     renderWith({ role: null });
     expect(screen.getByText('Salvar').disabled).toBe(false);

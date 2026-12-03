@@ -6,6 +6,7 @@
 // SEMPRE se confirma antes que quem chamou é admin (rpc is_admin, que exige 2ª etapa).
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeadersFor } from '../_shared/cors.ts';
+import { refuseUserAction } from '../_shared/adminGuard.ts';
 import { deleteUserData } from '../_shared/deleteUserData.ts';
 import { countWorkouts, logAccountDeletion } from '../_shared/accountDeletion.ts';
 import { BAN_FOREVER, deactivateAccount, normalizeReason, reactivateAccount } from '../_shared/accountDeactivation.ts';
@@ -58,6 +59,25 @@ Deno.serve(async (req) => {
   }
 
   try {
+    // Papel e alvo: ver _shared/adminGuard.ts. Falha ao conferir = recusa.
+    const [canUsers, canAdmins, recent, targetProfile] = await Promise.all([
+      callerClient.rpc('admin_can', { area: 'users' }),
+      callerClient.rpc('admin_can', { area: 'admins' }),
+      callerClient.rpc('recent_mfa'),
+      admin.from('profiles').select('is_admin, email').eq('id', targetUserId).maybeSingle(),
+    ]);
+    const failed = canUsers.error || canAdmins.error || recent.error || targetProfile.error;
+    if (failed) throw failed;
+    const typedEmail = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
+    const currentEmail = String(targetProfile.data?.email || '').toLowerCase();
+    const refusal = refuseUserAction({
+      action, callerId, targetId: targetUserId,
+      targetIsAdmin: targetProfile.data?.is_admin === true,
+      canUsers: canUsers.data === true, canAdmins: canAdmins.data === true, recentMfa: recent.data === true,
+      changesEmail: !!typedEmail && typedEmail !== currentEmail,
+    });
+    if (refusal) return json({ error: refusal.error }, refusal.status);
+
     switch (action) {
       case 'ban': {
         const { error } = await admin.auth.admin.updateUserById(targetUserId, { ban_duration: BAN_FOREVER });

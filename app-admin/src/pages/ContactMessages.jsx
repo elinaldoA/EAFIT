@@ -7,6 +7,7 @@ import { formatDate } from '../lib/userDetailHelpers';
 import Loading from '../components/Loading';
 import EmptyState from '../components/EmptyState';
 import { useConfirm } from '../context/confirmContext';
+import RequireArea from '../components/RequireArea';
 
 const STATUS_FILTERS = [{ value: '', label: 'Todos' }, ...STATUS_OPTIONS];
 
@@ -51,10 +52,12 @@ function MessageCard({ item, onChanged }) {
 
       <div className="actions-row">
         <a className="btn btn--primary btn--small" href={replyMailto(item)}>Responder por e-mail</a>
-        <button className="btn btn--small" disabled={busy} onClick={handleToggle}>
-          {answered ? 'Voltar para novo' : 'Marcar como respondido'}
-        </button>
-        <button className="btn btn--ghost btn--small" disabled={busy} onClick={handleDelete}>Excluir</button>
+        <RequireArea area="users" quiet>
+          <button className="btn btn--small" disabled={busy} onClick={handleToggle}>
+            {answered ? 'Voltar para novo' : 'Marcar como respondido'}
+          </button>
+          <button className="btn btn--ghost btn--small" disabled={busy} onClick={handleDelete}>Excluir</button>
+        </RequireArea>
         {msg && <span className="form-msg form-msg--error" role="alert">{msg}</span>}
       </div>
     </div>

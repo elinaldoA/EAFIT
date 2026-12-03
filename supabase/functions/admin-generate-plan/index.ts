@@ -47,6 +47,9 @@ Deno.serve(async (req) => {
   // is_admin() exige sessão com 2ª etapa (aal2): senha sozinha não basta.
   const { data: isAdmin, error: adminErr } = await callerClient.rpc('is_admin');
   if (adminErr || isAdmin !== true) return json({ error: 'Acesso negado.' }, 403);
+  // Trocar o plano de alguém é escrita na conta: pede a área Usuários.
+  const { data: canUsers, error: areaErr } = await callerClient.rpc('admin_can', { area: 'users' });
+  if (areaErr || canUsers !== true) return json({ error: 'Seu perfil não tem a área Usuários.' }, 403);
 
   let body: Record<string, unknown>;
   try {

@@ -1,5 +1,5 @@
-import { db } from './supabase';
 import { callAdminAction } from './userDetailHelpers';
+import { invokeFunction } from './invokeFunction';
 
 // Alterna um id no conjunto de selecionados sem mutar o original.
 export function toggleId(selected, id) {
@@ -43,7 +43,7 @@ export function bulkAction(action, ids) {
 }
 
 export async function bulkNotify(ids, { title, body }) {
-  const { data, error } = await db.functions.invoke('admin-broadcast', {
+  const { data, error } = await invokeFunction('admin-broadcast', {
     body: { title, body, targetUserIds: ids },
   });
   if (error) throw error;

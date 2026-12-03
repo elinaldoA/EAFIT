@@ -7,6 +7,7 @@ import UserTrainerInviteCard from '../components/UserTrainerInviteCard';
 import UserAppDataCard from '../components/UserAppDataCard';
 import { MEAL_LABELS } from '../lib/insights';
 import { METAS, NIVEIS, badgeLabel, formatDate } from '../lib/userDetailHelpers';
+import RequireArea from '../components/RequireArea';
 
 export default function UserProfileTab({ userId, detail, form, setForm, busy, onSaveProfile, achievements, progressPhotos, weightLogs, waterLogs, proteinLogs = [], nutritionEntries = [], nutritionFoods = [] }) {
   return (
@@ -81,7 +82,7 @@ export default function UserProfileTab({ userId, detail, form, setForm, busy, on
           </select>
         </label>
         <div className="form-grid__actions">
-          <button className="btn btn--primary" type="submit" disabled={busy}>Salvar perfil</button>
+          <RequireArea area="users" quiet><button className="btn btn--primary" type="submit" disabled={busy}>Salvar perfil</button></RequireArea>
         </div>
       </form>
 

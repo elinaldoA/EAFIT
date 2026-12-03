@@ -10,6 +10,7 @@ import { formatDate } from '../lib/userDetailHelpers';
 import Loading from '../components/Loading';
 import EmptyState from '../components/EmptyState';
 import { useConfirm } from '../context/confirmContext';
+import RequireArea from '../components/RequireArea';
 
 const STATUS_FILTERS = [{ value: '', label: 'Todos' }, ...STATUS_OPTIONS];
 
@@ -87,7 +88,9 @@ function FeedbackCard({ item, onChanged }) {
         <textarea className="input" rows={2} maxLength={REPLY_MAX} value={reply} onChange={e => setReply(e.target.value)} />
       </label>
       <div className="actions-row">
-        <button className="btn btn--primary btn--small" disabled={busy || !replyValue(reply)} onClick={handleReply}>Enviar resposta</button>
+        <RequireArea area="notifications" quiet>
+          <button className="btn btn--primary btn--small" disabled={busy || !replyValue(reply)} onClick={handleReply}>Enviar resposta</button>
+        </RequireArea>
         {item.status !== 'resolvido' && (
           <label><input type="checkbox" checked={resolveOnReply} onChange={e => setResolveOnReply(e.target.checked)} /> Marcar como resolvido</label>
         )}
@@ -99,8 +102,12 @@ function FeedbackCard({ item, onChanged }) {
       </label>
 
       <div className="actions-row">
-        <button className="btn btn--small" disabled={busy || !noteChanged(item.admin_note, note)} onClick={handleSaveNote}>Salvar nota</button>
-        <button className="btn btn--ghost btn--small" disabled={busy} onClick={handleDelete}>Excluir</button>
+        <RequireArea area="users" quiet>
+          <button className="btn btn--small" disabled={busy || !noteChanged(item.admin_note, note)} onClick={handleSaveNote}>Salvar nota</button>
+        </RequireArea>
+        <RequireArea area="users" quiet>
+          <button className="btn btn--ghost btn--small" disabled={busy} onClick={handleDelete}>Excluir</button>
+        </RequireArea>
         {msg && <span role={msg.startsWith('Resposta enviada:') ? 'status' : 'alert'} className={`form-msg ${msg.startsWith('Resposta enviada:') ? 'form-msg--ok' : 'form-msg--error'}`}>{msg}</span>}
       </div>
     </div>

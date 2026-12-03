@@ -56,6 +56,9 @@ Deno.serve(async (req) => {
   // is_admin() exige sessão com 2ª etapa (aal2): senha sozinha não basta.
   const { data: isAdmin, error: adminErr } = await callerClient.rpc('is_admin');
   if (adminErr || isAdmin !== true) return json({ error: 'Acesso negado.' }, 403);
+  // Enviar é escrita: pede a área do papel ("Só leitura" é admin, mas não envia).
+  const { data: canSend, error: areaErr } = await callerClient.rpc('admin_can', { area: 'notifications' });
+  if (areaErr || canSend !== true) return json({ error: 'Seu perfil não tem a área Notificações.' }, 403);
 
   let body: Record<string, unknown>;
   try {

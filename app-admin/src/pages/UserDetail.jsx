@@ -126,8 +126,20 @@ export default function UserDetail() {
   }, [id]);
   useEffect(() => { loadTrainer(); }, [loadTrainer]);
 
+  // Excluir sempre pede o código; contra outro admin, também o que tira o acesso
+  // ou permite assumir a conta. O servidor confere o mesmo (admin-users).
+  function needsReauth(action, extra) {
+    if (action === 'deleteUser') return true;
+    if (!detail?.is_admin || id === adminUser?.id) return false;
+    if (action === 'updateProfile') return !!extra?.email && extra.email.toLowerCase() !== (detail.email || '').toLowerCase();
+    return ['ban', 'deactivate', 'resetPassword', 'confirmUser'].includes(action);
+  }
+
   async function runAction(action, extra, confirmMsg) {
-    if (confirmMsg && !await confirm(confirmMsg)) return;
+    if (needsReauth(action, extra)) {
+      const message = confirmMsg || `Esta ação mexe na conta de um administrador (${detail.email}). Continuar?`;
+      if (!await confirm({ title: 'Confirmar', message, danger: true, reauth: true })) return;
+    } else if (confirmMsg && !await confirm(confirmMsg)) return;
     setBusy(true);
     setActionMsg('');
     setRecoveryLink('');

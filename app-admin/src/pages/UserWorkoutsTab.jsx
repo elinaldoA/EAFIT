@@ -5,6 +5,7 @@ import { useCustomMedia } from '../lib/useCustomMedia';
 import Loading from '../components/Loading';
 import EmptyState from '../components/EmptyState';
 import { SEVERITY_BADGE, SEVERITY_LABEL, parseSetNumber } from '../lib/userDetailHelpers';
+import RequireArea from '../components/RequireArea';
 
 // Linha de uma série, com correção de carga/reps pelo suporte (quando o admin
 // recebe onFix). Campo vazio apaga o valor.
@@ -47,7 +48,7 @@ function SetRow({ set, onFix }) {
               <button className="btn btn--primary btn--small" disabled={busy || !c.ok || !r.ok} onClick={save}>Salvar</button>
               <button className="btn btn--ghost btn--small" disabled={busy} onClick={() => setEditing(false)}>Cancelar</button>
             </div>
-          ) : <button className="btn btn--ghost btn--small" onClick={start}>Corrigir</button>}
+          ) : <RequireArea area="users" quiet><button className="btn btn--ghost btn--small" onClick={start}>Corrigir</button></RequireArea>}
         </td>
       )}
     </tr>
@@ -133,7 +134,7 @@ export default function UserWorkoutsTab({
             <button className="btn btn--small" onClick={onExportPlan} disabled={!activePlan}>Exportar plano (JSON)</button>
           )}
         </div>
-        {onImportPlan && <PlanImport onImportPlan={onImportPlan} />}
+        {onImportPlan && <RequireArea area="users" quiet><PlanImport onImportPlan={onImportPlan} /></RequireArea>}
         {!activePlan && <EmptyState icon="🏋️" label="Sem plano de treino ativo." />}
         {activePlan && (
           <div className="stack">
@@ -185,7 +186,9 @@ export default function UserWorkoutsTab({
                       {expandedWorkoutId === w.id ? 'Ocultar séries' : 'Ver séries'}
                     </button>
                     {onDeleteWorkout && (
-                      <button className="btn btn--ghost btn--small" onClick={() => onDeleteWorkout(w)}>Apagar treino</button>
+                      <RequireArea area="users" quiet>
+                        <button className="btn btn--ghost btn--small" onClick={() => onDeleteWorkout(w)}>Apagar treino</button>
+                      </RequireArea>
                     )}
                   </td>
                 </tr>

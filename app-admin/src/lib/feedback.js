@@ -1,4 +1,5 @@
 import { db } from './supabase';
+import { invokeFunction } from './invokeFunction';
 
 export const PAGE_SIZE = 50;
 
@@ -64,7 +65,7 @@ export async function replyToFeedback(item, text, { resolve = false } = {}) {
   if (resolve && item.status !== 'resolvido') fields.status = 'resolvido';
   await updateFeedback(item.id, fields);
 
-  const { data, error } = await db.functions.invoke('admin-broadcast', {
+  const { data, error } = await invokeFunction('admin-broadcast', {
     body: { title: '💬 Resposta ao seu feedback', body: reply, targetUserIds: [item.user_id], email: 'resposta' },
   });
   if (error || data?.error) return { notified: false, emailed: false };

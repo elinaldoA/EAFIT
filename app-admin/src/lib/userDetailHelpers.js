@@ -1,5 +1,6 @@
 import { db } from './supabase';
 import { computeNutritionGoals } from './nutritionGoals';
+import { invokeFunction } from './invokeFunction';
 
 export const METAS = ['massa', 'forca', 'emagrecer', 'definicao', 'saude', 'resistencia'];
 export const NIVEIS = ['iniciante', 'intermediario', 'avancado'];
@@ -131,7 +132,7 @@ export function formatDate(value) {
 }
 
 export async function callAdminAction(action, targetUserId, extra = {}) {
-  const { data, error } = await db.functions.invoke('admin-users', {
+  const { data, error } = await invokeFunction('admin-users', {
     body: { action, targetUserId, ...extra },
   });
   if (error) throw error;
@@ -168,7 +169,7 @@ export function computePersonalRecords(sets) {
 }
 
 export async function callGeneratePlan(targetUserId) {
-  const { data, error } = await db.functions.invoke('admin-generate-plan', {
+  const { data, error } = await invokeFunction('admin-generate-plan', {
     body: { kind: 'workout', targetUserId },
   });
   if (error) throw error;

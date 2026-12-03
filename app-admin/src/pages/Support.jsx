@@ -10,6 +10,7 @@ import {
   LATE_HOURS, SOURCE_LABELS, STATUS_BADGE, STATUS_LABELS, VIEWS,
   ageHours, assignItem, contactMailto, fetchSupportQueue, filterView, formatAge, kindLabel, reopenItem, replyInApp, resolveItem,
 } from '../lib/support';
+import RequireArea from '../components/RequireArea';
 
 function ReplyBox({ item, onDone }) {
   const [text, setText] = useState('');
@@ -38,8 +39,12 @@ function ReplyBox({ item, onDone }) {
         value={text} onChange={e => setText(e.target.value)}
       />
       <div className="actions-row">
-        <button type="button" className="btn btn--primary btn--small" disabled={busy || !text.trim()} onClick={() => send(true)}>Responder e resolver</button>
-        <button type="button" className="btn btn--ghost btn--small" disabled={busy || !text.trim()} onClick={() => send(false)}>Só responder</button>
+        <RequireArea area="users" quiet>
+          <button type="button" className="btn btn--primary btn--small" disabled={busy || !text.trim()} onClick={() => send(true)}>Responder e resolver</button>
+        </RequireArea>
+        <RequireArea area="users" quiet>
+          <button type="button" className="btn btn--ghost btn--small" disabled={busy || !text.trim()} onClick={() => send(false)}>Só responder</button>
+        </RequireArea>
       </div>
       {msg && <p className={msg.startsWith('Erro') ? 'form-msg form-msg--error' : 'form-msg'} role={msg.startsWith('Erro') ? 'alert' : 'status'}>{msg}</p>}
     </div>
@@ -155,8 +160,8 @@ export default function Support() {
                           <a className="btn btn--ghost btn--small" href={contactMailto(i)}>Responder por e-mail</a>
                         )}
                         {i.status !== 'resolvido'
-                          ? <button type="button" className="btn btn--ghost btn--small" onClick={() => act(() => resolveItem(i))}>Resolver</button>
-                          : <button type="button" className="btn btn--ghost btn--small" onClick={() => act(() => reopenItem(i))}>Reabrir</button>}
+                          ? <RequireArea area="users" quiet><button type="button" className="btn btn--ghost btn--small" onClick={() => act(() => resolveItem(i))}>Resolver</button></RequireArea>
+                          : <RequireArea area="users" quiet><button type="button" className="btn btn--ghost btn--small" onClick={() => act(() => reopenItem(i))}>Reabrir</button></RequireArea>}
                       </div>
                     </td>
                   </tr>
