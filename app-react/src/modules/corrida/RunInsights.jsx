@@ -236,11 +236,20 @@ function Achievements({ runs }) {
   );
 }
 
-export default function RunInsights({ runs, meta }) {
+// `section`: a aba da tela Você que está aberta (resumo, desempenho ou conquistas).
+export default function RunInsights({ runs, meta, section }) {
   const today = todayDate();
+  if (section === 'resumo') return <Goals runs={runs} today={today} meta={meta} />;
+  if (section === 'conquistas') {
+    return (
+      <>
+        <MonthlyBadges runs={runs} today={today} />
+        <Achievements runs={runs} />
+      </>
+    );
+  }
   return (
     <>
-      <Goals runs={runs} today={today} meta={meta} />
       <WeekLoad runs={runs} today={today} />
       <RunFitness runs={runs} today={today} />
       <Predictions runs={runs} today={today} />
@@ -248,8 +257,6 @@ export default function RunInsights({ runs, meta }) {
       <WeatherPace runs={runs} today={today} />
       <RunHeatmap runs={runs} />
       <RunSegments runs={runs} />
-      <MonthlyBadges runs={runs} today={today} />
-      <Achievements runs={runs} />
     </>
   );
 }

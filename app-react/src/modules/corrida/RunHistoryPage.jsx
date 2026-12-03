@@ -226,6 +226,15 @@ function SummaryShare({ runs, today, goalKm, goals }) {
   );
 }
 
+// Seções da tela Você: uma coisa de cada vez em vez de uma coluna de quase 8 telas.
+// Abre sempre no Resumo (é onde o atalho do Perfil espera achar tênis e privacidade).
+const SECTIONS = [
+  { key: 'resumo', label: () => t('Resumo') },
+  { key: 'corridas', label: () => t('Corridas') },
+  { key: 'desempenho', label: () => t('Desempenho') },
+  { key: 'conquistas', label: () => t('Conquistas') },
+];
+
 export default function RunHistoryPage() {
   const { user } = useAuth();
   const toast = useToast();
@@ -236,6 +245,7 @@ export default function RunHistoryPage() {
   const [error, setError] = useState(false);
   const [filters, setFilters] = useState(readFilters);
   const [comparing, setComparing] = useState(false);
+  const [section, setSection] = useState('resumo');
   const { period, kind } = filters;
   const setPeriod = p => { const next = { ...filters, period: p }; setFilters(next); writeFilters(next); };
   const setKind = k => { const next = { ...filters, kind: k }; setFilters(next); writeFilters(next); };
@@ -319,108 +329,128 @@ export default function RunHistoryPage() {
 
   return (
     <section id="page-voce" className="page active">
-      <div className="run-periods">
-        {periods.map(([label, meters]) => (
-          <div key={label} className="run-periods__item">
-            <span>{label}</span>
-            <strong>{formatKm(meters, 1)}</strong>
-            <small>{t('km')}</small>
-          </div>
+      <div className="seg" role="tablist" aria-label={t('Seções da corrida')}>
+        {SECTIONS.map(x => (
+          <button
+            key={x.key} type="button" role="tab" aria-selected={section === x.key}
+            className={`seg__btn${section === x.key ? ' seg__btn--active' : ''}`}
+            onClick={() => setSection(x.key)}
+          >{x.label()}</button>
         ))}
       </div>
-      {monthSummary(runs, today) && <SummaryShare runs={runs} today={today} goalKm={kmGoals(user.user_metadata).month} goals={kmGoals(user.user_metadata)} />}
 
-      <div className="dash-card">
-        <div className="summary-stats run-stats">
-          <div className="stat-card">
-            <span className="stat-card__value">{formatKm(stats.totalM, 1)}</span>
-            <span className="stat-card__label">{t('km no total')}</span>
+      {section === 'resumo' && (
+        <>
+          <div className="run-periods">
+            {periods.map(([label, meters]) => (
+              <div key={label} className="run-periods__item">
+                <span>{label}</span>
+                <strong>{formatKm(meters, 1)}</strong>
+                <small>{t('km')}</small>
+              </div>
+            ))}
           </div>
-          <div className="stat-card">
-            <span className="stat-card__value">{stats.count}</span>
-            <span className="stat-card__label">{t('corridas')}</span>
-          </div>
-          <div className="stat-card">
-            <span className="stat-card__value">{formatPace(stats.bestPace)}</span>
-            <span className="stat-card__label">{t('Melhor ritmo (min/km)')}</span>
-          </div>
-          <div className="stat-card">
-            <span className="stat-card__value">{formatKm(stats.longestM, 1)}</span>
-            <span className="stat-card__label">{t('Maior distância (km)')}</span>
-          </div>
-        </div>
-      </div>
+          {monthSummary(runs, today) && <SummaryShare runs={runs} today={today} goalKm={kmGoals(user.user_metadata).month} goals={kmGoals(user.user_metadata)} />}
 
-      <div className="section-group">
-        <div className="section-group__label">{t('Recordes')}</div>
-        <div className="run-records run-stats">
-          {EFFORT_KM.map(k => (
-            <div key={k} className="stat-card">
-              <span className="stat-card__value">{stats.efforts[k] === null ? '–' : formatClock(stats.efforts[k])}</span>
-              <span className="stat-card__label">{EFFORT_LABEL[k]}</span>
+          <div className="dash-card">
+            <div className="summary-stats run-stats">
+              <div className="stat-card">
+                <span className="stat-card__value">{formatKm(stats.totalM, 1)}</span>
+                <span className="stat-card__label">{t('km no total')}</span>
+              </div>
+              <div className="stat-card">
+                <span className="stat-card__value">{stats.count}</span>
+                <span className="stat-card__label">{t('corridas')}</span>
+              </div>
+              <div className="stat-card">
+                <span className="stat-card__value">{formatPace(stats.bestPace)}</span>
+                <span className="stat-card__label">{t('Melhor ritmo (min/km)')}</span>
+              </div>
+              <div className="stat-card">
+                <span className="stat-card__value">{formatKm(stats.longestM, 1)}</span>
+                <span className="stat-card__label">{t('Maior distância (km)')}</span>
+              </div>
             </div>
-          ))}
-        </div>
-        <p className="profile-field__hint">{t('Melhor tempo em cada distância, medido pelo GPS dentro de qualquer corrida.')}</p>
-      </div>
+          </div>
 
-      <RunInsights runs={runs} meta={user.user_metadata} />
-
-      <div className="section-group">
-        <div className="section-group__label">{t('Quilômetros por semana')}</div>
-        <div className="dash-card run-weeks" role="img" aria-label={t('Quilômetros por semana')}>
-          {stats.weeks.map(w => (
-            <div key={w.start} className="run-weeks__col">
-              <span className="run-weeks__value">{formatKm(w.meters, 1)}</span>
-              <span className="run-weeks__bar" style={{ height: `${Math.round((w.meters / maxWeek) * 100)}%` }} />
-              <span className="run-weeks__label">{fmtDate(w.start)}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <div className="section-group">
-        <div className="section-group__label">{t('Corridas')}</div>
-        {runs.filter(r => !r.pending).length > 1 && (
-          <button type="button" className="btn btn--outline btn--sm run-compare__open" onClick={() => setComparing(true)}>{t('⚖️ Comparar duas corridas')}</button>
-        )}
-        {runs.length > 1 && (
-          <div className="run-filters">
-            <div className="run-chips" role="group" aria-label={t('Período')}>
-              {PERIODS.map(p => (
-                <button key={p.key} type="button" aria-pressed={period === p.key} className={`run-chip${period === p.key ? ' run-chip--on' : ''}`} onClick={() => setPeriod(p.key)}>{p.label()}</button>
+          <div className="section-group">
+            <div className="section-group__label">{t('Recordes')}</div>
+            <div className="run-records run-stats">
+              {EFFORT_KM.map(k => (
+                <div key={k} className="stat-card">
+                  <span className="stat-card__value">{stats.efforts[k] === null ? '–' : formatClock(stats.efforts[k])}</span>
+                  <span className="stat-card__label">{EFFORT_LABEL[k]}</span>
+                </div>
               ))}
             </div>
-            {kinds.length > 1 && (
-              <div className="run-chips" role="group" aria-label={t('Tipo de corrida')}>
-                <button type="button" aria-pressed={!kind} className={`run-chip${!kind ? ' run-chip--on' : ''}`} onClick={() => setKind(null)}>{t('Todos os tipos')}</button>
-                {kinds.map(k => (
-                  <button key={k} type="button" aria-pressed={kind === k} className={`run-chip${kind === k ? ' run-chip--on' : ''}`} onClick={() => setKind(k)}>{SESSION_TITLE[k]}</button>
-                ))}
+            <p className="profile-field__hint">{t('Melhor tempo em cada distância, medido pelo GPS dentro de qualquer corrida.')}</p>
+          </div>
+
+          <RunInsights runs={runs} meta={user.user_metadata} section="resumo" />
+
+          <div className="section-group">
+            <div className="section-group__label">{t('Quilômetros por semana')}</div>
+            <div className="dash-card run-weeks" role="img" aria-label={t('Quilômetros por semana')}>
+              {stats.weeks.map(w => (
+                <div key={w.start} className="run-weeks__col">
+                  <span className="run-weeks__value">{formatKm(w.meters, 1)}</span>
+                  <span className="run-weeks__bar" style={{ height: `${Math.round((w.meters / maxWeek) * 100)}%` }} />
+                  <span className="run-weeks__label">{fmtDate(w.start)}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <RunShoes userId={user.id} shoes={shoes} runs={runs} onChange={loadShoes} />
+
+          <PrivacyZones />
+        </>
+      )}
+
+      {(section === 'desempenho' || section === 'conquistas') && <RunInsights runs={runs} meta={user.user_metadata} section={section} />}
+
+      {section === 'corridas' && (
+        <>
+          <div className="section-group">
+            <div className="section-group__label">{t('Corridas')}</div>
+            {runs.filter(r => !r.pending).length > 1 && (
+              <button type="button" className="btn btn--outline btn--sm run-compare__open" onClick={() => setComparing(true)}>{t('⚖️ Comparar duas corridas')}</button>
+            )}
+            {runs.length > 1 && (
+              <div className="run-filters">
+                <div className="run-chips" role="group" aria-label={t('Período')}>
+                  {PERIODS.map(p => (
+                    <button key={p.key} type="button" aria-pressed={period === p.key} className={`run-chip${period === p.key ? ' run-chip--on' : ''}`} onClick={() => setPeriod(p.key)}>{p.label()}</button>
+                  ))}
+                </div>
+                {kinds.length > 1 && (
+                  <div className="run-chips" role="group" aria-label={t('Tipo de corrida')}>
+                    <button type="button" aria-pressed={!kind} className={`run-chip${!kind ? ' run-chip--on' : ''}`} onClick={() => setKind(null)}>{t('Todos os tipos')}</button>
+                    {kinds.map(k => (
+                      <button key={k} type="button" aria-pressed={kind === k} className={`run-chip${kind === k ? ' run-chip--on' : ''}`} onClick={() => setKind(k)}>{SESSION_TITLE[k]}</button>
+                    ))}
+                  </div>
+                )}
+                {filtering && <p className="profile-field__hint" role="status">{t('{v1} de {v2} corridas', { v1: shown.length, v2: runs.length })}</p>}
               </div>
             )}
-            {filtering && <p className="profile-field__hint" role="status">{t('{v1} de {v2} corridas', { v1: shown.length, v2: runs.length })}</p>}
+            {shown.length === 0 ? (
+              <div className="empty-state">
+                <p>{t('Nenhuma corrida com esses filtros.')}</p>
+                <button type="button" className="btn btn--ghost btn--sm" onClick={() => { const next = { period: 'tudo', kind: null }; setFilters(next); writeFilters(next); }}>{t('Limpar filtros')}</button>
+              </div>
+            ) : (
+              <ul className="run-list">
+                {shown.map(r => <RunItem key={r.client_id} run={r} runs={runs} shoe={shoes.find(s => s.id === r.shoe_id)} onDelete={handleDelete} />)}
+              </ul>
+            )}
           </div>
-        )}
-        {shown.length === 0 ? (
-          <div className="empty-state">
-            <p>{t('Nenhuma corrida com esses filtros.')}</p>
-            <button type="button" className="btn btn--ghost btn--sm" onClick={() => { const next = { period: 'tudo', kind: null }; setFilters(next); writeFilters(next); }}>{t('Limpar filtros')}</button>
-          </div>
-        ) : (
-          <ul className="run-list">
-            {shown.map(r => <RunItem key={r.client_id} run={r} runs={runs} shoe={shoes.find(s => s.id === r.shoe_id)} onDelete={handleDelete} />)}
-          </ul>
-        )}
-      </div>
 
-      <button type="button" className="btn btn--ghost btn--sm run-export" onClick={() => { downloadRunsCsv(runs); toast(t('📥 Planilha das suas corridas baixada')); }}>
-        {t('📥 Exportar todas as corridas (planilha)')}
-      </button>
-
-      <RunShoes userId={user.id} shoes={shoes} runs={runs} onChange={loadShoes} />
-
-      <PrivacyZones />
+          <button type="button" className="btn btn--ghost btn--sm run-export" onClick={() => { downloadRunsCsv(runs); toast(t('📥 Planilha das suas corridas baixada')); }}>
+            {t('📥 Exportar todas as corridas (planilha)')}
+          </button>
+        </>
+      )}
 
       {comparing && <RunCompare runs={runs} onClose={() => setComparing(false)} />}
     </section>

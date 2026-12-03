@@ -85,7 +85,7 @@ describe('RunInsights: metas da semana e ritmos de treino', () => {
   const today = todayDate();
   const runs = [{ id: 'x', run_date: today, distance_m: 5000, duration_s: 1500, splits: [], title: 'Hoje' }];
   it('mostra o progresso das metas de tempo e de corridas', () => {
-    render(<RunInsights runs={runs} meta={{ runWeeklyMin: 100, runWeeklyRuns: 3 }} />);
+    render(<RunInsights section="resumo" runs={runs} meta={{ runWeeklyMin: 100, runWeeklyRuns: 3 }} />);
     expect(screen.getByText('Metas da semana')).toBeTruthy();
     expect(screen.getByText('Minutos na semana')).toBeTruthy();
     expect(screen.getByText('25 / 100 · 25%')).toBeTruthy();
@@ -94,7 +94,7 @@ describe('RunInsights: metas da semana e ritmos de treino', () => {
     expect(screen.getByText('Faltam 2 corridas')).toBeTruthy();
   });
   it('sem nenhuma meta definida, a seção de metas não aparece', () => {
-    render(<RunInsights runs={runs} meta={{}} />);
+    render(<RunInsights section="resumo" runs={runs} meta={{}} />);
     expect(screen.queryByText('Metas da semana')).toBeNull();
     expect(screen.queryByText('Metas de km')).toBeNull();
   });

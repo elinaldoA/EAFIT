@@ -126,6 +126,8 @@ export default {
   'Corrida': 'Running',
   'Correr': 'Run',
   'Corridas': 'Runs',
+  'Desempenho': 'Performance',
+  'Seções da corrida': 'Running sections',
 
   // Corrida ao vivo
   '📡 Procurando GPS…': '📡 Looking for GPS…',

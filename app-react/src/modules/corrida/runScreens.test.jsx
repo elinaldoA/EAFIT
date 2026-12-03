@@ -465,6 +465,8 @@ describe('Treino guiado', () => {
 
 describe('correr de novo (fantasma)', () => {
   const loop = (lat, lon) => [[[lat, lon], [lat + 300, lon], [lat + 300, lon + 300], [lat, lon + 300]]];
+  // A tela Você é dividida em seções; abre no Resumo.
+  const openSection = async name => fireEvent.click(await screen.findByRole('tab', { name }, { timeout: 3000 }));
   const past = (client_id, duration_s, lat) => ({
     client_id, title: client_id === 'slow' ? 'Parque lento' : 'Parque rápido', run_date: '2026-10-01', started_at: '2026-10-01T10:00:00.000Z',
     duration_s, distance_m: 5000, splits: [duration_s / 5, duration_s / 5, duration_s / 5, duration_s / 5, duration_s / 5],
@@ -484,6 +486,7 @@ describe('correr de novo (fantasma)', () => {
   it('no histórico: correr de novo contra esta ou contra a melhor da mesma rota', async () => {
     h.fetchRuns.mockResolvedValue([past('slow', 1800, -2300000), past('fast', 1500, -2300050)]);
     render(<RunHistoryPage />);
+    await openSection('Corridas');
     fireEvent.click(await screen.findByRole('button', { name: /Parque lento/ }));
     expect(screen.getByRole('button', { name: /Correr contra a minha melhor nessa rota \(25:00/ })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Correr contra a minha melhor/ }));
@@ -493,6 +496,7 @@ describe('correr de novo (fantasma)', () => {
   it('no histórico: a linha da corrida já mostra o clima, sem abrir', async () => {
     h.fetchRuns.mockResolvedValue([{ ...past('slow', 1800, -2300000), weather: { t: 24, w: 12, h: 60, c: 0 } }, past('fast', 1500, -2300050)]);
     render(<RunHistoryPage />);
+    await openSection('Corridas');
     await screen.findByRole('button', { name: /Parque lento/ });
     expect(screen.getAllByText('☀️ 24°C')).toHaveLength(1); // só a corrida que tem clima
   });
@@ -501,6 +505,7 @@ describe('correr de novo (fantasma)', () => {
     const mk = (id, kind, run_date) => ({ ...past(id, 1800, -2300000), client_id: id, title: `Volta ${id}`, kind, run_date });
     h.fetchRuns.mockResolvedValue([mk('a', 'longao', todayDate()), mk('b', 'livre', '2020-01-01')]);
     render(<RunHistoryPage />);
+    await openSection('Corridas');
     await screen.findByRole('button', { name: /Volta a/ });
     expect(screen.getAllByRole('button', { name: /^.*Volta / })).toHaveLength(2);
 
@@ -519,10 +524,12 @@ describe('correr de novo (fantasma)', () => {
   it('no histórico: os filtros escolhidos voltam na próxima visita', async () => {
     h.fetchRuns.mockResolvedValue([past('slow', 1800, -2300000), past('fast', 1500, -2300050)]);
     const first = render(<RunHistoryPage />);
+    await openSection('Corridas');
     await screen.findByRole('button', { name: /Parque lento/ });
     fireEvent.click(screen.getByRole('button', { name: '90 dias' }));
     first.unmount();
     render(<RunHistoryPage />);
+    await openSection('Corridas');
     await screen.findByRole('button', { name: /Parque lento/ });
     expect(screen.getByRole('button', { name: '90 dias' }).getAttribute('aria-pressed')).toBe('true');
   });
@@ -534,6 +541,7 @@ describe('correr de novo (fantasma)', () => {
       mk('old1', 5, 1500, '2020-01-01'), mk('old2', 5, 1500, '2020-01-02'), // de outro mês: não entram
     ]);
     render(<RunHistoryPage />);
+    await openSection('Desempenho');
     await screen.findByText('Clima e ritmo do mês');
     expect(screen.getByText(/4 corridas com clima neste mês · média de 21°C/)).toBeTruthy();
     expect(document.querySelectorAll('.run-wx__row')).toHaveLength(3);
@@ -543,6 +551,7 @@ describe('correr de novo (fantasma)', () => {
   it('na aba Você: com 1 corrida com clima no mês o bloco já aparece, sem apontar a mais rápida', async () => {
     h.fetchRuns.mockResolvedValue([{ ...past('a', 1800, -2300000), run_date: todayDate(), weather: { t: 24, c: 0 } }]);
     render(<RunHistoryPage />);
+    await openSection('Desempenho');
     await screen.findByText('Clima e ritmo do mês');
     expect(screen.getByText('1 corrida com clima neste mês · 24°C')).toBeTruthy();
     expect(document.querySelectorAll('.run-wx__row')).toHaveLength(1);
@@ -553,6 +562,7 @@ describe('correr de novo (fantasma)', () => {
   it('apagar corrida some na hora, dá para desfazer e só vai ao servidor depois de 6 s', async () => {
     h.fetchRuns.mockResolvedValue([past('slow', 1800, -2300000), past('fast', 1500, -2300050)]);
     render(<RunHistoryPage />);
+    await openSection('Corridas');
     fireEvent.click(await screen.findByRole('button', { name: /Parque lento/ }));
     vi.useFakeTimers();
     try {
@@ -573,6 +583,7 @@ describe('correr de novo (fantasma)', () => {
   it('apagar sem desfazer: depois de 6 s a exclusão vai ao servidor', async () => {
     h.fetchRuns.mockResolvedValue([past('slow', 1800, -2300000), past('fast', 1500, -2300050)]);
     render(<RunHistoryPage />);
+    await openSection('Corridas');
     fireEvent.click(await screen.findByRole('button', { name: /Parque lento/ }));
     vi.useFakeTimers();
     try {
@@ -617,6 +628,7 @@ describe('correr de novo (fantasma)', () => {
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
     try {
       render(<RunHistoryPage />);
+      await openSection('Corridas');
       fireEvent.click(await screen.findByRole('button', { name: '📥 Exportar todas as corridas (planilha)' }, { timeout: 3000 }));
       expect(click).toHaveBeenCalledTimes(1);
       expect(created).toHaveLength(1);
@@ -635,6 +647,7 @@ describe('correr de novo (fantasma)', () => {
   it('a corrida mais rápida da rota não oferece "melhor": só contra ela mesma', async () => {
     h.fetchRuns.mockResolvedValue([past('slow', 1800, -2300000), past('fast', 1500, -2300050)]);
     render(<RunHistoryPage />);
+    await openSection('Corridas');
     fireEvent.click(await screen.findByRole('button', { name: /Parque rápido/ }));
     expect(screen.queryByRole('button', { name: /minha melhor/ })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /Correr de novo contra esta \(25:00\)/ }));
