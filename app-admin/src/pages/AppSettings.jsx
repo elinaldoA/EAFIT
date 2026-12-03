@@ -10,6 +10,7 @@ import { SEASON_CHANGE_EVENT, isAdminSeasonOff, setAdminSeasonOff } from '../lib
 import Loading from '../components/Loading';
 import MinVersionCard from '../components/MinVersionCard';
 import Panels from '../components/Panels';
+import LoadError from '../components/LoadError';
 
 function SectionMessage({ msg }) {
   if (!msg) return null;
@@ -538,7 +539,7 @@ export default function AppSettings() {
 
   useEffect(() => { load(); }, [load]);
 
-  if (error) return <p className="form-msg form-msg--error" role="alert">{error}</p>;
+  if (error) return <LoadError message={error} />;
   if (!settings) return <Loading />;
 
   return (

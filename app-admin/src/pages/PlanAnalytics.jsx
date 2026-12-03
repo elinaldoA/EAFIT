@@ -9,6 +9,7 @@ import Loading from '../components/Loading';
 import HeatStrip from '../components/charts/HeatStrip';
 import TrainingPatternsCard from '../components/TrainingPatternsCard';
 import { softFail } from '../lib/softFail';
+import LoadError from '../components/LoadError';
 
 const DIMENSIONS = [
   { key: 'meta', title: 'Por objetivo' },
@@ -132,7 +133,7 @@ export default function PlanAnalytics() {
   }, []);
 
   if (loading) return <Loading />;
-  if (error) return <p className="form-msg form-msg--error" role="alert">{error}</p>;
+  if (error) return <LoadError message={error} />;
 
   const weekdays = fillBuckets(rhythm, 'weekday', 7);
   const hours = fillBuckets(rhythm, 'hour', 24);

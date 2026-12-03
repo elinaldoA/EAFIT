@@ -7,6 +7,7 @@ import {
 import Loading from '../components/Loading';
 import EmptyState from '../components/EmptyState';
 import { useConfirm } from '../context/confirmContext';
+import LoadError from '../components/LoadError';
 
 const PAGE = 50;
 const PROBLEMAS = [
@@ -176,7 +177,7 @@ export default function ExerciseLibrary() {
   }
 
   if (loading) return <Loading />;
-  if (error) return <p className="form-msg form-msg--error" role="alert">{error}</p>;
+  if (error) return <LoadError message={error} />;
 
   return (
     <div className="stack">

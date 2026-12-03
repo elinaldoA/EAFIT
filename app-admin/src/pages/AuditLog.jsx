@@ -3,6 +3,7 @@ import { db } from '../lib/supabase';
 import Loading from '../components/Loading';
 import EmptyState from '../components/EmptyState';
 import { ACTION_LABEL } from '../lib/auditActions';
+import LoadError from '../components/LoadError';
 
 const PAGE_SIZE = 50;
 
@@ -23,13 +24,15 @@ export default function AuditLog() {
 
   // A busca só dispara depois de uma pausa na digitação.
   useEffect(() => {
+    if (searchInput.trim() === search) return; // nada novo: não volta para a página 1
     const timer = setTimeout(() => { setSearch(searchInput.trim()); setPage(0); }, 350);
     return () => clearTimeout(timer);
-  }, [searchInput]);
+  }, [searchInput, search]);
 
   useEffect(() => {
     let active = true;
     setLoading(true);
+    setError('');
     db.rpc('admin_search_audit_log', {
       page_size: PAGE_SIZE, page_offset: page * PAGE_SIZE, p_action: action || null, p_search: search || null,
     })
@@ -65,7 +68,7 @@ export default function AuditLog() {
       </div>
 
       {loading && <Loading />}
-      {error && <p className="form-msg form-msg--error" role="alert">{error}</p>}
+      {error && <LoadError message={error} />}
 
       {!loading && !error && (
         <>

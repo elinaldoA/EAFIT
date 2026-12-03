@@ -25,9 +25,10 @@ export default function ModuleUsage() {
   const [error, setError] = useState('');
 
   useEffect(() => {
+    if (searchInput === search) return; // nada novo: não volta para a página 1
     const t = setTimeout(() => { setSearch(searchInput); setPage(0); }, 300);
     return () => clearTimeout(t);
-  }, [searchInput]);
+  }, [searchInput, search]);
 
   const load = useCallback(async () => {
     try {

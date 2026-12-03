@@ -3,6 +3,7 @@ import { fetchKpis, fetchActivityByDay, pctChange, stickiness } from '../lib/man
 import { toCsv, downloadCsv } from '../lib/csv';
 import Loading from './Loading';
 import LineChart from './charts/LineChart';
+import LoadError from './LoadError';
 
 const PERIODS = [
   { days: 7, label: '7 dias' },
@@ -90,7 +91,7 @@ export default function KpiPanel() {
         </div>
       </div>
 
-      {loading ? <Loading /> : error ? <p className="form-msg form-msg--error" role="alert">{error}</p> : kpis && (
+      {loading ? <Loading /> : error ? <LoadError message={error} /> : kpis && (
         <>
           <div className="tile-grid tile-grid--kpi">
             {cards.map(c => (

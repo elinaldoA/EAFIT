@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { fetchAchievements, fetchRecordStats } from '../lib/insights';
 import Loading from '../components/Loading';
 import EmptyState from '../components/EmptyState';
+import LoadError from '../components/LoadError';
 
 const PERIODS = [30, 90, 365];
 const kg = v => `${String(v).replace('.', ',')} kg`;
@@ -37,7 +38,7 @@ function RecordsCard() {
           ))}
         </div>
       </div>
-      {error && <p className="form-msg form-msg--error" role="alert">{error}</p>}
+      {error && <LoadError message={error} />}
       {!error && !rows && <Loading />}
       {!error && rows && (rows.length === 0 ? <EmptyState icon="🏋️" label="Nenhuma carga registrada no período." /> : (
         <div className="table-wrap">
@@ -93,7 +94,7 @@ export default function Achievements() {
 
       <div className="card">
         <h2 className="section-title">Conquistas desbloqueadas</h2>
-        {error && <p className="form-msg form-msg--error" role="alert">{error}</p>}
+        {error && <LoadError message={error} />}
         {!error && !data && <Loading />}
         {data && (
           <>

@@ -5,6 +5,7 @@ import Loading from '../components/Loading';
 import EmptyState from '../components/EmptyState';
 import { Paged } from '../components/ShowMore';
 import { downloadCsv, toCsv } from '../lib/csv';
+import { useLatest } from '../lib/useLatest';
 import {
   KIND_LABELS, PAYOUT_BADGE, PAYOUT_LABELS,
   closeMonth, currentMonth, fetchCommissions, money, saveOverride, saveRule, summarize, updatePayout,
@@ -80,9 +81,13 @@ export default function Commissions() {
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
 
+  const begin = useLatest();
   const load = useCallback(() => {
-    fetchCommissions(month).then(d => { setData(d); setError(''); }).catch(err => setError(err.message));
-  }, [month]);
+    const isLatest = begin();
+    fetchCommissions(month)
+      .then(d => { if (isLatest()) { setData(d); setError(''); } })
+      .catch(err => { if (isLatest()) setError(err.message); });
+  }, [month, begin]);
   useEffect(() => { setData(null); load(); }, [load]);
 
   async function act(fn) {

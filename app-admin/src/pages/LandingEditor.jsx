@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { db } from '../lib/supabase';
 import Loading from '../components/Loading';
 import LandingItemListEditor from '../components/LandingItemListEditor';
+import LoadError from '../components/LoadError';
 
 const SECTION_LABELS = {
   hero: 'Topo (hero)',
@@ -103,7 +104,7 @@ export default function LandingEditor() {
   }
 
   if (loading) return <Loading label="Carregando landing page…" />;
-  if (error) return <p className="form-msg form-msg--error" role="alert">{error}</p>;
+  if (error) return <LoadError message={error} />;
 
   return (
     <div>

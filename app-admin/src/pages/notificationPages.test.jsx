@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
+import { act, render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 
 const { mockFrom, mockInvoke, an, users, seg } = vi.hoisted(() => ({
@@ -177,7 +177,6 @@ describe('Broadcast', () => {
   beforeEach(() => {
     inserts = [];
     tables = {
-      admin_audit_log: { data: [{ id: 1, created_at: '2026-03-01T12:00:00Z', details: { title: 'Antigo', body: 'msg', sent: 3, targetCount: 4 } }] },
       scheduled_broadcasts: { data: [{ id: 's1', title: 'Agendada', body: 'b', scheduled_at: '2030-01-01T12:00:00Z', target_user_ids: ['a', 'b'] }] },
       broadcast_templates: { data: [{ id: 't1', name: 'Boas-vindas', title: 'Oi!', body: 'Bem-vindo' }] },
     };
@@ -201,17 +200,17 @@ describe('Broadcast', () => {
     fireEvent.change(screen.getByLabelText('Mensagem'), { target: { value: body } });
   };
 
-  it('mostra agendadas e histórico', async () => {
+  it('mostra as agendadas e aponta para o histórico, sem repetir a lista aqui', async () => {
     wrap(<Broadcast />);
     expect(await screen.findByText('Agendada')).toBeTruthy();
     expect(screen.getByText('2 selecionado(s)')).toBeTruthy();
-    expect(screen.getByText('Antigo')).toBeTruthy();
-    expect(screen.getByText('3 / 4')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Histórico' }).getAttribute('href')).toBe('/historico-envios');
+    expect(screen.queryByText('Antigo')).toBeNull();
   });
 
   it('envia para todos e limpa o formulário', async () => {
     wrap(<Broadcast />);
-    await screen.findByText('Antigo');
+    await screen.findByText('Agendada');
     fill();
     fireEvent.click(screen.getByText('Enviar notificação agora'));
     expect(await screen.findByText('Enviado: 5 de 6 dispositivo(s).')).toBeTruthy();
@@ -222,7 +221,7 @@ describe('Broadcast', () => {
   it('não envia se o admin cancelar a confirmação', async () => {
     window.confirm.mockReturnValue(false);
     wrap(<Broadcast />);
-    await screen.findByText('Antigo');
+    await screen.findByText('Agendada');
     fill();
     fireEvent.click(screen.getByText('Enviar notificação agora'));
     expect(mockInvoke).not.toHaveBeenCalled();
@@ -230,7 +229,7 @@ describe('Broadcast', () => {
 
   it('exige ao menos um usuário quando escolhe destinatários específicos', async () => {
     wrap(<Broadcast />);
-    await screen.findByText('Antigo');
+    await screen.findByText('Agendada');
     fireEvent.click(screen.getByLabelText('Selecionar usuários'));
     fill();
     fireEvent.click(screen.getByText('Enviar notificação agora'));
@@ -240,7 +239,7 @@ describe('Broadcast', () => {
 
   it('envia só para os usuários marcados', async () => {
     wrap(<Broadcast />);
-    await screen.findByText('Antigo');
+    await screen.findByText('Agendada');
     fireEvent.click(screen.getByLabelText('Selecionar usuários'));
     fireEvent.click(await screen.findByLabelText('b@x.com'));
     fill();
@@ -251,7 +250,7 @@ describe('Broadcast', () => {
   it('mostra erro devolvido pela função', async () => {
     mockInvoke.mockResolvedValue({ data: { error: 'sem_push' }, error: null });
     wrap(<Broadcast />);
-    await screen.findByText('Antigo');
+    await screen.findByText('Agendada');
     fill();
     fireEvent.click(screen.getByText('Enviar notificação agora'));
     expect(await screen.findByText('Erro: sem_push')).toBeTruthy();
@@ -259,7 +258,7 @@ describe('Broadcast', () => {
 
   it('recusa agendamento no passado', async () => {
     wrap(<Broadcast />);
-    await screen.findByText('Antigo');
+    await screen.findByText('Agendada');
     fill();
     fireEvent.change(screen.getByLabelText(/Agendar para/), { target: { value: '2000-01-01T10:00' } });
     fireEvent.submit(screen.getByText('Agendar notificação').closest('form'));
@@ -268,7 +267,7 @@ describe('Broadcast', () => {
 
   it('agenda no futuro gravando em scheduled_broadcasts', async () => {
     wrap(<Broadcast />);
-    await screen.findByText('Antigo');
+    await screen.findByText('Agendada');
     fill();
     fireEvent.change(screen.getByLabelText(/Agendar para/), { target: { value: '2099-01-01T10:00' } });
     fireEvent.click(screen.getByText('Agendar notificação'));
@@ -282,7 +281,7 @@ describe('Broadcast', () => {
   it('teste "só para mim" mantém o formulário e avisa quando não há push', async () => {
     mockInvoke.mockResolvedValue({ data: { sent: 0, targetCount: 0 }, error: null });
     wrap(<Broadcast />);
-    await screen.findByText('Antigo');
+    await screen.findByText('Agendada');
     fill();
     fireEvent.click(screen.getByText('Enviar só para mim (teste)'));
     expect(await screen.findByText(/você não tem push ativo/)).toBeTruthy();
@@ -292,14 +291,14 @@ describe('Broadcast', () => {
 
   it('teste exige título e mensagem', async () => {
     wrap(<Broadcast />);
-    await screen.findByText('Antigo');
+    await screen.findByText('Agendada');
     fireEvent.click(screen.getByText('Enviar só para mim (teste)'));
     expect(await screen.findByText('Erro: preencha título e mensagem.')).toBeTruthy();
   });
 
   it('aplica um modelo ao formulário', async () => {
     wrap(<Broadcast />);
-    await screen.findByText('Antigo');
+    await screen.findByText('Agendada');
     fireEvent.change(await screen.findByDisplayValue('Escolha um modelo…'), { target: { value: 't1' } });
     expect(screen.getByLabelText('Título').value).toBe('Oi!');
     expect(screen.getByLabelText('Mensagem').value).toBe('Bem-vindo');
@@ -308,7 +307,7 @@ describe('Broadcast', () => {
   it('salva um novo modelo pedindo o nome', async () => {
     vi.spyOn(window, 'prompt').mockReturnValue('  Meu modelo ');
     wrap(<Broadcast />);
-    await screen.findByText('Antigo');
+    await screen.findByText('Agendada');
     fill();
     fireEvent.click(screen.getByText('Salvar como modelo'));
     expect(await screen.findByText('Modelo salvo.')).toBeTruthy();
@@ -317,7 +316,7 @@ describe('Broadcast', () => {
 
   it('salvar modelo sem texto mostra erro', async () => {
     wrap(<Broadcast />);
-    await screen.findByText('Antigo');
+    await screen.findByText('Agendada');
     fireEvent.click(screen.getByText('Salvar como modelo'));
     expect(await screen.findByText('Erro: preencha título e mensagem para salvar o modelo.')).toBeTruthy();
   });
@@ -325,7 +324,7 @@ describe('Broadcast', () => {
   it('esconde a seção de modelos se a tabela não existe', async () => {
     tables.broadcast_templates = { data: null, error: { message: 'relation does not exist' } };
     wrap(<Broadcast />);
-    await screen.findByText('Antigo');
+    await screen.findByText('Agendada');
     expect(screen.queryByText('Modelo de mensagem')).toBeNull();
   });
 
@@ -335,6 +334,34 @@ describe('Broadcast', () => {
     fireEvent.click(screen.getByText('Cancelar'));
     expect(window.confirm).toHaveBeenCalledWith('Cancelar esta notificação agendada?');
     await waitFor(() => expect(mockFrom.mock.calls.filter(c => c[0] === 'scheduled_broadcasts').length).toBeGreaterThan(2));
+  });
+
+  it('trocar de segmento depressa não deixa a resposta antiga virar destinatário', async () => {
+    seg.fetchSegments.mockResolvedValue([{ id: 'sg1', name: 'Lento' }, { id: 'sg2', name: 'Rápido' }]);
+    let finishSlow;
+    seg.resolveSegment.mockImplementation(x => (x.id === 'sg1'
+      ? new Promise(res => { finishSlow = res; })
+      : Promise.resolve(['u2'])));
+    wrap(<Broadcast />);
+    await screen.findByText('Agendada');
+    fireEvent.click(screen.getByLabelText('Segmento'));
+    const select = (await screen.findByRole('option', { name: 'Lento' })).closest('select');
+    fireEvent.change(select, { target: { value: 'sg1' } });
+    expect(screen.getByRole('button', { name: 'Enviar notificação agora' }).disabled).toBe(true);
+    fireEvent.change(select, { target: { value: 'sg2' } });
+    expect(await screen.findByText(/1 usuário\(s\) no segmento hoje/)).toBeTruthy();
+    await act(async () => finishSlow(['a', 'b', 'c']));
+    fill();
+    fireEvent.click(screen.getByRole('button', { name: 'Enviar notificação agora' }));
+    await waitFor(() => expect(mockInvoke).toHaveBeenCalledWith('admin-broadcast', { body: { title: 'Olá', body: 'Mundo', targetUserIds: ['u2'] } }));
+  });
+
+  it('avisa quando o cancelamento do agendamento falha', async () => {
+    wrap(<Broadcast />);
+    await screen.findByText('Agendada');
+    tables.scheduled_broadcasts = { data: null, error: { message: 'sem permissão' } };
+    fireEvent.click(screen.getByText('Cancelar'));
+    expect(await screen.findByText(/não foi possível cancelar o agendamento \(sem permissão\)/)).toBeTruthy();
   });
 
   it('segmento vindo da URL é resolvido e usado como destinatários', async () => {
@@ -361,7 +388,7 @@ describe('Broadcast', () => {
   it('segmento sem escolha não envia', async () => {
     seg.fetchSegments.mockResolvedValue([{ id: 'sg1', name: 'Iniciantes' }]);
     wrap(<Broadcast />);
-    await screen.findByText('Antigo');
+    await screen.findByText('Agendada');
     fireEvent.click(await screen.findByLabelText('Segmento'));
     fill();
     fireEvent.click(screen.getByText('Enviar notificação agora'));

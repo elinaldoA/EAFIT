@@ -364,6 +364,16 @@ describe('AuditLog', () => {
     expect(screen.getByText('Próxima').disabled).toBe(true);
   });
 
+  it('a espera da busca não devolve à primeira página quando ninguém digitou', async () => {
+    mockRpc.mockResolvedValue({ data: rows, error: null });
+    wrap(<AuditLog />);
+    await screen.findByText(/60 registro\(s\)/);
+    fireEvent.click(screen.getByText('Próxima'));
+    await screen.findByText(/página 2 de 2/);
+    await new Promise(done => setTimeout(done, 450));
+    expect(screen.getByText(/página 2 de 2/)).toBeTruthy();
+  });
+
   it('filtra por ação e por e-mail, voltando à primeira página', async () => {
     mockRpc.mockResolvedValue({ data: rows, error: null });
     wrap(<AuditLog />);

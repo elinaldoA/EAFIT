@@ -14,6 +14,7 @@ import EmptyState from '../components/EmptyState';
 import { Paged } from '../components/ShowMore';
 import PersonStat from '../components/PersonStat';
 import { softFail } from '../lib/softFail';
+import LoadError from '../components/LoadError';
 
 const fmtDate = iso => (iso ? new Date(iso).toLocaleDateString('pt-BR') : '—');
 
@@ -38,7 +39,7 @@ function TrainerInviteSignups({ trainerId, code }) {
     return () => { active = false; };
   }, [trainerId]);
 
-  if (error) return <p className="form-msg form-msg--error" role="alert">{error}</p>;
+  if (error) return <LoadError message={error} />;
   if (!rows) return <Loading />;
 
   return (
@@ -109,7 +110,7 @@ function TrainerClients({ trainerId }) {
     return () => { active = false; };
   }, [trainerId]);
 
-  if (error) return <p className="form-msg form-msg--error" role="alert">{error}</p>;
+  if (error) return <LoadError message={error} />;
   if (!rows) return <Loading />;
   if (rows.length === 0) return <p className="user-detail__meta">Nenhum aluno ativo.</p>;
 

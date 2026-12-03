@@ -5,6 +5,7 @@ import { formatDate } from '../lib/userDetailHelpers';
 import Loading from '../components/Loading';
 import EmptyState from '../components/EmptyState';
 import { Paged } from '../components/ShowMore';
+import LoadError from '../components/LoadError';
 
 // Respostas da pesquisa "por que você parou?", enviada pelo e-mail semanal a
 // quem passou de 4 semanas sem treinar (uma vez por período parado).
@@ -38,7 +39,7 @@ export default function Inactivity() {
       </div>
 
       {loading && <Loading />}
-      {error && <p className="form-msg form-msg--error" role="alert">{error}</p>}
+      {error && <LoadError message={error} />}
 
       {!loading && !error && summary.sent === 0 && (
         <EmptyState icon="✉️" label="Nenhuma pesquisa enviada ainda. O primeiro envio sai na próxima segunda de manhã." />

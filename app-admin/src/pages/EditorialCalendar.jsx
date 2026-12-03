@@ -4,6 +4,7 @@ import Loading from '../components/Loading';
 import EmptyState from '../components/EmptyState';
 import { TYPES, buildEvents, busyDays, eventsInMonth, fetchCalendar, monthGrid } from '../lib/calendar';
 import { formatDay, todayStr } from '../lib/community';
+import LoadError from '../components/LoadError';
 
 const WEEKDAYS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 const FAR = '9999-12-31';
@@ -67,7 +68,7 @@ export default function EditorialCalendar() {
         ))}
       </div>
 
-      {error && <p className="form-msg form-msg--error" role="alert">{error}</p>}
+      {error && <LoadError message={error} />}
       {!raw && !error && <Loading />}
       {raw && (
         <>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { fetchTopExercises, fetchProfileDistribution, groupDistribution } from '../lib/management';
 import Loading from './Loading';
+import LoadError from './LoadError';
 
 const PERIODS = [
   { days: 30, label: '30 dias' },
@@ -55,7 +56,7 @@ export default function AudienceInsights() {
   }, [days]);
 
   if (loading) return <Loading />;
-  if (error) return <p className="form-msg form-msg--error" role="alert">{error}</p>;
+  if (error) return <LoadError message={error} />;
 
   const maxSets = Math.max(1, ...exercises.map(e => Number(e.sets_done) || 0));
 

@@ -7,6 +7,7 @@ import {
 import { formatDate } from '../lib/userDetailHelpers';
 import Loading from '../components/Loading';
 import PushCapCard from '../components/PushCapCard';
+import LoadError from '../components/LoadError';
 
 function RuleCard({ rule, stats, onSaved }) {
   const saved = rule;
@@ -226,7 +227,7 @@ export default function AutoNotifications() {
   useEffect(() => { load(); }, [load]);
 
   if (loading) return <Loading />;
-  if (error) return <p className="form-msg form-msg--error" role="alert">{error}</p>;
+  if (error) return <LoadError message={error} />;
 
   const stats = countByKind(log.rows);
   const labelByKind = Object.fromEntries(rules.map(r => [r.kind, r.label]));

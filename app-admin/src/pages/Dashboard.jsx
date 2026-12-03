@@ -10,6 +10,7 @@ import AudienceInsights from '../components/AudienceInsights';
 import GeoPanel from '../components/GeoPanel';
 import InstallPanel from '../components/InstallPanel';
 import NoveltyPanel from '../components/NoveltyPanel';
+import LoadError from '../components/LoadError';
 
 function pctOf(part, total) {
   const p = Number(part);
@@ -116,7 +117,7 @@ export default function Dashboard() {
   const severe = Number(stats?.severe_discomfort_30d) || 0;
 
   if (loading) return <Loading />;
-  if (error) return <p className="form-msg form-msg--error" role="alert">{error}</p>;
+  if (error) return <LoadError message={error} />;
 
   return (
     <div className="stack">

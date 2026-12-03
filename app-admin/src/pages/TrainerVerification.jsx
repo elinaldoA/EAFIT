@@ -8,6 +8,7 @@ import {
   decideRequest, fetchRequests, fetchTrainerCrefs, setTrainerCref, splitCref,
 } from '../lib/trainerVerification';
 import { useConfirm } from '../context/confirmContext';
+import { useLatest } from '../lib/useLatest';
 
 function RequestRow({ r, onDone }) {
   const ask = useConfirm();
@@ -100,11 +101,13 @@ export default function TrainerVerification() {
   const [trainers, setTrainers] = useState(null);
   const [error, setError] = useState('');
 
+  const begin = useLatest();
   const load = useCallback(() => {
+    const isLatest = begin();
     Promise.all([fetchRequests(status), fetchTrainerCrefs()])
-      .then(([r, tr]) => { setRows(r); setTrainers(tr); setError(''); })
-      .catch(err => setError(err.message));
-  }, [status]);
+      .then(([r, tr]) => { if (isLatest()) { setRows(r); setTrainers(tr); setError(''); } })
+      .catch(err => { if (isLatest()) setError(err.message); });
+  }, [status, begin]);
   useEffect(() => { setRows(null); load(); }, [load]);
 
   const unverified = (trainers || []).filter(t => !t.verifiedAt);

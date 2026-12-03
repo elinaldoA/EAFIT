@@ -9,6 +9,7 @@ import {
 import Loading from '../components/Loading';
 import EmptyState from '../components/EmptyState';
 import ChallengeSeriesCard from '../components/ChallengeSeriesCard';
+import LoadError from '../components/LoadError';
 
 function Leaderboard({ challengeId }) {
   const [rows, setRows] = useState(null);
@@ -22,7 +23,7 @@ function Leaderboard({ challengeId }) {
     return () => { active = false; };
   }, [challengeId]);
 
-  if (error) return <p className="form-msg form-msg--error" role="alert">{error}</p>;
+  if (error) return <LoadError message={error} />;
   if (!rows) return <Loading />;
   if (rows.length === 0) return <p className="user-detail__meta">Ninguém entrou ainda.</p>;
 

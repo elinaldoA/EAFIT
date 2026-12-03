@@ -10,7 +10,7 @@ vi.mock('./supabase', () => ({
 }));
 
 import {
-  fetchFeedback, fetchNewFeedbackCount, noteChanged, noteValue, replyValue, replyToFeedback, REPLY_MAX,
+  fetchFeedback, noteChanged, noteValue, replyValue, replyToFeedback, REPLY_MAX,
 } from './feedback';
 
 beforeEach(() => vi.clearAllMocks());
@@ -35,18 +35,6 @@ describe('fetchFeedback', () => {
   it('propaga erro', async () => {
     mockRpc.mockResolvedValue({ data: null, error: { message: 'not_authorized' } });
     await expect(fetchFeedback()).rejects.toMatchObject({ message: 'not_authorized' });
-  });
-});
-
-describe('fetchNewFeedbackCount', () => {
-  it('devolve a contagem de novos', async () => {
-    mockRpc.mockResolvedValue({ data: [{ total_count: 1, novos: 4 }], error: null });
-    expect(await fetchNewFeedbackCount()).toBe(4);
-  });
-
-  it('devolve 0 se a consulta falhar (ex.: migration ainda não aplicada)', async () => {
-    mockRpc.mockResolvedValue({ data: null, error: { message: 'function does not exist' } });
-    expect(await fetchNewFeedbackCount()).toBe(0);
   });
 });
 

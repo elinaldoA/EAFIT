@@ -3,6 +3,7 @@ import Loading from '../components/Loading';
 import EmptyState from '../components/EmptyState';
 import { Paged } from '../components/ShowMore';
 import { fetchUsers } from '../lib/users';
+import LoadError from '../components/LoadError';
 import {
   HISTORY_FILTERS, fetchBroadcastHistory, filterHistory, mergeHistory,
 } from '../lib/broadcastHistory';
@@ -52,7 +53,7 @@ export default function BroadcastHistory() {
       </div>
 
       {loading && <Loading />}
-      {error && <p className="form-msg form-msg--error" role="alert">{error}</p>}
+      {error && <LoadError message={error} />}
 
       {!loading && !error && visible.length === 0 && <EmptyState icon="🔔" label="Nenhum envio por aqui ainda." />}
 

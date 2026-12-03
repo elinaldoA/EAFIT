@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useAdminAuth } from '../context/useAdminAuth';
 import Loading from './Loading';
 import { formatDay, todayStr } from '../lib/community';
+import LoadError from './LoadError';
 import {
   CADENCE_LABELS, SERIES_TITLE_MAX, createSeries, fetchSeries, fetchSeriesReport, seriesTrend, setSeriesActive, spawnNow,
 } from '../lib/challengeSeries';
@@ -13,7 +14,7 @@ function SeriesReport({ series }) {
   const [error, setError] = useState('');
   useEffect(() => { fetchSeriesReport(series.id).then(setRows).catch(err => setError(err.message)); }, [series.id]);
 
-  if (error) return <p className="form-msg form-msg--error" role="alert">{error}</p>;
+  if (error) return <LoadError message={error} />;
   if (!rows) return <Loading />;
   if (rows.length === 0) return <p className="user-detail__meta">Nenhuma edição criada ainda.</p>;
   const trend = seriesTrend(rows, todayStr());

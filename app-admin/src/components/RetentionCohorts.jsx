@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { fetchRetentionCohorts } from '../lib/dashboardStats';
 import { pivotRetention } from '../lib/activation';
 import Loading from './Loading';
+import LoadError from './LoadError';
 
 const WEEKS = 8;
 
@@ -44,7 +45,7 @@ export default function RetentionCohorts() {
         <p className="section-hint">Das pessoas que se cadastraram em cada semana, quantas continuam treinando.</p>
       </div>
 
-      {loading ? <Loading /> : error ? <p className="form-msg form-msg--error" role="alert">{error}</p> : !cohorts.length ? (
+      {loading ? <Loading /> : error ? <LoadError message={error} /> : !cohorts.length ? (
         <div className="card"><p className="card-note" style={{ margin: 0 }}>Nenhum cadastro nas últimas {WEEKS} semanas.</p></div>
       ) : (
         <>

@@ -2,7 +2,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { ALL_SECTIONS, TAB_HINTS, tabByRoute } from './nav';
+import { ALL_SECTIONS, TAB_HINTS, groupTabs, tabByRoute } from './nav';
 import { resetFavoritesForTests, toggleFavorite } from '../../lib/favorites';
 import Sidebar from './Sidebar';
 
@@ -17,6 +17,16 @@ describe('navegação: dicas e fixadas', () => {
     const routes = ALL_SECTIONS.flatMap(s => s.tabs.map(t => t.to));
     expect(routes.filter(to => !TAB_HINTS[to])).toEqual([]);
     expect(Object.keys(TAB_HINTS).filter(to => !routes.includes(to))).toEqual([]);
+  });
+
+  it('cada seção tem poucas abas e nenhum grupo fica partido', () => {
+    for (const s of ALL_SECTIONS) {
+      const labels = groupTabs(s.tabs).map(g => g.label);
+      expect(new Set(labels).size).toBe(labels.length);
+      expect(labels.length).toBeLessThanOrEqual(6);
+    }
+    expect(groupTabs(ALL_SECTIONS.find(s => s.key === 'sistema').tabs).map(g => g.label))
+      .toEqual(['Configurações', 'Operação', 'Equipe', 'Privacidade']);
   });
 
   it('tabByRoute acha a aba e a seção', () => {

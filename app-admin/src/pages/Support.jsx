@@ -5,6 +5,7 @@ import Loading from '../components/Loading';
 import EmptyState from '../components/EmptyState';
 import { Paged } from '../components/ShowMore';
 import { REPLY_MAX } from '../lib/feedback';
+import { useLatest } from '../lib/useLatest';
 import {
   LATE_HOURS, SOURCE_LABELS, STATUS_BADGE, STATUS_LABELS, VIEWS,
   ageHours, assignItem, contactMailto, fetchSupportQueue, filterView, formatAge, kindLabel, reopenItem, replyInApp, resolveItem,
@@ -53,11 +54,13 @@ export default function Support() {
   const [error, setError] = useState('');
   const [open, setOpen] = useState(null);
 
+  const begin = useLatest();
   const load = useCallback(() => {
+    const isLatest = begin();
     fetchSupportQueue(view)
-      .then(d => { setData(d); setError(''); })
-      .catch(err => setError(err.message));
-  }, [view]);
+      .then(d => { if (isLatest()) { setData(d); setError(''); } })
+      .catch(err => { if (isLatest()) setError(err.message); });
+  }, [view, begin]);
   useEffect(() => { setData(null); load(); }, [load]);
 
   const items = useMemo(() => (data ? filterView(data.items, view, adminUser?.id) : []), [data, view, adminUser]);

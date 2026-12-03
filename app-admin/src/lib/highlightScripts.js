@@ -57,11 +57,3 @@ export const HIGHLIGHT_SCRIPTS = {
     { print: null, headline: 'Quer participar?', subline: 'Link na bio: eafit.com.br' },
   ],
 };
-
-// Horários dos stories de um destaque: `count` stories a partir de `start`, um a cada
-// `gapMinutes`. Datas em ISO.
-export function highlightSchedule(start, count, gapMinutes = 60) {
-  const t0 = new Date(start).getTime();
-  if (Number.isNaN(t0)) return [];
-  return Array.from({ length: count }, (_, i) => new Date(t0 + i * gapMinutes * 60_000).toISOString());
-}

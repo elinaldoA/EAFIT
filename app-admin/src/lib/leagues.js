@@ -14,11 +14,6 @@ export const DIVISIONS = [
 
 export { currentMonth };
 
-export function previousMonth(month) {
-  const [y, m] = month.split('-').map(Number);
-  return m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, '0')}`;
-}
-
 export function mapStanding(r) {
   return {
     userId: r.lg_user, email: r.lg_email, name: r.lg_name, division: r.lg_division,

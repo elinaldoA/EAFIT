@@ -93,21 +93,10 @@ describe('EmptyState e Loading', () => {
     expect(screen.getByText('Nada aqui')).toBeTruthy();
   });
 
-  it('Loading usa o rótulo e trava o scroll enquanto montado', () => {
-    const { unmount } = render(<Loading label="Aguarde" />);
-    expect(screen.getByText('Aguarde')).toBeTruthy();
-    expect(screen.getByText('0%')).toBeTruthy();
-    expect(document.body.style.overflow).toBe('hidden');
-    unmount();
-    expect(document.body.style.overflow).not.toBe('hidden');
-  });
-
-  it('Loading devolve o scroll quando vários overlays saem fora de ordem', () => {
-    const first = render(<Loading label="Primeiro" />);
-    const second = render(<Loading label="Segundo" />);
-    first.unmount();
-    expect(document.body.style.overflow).toBe('hidden');
-    second.unmount();
+  it('Loading mostra o rótulo sem travar a tela nem puxar o foco', () => {
+    render(<><input aria-label="busca" autoFocus /><Loading label="Aguarde" /></>);
+    expect(screen.getByRole('status').textContent).toContain('Aguarde');
+    expect(document.activeElement).toBe(screen.getByLabelText('busca'));
     expect(document.body.style.overflow).not.toBe('hidden');
   });
 });

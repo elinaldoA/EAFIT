@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { fetchFunnel, fetchVisitSources, fetchVisitOs, fetchLandingEvents } from '../lib/dashboardStats';
 import { buildFunnel, groupVisitSources, groupVisitOs, groupLandingEvents } from '../lib/activation';
 import Loading from './Loading';
+import LoadError from './LoadError';
 
 const PERIODS = [
   { days: 7, label: '7 dias' },
@@ -71,7 +72,7 @@ export default function ActivationFunnel() {
         </div>
       </div>
 
-      {loading ? <Loading /> : error ? <p className="form-msg form-msg--error" role="alert">{error}</p> : (
+      {loading ? <Loading /> : error ? <LoadError message={error} /> : (
         <>
           <div className="tile-grid tile-grid--kpi">
             {summary.map(t => (

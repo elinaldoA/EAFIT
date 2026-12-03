@@ -4,6 +4,7 @@ import Loading from '../components/Loading';
 import EmptyState from '../components/EmptyState';
 import { downloadCsv, toCsv } from '../lib/csv';
 import { ISSUE_LABELS, MIN_PLANNED, fetchContentRanking } from '../lib/contentRanking';
+import LoadError from '../components/LoadError';
 
 const PERIODS = [
   { days: 30, label: '30 dias' },
@@ -84,7 +85,7 @@ export default function ContentRanking() {
       </div>
 
       {loading && <Loading />}
-      {error && <p className="form-msg form-msg--error" role="alert">{error}</p>}
+      {error && <LoadError message={error} />}
 
       {!loading && !error && (
         <>

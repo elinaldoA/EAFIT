@@ -24,16 +24,6 @@ export async function fetchFeedback({ status = '', kind = '', page = 0, pageSize
   return { rows, total: Number(rows[0]?.total_count ?? 0), novos: Number(rows[0]?.novos ?? 0) };
 }
 
-// Quantos feedbacks novos esperam resposta (0 se não houver ou se falhar).
-export async function fetchNewFeedbackCount() {
-  try {
-    const { novos } = await fetchFeedback({ status: 'novo', pageSize: 1 });
-    return novos;
-  } catch {
-    return 0;
-  }
-}
-
 export async function updateFeedback(id, fields) {
   const { error } = await db.from('feedback').update(fields).eq('id', id);
   if (error) throw error;

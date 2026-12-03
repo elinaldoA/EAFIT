@@ -18,6 +18,8 @@ import UserActionsTab from './UserActionsTab';
 import RequireArea from '../components/RequireArea';
 import UserNotesTab from './UserNotesTab';
 import UserAppViewTab from './UserAppViewTab';
+import LoadError from '../components/LoadError';
+import { todaySp } from '../lib/geo';
 
 export default function UserDetail() {
   const { id } = useParams();
@@ -328,7 +330,7 @@ export default function UserDetail() {
   }
 
   if (loading) return <Loading />;
-  if (error) return <p className="form-msg form-msg--error" role="alert">{error}</p>;
+  if (error) return <LoadError message={error} />;
 
   const isBanned = detail.banned_until && new Date(detail.banned_until) > new Date();
   const md = detail.user_metadata || {};
@@ -346,7 +348,7 @@ export default function UserDetail() {
             {' · '}{pushCount > 0 ? `📲 ${pushCount} dispositivo(s) com push ativo` : '📴 sem push ativo'}
             {md.trainingHour !== undefined && md.trainingHour !== null && <>{' · '}⏰ treina por volta das {String(md.trainingHour).padStart(2, '0')}h</>}
             {' · '}{md.termsAcceptedAt ? `Aceitou os termos em ${formatDate(md.termsAcceptedAt)}` : 'Sem registro de aceite dos termos'}
-            {md.pausedUntil && md.pausedUntil >= new Date().toISOString().slice(0, 10) && (
+            {md.pausedUntil && md.pausedUntil >= todaySp() && (
               <span className="badge badge--warning">⏸ pausado até {md.pausedUntil.split('-').reverse().slice(0, 2).join('/')}</span>
             )}
             {detail.is_admin && <span className="badge badge--admin">admin</span>}

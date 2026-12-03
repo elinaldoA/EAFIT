@@ -3,6 +3,7 @@ import Loading from '../components/Loading';
 import EmptyState from '../components/EmptyState';
 import { downloadCsv, toCsv } from '../lib/csv';
 import { KIND_LABELS, ORIGIN_LABELS, fetchCampaignEffect, summarizeCampaigns } from '../lib/campaignEffect';
+import LoadError from '../components/LoadError';
 
 const PERIODS = [
   { days: 7, label: '7 dias' },
@@ -93,7 +94,7 @@ export default function CampaignResults() {
       </div>
 
       {loading && <Loading />}
-      {error && <p className="form-msg form-msg--error" role="alert">{error}</p>}
+      {error && <LoadError message={error} />}
 
       {!loading && !error && visible.length === 0 && <EmptyState icon="📬" label="Nenhum envio no período." />}
 

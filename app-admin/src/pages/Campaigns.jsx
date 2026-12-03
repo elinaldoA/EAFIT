@@ -4,6 +4,7 @@ import Loading from '../components/Loading';
 import EmptyState from '../components/EmptyState';
 import { downloadCsv, toCsv } from '../lib/csv';
 import { fetchCampaigns, formatMoney, saveCost } from '../lib/campaigns';
+import { useLatest } from '../lib/useLatest';
 
 const PERIODS = [
   { days: 7, label: '7 dias' },
@@ -47,9 +48,13 @@ export default function Campaigns() {
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
 
+  const begin = useLatest();
   const load = useCallback(() => {
-    fetchCampaigns(days).then(d => { setData(d); setError(''); }).catch(err => setError(err.message));
-  }, [days]);
+    const isLatest = begin();
+    fetchCampaigns(days)
+      .then(d => { if (isLatest()) { setData(d); setError(''); } })
+      .catch(err => { if (isLatest()) setError(err.message); });
+  }, [days, begin]);
   useEffect(() => { setData(null); load(); }, [load]);
 
   function exportCsv() {

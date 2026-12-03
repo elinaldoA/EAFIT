@@ -11,6 +11,7 @@ import { toCsv, downloadCsv } from '../lib/csv';
 import PeriodChart from './PeriodChart';
 import Donut from './charts/Donut';
 import Loading from './Loading';
+import LoadError from './LoadError';
 
 const PERIODS = [
   { days: 7, label: '7 dias' },
@@ -208,7 +209,7 @@ export default function InstallPanel() {
         </div>
       </div>
 
-      {loading ? <Loading /> : error ? <p className="form-msg form-msg--error" role="alert">{error}</p> : !s ? (
+      {loading ? <Loading /> : error ? <LoadError message={error} /> : !s ? (
         <div className="card"><p className="card-note" style={{ margin: 0 }}>Sem dados.</p></div>
       ) : (
           <>

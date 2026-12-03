@@ -6,6 +6,7 @@ import Loading from '../components/Loading';
 import EmptyState from '../components/EmptyState';
 import { todayStr } from '../lib/community';
 import { downloadCsv, toCsv } from '../lib/csv';
+import LoadError from '../components/LoadError';
 import {
   AUDIENCE_LABELS, BREAKDOWNS, KIND_LABELS, MAX_OPTIONS, NPS_QUESTION, STATUS_LABELS,
   buildResults, buildSurveyRow, deleteSurvey, fetchSurveyAnswers, fetchSurveys, saveSurvey, setSurveyActive, surveyStatus,
@@ -141,7 +142,7 @@ function Results({ survey }) {
 
   const r = useMemo(() => (answers ? buildResults(survey, answers, breakdown) : null), [survey, answers, breakdown]);
 
-  if (error) return <p className="form-msg form-msg--error" role="alert">{error}</p>;
+  if (error) return <LoadError message={error} />;
   if (!r) return <Loading />;
   if (!r.total) return <EmptyState icon="🗳️" label="Ninguém respondeu ainda." />;
 

@@ -3,6 +3,7 @@ import Loading from '../components/Loading';
 import { formatDate } from '../lib/userDetailHelpers';
 import { formatDay } from '../lib/community';
 import { buildAppView, fetchAppView } from '../lib/appView';
+import LoadError from '../components/LoadError';
 
 // Detalhe do usuário → Visão do app. Só leitura; abrir a aba fica registrado
 // na auditoria (viewAsUser).
@@ -14,7 +15,7 @@ export default function UserAppViewTab({ userId, plan, metadata }) {
     fetchAppView(userId).then(setData).catch(err => setError(err.message));
   }, [userId]);
 
-  if (error) return <p className="form-msg form-msg--error" role="alert">{error}</p>;
+  if (error) return <LoadError message={error} />;
   if (!data) return <Loading />;
   const v = buildAppView({ plan, metadata, settings: data.settings, view: data.view });
 

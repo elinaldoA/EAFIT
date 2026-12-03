@@ -9,6 +9,7 @@ import {
   REASON_LABELS, STATUS_LABELS, blockUser, fetchModeration, ignoreReport, parseWords, removePost, reopenReport, saveWords,
 } from '../lib/moderation';
 import { useConfirm } from '../context/confirmContext';
+import { useLatest } from '../lib/useLatest';
 
 const fmtDate = iso => (iso ? new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '—');
 
@@ -52,11 +53,13 @@ export default function Moderation() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState('');
 
+  const begin = useLatest();
   const load = useCallback(() => {
+    const isLatest = begin();
     fetchModeration(view === 'sinalizados' ? 'aberta' : view === 'resolvidas' ? '' : 'aberta')
-      .then(d => { setData(d); setError(''); })
-      .catch(err => setError(err.message));
-  }, [view]);
+      .then(d => { if (isLatest()) { setData(d); setError(''); } })
+      .catch(err => { if (isLatest()) setError(err.message); });
+  }, [view, begin]);
   useEffect(() => { setData(null); load(); }, [load]);
 
   async function act(key, fn, confirmText) {

@@ -6,7 +6,7 @@ vi.mock('../lib/supabase', () => ({
   db: { rpc: mockRpc },
 }));
 
-import { fetchDashboardStats, fetchSignupsByDay, fetchFunnel, fetchRetentionCohorts, fetchVisitSources, fetchVisitOs } from '../lib/dashboardStats';
+import { fetchDashboardStats, fetchFunnel, fetchRetentionCohorts, fetchVisitSources, fetchVisitOs } from '../lib/dashboardStats';
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -28,20 +28,6 @@ describe('fetchDashboardStats', () => {
   it('propaga erro', async () => {
     mockRpc.mockResolvedValue({ data: null, error: { message: 'not_authorized' } });
     await expect(fetchDashboardStats()).rejects.toMatchObject({ message: 'not_authorized' });
-  });
-});
-
-describe('fetchSignupsByDay', () => {
-  it('chama admin_signups_by_day com o número de dias', async () => {
-    mockRpc.mockResolvedValue({ data: [{ day: '2026-07-01', count: 2 }], error: null });
-    const result = await fetchSignupsByDay(7);
-    expect(mockRpc).toHaveBeenCalledWith('admin_signups_by_day', { days_back: 7 });
-    expect(result).toEqual([{ day: '2026-07-01', count: 2 }]);
-  });
-
-  it('retorna array vazio quando data vem null', async () => {
-    mockRpc.mockResolvedValue({ data: null, error: null });
-    expect(await fetchSignupsByDay()).toEqual([]);
   });
 });
 

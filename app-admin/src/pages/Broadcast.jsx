@@ -5,10 +5,11 @@ import { useAdminAuth } from '../context/useAdminAuth';
 import { fetchUsers } from '../lib/users';
 import EmptyState from '../components/EmptyState';
 import MessageEditor from '../components/MessageEditor';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { READY_SEGMENTS, fetchSegments, resolveSegment } from '../lib/segments';
 import { softFail } from '../lib/softFail';
 import { useConfirm, usePrompt } from '../context/confirmContext';
+import { useLatest } from '../lib/useLatest';
 
 function formatDate(value) {
   if (!value) return '—';
@@ -36,7 +37,6 @@ export default function Broadcast() {
   const [alsoEmail, setAlsoEmail] = useState(false);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
-  const [history, setHistory] = useState([]);
   const [pending, setPending] = useState([]);
   const [segments, setSegments] = useState([]);
   const [segmentId, setSegmentId] = useState('');
@@ -44,17 +44,19 @@ export default function Broadcast() {
   const [templates, setTemplates] = useState(null); // null = tabela ainda não existe (migration pendente)
   const [templateId, setTemplateId] = useState('');
   const [searchParams] = useSearchParams();
+  const [userSearch, setUserSearch] = useState('');
+  const nextSegment = useLatest();
 
   const loadExtras = useCallback(async () => {
-    const [{ data: hist }, { data: sched }] = await Promise.all([
-      db.from('admin_audit_log').select('id, created_at, details')
-        .eq('action', 'broadcastPush').order('created_at', { ascending: false }).limit(20),
-      db.from('scheduled_broadcasts').select('id, title, body, scheduled_at, target_user_ids')
-        .is('sent_at', null).order('scheduled_at', { ascending: true }),
-    ]);
-    setHistory(hist || []);
-    setPending(sched || []);
+    const { data, error } = await db.from('scheduled_broadcasts').select('id, title, body, scheduled_at, target_user_ids')
+      .is('sent_at', null).order('scheduled_at', { ascending: true });
+    if (error) throw error;
+    setPending(data || []);
   }, []);
+
+  // Depois de enviar, falha ao atualizar a lista não pode parecer falha no envio
+  // (o admin mandaria de novo).
+  const refreshExtras = useCallback(() => loadExtras().catch(softFail('Notificações: extras')), [loadExtras]);
 
   const loadTemplates = useCallback(async () => {
     const { data, error } = await db.from('broadcast_templates')
@@ -73,19 +75,31 @@ export default function Broadcast() {
 
   // Resolve o segmento na hora (a base muda) e usa os ids como destinatários.
   const pickSegment = useCallback(async (id, list) => {
+    const isLatest = nextSegment();
     setSegmentId(id);
     setSelectedIds([]);
+    setSegmentBusy(false);
     const seg = [...READY_SEGMENTS, ...(list || segments)].find(x => x.id === id);
     if (!seg) return;
     setSegmentBusy(true);
     try {
-      setSelectedIds(await resolveSegment(seg));
+      // Se o admin já trocou de segmento (ou de destinatários), a resposta não vale mais.
+      const ids = await resolveSegment(seg);
+      if (isLatest()) setSelectedIds(ids);
     } catch (err) {
-      setMsg(`Erro: ${err.message}`);
+      if (isLatest()) setMsg(`Erro: ${err.message}`);
     } finally {
-      setSegmentBusy(false);
+      if (isLatest()) setSegmentBusy(false);
     }
-  }, [segments]);
+  }, [segments, nextSegment]);
+
+  function chooseScope(next) {
+    nextSegment();
+    setScope(next);
+    setSelectedIds([]);
+    setSegmentId('');
+    setSegmentBusy(false);
+  }
 
   useEffect(() => {
     fetchSegments().then(list => {
@@ -134,7 +148,7 @@ export default function Broadcast() {
         });
         if (error) throw error;
         setMsg('Notificação agendada.');
-        await loadExtras();
+        await refreshExtras();
       } else {
         const { data, error } = await db.functions.invoke('admin-broadcast', {
           body: { title, body, targetUserIds: scope !== 'all' ? selectedIds : undefined, email: alsoEmail ? 'aviso' : undefined },
@@ -142,7 +156,7 @@ export default function Broadcast() {
         if (error) throw error;
         if (data?.error) throw new Error(data.error);
         setMsg(`Enviado: ${data.sent} de ${data.targetCount} dispositivo(s).${emailResult(data)}`);
-        await loadExtras();
+        await refreshExtras();
       }
       setTitle('');
       setBody('');
@@ -196,7 +210,7 @@ export default function Broadcast() {
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
       setMsg(testResult(data));
-      await loadExtras();
+      await refreshExtras();
     } catch (err) {
       setMsg(`Erro: ${err.message}`);
     } finally {
@@ -207,8 +221,15 @@ export default function Broadcast() {
   async function cancelScheduled(id) {
     if (!await ask('Cancelar esta notificação agendada?')) return;
     const { error } = await db.from('scheduled_broadcasts').delete().eq('id', id);
-    if (!error) await loadExtras();
+    if (error) { setMsg(`Erro: não foi possível cancelar o agendamento (${error.message}).`); return; }
+    setMsg('Agendamento cancelado.');
+    await refreshExtras();
   }
+
+  const term = userSearch.trim().toLowerCase();
+  const listed = term
+    ? users.filter(u => [u.email, u.nome, u.sobrenome, u.apelido].filter(Boolean).join(' ').toLowerCase().includes(term))
+    : users;
 
   return (
     <div className="stack">
@@ -235,9 +256,9 @@ export default function Broadcast() {
         <div className="field">
           <span className="field__label">Destinatários</span>
           <div className="actions-row">
-            <label><input type="radio" checked={scope === 'all'} onChange={() => setScope('all')} /> Todos os usuários</label>
-            <label><input type="radio" checked={scope === 'specific'} onChange={() => { setScope('specific'); setSelectedIds([]); }} /> Selecionar usuários</label>
-            <label><input type="radio" checked={scope === 'segment'} onChange={() => { setScope('segment'); setSelectedIds([]); setSegmentId(''); }} /> Segmento</label>
+            <label><input type="radio" checked={scope === 'all'} onChange={() => chooseScope('all')} /> Todos os usuários</label>
+            <label><input type="radio" checked={scope === 'specific'} onChange={() => chooseScope('specific')} /> Selecionar usuários</label>
+            <label><input type="radio" checked={scope === 'segment'} onChange={() => chooseScope('segment')} /> Segmento</label>
           </div>
         </div>
 
@@ -265,13 +286,24 @@ export default function Broadcast() {
         )}
 
         {scope === 'specific' && (
-          <div className="card" style={{ maxHeight: 220, overflowY: 'auto' }}>
-            {users.map(u => (
-              <label key={u.id} style={{ display: 'flex', gap: 8, padding: '4px 0' }}>
-                <input type="checkbox" checked={selectedIds.includes(u.id)} onChange={() => toggleUser(u.id)} />
-                {u.email}
-              </label>
-            ))}
+          <div className="field">
+            <div className="actions-row">
+              <input
+                className="input search-input" type="search" aria-label="Filtrar destinatários" placeholder="Filtrar por nome ou e-mail…"
+                value={userSearch} onChange={e => setUserSearch(e.target.value)}
+              />
+              <span className="user-detail__meta" role="status">{selectedIds.length} selecionado(s) de {users.length}</span>
+              {selectedIds.length > 0 && <button type="button" className="btn btn--ghost btn--small" onClick={() => setSelectedIds([])}>Limpar seleção</button>}
+            </div>
+            <div className="card recipient-list">
+              {listed.map(u => (
+                <label key={u.id} className="recipient-list__item">
+                  <input type="checkbox" checked={selectedIds.includes(u.id)} onChange={() => toggleUser(u.id)} />
+                  {u.email}
+                </label>
+              ))}
+              {listed.length === 0 && <span className="user-detail__meta">Ninguém com esse filtro.</span>}
+            </div>
           </div>
         )}
 
@@ -302,7 +334,7 @@ export default function Broadcast() {
         {msg && <p className={`form-msg ${msg.startsWith('Erro') ? 'form-msg--error' : 'form-msg--ok'}`} role={msg.startsWith('Erro') ? 'alert' : 'status'}>{msg}</p>}
 
         <div className="actions-row">
-          <button className="btn btn--primary" type="submit" disabled={busy}>
+          <button className="btn btn--primary" type="submit" disabled={busy || segmentBusy}>
             {busy ? 'Enviando…' : (scheduleAt ? 'Agendar notificação' : 'Enviar notificação agora')}
           </button>
           <button className="btn btn--ghost" type="button" disabled={busy} onClick={handleSendToMe}>
@@ -331,25 +363,9 @@ export default function Broadcast() {
         )}
       </section>
 
-      <section>
-        <h2 className="section-title">Histórico de envios (últimos 20)</h2>
-        {history.length === 0 && <EmptyState icon="🔔" label="Nenhuma notificação enviada ainda." />}
-        {history.length > 0 && (
-          <table className="resp-table" aria-label="Histórico de envios (últimos 20)">
-            <thead><tr><th scope="col">Quando</th><th scope="col">Título</th><th scope="col">Mensagem</th><th scope="col">Enviadas</th></tr></thead>
-            <tbody>
-              {history.map(h => (
-                <tr key={h.id}>
-                  <td data-label="Quando">{formatDate(h.created_at)}</td>
-                  <td data-label="Título">{h.details?.title || '—'}</td>
-                  <td data-label="Mensagem">{h.details?.body || '—'}</td>
-                  <td data-label="Enviadas">{h.details?.sent ?? '—'} / {h.details?.targetCount ?? '—'}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </section>
+      <p className="user-detail__meta">
+        O que já foi enviado fica em <Link to="/historico-envios">Histórico</Link>.
+      </p>
     </div>
   );
 }

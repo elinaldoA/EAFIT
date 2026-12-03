@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import Loading from './Loading';
 import EmptyState from './EmptyState';
 import { downloadCsv, toCsv } from '../lib/csv';
+import LoadError from './LoadError';
 import {
   LEVEL_LABELS, REASON_LABELS, contactQueue, contactedRecently, fetchChurnRisk, riskLevel, sendRiskNudge, suggestedMessage,
 } from '../lib/churnRisk';
@@ -118,7 +119,7 @@ export default function ChurnRiskCard() {
         </div>
       </div>
 
-      {loading ? <Loading /> : error ? <p className="form-msg form-msg--error" role="alert">{error}</p> : (
+      {loading ? <Loading /> : error ? <LoadError message={error} /> : (
         <>
           <div className="tile-grid" style={{ marginBottom: 12 }}>
             <div className="tile"><div className="tile__value">{counts.high}</div><div className="tile__label">risco alto (50+)</div></div>

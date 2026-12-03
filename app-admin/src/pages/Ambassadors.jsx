@@ -11,6 +11,7 @@ import EmptyState from '../components/EmptyState';
 import PromoMaterialsAdmin from '../components/PromoMaterialsAdmin';
 import PersonStat from '../components/PersonStat';
 import { useConfirm } from '../context/confirmContext';
+import LoadError from '../components/LoadError';
 
 const PERIODS = [
   { days: 7, label: '7 dias' },
@@ -342,7 +343,7 @@ function ReferralList({ ambassadorId }) {
     return () => { active = false; };
   }, [ambassadorId]);
 
-  if (error) return <p className="form-msg form-msg--error" role="alert">{error}</p>;
+  if (error) return <LoadError message={error} />;
   if (!rows) return <Loading />;
   if (rows.length === 0) return <p className="card-note">Nenhuma conta vinculada ainda.</p>;
 

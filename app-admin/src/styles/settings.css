@@ -50,7 +50,6 @@
 
 /* ---------- seções com abas ---------- */
 
-.section-title-main { font-size: 24px; font-weight: 700; letter-spacing: -.02em; margin: 0 0 14px; }
 
 /* o título da aba já está na faixa de abas: o da página vira secundário */
 .section-body .page-title { font-size: 17px; font-weight: 600; color: var(--text-muted); }

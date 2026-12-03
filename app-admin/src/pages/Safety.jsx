@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { db } from '../lib/supabase';
 import Loading from '../components/Loading';
 import EmptyState from '../components/EmptyState';
+import LoadError from '../components/LoadError';
 
 const PAGE_SIZE = 50;
 const SEVERITY_BADGE = { leve: 'badge--ok', moderada: 'badge--warning', forte: 'badge--danger', lesao: 'badge--danger' };
@@ -26,6 +27,7 @@ export default function Safety() {
   useEffect(() => {
     let active = true;
     setLoading(true);
+    setError('');
     db.rpc('admin_list_discomfort', { only_severe: onlySevere, page_size: PAGE_SIZE, page_offset: page * PAGE_SIZE })
       .then(({ data, error }) => {
         if (!active) return;
@@ -51,7 +53,7 @@ export default function Safety() {
       </div>
 
       {loading && <Loading />}
-      {error && <p className="form-msg form-msg--error" role="alert">{error}</p>}
+      {error && <LoadError message={error} />}
 
       {!loading && !error && (
         <>

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { db } from '../lib/supabase';
 import WorkoutTemplateEditor from '../components/WorkoutTemplateEditor';
 import Loading from '../components/Loading';
+import LoadError from '../components/LoadError';
 
 const METAS = ['massa', 'forca', 'emagrecer', 'definicao', 'saude', 'resistencia'];
 
@@ -58,7 +59,7 @@ export default function Templates() {
       </div>
 
       {loading && <Loading label="Carregando template…" />}
-      {error && <p className="form-msg form-msg--error" role="alert">{error}</p>}
+      {error && <LoadError message={error} />}
 
       {!loading && !error && data && (
         <div className="stack">

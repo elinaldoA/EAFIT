@@ -5,6 +5,7 @@ import Loading from '../components/Loading';
 import EmptyState from '../components/EmptyState';
 import { Paged } from '../components/ShowMore';
 import { closeLeagueMonth, currentMonth, fetchLeague, groupStandings, setLeagueEnabled } from '../lib/leagues';
+import { useLatest } from '../lib/useLatest';
 
 const MEDAL = { 1: '🥇', 2: '🥈', 3: '🥉' };
 
@@ -16,9 +17,13 @@ export default function Leagues() {
   const [error, setError] = useState('');
   const [msg, setMsg] = useState('');
 
+  const begin = useLatest();
   const load = useCallback(() => {
-    fetchLeague(month).then(d => { setData(d); setError(''); }).catch(err => setError(err.message));
-  }, [month]);
+    const isLatest = begin();
+    fetchLeague(month)
+      .then(d => { if (isLatest()) { setData(d); setError(''); } })
+      .catch(err => { if (isLatest()) setError(err.message); });
+  }, [month, begin]);
   useEffect(() => { setData(null); load(); }, [load]);
 
   async function act(fn, ok) {

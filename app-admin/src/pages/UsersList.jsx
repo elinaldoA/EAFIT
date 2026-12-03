@@ -15,6 +15,7 @@ const PAGE_SIZES = [25, 50, 100];
 import { toggleId, toggleAll, bulkAction, bulkNotify, summarize } from '../lib/bulkActions';
 import { softFail } from '../lib/softFail';
 import { useConfirm, usePrompt } from '../context/confirmContext';
+import LoadError from '../components/LoadError';
 
 const CSV_COLUMNS = [
   { key: 'nome', label: 'Nome' }, { key: 'sobrenome', label: 'Sobrenome' },
@@ -129,14 +130,16 @@ export default function UsersList() {
   // Debounce simples: só dispara a busca 300ms depois do usuário parar de
   // digitar, pra não fazer uma query por tecla.
   useEffect(() => {
+    if (searchInput === search) return; // nada novo: não volta para a página 1
     const t = setTimeout(() => { setSearch(searchInput); setPage(0); }, 300);
     return () => clearTimeout(t);
-  }, [searchInput]);
-
-  useEffect(() => { setPage(0); }, [status, sort, nivel, meta, country]);
+  }, [searchInput, search]);
 
   useEffect(() => { fetchSegments().then(setSegments).catch(softFail('Usuários: segmentos')); }, []);
   useEffect(() => { fetchCountrySummary().then(setCountrySummary); }, []);
+
+  // Filtro novo volta para a primeira página (na mesma atualização: uma consulta só).
+  const filterBy = setter => e => { setter(e.target.value); setPage(0); };
 
   function applyFilters(f = {}) {
     setSearchInput(f.search || '');
@@ -174,6 +177,7 @@ export default function UsersList() {
   useEffect(() => {
     let active = true;
     setLoading(true);
+    setError('');
     fetchPage({ search, status, sort, nivel, meta, country, page, pageSize })
       .then(({ rows, total }) => { if (active) { rows.forEach(r => seenRows.current.set(r.id, r)); setUsers(rows); setTotal(total); } })
       .catch(err => { if (active) setError(err.message); })
@@ -208,10 +212,15 @@ export default function UsersList() {
     // Exporta a base filtrada inteira (não só a página atual), com o mesmo
     // filtro em vigor — pra isso vale a pena um limite bem alto em vez de
     // paginar N vezes.
-    const { rows, total: all } = await fetchPage({ search, status, sort, nivel, meta, country, page: 0, pageSize: 10000 });
-    downloadCsv('usuarios.csv', toCsv(rows, CSV_COLUMNS));
-    // O servidor pode cortar a resposta: avisa em vez de entregar um CSV incompleto sem dizer.
-    setExportMsg(exportCutNotice(rows.length, all));
+    setExportMsg('');
+    try {
+      const { rows, total: all } = await fetchPage({ search, status, sort, nivel, meta, country, page: 0, pageSize: 10000 });
+      downloadCsv('usuarios.csv', toCsv(rows, CSV_COLUMNS));
+      // O servidor pode cortar a resposta: avisa em vez de entregar um CSV incompleto sem dizer.
+      setExportMsg(exportCutNotice(rows.length, all));
+    } catch (err) {
+      setExportMsg(`Erro ao exportar: ${err.message}`);
+    }
   }
 
   const selectedRows = [...selected].map(id => seenRows.current.get(id)).filter(Boolean);
@@ -290,18 +299,18 @@ export default function UsersList() {
           onChange={e => setSearchInput(e.target.value)}
         />
         <div className="users-filters__row">
-          <select className="input" value={status} onChange={e => setStatus(e.target.value)} aria-label="Status">
+          <select className="input" value={status} onChange={filterBy(setStatus)} aria-label="Status">
             {STATUS_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
           </select>
-          <select className="input" value={nivel} onChange={e => setNivel(e.target.value)} aria-label="Nível">
+          <select className="input" value={nivel} onChange={filterBy(setNivel)} aria-label="Nível">
             <option value="">Todos os níveis</option>
             {NIVEIS.map(n => <option key={n} value={n}>{n}</option>)}
           </select>
-          <select className="input" value={meta} onChange={e => setMeta(e.target.value)} aria-label="Objetivo">
+          <select className="input" value={meta} onChange={filterBy(setMeta)} aria-label="Objetivo">
             <option value="">Todos os objetivos</option>
             {METAS.map(m => <option key={m} value={m}>{m}</option>)}
           </select>
-          <select className="input" value={country} onChange={e => setCountry(e.target.value)} aria-label="País">
+          <select className="input" value={country} onChange={filterBy(setCountry)} aria-label="País">
             <option value="">Todos os países</option>
             {countrySummary.map(c => (
               <option key={c.country || '__none'} value={c.country || '__none'}>
@@ -309,7 +318,7 @@ export default function UsersList() {
               </option>
             ))}
           </select>
-          <select className="input" value={sort} onChange={e => setSort(e.target.value)} aria-label="Ordenar por">
+          <select className="input" value={sort} onChange={filterBy(setSort)} aria-label="Ordenar por">
             {SORT_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
           </select>
           {segments.length > 0 && (
@@ -359,10 +368,10 @@ export default function UsersList() {
       {bulkMsg && <p className={`form-msg ${bulkMsg.startsWith('Erro') ? 'form-msg--error' : 'form-msg--ok'}`} role={bulkMsg.startsWith('Erro') ? 'alert' : 'status'}>{bulkMsg}</p>}
       {segmentMsg && <p className={`form-msg ${segmentMsg.startsWith('Erro') ? 'form-msg--error' : 'form-msg--ok'}`} role={segmentMsg.startsWith('Erro') ? 'alert' : 'status'}>{segmentMsg}</p>}
       {loading && <Loading />}
-      {error && <p className="form-msg form-msg--error" role="alert">{error}</p>}
+      {error && <LoadError message={error} />}
 
-      {!loading && !error && (
-        <>
+      {!error && (!loading || users.length > 0) && (
+        <div className={loading ? 'is-refreshing' : undefined} aria-busy={loading}>
           {pager}
           <div className="card users-card"><div className="table-wrap"><table className="resp-table users-table" aria-label="Usuários">
             <thead>
@@ -426,7 +435,7 @@ export default function UsersList() {
           </table></div></div>
 
           {pager}
-        </>
+        </div>
       )}
     </div>
   );

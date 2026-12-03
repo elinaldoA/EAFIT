@@ -1,6 +1,6 @@
-import { Suspense, useEffect, useRef, useState } from 'react';
-import { NavLink, Outlet, useLocation } from 'react-router-dom';
-import { hintForPath, sectionForPath, tabForPath } from './nav';
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { groupTabs, hintForPath, sectionForPath, tabForPath } from './nav';
 import { FAVORITES_MAX, toggleFavorite, useFavorites } from '../../lib/favorites';
 import Sidebar from './Sidebar';
 import Topbar from './Topbar';
@@ -12,6 +12,7 @@ import Loading from '../Loading';
 import ErrorBoundary from '../ErrorBoundary';
 import IdleSessionGuard from '../IdleSessionGuard';
 import SoftFailNotice from '../SoftFailNotice';
+import { RetryContext } from '../../context/retryContext';
 
 const COLLAPSED_KEY = 'sidebarCollapsed';
 
@@ -30,13 +31,16 @@ function Shell() {
     });
   }
   const { pathname } = useLocation();
+  const [attempt, setAttempt] = useState(0);
+  const retry = useCallback(() => setAttempt(n => n + 1), []);
   const { hiddenScreens } = useAdminAccess();
   const section = sectionForPath(pathname);
   const tabs = section ? section.tabs.filter(t => !isHidden(hiddenScreens, t.to)) : [];
   const showTabs = section && tabs.length > 1 && tabForPath(pathname);
+  const groups = groupTabs(tabs);
+  const current = groups.find(g => g.members.some(t => t.to === pathname));
   // Tela oculta para este admin (Sistema → Administradores): só interface.
   const blocked = isHidden(hiddenScreens, pathname);
-  const tabsRef = useRef(null);
   const mainRef = useRef(null);
   const firstRoute = useRef(true);
 
@@ -70,12 +74,18 @@ function Shell() {
 
   // Faixa de abas rola de lado no celular: mantém a aba atual à vista.
   useEffect(() => {
-    tabsRef.current?.querySelector('.tabs__btn--active')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+    for (const selector of ['.tabs__btn--active', '.subnav__link--active']) {
+      mainRef.current?.querySelector(selector)?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+    }
   }, [pathname]);
 
   const content = blocked
     ? <EmptyState icon="🔒" label="Você não tem acesso a esta tela. Fale com um superadmin se precisar dela." />
-    : <ErrorBoundary key={pathname}><Suspense fallback={<Loading />}><Outlet /></Suspense></ErrorBoundary>;
+    : (
+      <RetryContext.Provider value={retry}>
+        <ErrorBoundary key={`${pathname}#${attempt}`}><Suspense fallback={<Loading />}><Outlet /></Suspense></ErrorBoundary>
+      </RetryContext.Provider>
+    );
 
   return (
     <div className="shell">
@@ -91,17 +101,17 @@ function Shell() {
               {/* O menu e o topo já dizem a seção: o título fica só para leitor de tela. */}
               <h1 className="sr-only">{section.label}</h1>
               <div className="section-nav">
-                <nav className="tabs" aria-label={section.label} ref={tabsRef}>
-                  {tabs.map(t => (
-                    <NavLink
-                      key={t.to}
-                      to={t.to}
-                      end
-                      title={hintForPath(t.to) || undefined}
-                      className={({ isActive }) => `tabs__btn ${isActive ? 'tabs__btn--active' : ''}`}
+                <nav className="tabs" aria-label={section.label}>
+                  {groups.map(g => (
+                    <Link
+                      key={g.label}
+                      to={g.members[0].to}
+                      aria-current={g === current ? (g.members.length > 1 ? 'true' : 'page') : undefined}
+                      title={g.members.length > 1 ? g.members.map(t => t.label).join(', ') : hintForPath(g.members[0].to) || undefined}
+                      className={`tabs__btn ${g === current ? 'tabs__btn--active' : ''}`}
                     >
-                      {t.label}
-                    </NavLink>
+                      {g.label}
+                    </Link>
                   ))}
                 </nav>
                 <button
@@ -114,6 +124,21 @@ function Shell() {
                   {pinned ? '★ Fixada' : '☆ Fixar'}
                 </button>
               </div>
+              {current?.members.length > 1 && (
+                <nav className="subnav" aria-label={current.label}>
+                  {current.members.map(t => (
+                    <NavLink
+                      key={t.to}
+                      to={t.to}
+                      end
+                      title={hintForPath(t.to) || undefined}
+                      className={({ isActive }) => `subnav__link ${isActive ? 'subnav__link--active' : ''}`}
+                    >
+                      {t.label}
+                    </NavLink>
+                  ))}
+                </nav>
+              )}
               {hint && <p className="tabs__hint">{hint}</p>}
               <div className="section-body">{content}</div>
             </>

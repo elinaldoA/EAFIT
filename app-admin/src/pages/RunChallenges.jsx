@@ -9,6 +9,7 @@ import { todayStr, formatDay, STATUS_LABEL, STATUS_BADGE } from '../lib/communit
 import Loading from '../components/Loading';
 import EmptyState from '../components/EmptyState';
 import { useConfirm } from '../context/confirmContext';
+import LoadError from '../components/LoadError';
 
 function ChallengeForm({ editing, onCancel, onSaved }) {
   const [draft, setDraft] = useState(editing ? toDraft(editing) : { ...EMPTY_CHALLENGE, start_date: todayStr() });
@@ -111,7 +112,7 @@ function Report({ challenge }) {
     }
   }
 
-  if (error) return <p className="form-msg form-msg--error" role="alert">{error}</p>;
+  if (error) return <LoadError message={error} />;
   if (!rows) return <Loading />;
   if (!rows.length) return <p className="user-detail__meta">Ninguém entrou ainda.</p>;
   return (
@@ -188,7 +189,7 @@ export default function RunChallenges() {
   }
 
   if (loading) return <Loading />;
-  if (error) return <p className="form-msg form-msg--error" role="alert">{error}</p>;
+  if (error) return <LoadError message={error} />;
 
   const today = todayStr();
   const running = rows.filter(c => c.active && challengeSituation(c, today) === 'ativo');

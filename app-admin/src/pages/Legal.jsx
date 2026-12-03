@@ -7,6 +7,7 @@ import {
 import { todayStr, formatDay } from '../lib/community';
 import Loading from '../components/Loading';
 import EmptyState from '../components/EmptyState';
+import LoadError from '../components/LoadError';
 
 const DOC_LABEL = Object.fromEntries(LEGAL_DOCS.map(d => [d.key, d.label]));
 
@@ -95,7 +96,7 @@ export default function Legal() {
 
   useEffect(() => { load(); }, [load]);
 
-  if (error) return <p className="form-msg form-msg--error" role="alert">{error}</p>;
+  if (error) return <LoadError message={error} />;
   if (!versions) return <Loading />;
 
   const current = currentVersions(versions);

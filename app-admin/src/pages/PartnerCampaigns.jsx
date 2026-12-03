@@ -10,6 +10,7 @@ import {
 import { ACCEPT, formatSize, promoMaterialUrl, removePromoMaterial, validatePromoFile } from '../lib/promoMaterials';
 import { MESSAGE_BODY_MAX, MESSAGE_TITLE_MAX } from '../lib/ambassadors';
 import { useConfirm } from '../context/confirmContext';
+import LoadError from '../components/LoadError';
 
 const fmtDay = iso => (iso ? iso.split('-').reverse().join('/') : '');
 const period = c => (c.ends_on ? `${fmtDay(c.starts_on)} a ${fmtDay(c.ends_on)}` : `Desde ${fmtDay(c.starts_on)}`);
@@ -281,7 +282,7 @@ function Results({ campaign }) {
     return () => { active = false; };
   }, [campaign.id]);
 
-  if (error) return <p className="form-msg form-msg--error" role="alert">{error}</p>;
+  if (error) return <LoadError message={error} />;
   if (!rows) return <Loading />;
   const engaged = rows.filter(r => r.visits > 0 || r.signups > 0).length;
   return (

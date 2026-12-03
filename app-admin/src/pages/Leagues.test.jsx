@@ -9,7 +9,7 @@ vi.mock('../context/useAdminAuth', () => ({ useAdminAuth: () => ({ adminUser: { 
 vi.mock('../lib/leagues', async orig => ({ ...(await orig()), ...lib }));
 
 import Leagues from './Leagues';
-import { groupStandings, mapStanding, previousMonth } from '../lib/leagues';
+import { groupStandings, mapStanding } from '../lib/leagues';
 import { badgeLabel } from '../lib/userDetailHelpers';
 
 const row = (u, division, days, position, closed = false) => mapStanding({
@@ -20,13 +20,12 @@ beforeEach(() => vi.clearAllMocks());
 afterEach(cleanup);
 
 describe('leagues', () => {
-  it('agrupa por divisão e calcula o mês anterior', () => {
+  it('agrupa por divisão e nomeia a medalha', () => {
     const g = groupStandings([row('b', 'ouro', 3, 2), row('a', 'ouro', 9, 1), row('c', 'bronze', 0, 1)]);
     expect(g.map(x => x.key)).toEqual(['ouro', 'prata', 'bronze']);
     expect(g[0]).toMatchObject({ members: 2, active: 2, avgDays: 6 });
     expect(g[0].rows.map(r => r.userId)).toEqual(['a', 'b']);
     expect(g[1].avgDays).toBeNull();
-    expect(previousMonth('2026-01')).toBe('2025-12');
     expect(badgeLabel('liga_ouro_1_2026-10')).toBe('Liga Ouro · 1º (10/2026)');
   });
 });

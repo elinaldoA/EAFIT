@@ -5,6 +5,7 @@ import {
 import { formatDate } from '../lib/userDetailHelpers';
 import Loading from '../components/Loading';
 import EmptyState from '../components/EmptyState';
+import LoadError from '../components/LoadError';
 
 // Registro das contas excluídas. De propósito não diz quem era: a conta e os
 // dados foram apagados, fica só a prova de que o pedido foi atendido.
@@ -17,6 +18,7 @@ export default function AccountDeletions() {
   useEffect(() => {
     let active = true;
     setLoading(true);
+    setError('');
     fetchAccountDeletions({ page })
       .then(d => { if (active) setData(d); })
       .catch(err => { if (active) setError(err.message); })
@@ -41,7 +43,7 @@ export default function AccountDeletions() {
       </div>
 
       {loading && <Loading />}
-      {error && <p className="form-msg form-msg--error" role="alert">{error}</p>}
+      {error && <LoadError message={error} />}
 
       {!loading && !error && (
         <>

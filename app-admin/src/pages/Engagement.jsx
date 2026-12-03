@@ -5,6 +5,7 @@ import { toCsv, downloadCsv } from '../lib/csv';
 import Loading from '../components/Loading';
 import EmptyState from '../components/EmptyState';
 import ChurnRiskCard from '../components/ChurnRiskCard';
+import LoadError from '../components/LoadError';
 
 const INACTIVE_OPTIONS = [7, 14, 30];
 const AHEAD_OPTIONS = [7, 14, 30];
@@ -77,7 +78,7 @@ function AtRiskCard() {
         </div>
       </div>
 
-      {loading ? <Loading /> : error ? <p className="form-msg form-msg--error" role="alert">{error}</p> : (
+      {loading ? <Loading /> : error ? <LoadError message={error} /> : (
         <div className="table-wrap">
           <table className="resp-table" aria-label="Em risco de abandono">
             <thead>
@@ -144,7 +145,7 @@ function ExpiringPlansCard() {
         <SegControl label="Vencem em até" options={AHEAD_OPTIONS} value={daysAhead} onChange={setDaysAhead} suffix="dias" />
       </div>
 
-      {loading ? <Loading /> : error ? <p className="form-msg form-msg--error" role="alert">{error}</p> : (
+      {loading ? <Loading /> : error ? <LoadError message={error} /> : (
         <div className="table-wrap">
           <table className="resp-table" aria-label="Planos vencidos ou vencendo">
             <thead>

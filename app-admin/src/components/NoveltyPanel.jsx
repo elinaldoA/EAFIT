@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { fetchNoveltyStats, buildNovelty } from '../lib/noveltyStats';
 import Loading from './Loading';
+import LoadError from './LoadError';
 
 const PERIODS = [
   { days: 7, label: '7 dias' },
@@ -52,7 +53,7 @@ export default function NoveltyPanel() {
     return () => { active = false; };
   }, [days]);
 
-  if (error) return <p className="form-msg form-msg--error" role="alert">{error}</p>;
+  if (error) return <LoadError message={error} />;
 
   return (
     <section className="stack" aria-labelledby="novelty-title">

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useAdminAuth } from '../context/useAdminAuth';
 import Loading from '../components/Loading';
 import { ALERT_RULES, LOG_LABELS, fetchDigestPage, saveRule, savePrefs, sendDigestToMe, trend } from '../lib/digest';
+import LoadError from '../components/LoadError';
 
 const fmtDateTime = iso => (iso ? new Date(iso).toLocaleString('pt-BR') : '—');
 
@@ -91,7 +92,7 @@ export default function DigestAlerts() {
     }
   }
 
-  if (error) return <p className="form-msg form-msg--error" role="alert">{error}</p>;
+  if (error) return <LoadError message={error} />;
   if (!data) return <Loading />;
   const p = data.preview;
 

@@ -5,6 +5,13 @@
 .pin-btn:hover:not(:disabled) { color: var(--text); background: var(--surface-2); }
 .pin-btn--on { color: var(--primary-text); }
 .pin-btn:disabled { opacity: .5; cursor: not-allowed; }
+/* Segunda linha: as telas que dividem a aba de cima. */
+.subnav { display: flex; gap: 4px; margin: -6px 0 14px; overflow-x: auto; overscroll-behavior-x: contain; }
+.subnav__link { flex: none; padding: 5px 11px; border: 1px solid transparent; border-radius: 999px; color: var(--text-muted); font-size: 12.5px; font-weight: 500; text-decoration: none; }
+.subnav__link:hover { color: var(--text); background: var(--surface-2); }
+.subnav__link--active { color: var(--text); background: var(--surface-3); border-color: var(--border-2); }
+@media (pointer: coarse) { .subnav__link { padding: 9px 13px; } }
+
 /* A dica da aba só aparece quando a própria tela não se explica. */
 .tabs__hint { margin: -6px 0 14px; font-size: 12.5px; color: var(--text-muted); }
 .shell__content:has(.section-body .page-subtitle) > .tabs__hint { display: none; }

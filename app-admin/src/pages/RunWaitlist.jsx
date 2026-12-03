@@ -7,6 +7,7 @@ import { formatDate } from '../lib/userDetailHelpers';
 import Loading from '../components/Loading';
 import EmptyState from '../components/EmptyState';
 import { useConfirm } from '../context/confirmContext';
+import { todaySp } from '../lib/geo';
 
 export default function RunWaitlist() {
   const ask = useConfirm();
@@ -48,7 +49,7 @@ export default function RunWaitlist() {
       const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
       const a = document.createElement('a');
       a.href = url;
-      a.download = `eafit-run-pre-cadastro-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.download = `eafit-run-pre-cadastro-${todaySp()}.csv`;
       a.click();
       URL.revokeObjectURL(url);
     } catch (err) {

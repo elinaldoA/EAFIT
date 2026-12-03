@@ -1,6 +1,7 @@
 // Fonte única da navegação. Cada seção aparece UMA vez na Sidebar e as suas
-// páginas viram abas (SectionTabs) — as rotas continuam as mesmas, então
-// links e favoritos antigos seguem funcionando.
+// telas viram abas. Telas vizinhas com o mesmo `group` dividem uma aba só e se
+// alternam numa segunda linha. As rotas não mudam: favoritos, links, busca e
+// telas ocultas por admin continuam valendo tela a tela.
 export const NAV_GROUPS = [
   {
     label: 'Visão geral',
@@ -13,12 +14,13 @@ export const NAV_GROUPS = [
         key: 'analises', label: 'Análises', icon: 'chart',
         tabs: [
           { to: '/meu-relatorio', label: 'Meu relatório' },
-          { to: '/engajamento', label: 'Engajamento' },
-          { to: '/analise-planos', label: 'Análise dos planos' },
-          { to: '/comportamento', label: 'Comportamento' },
+          { to: '/engajamento', label: 'Engajamento', group: 'Uso do app' },
+          { to: '/comportamento', label: 'Comportamento', group: 'Uso do app' },
+          { to: '/uso-por-modulo', label: 'Uso por módulo', group: 'Uso do app' },
+          { to: '/analise-planos', label: 'Análise dos planos', group: 'Treinos' },
+          { to: '/bem-estar', label: 'Bem-estar', group: 'Treinos' },
+          { to: '/conquistas', label: 'Conquistas e recordes', group: 'Treinos' },
           { to: '/campanhas', label: 'Campanhas' },
-          { to: '/bem-estar', label: 'Bem-estar' },
-          { to: '/conquistas', label: 'Conquistas e recordes' },
         ],
       },
     ],
@@ -30,23 +32,22 @@ export const NAV_GROUPS = [
         key: 'pessoas', label: 'Pessoas', icon: 'users',
         tabs: [
           { to: '/users', label: 'Usuários' },
-          { to: '/personais', label: 'Personais' },
-          { to: '/verificacao-cref', label: 'Verificação de CREF' },
-          { to: '/embaixadores', label: 'Embaixadores e influenciadores' },
-          { to: '/comissoes', label: 'Comissões' },
-          { to: '/campanhas-parceiros', label: 'Campanhas de parceiros' },
+          { to: '/personais', label: 'Personais', group: 'Personais' },
+          { to: '/verificacao-cref', label: 'Verificação de CREF', group: 'Personais' },
+          { to: '/embaixadores', label: 'Embaixadores e influenciadores', group: 'Parcerias' },
+          { to: '/comissoes', label: 'Comissões', group: 'Parcerias' },
+          { to: '/campanhas-parceiros', label: 'Campanhas de parceiros', group: 'Parcerias' },
           { to: '/segmentos', label: 'Segmentos' },
-          { to: '/uso-por-modulo', label: 'Uso por módulo' },
         ],
       },
       {
         key: 'acompanhamento', label: 'Acompanhamento', icon: 'shield',
         tabs: [
-          { to: '/suporte', label: 'Central de suporte' },
-          { to: '/feedback', label: 'Feedback' },
-          { to: '/inatividade', label: 'Por que pararam' },
-          { to: '/pesquisas', label: 'Pesquisas' },
-          { to: '/contato', label: 'Contato do site' },
+          { to: '/suporte', label: 'Central de suporte', group: 'Suporte' },
+          { to: '/feedback', label: 'Feedback', group: 'Suporte' },
+          { to: '/contato', label: 'Contato do site', group: 'Suporte' },
+          { to: '/pesquisas', label: 'Pesquisas', group: 'Opinião' },
+          { to: '/inatividade', label: 'Por que pararam', group: 'Opinião' },
           { to: '/pre-cadastro-run', label: 'Pré-cadastro do Run' },
           { to: '/seguranca', label: 'Segurança' },
         ],
@@ -63,11 +64,11 @@ export const NAV_GROUPS = [
       {
         key: 'comunicacao', label: 'Comunicação', icon: 'bell',
         tabs: [
-          { to: '/notificacoes', label: 'Enviar notificação' },
-          { to: '/sumidos', label: 'Sumidos' },
-          { to: '/historico-envios', label: 'Histórico' },
-          { to: '/resultados-envios', label: 'Resultados' },
-          { to: '/automacoes', label: 'Automáticas' },
+          { to: '/notificacoes', label: 'Enviar notificação', group: 'Envios' },
+          { to: '/historico-envios', label: 'Histórico', group: 'Envios' },
+          { to: '/resultados-envios', label: 'Resultados', group: 'Envios' },
+          { to: '/automacoes', label: 'Automáticas', group: 'Reengajamento' },
+          { to: '/sumidos', label: 'Sumidos', group: 'Reengajamento' },
           { to: '/calendario', label: 'Calendário' },
         ],
       },
@@ -95,13 +96,13 @@ export const NAV_GROUPS = [
       {
         key: 'conteudo', label: 'Conteúdo', icon: 'clipboard',
         tabs: [
-          { to: '/conteudo', label: 'Modelos' },
-          { to: '/biblioteca', label: 'Biblioteca de exercícios' },
+          { to: '/conteudo', label: 'Modelos', group: 'Treino' },
+          { to: '/biblioteca', label: 'Biblioteca de exercícios', group: 'Treino' },
+          { to: '/demonstracoes', label: 'Demonstrações', group: 'Treino' },
+          { to: '/ranking-conteudo', label: 'Ranking e qualidade', group: 'Treino' },
           { to: '/alimentos', label: 'Catálogo de alimentos' },
-          { to: '/provas-corrida', label: 'Provas de corrida' },
-          { to: '/desafios-run', label: 'Desafios do Run' },
-          { to: '/demonstracoes', label: 'Demonstrações' },
-          { to: '/ranking-conteudo', label: 'Ranking e qualidade' },
+          { to: '/provas-corrida', label: 'Provas de corrida', group: 'Corrida' },
+          { to: '/desafios-run', label: 'Desafios do Run', group: 'Corrida' },
           { to: '/landing', label: 'Landing page' },
         ],
       },
@@ -113,17 +114,17 @@ export const NAV_GROUPS = [
       {
         key: 'sistema', label: 'Sistema', icon: 'sliders',
         tabs: [
-          { to: '/configuracoes', label: 'Configurações do app' },
-          { to: '/experimentos', label: 'Experimentos' },
-          { to: '/saude', label: 'Saúde do sistema' },
-          { to: '/custos', label: 'Custos' },
-          { to: '/relatorios', label: 'Relatórios e alertas' },
-          { to: '/auditoria', label: 'Auditoria' },
-          { to: '/erros', label: 'Erros do app' },
-          { to: '/admins', label: 'Administradores' },
-          { to: '/exclusoes', label: 'Exclusões de conta' },
-          { to: '/lgpd', label: 'Pedidos LGPD' },
-          { to: '/termos', label: 'Termos e privacidade' },
+          { to: '/configuracoes', label: 'Configurações do app', group: 'Configurações' },
+          { to: '/experimentos', label: 'Experimentos', group: 'Configurações' },
+          { to: '/saude', label: 'Saúde do sistema', group: 'Operação' },
+          { to: '/erros', label: 'Erros do app', group: 'Operação' },
+          { to: '/custos', label: 'Custos', group: 'Operação' },
+          { to: '/admins', label: 'Administradores', group: 'Equipe' },
+          { to: '/auditoria', label: 'Auditoria', group: 'Equipe' },
+          { to: '/relatorios', label: 'Relatórios e alertas', group: 'Equipe' },
+          { to: '/lgpd', label: 'Pedidos LGPD', group: 'Privacidade' },
+          { to: '/exclusoes', label: 'Exclusões de conta', group: 'Privacidade' },
+          { to: '/termos', label: 'Termos e privacidade', group: 'Privacidade' },
         ],
       },
     ],
@@ -131,6 +132,18 @@ export const NAV_GROUPS = [
 ];
 
 export const ALL_SECTIONS = NAV_GROUPS.flatMap(g => g.sections);
+
+// Abas da primeira linha: uma por grupo (ou por tela avulsa).
+export function groupTabs(tabs) {
+  const out = [];
+  for (const t of tabs) {
+    const label = t.group || t.label;
+    const last = out[out.length - 1];
+    if (t.group && last?.label === label) last.members.push(t);
+    else out.push({ label, members: [t] });
+  }
+  return out;
+}
 
 // Uma linha por tela: aparece sob as abas e como dica ao passar o mouse, para
 // quem não sabe em que aba mora o que procura.
