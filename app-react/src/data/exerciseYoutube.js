@@ -607,7 +607,6 @@ export const EXERCISE_YOUTUBE = {
   'Flexora com Elástico': { id: 'fV--eazSoWk', canal: 'UCLA Recreation' },
   'Flexora Deitado com Halter': { id: 'z6MvXsikOk0', canal: 'PureGym' },
   'Flexora em Pé com Elástico': { id: 'BCGWoSRC_P4', canal: 'Olympia Gymnastics' },
-  'Flexora em Pé na Polia': { id: 'OA7c_8HfdOw', canal: 'GCP Fitness' },
   'Flexora na Fita de Suspensão': { id: '5Sp5VlNabdI', canal: 'Theory of Motion Exercise Library' },
   'Flexora Nórdica com Elástico': { id: 'QD7FZzjuqiM', canal: 'Towson Strength and Conditioning' },
   'Flexora Nórdica Excêntrica': { id: 'Lgibr8od0yA', canal: 'Champion Physical Therapy and Performance' },
