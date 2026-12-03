@@ -21,7 +21,7 @@ import HydrationAlert from './HydrationAlert';
 import OfflineBanner from './OfflineBanner';
 import { isIntensity, intensityLabel, intensityHint } from '../lib/intensity';
 
-import { t, tEx, tTec, tFoco, tReps } from '../lib/i18n';
+import { t, tEx, tTec, tFoco, tReps, nSeries } from '../lib/i18n';
 function isExerciseDone(ex, dia) {
   const n = setCountOf(ex);
   return n > 0 && allSetsDone(ex, n, dia);
@@ -51,6 +51,7 @@ export default function LiveWorkoutModal({ day, timer, week, renderExercise, onF
   });
   const [rest, setRest] = useState(null); // { id, label, total, endsAt }
   const [now, setNow] = useState(() => Date.now());
+  const [fullName, setFullName] = useState(null); // exercício com o nome aberto
   const restSeq = useRef(0);
   const indexRef = useRef(index);
   indexRef.current = index;
@@ -336,9 +337,10 @@ export default function LiveWorkoutModal({ day, timer, week, renderExercise, onF
             </span>
           )}
           {!isPos && day.foco && <span className="live__tag">{tFoco(day.foco)}</span>}
-          <h2 className="live__ex-name">{tEx(ex.nome)}</h2>
+          {/* nome longo corta em 3 linhas: um toque mostra inteiro */}
+          <h2 className={fullName === index ? 'live__ex-name live__ex-name--full' : 'live__ex-name'} title={tEx(ex.nome)} onClick={() => setFullName(v => (v === index ? null : index))}>{tEx(ex.nome)}</h2>
           <div className="live__chips">
-            {setCountOf(ex) > 0 && !isCardioItem(ex) && <span className="live__chip">{t('{series} séries', { series: ex.series })}</span>}
+            {setCountOf(ex) > 0 && !isCardioItem(ex) && <span className="live__chip">{nSeries(ex.series)}</span>}
             <span className="live__chip">{tReps(ex.reps)}{setCountOf(ex) > 0 && !isCardioItem(ex) ? ' reps' : ''}</span>
             {ex.descanso && ex.descanso !== '-' && <span className="live__chip">⏱ {ex.descanso}</span>}
             <ExerciseDemo nome={ex.nome} tecnica={ex.tecnica} variant="chip" />

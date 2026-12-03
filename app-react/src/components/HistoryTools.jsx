@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { searchExerciseHistory, fetchYearOverview, MIN_SEARCH, MONTH_NAMES } from '../lib/workoutHistory';
 import { formatDuration, parseLocalDate } from '../lib/utils';
 import Skeleton from './Skeleton';
-import { t, locale } from '../lib/i18n';
+import { t, locale, nSeries } from '../lib/i18n';
 
 const fmtDay = d => parseLocalDate(d).toLocaleDateString(locale, { day: '2-digit', month: 'short', year: 'numeric' });
 
@@ -47,7 +47,7 @@ export function ExerciseSearch({ userId, onPick }) {
                 <span className="history-search__date">{fmtDay(r.date)}</span>
                 <span className="history-search__name">{r.exercise}</span>
                 <span className="history-search__best">
-                  {r.carga !== null ? `${r.carga.toLocaleString(locale)} kg${r.reps !== null ? ` × ${r.reps}` : ''}` : (r.reps !== null ? t('{n} reps', { n: r.reps }) : t('{n} séries', { n: r.sets }))}
+                  {r.carga !== null ? `${r.carga.toLocaleString(locale)} kg${r.reps !== null ? ` × ${r.reps}` : ''}` : (r.reps !== null ? t('{n} reps', { n: r.reps }) : nSeries(r.sets))}
                 </span>
               </button>
             </li>
@@ -88,7 +88,7 @@ export function YearView({ userId, year, onYear, onPickMonth, maxYear }) {
       {months && (
         <>
           <p className="profile-field__hint m-0">
-            {t('{n} treinos concluídos em {year}', { n: total, year })}{seconds ? ` · ${formatDuration(seconds * 1000)}` : ''}
+            {total === 1 ? t('1 treino concluído em {year}', { year }) : t('{n} treinos concluídos em {year}', { n: total, year })}{seconds ? ` · ${formatDuration(seconds * 1000)}` : ''}
           </p>
           <ul className="history-year__grid">
             {months.map((m, i) => (

@@ -7,7 +7,7 @@ import {
 import BodyAvatar from './BodyAvatar';
 import Skeleton from './Skeleton';
 
-import { t } from '../lib/i18n';
+import { t, nSeries } from '../lib/i18n';
 
 // Escala das barras: um pouco além do teto da faixa, para "acima" aparecer.
 const SCALE_MAX = WEEKLY_MAX + 6;
@@ -65,7 +65,7 @@ export default function MuscleVolumeCard({ userId, planDays, active }) {
                   <span className="volume__band" style={{ left: `${(WEEKLY_MIN / SCALE_MAX) * 100}%`, width: `${((WEEKLY_MAX - WEEKLY_MIN) / SCALE_MAX) * 100}%` }} />
                   <span className="volume__fill" style={{ width: `${Math.min(100, (counts[m] / SCALE_MAX) * 100)}%` }} />
                 </span>
-                <span className="volume__count">{t('{n} séries', { n: counts[m] })}</span>
+                <span className="volume__count">{nSeries(counts[m])}</span>
               </li>
             ))}
           </ul>

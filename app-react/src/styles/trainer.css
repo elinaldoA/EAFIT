@@ -346,3 +346,11 @@ button.kpi { cursor: pointer; }
 .history-year__month { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; padding: 6px 2px; border: 0; border-radius: 8px; background: transparent; color: inherit; cursor: pointer; }
 .history-year__bar { display: flex; align-items: flex-end; width: 100%; height: 56px; }
 .history-year__bar i { display: block; width: 100%; min-height: 3px; border-radius: 3px 3px 0 0; background: var(--accent, #22c55e); }
+
+/* Nome ou local sem espaços não empurra o que está ao lado. */
+.appt > div:not(.appt__when):not(.appt__actions) { min-width: 0; overflow-wrap: anywhere; }
+.appt__status, .appt__when { flex-shrink: 0; }
+.action-row__body strong, .client-row__main strong { min-width: 0; overflow-wrap: anywhere; }
+.personal-msg__body { overflow-wrap: anywhere; }
+.personal-msg__body--clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+.personal-msg .personal-msg__more { align-self: flex-start; }

@@ -37,7 +37,7 @@ import { isBodyweight, isBodyweightName } from '../lib/bodyweight';
 import { fetchLibrary, findLibraryRow } from '../lib/exerciseSwap';
 import { pickAutoSuggestion, wasAutoFilled, markAutoFilled, hasSetInput } from '../lib/autoSuggest';
 
-import { t, tEx, tReps } from '../lib/i18n';
+import { t, tEx, tReps, nSeries } from '../lib/i18n';
 // hideName: o modo treino ao vivo já mostra nome/meta do exercício em
 // destaque no próprio cabeçalho, então o bloco omite os dele.
 export default function ExerciseBlock({ ex, day, bump, onRestStart, onSetDone, open, version, onToggleAll, onFillOthers, onApplySuggestion, onRepeatLast, onRestAdjust, started, hideName = false }) {
@@ -195,7 +195,7 @@ export default function ExerciseBlock({ ex, day, bump, onRestStart, onSetDone, o
   // carga — vão para "Mais dicas", fechado; no modo ao vivo a intensidade não repete
   // (o modal já mostra). A semana leve fica à vista: muda o número de séries.
   const deloadLine = !timed && setCount > 0 && ex.deload ? (
-    <p className="ex-block__intensity">{t('🌿 Semana leve: {n} séries (eram {m}), mesma carga e sem ir à falha', { n: ex.series, m: ex.seriesPlanned })}</p>
+    <p className="ex-block__intensity">{t('🌿 Semana leve: {series} (eram {m}), mesma carga e sem ir à falha', { series: nSeries(ex.series), m: ex.seriesPlanned })}</p>
   ) : null;
   const hints = (
     <>
@@ -270,7 +270,7 @@ export default function ExerciseBlock({ ex, day, bump, onRestStart, onSetDone, o
       {/* O aquecimento fica fechado até a pessoa querer (menos coisa na tela). */}
       {warmups > 0 && (
         <details className="ex-block__more">
-          <summary>{t('🔥 Aquecimento ({n} séries)', { n: warmups })}</summary>
+          <summary>{t('🔥 Aquecimento ({series})', { series: nSeries(warmups) })}</summary>
           {warmupBlock}
         </details>
       )}

@@ -12,7 +12,7 @@ import { createImportedPlan } from '../lib/workoutPlans';
 import { getExerciseMedia } from '../data/exerciseMedia';
 import { useCustomExerciseMedia } from '../hooks/useCustomExerciseMedia';
 
-import { t } from '../lib/i18n';
+import { t, nSeries, nExercicios, decimal } from '../lib/i18n';
 
 const PARSE_ERRORS = {
   empty: 'O arquivo está vazio.',
@@ -238,7 +238,7 @@ export default function ImportWorkoutsModal({ onImported, onClose }) {
               <li>{totals.treinos === 1
                 ? t('1 treino, em {de}', { de: fmtDate(last) })
                 : t('{n} treinos, de {de} a {ate}', { n: totals.treinos, de: fmtDate(first), ate: fmtDate(last) })}</li>
-              <li>{t('{ex} exercícios · {sets} séries', { ex: totals.exercicios, sets: totals.series })}</li>
+              <li>{nExercicios(totals.exercicios)} · {nSeries(totals.series)}</li>
               {ready.sessions.length <= 3 && ready.sessions.flatMap(s => s.exercises).slice(0, 12).map((ex, i) => (
                 <li key={i}>{ex.nome} — {describeSets(ex.sets)}</li>
               ))}
@@ -251,11 +251,11 @@ export default function ImportWorkoutsModal({ onImported, onClose }) {
             <div className="quick__preview-title">
               {result.plan
                 ? (result.activated ? t('✅ Plano “{nome}” criado e ativado', { nome: result.plan }) : t('✅ Plano “{nome}” criado. Ative quando quiser em ⚙️ Editar treino.', { nome: result.plan }))
-                : result.imported > 0 ? t('✅ {n} treinos importados', { n: result.imported }) : t('Nenhum treino novo importado')}
+                : result.imported > 0 ? result.imported === 1 ? t('✅ 1 treino importado') : t('✅ {n} treinos importados', { n: result.imported }) : t('Nenhum treino novo importado')}
             </div>
             {result.plan ? null : <ul className="quick__changes">
-              {result.skippedExisting > 0 && <li>{t('{n} dias já tinham treino no app e foram mantidos', { n: result.skippedExisting })}</li>}
-              {result.skippedFuture > 0 && <li>{t('{n} treinos com data futura foram ignorados', { n: result.skippedFuture })}</li>}
+              {result.skippedExisting > 0 && <li>{result.skippedExisting === 1 ? t('1 dia já tinha treino no app e foi mantido') : t('{n} dias já tinham treino no app e foram mantidos', { n: result.skippedExisting })}</li>}
+              {result.skippedFuture > 0 && <li>{result.skippedFuture === 1 ? t('1 treino com data futura foi ignorado') : t('{n} treinos com data futura foram ignorados', { n: result.skippedFuture })}</li>}
             </ul>}
           </div>
         )}
@@ -282,7 +282,7 @@ export default function ImportWorkoutsModal({ onImported, onClose }) {
 // "3 séries · 40 kg × 10" pra conferir o que a foto/PDF virou antes de gravar.
 function describeSets(sets) {
   const s = sets[0];
-  const what = s.reps ? `${s.carga ? `${s.carga} kg × ` : ''}${s.reps}`
+  const what = s.reps ? `${s.carga ? `${decimal(s.carga)} kg × ` : ''}${s.reps}`
     : s.distanciaKm ? `${s.distanciaKm} km` : s.duracaoS ? `${s.duracaoS} s` : '';
-  return `${t('{n} séries', { n: sets.length })}${what ? ` · ${what}` : ''}`;
+  return `${nSeries(sets.length)}${what ? ` · ${what}` : ''}`;
 }

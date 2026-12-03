@@ -54,7 +54,7 @@ export default function LeagueCard() {
         <ol className="challenge__board">
           {data.top.map((r, i) => (
             <li key={i} className={r.me ? 'challenge__row challenge__row--me' : 'challenge__row'}>
-              <span>{MEDALS[r.position] || `${r.position}º`} {r.name}{r.me ? t('(você)') : ''}</span>
+              <span>{MEDALS[r.position] || `${r.position}º`} {r.name}{r.me ? ` ${t('(você)')}` : ''}</span>
               <strong>{nDias(r.days)}</strong>
             </li>
           ))}

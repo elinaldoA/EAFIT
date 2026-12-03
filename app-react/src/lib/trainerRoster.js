@@ -33,13 +33,17 @@ function daysBetween(a, b) {
   return Math.round((Date.UTC(y2, m2 - 1, d2) - Date.UTC(y1, m1 - 1, d1)) / 86400000);
 }
 
-// "Ana Paula Souza" -> "AS"
+// Primeiro caractere inteiro: nome[0] cortava emoji ao meio e mostrava "�".
+export const firstLetter = text => (Array.from(String(text || '').trim())[0] || '?').toUpperCase();
+
+// "Ana Paula Souza" -> "AS". Emoji solto e sufixo (Jr, III) não viram inicial.
 export function initials(name) {
-  const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
-  if (!parts.length) return '?';
-  const first = parts[0][0];
-  const last = parts.length > 1 ? parts[parts.length - 1][0] : '';
-  return (first + last).toUpperCase();
+  const all = String(name || '').trim().split(/\s+/).filter(Boolean);
+  if (!all.length) return '?';
+  const words = all.filter(p => /[\p{L}\p{N}]/u.test(p));
+  const parts = words.length ? words : all;
+  if (parts.length > 2 && /^(jr|sr|ii|iii|iv)\.?$/i.test(parts[parts.length - 1])) parts.pop();
+  return firstLetter(parts[0]) + (parts.length > 1 ? firstLetter(parts[parts.length - 1]) : '');
 }
 
 export function normalizeTags(tags) {

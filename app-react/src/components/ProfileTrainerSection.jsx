@@ -112,7 +112,7 @@ export default function ProfileTrainerSection({ toast, onChange }) {
           <div className="personal-goals">
             <span className="profile-field__label">{t('🎯 Metas do seu personal')}</span>
             <p>
-              {[goals.weekly && t('{weekly} treinos por semana', { weekly: goals.weekly }), goals.weight && t('peso alvo {v1} kg', { v1: decimal(goals.weight) })].filter(Boolean).join(' · ')}
+              {[goals.weekly && (goals.weekly === 1 ? t('1 treino por semana') : t('{weekly} treinos por semana', { weekly: goals.weekly })), goals.weight && t('peso alvo {v1} kg', { v1: decimal(goals.weight) })].filter(Boolean).join(' · ')}
             </p>
             {goals.note && <small>{goals.note}</small>}
           </div>

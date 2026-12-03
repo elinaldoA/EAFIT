@@ -4,7 +4,7 @@ import { sessionsFromSets } from '../lib/exerciseHistory';
 import { fmtDate } from '../lib/utils';
 import LineChart from './LineChart';
 
-import { t, decimal } from '../lib/i18n';
+import { t, decimal, nSeries } from '../lib/i18n';
 // Últimas sessões de um exercício: maior carga, volume e 1RM estimado, mais a
 // curva do 1RM. Abre sob demanda (reaproveita a busca do histórico do bloco).
 export default function ExerciseHistory({ userId, nome }) {
@@ -43,7 +43,7 @@ export default function ExerciseHistory({ userId, nome }) {
                     <span className="ex-history__date">{fmtDate(s.date)}</span>
                     <span>{t('{carga} kg × {reps}', { carga: decimal(s.topCarga), reps: s.topReps ?? '–' })}</span>
                     <span className="ex-history__meta">
-                      {t('{n} séries · volume {v} kg', { n: s.sets, v: s.volume })}
+                      {t('{series} · volume {v} kg', { series: nSeries(s.sets), v: s.volume })}
                       {s.oneRm !== null && <> · {t('1RM ~{v} kg', { v: decimal(s.oneRm) })}</>}
                     </span>
                   </li>

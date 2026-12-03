@@ -8,7 +8,7 @@ export default function LineChart({ points: rawPoints, emptyMsg, singleMsg, valu
   const points = rawPoints.filter(p => Number.isFinite(p.value));
 
   if (points.length < 2) {
-    const msg = points.length === 1 && singleMsg ? singleMsg(points[0].value) : (emptyMsg || t('Nenhum registro disponível'));
+    const msg = points.length === 1 && singleMsg ? singleMsg(points[0].value.toLocaleString(locale)) : (emptyMsg || t('Nenhum registro disponível'));
     return <p className="dash-empty">{msg}</p>;
   }
 

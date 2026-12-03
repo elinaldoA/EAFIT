@@ -187,3 +187,6 @@ button.history-cal__cell:not(:disabled) { cursor: pointer; }
 
 .import__paste { display: flex; flex-direction: column; gap: 8px; }
 .import__paste textarea { width: 100%; resize: vertical; font-size: var(--fs-sm); }
+
+.history-item__extra > span:not(.history-item__note) { white-space: nowrap; flex-shrink: 0; }
+.history-item__note { min-width: 0; }

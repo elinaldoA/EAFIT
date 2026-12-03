@@ -666,3 +666,7 @@
 /* Denúncia de publicação do feed (Friends.jsx) */
 .feed__report { margin-left: auto; color: var(--text-dim); }
 .feed__report-menu { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--sp-2); }
+
+/* Ranking: o nome quebra, o número fica inteiro. */
+.challenge__row > span { min-width: 0; overflow-wrap: anywhere; }
+.challenge__row > strong { flex-shrink: 0; white-space: nowrap; }

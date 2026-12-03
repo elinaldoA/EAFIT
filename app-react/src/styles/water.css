@@ -337,3 +337,9 @@
 .free-meal textarea { width: 100%; box-sizing: border-box; min-height: 64px; border-radius: var(--r-lg); border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; font-size: var(--fs-md); padding: var(--sp-2) 10px; resize: vertical; }
 .free-meal__preview { display: grid; gap: var(--sp-1); }
 .free-meal__preview p { margin: 0; }
+
+/* Diário: calorias embaixo do nome, para o nome usar a largura toda. */
+.meal-log__item { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 6px; row-gap: 2px; }
+.meal-log__name { grid-column: 1; grid-row: 1; }
+.meal-log__macros { grid-column: 1; grid-row: 2; }
+.meal-log__btn { grid-row: 1 / span 2; align-self: center; }

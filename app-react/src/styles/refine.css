@@ -211,6 +211,7 @@ h1, h2, h3, h4 { overflow-wrap: anywhere; text-wrap: balance; }
   line-clamp: 3;
   overflow: hidden;
 }
+.live__ex-name--full { display: block; cursor: pointer; }
 /* Linhas de lista em flex: o nome encolhe e quebra em vez de empurrar o que está ao lado. */
 .history-item__title,
 .pr-row__name,

@@ -1,4 +1,4 @@
-import { t } from './i18n';
+import { t, decimal } from './i18n';
 export function imcInfo(peso, altura) {
   if (!peso || !altura || peso < 30 || altura < 100) return null;
   const imc = peso / ((altura / 100) ** 2);
@@ -56,6 +56,6 @@ export function metaProgress(pesoAtual, pesoAlvo, weightLogs) {
   // Quanto já se aproximou da meta: afastar-se dela (ganhar peso quem quer perder) vale 0%, não progresso.
   const covered = totalSpan - Math.abs(diff);
   const pct = Math.max(0, Math.min(100, (covered / totalSpan) * 100));
-  const msg = t('Faltam {v1}kg para a meta de {pesoAlvo}kg', { v1: Math.abs(diff).toFixed(1), pesoAlvo });
+  const msg = t('Faltam {v1}kg para a meta de {pesoAlvo}kg', { v1: decimal(Math.abs(diff).toFixed(1)), pesoAlvo: decimal(pesoAlvo) });
   return { done: false, pct, msg, projection: weightProjection(weightLogs, pesoAtual, pesoAlvo) };
 }

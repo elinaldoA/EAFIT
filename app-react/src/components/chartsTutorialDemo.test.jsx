@@ -110,13 +110,13 @@ describe('WeekCompare', () => {
   it('mostra aumento em relação à semana passada', () => {
     render(<WeekCompare logs={[log('2026-10-06', 62.5), log('2026-09-30', 60)]} exercise="Supino" />);
     expect(screen.getByText('60kg')).toBeTruthy();
-    expect(screen.getByText('62.5kg')).toBeTruthy();
-    expect(screen.getByText('📈 +2.5kg em relação à semana passada')).toBeTruthy();
+    expect(screen.getByText('62,5kg')).toBeTruthy();
+    expect(screen.getByText('📈 +2,5kg em relação à semana passada')).toBeTruthy();
   });
 
   it('mostra queda e mesma carga', () => {
     const { unmount } = render(<WeekCompare logs={[log('2026-10-06', 55), log('2026-09-30', 60)]} exercise="Supino" />);
-    expect(screen.getByText('📉 -5.0kg em relação à semana passada')).toBeTruthy();
+    expect(screen.getByText('📉 -5,0kg em relação à semana passada')).toBeTruthy();
     unmount();
     render(<WeekCompare logs={[log('2026-10-06', 60), log('2026-09-30', 60)]} exercise="Supino" />);
     expect(screen.getByText('➡️ Mesma carga da semana passada')).toBeTruthy();

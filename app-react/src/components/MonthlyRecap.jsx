@@ -51,10 +51,10 @@ export default function MonthlyRecap({ userId, allTimeLogs, loadingLogs }) {
     ? t('{v1} {v2}% vs. mesmo período do mês anterior', { v1: arrow, v2: Math.abs(recap.deltaPct) })
     : t('{v1} {v2}% vs. mês anterior', { v1: arrow, v2: Math.abs(recap.deltaPct) });
   const stats = [
-    { value: recap.treinos, label: t('treinos') },
+    { value: recap.treinos, label: recap.treinos === 1 ? t('treino') : t('treinos') },
     { value: formatMinutes(recap.minutes), label: t('de treino') },
     { value: loadingLogs ? '…' : `${recap.volume.toLocaleString(locale)} kg`, label: t('volume (carga × reps)') },
-    { value: loadingLogs ? '…' : recap.prCount, label: t('recordes batidos') },
+    { value: loadingLogs ? '…' : recap.prCount, label: recap.prCount === 1 ? t('recorde batido') : t('recordes batidos') },
     { value: recap.bestStreak ? nDias(recap.bestStreak) : '—', label: t('melhor sequência') },
     { value: recap.favWeekday || '—', label: t('dia favorito') },
   ];

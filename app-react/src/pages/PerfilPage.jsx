@@ -301,7 +301,7 @@ export default function PerfilPage({ active }) {
           <>
             <CollapsibleCard
               icon="🎯" title={t('Metas e nutrição')}
-              summary={t('{weekly} treinos/sem · {water} L', { weekly: weeklyGoalNum, water: waterGoalLabel }) + (nutritionGoals ? t(' · {kcal} kcal', { kcal: nutritionGoals.kcal }) : '')}
+              summary={(Number(weeklyGoalNum) === 1 ? t('1 treino/sem · {water} L', { water: waterGoalLabel }) : t('{weekly} treinos/sem · {water} L', { weekly: weeklyGoalNum, water: waterGoalLabel })) + (nutritionGoals ? t(' · {kcal} kcal', { kcal: nutritionGoals.kcal }) : '')}
             >
               <WeeklyGoalSection weeklyGoal={weeklyGoal} setWeeklyGoal={setWeeklyGoal} onSave={handleSaveWeeklyGoal} />
               <div className="collapse__divider" />

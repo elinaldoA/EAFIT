@@ -22,6 +22,9 @@ describe('trainerRoster', () => {
     expect(initials('Ana Paula Souza')).toBe('AS');
     expect(initials('bruno')).toBe('B');
     expect(initials('')).toBe('?');
+    // emoji e sufixo não viram inicial; caractere nunca é cortado ao meio
+    expect(initials('🔥 Bartholomew Fitzgerald III')).toBe('BF');
+    expect(initials('🔥')).toBe('🔥');
   });
 
   it('etiquetas: corta, tira vazias e repetidas (sem diferenciar maiúsculas) e limita a 6', () => {

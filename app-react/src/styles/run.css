@@ -749,3 +749,13 @@
 .run-live__share-text { margin: 0; font-size: var(--fs-sm); line-height: 1.4; overflow-wrap: anywhere; }
 .run-live__share-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 .run-live__share-actions .btn { min-height: var(--tap-min); }
+
+/* Nome de tênis longo: os km descem para a linha de baixo. */
+.run-shoe__head { flex-wrap: wrap; }
+.run-shoe__head > :first-child { min-width: 0; overflow-wrap: anywhere; }
+
+/* Telas estreitas (320px): quatro abas e oito datas precisam caber. */
+@media (max-width: 360px) {
+  #page-voce .seg__btn { flex: 1 1 auto; min-width: 0; padding-inline: 2px; font-size: var(--fs-xs); }
+  .run-weeks__col:nth-child(odd) .run-weeks__label { visibility: hidden; }
+}

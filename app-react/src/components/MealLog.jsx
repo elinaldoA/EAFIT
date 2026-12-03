@@ -1,5 +1,5 @@
 import { MEALS } from '../lib/nutritionEntries';
-import { t } from '../lib/i18n';
+import { t, decimal } from '../lib/i18n';
 
 const MEAL_LABEL = {
   cafe: () => t('Café da manhã'),
@@ -27,7 +27,7 @@ export default function MealLog({ entries, rest, onEdit, onDelete }) {
             {items.map(e => (
               <li key={e.id} className="meal-log__item">
                 <span className="meal-log__name"><span aria-hidden="true">{e.icon}</span> {e.label}</span>
-                <span className="meal-log__macros">{e.kcal} kcal · {e.g} g {t('prot')}</span>
+                <span className="meal-log__macros">{e.kcal} kcal · {decimal(e.g)} g {t('prot')}</span>
                 {onEdit && <button type="button" className="meal-log__btn" aria-label={t('Editar "{name}"', { name: e.label })} onClick={() => onEdit(e)}>✎</button>}
                 <button type="button" className="meal-log__btn" aria-label={t('Remover "{name}"', { name: e.label })} onClick={() => onDelete(e)}>×</button>
               </li>
@@ -37,7 +37,7 @@ export default function MealLog({ entries, rest, onEdit, onDelete }) {
       ))}
       {rest && (
         <p className="dash-card__subtitle">
-          {t('Sem detalhe: {kcal} kcal · {g} g prot', { kcal: rest.kcal, g: rest.protein })}
+          {t('Sem detalhe: {kcal} kcal · {g} g prot', { kcal: rest.kcal, g: decimal(rest.protein) })}
         </p>
       )}
     </div>

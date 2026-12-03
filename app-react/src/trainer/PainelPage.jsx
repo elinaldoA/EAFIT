@@ -17,7 +17,7 @@ import PartnerCampaignsCard from '../components/PartnerCampaignsCard';
 import MessageComposer from './MessageComposer';
 
 import { useDeferredRemoval } from '../lib/useDeferredRemoval';
-import { t, locale } from '../lib/i18n';
+import { t, locale, nTreinos } from '../lib/i18n';
 const QUEUE_PREVIEW = 6;
 
 function dayLabel(iso, today) {
@@ -172,7 +172,7 @@ export default function PainelPage({ userName, onOpenClient, onNavigate, onQueue
           </button>
           <div className="kpi">
             <span className="kpi__value">{kpis.active7}<small>/{kpis.total}</small></span>
-            <span className="kpi__label">{t('treinaram em 7 dias · {n} treinos', { n: kpis.sessions7 })}</span>
+            <span className="kpi__label">{t('treinaram em 7 dias · {treinos}', { treinos: nTreinos(kpis.sessions7) })}</span>
           </div>
           <div className="kpi">
             <span className={`kpi__value${kpis.adherenceAvg !== null && kpis.adherenceAvg < 50 ? ' kpi__value--warn' : ''}`}>

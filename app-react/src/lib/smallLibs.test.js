@@ -330,7 +330,7 @@ describe('profileCalc', () => {
     const p = metaProgress(85, 80, [{ peso: 90 }]);
     expect(p.done).toBe(false);
     expect(p.pct).toBe(50);
-    expect(p.msg).toBe('Faltam 5.0kg para a meta de 80kg');
+    expect(p.msg).toBe('Faltam 5,0kg para a meta de 80kg');
     expect(metaProgress(null, 80, [])).toBeNull();
     expect(metaProgress(85, null, [])).toBeNull();
   });

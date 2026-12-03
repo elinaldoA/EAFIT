@@ -2,7 +2,7 @@ import { todayDate } from '../data/treinoData';
 import { fmtDate, parseLocalDate, toDateStr, getWeekStart } from '../lib/utils';
 import { estimateOneRepMax } from '../lib/records';
 
-import { t, locale, tEx } from '../lib/i18n';
+import { t, locale, tEx, decimal } from '../lib/i18n';
 export function Heatmap({ workouts }) {
   const dateMap = {};
   workouts.forEach(w => { dateMap[w.workout_date] = w.completed ? 'done' : 'miss'; });
@@ -96,8 +96,8 @@ export function WeekCompare({ logs, exercise }) {
   let diffMsg = null;
   if (bestThis !== null && bestLast !== null) {
     const delta = bestThis - bestLast;
-    if (delta > 0) diffMsg = t('📈 +{v1}kg em relação à semana passada', { v1: delta.toFixed(1) });
-    else if (delta < 0) diffMsg = t('📉 {v1}kg em relação à semana passada', { v1: delta.toFixed(1) });
+    if (delta > 0) diffMsg = t('📈 +{v1}kg em relação à semana passada', { v1: decimal(delta.toFixed(1)) });
+    else if (delta < 0) diffMsg = t('📉 {v1}kg em relação à semana passada', { v1: decimal(delta.toFixed(1)) });
     else diffMsg = t('➡️ Mesma carga da semana passada');
   }
 
@@ -105,11 +105,11 @@ export function WeekCompare({ logs, exercise }) {
     <div className="week-compare">
       <div className="week-compare__row">
         <span>{t('Semana passada')}</span>
-        <strong>{bestLast !== null ? `${bestLast}kg` : '–'}</strong>
+        <strong>{bestLast !== null ? `${decimal(bestLast)}kg` : '–'}</strong>
       </div>
       <div className="week-compare__row">
         <span>{t('Esta semana')}</span>
-        <strong>{bestThis !== null ? `${bestThis}kg` : '–'}</strong>
+        <strong>{bestThis !== null ? `${decimal(bestThis)}kg` : '–'}</strong>
       </div>
       {diffMsg && <p className="week-compare__diff">{diffMsg}</p>}
     </div>
@@ -124,7 +124,7 @@ export function LoadHistory({ points }) {
       {reversed.map((p, i) => (
         <div className="load-history__row" key={`${p.label}-${i}`}>
           <span className="load-history__date">{p.label}</span>
-          <span className="load-history__val">{p.value}kg</span>
+          <span className="load-history__val">{decimal(p.value)}kg</span>
         </div>
       ))}
     </div>

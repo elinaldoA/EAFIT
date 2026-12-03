@@ -25,7 +25,7 @@ export function Leaderboard({ id, metric = 'dias' }) {
     <ol className="challenge__board">
       {rows.map((r, i) => (
         <li key={i} className={r.isMe ? 'challenge__row challenge__row--me' : 'challenge__row'}>
-          <span>{r.rank}º {r.name}{r.isMe ? t('(você)') : ''}</span>
+          <span>{r.rank}º {r.name}{r.isMe ? ` ${t('(você)')}` : ''}</span>
           <strong>{formatScore(metric, r.score)}</strong>
         </li>
       ))}
@@ -162,7 +162,7 @@ export default function Challenges() {
               <span className="challenge__title">{c.title}</span>
               <span className="challenge__meta">
                 {status === 'encerrado' ? t('Encerrado') : status === 'futuro' ? t('Ainda não começou') : diasRestantes(left)}
-                {' · '}{nPessoas(c.members)}{c.rank === null ? t('· você é o coach') : t('· você em {rank}º ({score})', { rank: c.rank, score: c.score })}
+                {' · '}{nPessoas(c.members)}{' '}{c.rank === null ? t('· você é o coach') : t('· você em {rank}º ({score})', { rank: c.rank, score: c.score })}
               </span>
             </button>
             {expanded && (

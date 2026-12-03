@@ -105,7 +105,7 @@ describe('Challenges — lista', () => {
     await setup();
     fireEvent.click(screen.getByRole('button', { name: /Outubro firme/ }));
     expect(await screen.findByText(/1º Carol/)).toBeTruthy();
-    expect(screen.getByText(/2º Ana\(você\)/)).toBeTruthy();
+    expect(screen.getByText(/2º Ana \(você\)/)).toBeTruthy();
     expect(h.api.fetchLeaderboard).toHaveBeenCalledWith('c1');
   });
 });

@@ -1031,7 +1031,7 @@ export async function renderMonthlyRecapCard(recap, refCode = myRefCode()) {
   const boxH = 250;
   const boxW = (CONTENT_W - statsGap) / 2;
   const stats = [
-    [String(recap.treinos), t('treinos'), ORANGE],
+    [String(recap.treinos), recap.treinos === 1 ? t('treino') : t('treinos'), ORANGE],
     [formatMinutes(recap.minutes), t('de treino'), SKY],
     [`${recap.volume.toLocaleString(locale)} kg`, t('volume total'), EMERALD],
     [String(recap.prCount), t('recordes batidos'), VIOLET],

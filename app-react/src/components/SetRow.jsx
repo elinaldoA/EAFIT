@@ -13,7 +13,7 @@ import { sendPushToSelf } from '../lib/pushSubscriptions';
 import { weightUnit } from '../lib/trainingPrefs';
 import { toInputText, toKgText, unitToKg } from '../lib/units';
 
-import { t, tEx } from '../lib/i18n';
+import { t, tEx, decimal } from '../lib/i18n';
 import { INTENSITY_KEYS, normalizeIntensity, intensityLabel } from '../lib/intensity';
 // onSetDone: só nos exercícios de bi-set/circuito — quem decide o descanso e o
 // próximo exercício é o grupo (WorkoutDayCard), não o descanso desta série.
@@ -203,11 +203,11 @@ export default function SetRow({ ex, n, day, bump, onRestStart, onSetDone, onFil
               toast(t('🏆 Novo recorde em {nome}!', { nome: tEx(ex.nome) }));
               coachSay('pr', { exercicio: speechExercise(ex.nome), carga: speechLoad(cargaNum) }, { queue: true });
               noteRecord(day.dia, ex.nome);
-              postActivity('recorde', t('Novo recorde em {nome}', { nome: ex.nome }), `${cargaNum}kg`);
+              postActivity('recorde', t('Novo recorde em {nome}', { nome: ex.nome }), `${decimal(cargaNum)}kg`);
               if (isNotifyEnabled(user.user_metadata, 'notifyRecords')) {
                 sendPushToSelf({
                   title: t('🏆 Novo recorde!'),
-                  body: `${tEx(ex.nome)}: ${cargaNum}kg`,
+                  body: `${tEx(ex.nome)}: ${decimal(cargaNum)}kg`,
                   tag: `pr-${ex.nome}`,
                 }).catch(err => console.error('sendPushToSelf:', err));
               }

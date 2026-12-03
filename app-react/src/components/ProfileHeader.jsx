@@ -1,6 +1,7 @@
 import { useSeason } from '../hooks/useSeason';
 
 import { t } from '../lib/i18n';
+import { firstLetter } from '../lib/trainerRoster';
 // runStats ({ week, streak, total }, já em texto) troca os números de treino pelos
 // de corrida: km da semana (com a meta, se houver), semanas seguidas e km no total.
 // onAvatarChange: com ele, o avatar vira o jeito de trocar a foto (antes ficava dentro de Dados pessoais).
@@ -15,7 +16,7 @@ export default function ProfileHeader({ stats, weeklyGoalNum, runStats = null, n
         <div className="profile-hero__who">
           <label className="profile-hero__avatar-wrap" aria-label={onAvatarChange ? t('Trocar foto de perfil') : undefined}>
             <span className="profile-hero__avatar" aria-hidden="true">
-              {avatar ? <img src={avatar} alt="" /> : (name[0] || '?').toUpperCase()}
+              {avatar ? <img src={avatar} alt="" /> : firstLetter(name)}
             </span>
             {onAvatarChange && (
               <>

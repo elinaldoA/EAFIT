@@ -28,6 +28,7 @@ import { requestMotionPermission } from './cadence';
 import { GPS_KEY, readPref } from './runPrefs';
 
 import { t, nCorridas } from '../../lib/i18n';
+import { firstLetter } from '../../lib/trainerRoster';
 const PAGE = 20;
 
 function KudosButton({ run, onToggle }) {
@@ -92,7 +93,7 @@ function RunCard({ run, feed, onToggleKudos }) {
   return (
     <li className="run-card">
       <div className="run-card__head">
-        <span className="run-card__avatar" aria-hidden="true">{(run.isMe ? t('Você') : run.name || '?')[0].toUpperCase()}</span>
+        <span className="run-card__avatar" aria-hidden="true">{firstLetter(run.isMe ? t('Você') : run.name)}</span>
         <div className="run-card__who">
           <strong>{run.isMe ? t('Você') : run.name}</strong>
           <span>{timeAgo(run.started_at)}{run.kind && run.kind !== 'livre' ? ` · ${SESSION_TITLE[run.kind] || ''}` : ''}{run.visibility === 'privado' ? ` · ${t('🔒 só você')}` : ''}</span>

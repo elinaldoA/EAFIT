@@ -10,7 +10,7 @@ import { getHolidays } from '../lib/holidays';
 import Skeleton from '../components/Skeleton';
 import SessionDetailModal from '../components/SessionDetailModal';
 
-import { t, lang, locale } from '../lib/i18n';
+import { t, lang, locale, nSeries } from '../lib/i18n';
 // Iniciais de segunda a domingo no idioma do app (01/01/2024 foi segunda).
 const WEEKDAYS = Array.from({ length: 7 }, (_, i) =>
   new Date(2024, 0, 1 + i).toLocaleDateString(locale, { weekday: 'narrow' }).toUpperCase());
@@ -241,7 +241,7 @@ export default function HistoricoPage() {
                       {!s.completed && <span className="history-item__tag">{t('incompleto')}</span>}
                     </div>
                     <div className="history-item__meta">
-                      {t('{length} exerc. · {doneSets} séries {v1} {v2}', { length: s.exercises.length, doneSets: s.doneSets, v1: s.durationSeconds ? ` · ${formatDuration(s.durationSeconds * 1000)}` : '', v2: s.volume ? ` · ${fmtVolume(s.volume)}` : '' })}
+                      {t('{length} exerc. · {series} {v1} {v2}', { length: s.exercises.length, series: nSeries(s.doneSets), v1: s.durationSeconds ? ` · ${formatDuration(s.durationSeconds * 1000)}` : '', v2: s.volume ? ` · ${fmtVolume(s.volume)}` : '' })}
                     </div>
                     {(rating || s.notes) && (
                       <div className="history-item__extra">
