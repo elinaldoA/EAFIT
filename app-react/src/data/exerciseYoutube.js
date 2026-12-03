@@ -66,7 +66,6 @@ export const EXERCISE_YOUTUBE = {
   'Afundo Búlgaro no Smith': { id: 'KNVO43Tyu7U', canal: 'Aaron Schiavone' },
   'Step-Up no Banco': { id: 'T0rvzrvilKk', vertical: true, canal: 'Ricardo Cipolli' },
   'Step-Up com Foco Glúteo': { id: '9ZknEYboBOQ', start: 11, canal: 'Bobby Maximus' },
-  'Cadeira Extensora Unilateral': { id: 'OjlRBt6itcc', vertical: true, canal: 'Ricardo Cipolli' },
   'Cadeira Abdutora': { id: 'nabhYLtz8Gg', vertical: true, canal: 'Ricardo Cipolli' },
   'Abdução de Quadril na Máquina': { id: 'G_8LItOiZ0Q', canal: 'PureGym' },
   'Sissy Squat': { id: 'XvvXs9MWjnA', canal: 'Teach PE' },
