@@ -12,11 +12,11 @@ const WEEKLY = [1, 2, 3, 4, 5, 6, 7];
 const PHONE_OK = /^[0-9+() .-]{0,20}$/;
 const num = v => (v === undefined || v === null ? '' : String(v).replace('.', ','));
 
-// O personal corrige o cadastro do aluno vinculado, e-mail de login incluído.
+// O personal corrige o cadastro do aluno vinculado. O e-mail de login é só leitura.
 export default function ClientProfileEdit({ clientId, profile, onSaved }) {
   const toast = useToast();
   const [f, setF] = useState(() => ({
-    nome: profile.name || '', email: profile.email || '', sexo: profile.sexo || '', peso: num(profile.peso), pesoAlvo: num(profile.pesoAlvo),
+    nome: profile.name || '', sexo: profile.sexo || '', peso: num(profile.peso), pesoAlvo: num(profile.pesoAlvo),
     altura: num(profile.altura), idade: num(profile.idade), meta: profile.meta || '', nivel: profile.nivel || '',
     weeklyGoal: profile.weeklyGoal ? String(profile.weeklyGoal) : '',
     lesoes: profile.lesoes || '', restricoes: profile.restricoes || '',
@@ -32,7 +32,7 @@ export default function ClientProfileEdit({ clientId, profile, onSaved }) {
     setBusy(true); setError('');
     try {
       await updateClientProfile(clientId, {
-        ...f, nome: f.nome.trim(), email: f.email.trim(),
+        ...f, nome: f.nome.trim(),
         lesoes: f.lesoes.trim(), restricoes: f.restricoes.trim(),
         emergenciaNome: f.emergenciaNome.trim(), emergenciaTel: f.emergenciaTel.trim(),
       });
@@ -70,9 +70,12 @@ export default function ClientProfileEdit({ clientId, profile, onSaved }) {
   return (
     <div className="dash-card">
       <div className="dash-card__title">{t('✏️ Dados do aluno')}</div>
-      <p className="profile-field__hint m-0">{t('Você pode corrigir o cadastro do aluno. Trocar o e-mail muda o login dele (a senha continua a mesma).')}</p>
+      <p className="profile-field__hint m-0">{t('Você pode corrigir o cadastro do aluno. O e-mail de login só o próprio aluno troca.')}</p>
       {text('nome', t('Nome'), { maxLength: 80 })}
-      {text('email', t('E-mail'), { type: 'email', inputMode: 'email', autoComplete: 'off' })}
+      <div className="profile-field">
+        <label className="profile-field__label" htmlFor="cp-email">{t('E-mail')}</label>
+        <input id="cp-email" className="input input--sm" type="email" value={profile.email || ''} readOnly />
+      </div>
       {select('sexo', t('Sexo biológico'), [['M', t('Masculino')], ['F', t('Feminino')]])}
       {text('peso', t('Peso (kg)'), { inputMode: 'decimal' })}
       {text('pesoAlvo', t('Peso alvo (kg)'), { inputMode: 'decimal' })}

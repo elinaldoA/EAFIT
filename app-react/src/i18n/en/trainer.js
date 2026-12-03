@@ -2,11 +2,11 @@
 export default {
   // ClientProfileEdit
   'E-mail inválido.': 'Invalid email.',
-  'Este e-mail já está em uso por outra conta.': 'This email is already used by another account.',
+  'Só o próprio aluno pode trocar o e-mail de login.': 'Only the client can change the login email.',
   'Confira os dados: algum campo está inválido.': 'Check the data: a field is invalid.',
   'Dados': 'Details',
   '✏️ Dados do aluno': '✏️ Client details',
-  'Você pode corrigir o cadastro do aluno. Trocar o e-mail muda o login dele (a senha continua a mesma).': "You can fix the client's registration. Changing the email changes their login (the password stays the same).",
+  'Você pode corrigir o cadastro do aluno. O e-mail de login só o próprio aluno troca.': "You can fix the client's registration. Only the client can change the login email.",
   'Nível': 'Level',
   'Treinos por semana (meta)': 'Workouts per week (goal)',
   'Não informado': 'Not set',

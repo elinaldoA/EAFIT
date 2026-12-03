@@ -22,7 +22,7 @@ export const fetchUserGeo = (days = 30) => rpcRows('admin_user_geo', { days_back
 // Período atual × anterior (20261125010000_geo_panel_compare.sql).
 export const fetchGeoCompare = (days = 30, end = null) => rpcRows('admin_geo_period_compare', span(days, end));
 
-// Contas distintas por lugar no período atual × anterior (20261216010000_user_geo_compare.sql).
+// Contas distintas por lugar no período atual × anterior (20261216010001_user_geo_compare.sql).
 export const fetchUserGeoCompare = (days = 30) => rpcRows('admin_user_geo_compare', { days_back: days });
 
 // Retenção por estado (20261216020000_geo_resolve_now_retention.sql).

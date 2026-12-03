@@ -19,14 +19,15 @@ beforeEach(() => { h.toast.mockReset(); h.update = vi.fn().mockResolvedValue(und
 afterEach(cleanup);
 
 describe('ClientProfileEdit', () => {
-  it('preenche com o cadastro atual e salva as alterações, e-mail incluído', async () => {
+  it('preenche com o cadastro atual e salva as alterações, sem enviar e-mail', async () => {
     const onSaved = vi.fn();
     render(<ClientProfileEdit clientId="c1" profile={profile} onSaved={onSaved} />);
     expect(screen.getByLabelText('Peso (kg)').value).toBe('70,5');
-    fireEvent.change(screen.getByLabelText('E-mail'), { target: { value: ' novo@x.com ' } });
+    expect(screen.getByLabelText('E-mail').readOnly).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: 'Salvar dados' }));
     await waitFor(() => expect(onSaved).toHaveBeenCalled());
-    expect(h.update).toHaveBeenCalledWith('c1', expect.objectContaining({ nome: 'Ana', email: 'novo@x.com', peso: '70,5', meta: 'massa' }));
+    expect(h.update).toHaveBeenCalledWith('c1', expect.objectContaining({ nome: 'Ana', peso: '70,5', meta: 'massa' }));
+    expect(h.update.mock.calls[0][1]).not.toHaveProperty('email');
   });
 
   it('não salva sem nome', () => {
@@ -37,11 +38,11 @@ describe('ClientProfileEdit', () => {
     expect(h.update).not.toHaveBeenCalled();
   });
 
-  it('mostra erro amigável quando o e-mail já existe', async () => {
-    h.update.mockRejectedValue(new Error('email_in_use'));
+  it('mostra erro amigável quando o servidor recusa os dados', async () => {
+    h.update.mockRejectedValue(new Error('invalid_email'));
     render(<ClientProfileEdit clientId="c1" profile={profile} />);
     fireEvent.click(screen.getByRole('button', { name: 'Salvar dados' }));
-    expect((await screen.findByRole('alert')).textContent).toBe('Este e-mail já está em uso por outra conta.');
+    expect((await screen.findByRole('alert')).textContent).toBe('E-mail inválido.');
   });
 
   it('mostra e salva o sexo biológico do aluno', async () => {

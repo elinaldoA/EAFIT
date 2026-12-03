@@ -11,7 +11,7 @@ const ERRORS = {
   already_linked: t('Você já está vinculado a um personal. Encerre o vínculo atual antes de entrar em outro.'),
   not_authorized: t('Sem permissão para essa ação.'),
   invalid_email: t('E-mail inválido.'),
-  email_in_use: t('Este e-mail já está em uso por outra conta.'),
+  email_change_not_allowed: t('Só o próprio aluno pode trocar o e-mail de login.'),
   invalid_data: t('Confira os dados: algum campo está inválido.'),
 };
 
@@ -105,7 +105,7 @@ export async function fetchClientDetail(clientId) {
   return data;
 }
 
-// O personal altera o cadastro do aluno vinculado (inclui o e-mail de login).
+// O personal altera o cadastro do aluno vinculado (o e-mail de login, não).
 export async function updateClientProfile(clientId, data) {
   const { error } = await db.rpc('trainer_update_client', { p_client: clientId, p_data: data });
   if (error) throw error;
