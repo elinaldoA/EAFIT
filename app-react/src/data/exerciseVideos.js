@@ -82,7 +82,6 @@ export const EXERCISE_VIDEOS = {
   'Cardio — Esteira': 'esteira-caminhada',
   // Variações cuja execução é a mesma de um vídeo acima (pausa, carga extra
   // ou ritmo não mudam o movimento)
-  'Roda (Ab Wheel)': 'roda-abdominal',
   'Bicicleta Ergométrica': 'bike-spinning',
 };
 

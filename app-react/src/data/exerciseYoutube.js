@@ -92,7 +92,6 @@ export const EXERCISE_YOUTUBE = {
   'Abdominal Canivete (V-Up)': { id: '51Ryd2Ds2CI', vertical: true, canal: 'Ricardo Cipolli' },
   'Abdominal Infra (Elevação de Pernas)': { id: 'MC5hF4JDLm4', vertical: true, canal: 'Ricardo Cipolli' },
   'Crunch Invertido no Banco': { id: 'qSbepENvQic', canal: 'Theory of Motion Exercise Library' },
-  'Bicicleta no Solo': { id: 'OnQNhK0Ekgk', vertical: true, canal: 'Ricardo Cipolli' },
   'Dead Bug (Core Anti-Extensão)': { id: 'jbWmbhElf3Q', canal: 'ExperienceLifeMag' },
   'Prancha Lateral Estática': { id: 'x2gzR9zzSCw', vertical: true, canal: 'Ricardo Cipolli' },
   'Pallof Press na Polia': { id: 'tvzoG7Ua05Y', canal: 'Life FitnessTraining' },
@@ -992,7 +991,6 @@ export const EXERCISE_YOUTUBE = {
   'Romeno com Halteres': { id: 'I1C3BxSQRb0', vertical: true, canal: 'Ricardo Cipolli' },
   'Levantamento Terra Sumô': { id: 'm6IIorkQe8E', vertical: true, canal: 'Ricardo Cipolli' },
   'Leg Press Horizontal': { id: 'F8m05d2upOA', vertical: true, canal: 'Ricardo Cipolli' },
-  'Roda Abdominal (Ab Wheel)': { id: 'LUOz2ooRdc4', vertical: true, canal: 'Ricardo Cipolli' },
   'Abdominal Supra no Solo': { id: 'vRDR_MmFHcI', vertical: true, canal: 'Ricardo Cipolli' },
 };
 
