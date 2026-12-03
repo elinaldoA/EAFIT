@@ -475,6 +475,13 @@ export default function NutricaoPage({ active }) {
   // Fibra e sódio do dia: só dos registros que trazem o dado.
   const micros = dayMicros(entries);
 
+  const dietSection = (
+    <div className="section-group">
+      <div className="section-group__label">{t('Sua dieta')}</div>
+      <DietPlan foods={foodList} plan={plan} onSave={handleSavePlan} onClear={handleClearPlan} onRegister={handleRegisterPlanMeal} toast={toast} />
+    </div>
+  );
+
   return (
     <section id="page-nutricao" className="page active">
       {goals ? (
@@ -484,8 +491,6 @@ export default function NutricaoPage({ active }) {
           hint={dayHint}
         />
       ) : <ProfileNutritionSection goals={goals} calc={computeNutritionGoals(profile)} user={user} updateProfile={updateProfile} toast={toast} />}
-
-      {goals && <MicroCard entries={entries} sexo={profile.sexo} idade={profile.idade} />}
 
       {user && isFlagOn(config.flags, 'jejum') && <Fasting userId={user.id} />}
 
@@ -504,10 +509,7 @@ export default function NutricaoPage({ active }) {
         </div>
       )}
 
-      <div className="section-group">
-        <div className="section-group__label">{t('Sua dieta')}</div>
-        <DietPlan foods={foodList} plan={plan} onSave={handleSavePlan} onClear={handleClearPlan} onRegister={handleRegisterPlanMeal} toast={toast} />
-      </div>
+      {plan.length > 0 && dietSection}
 
       <div className="section-group">
         {/* Com metas, a refeição se escolhe no card da próxima refeição; aqui só se mostra onde vai entrar. */}
@@ -656,6 +658,11 @@ export default function NutricaoPage({ active }) {
           {user && <PastDayLog user={user} today={todayDate()} foods={foodList} catalog={catalog} onChanged={handlePastChanged} toast={toast} />}
         </div>
       </div>
+
+      {/* Sem dieta importada, o convite fica depois do registro do dia. */}
+      {plan.length === 0 && dietSection}
+
+      {goals && <MicroCard entries={entries} sexo={profile.sexo} idade={profile.idade} />}
 
       {goals && (
         <NutritionWeek

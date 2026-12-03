@@ -21,6 +21,8 @@ export default {
   'Jejum apagado': 'Fast deleted',
   '❌ Não foi possível apagar.': "❌ Couldn't delete.",
   '⏱️ Jejum intermitente': '⏱️ Intermittent fasting',
+  'Em andamento: {d}': 'In progress: {d}',
+  'Meta de {h} h · toque para abrir': '{h} h goal · tap to open',
   'Meta de {h} h batida às {time}': '{h} h goal reached at {time}',
   'Meta de {h} h · faltam {left} (termina às {time})': '{h} h goal · {left} left (ends at {time})',
   'Progresso do jejum': 'Fasting progress',

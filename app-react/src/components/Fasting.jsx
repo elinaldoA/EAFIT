@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useToast } from '../context/useToast';
+import CollapsibleCard from './CollapsibleCard';
 import { fmtDate } from '../lib/utils';
 import {
   PROTOCOLS, MIN_TARGET_H, MAX_TARGET_H, isValidTarget, readProtocol, saveProtocol, fetchFasts, startFast, endFast,
@@ -97,9 +98,13 @@ export default function Fasting({ userId }) {
   if (!fasts) return null;
   const p = active ? progress(active, now) : null;
 
+  // Fechado para não empurrar o registro do dia; com jejum em andamento já abre
+  // (é o que a notificação de meta batida vem mostrar).
   return (
-    <div className="dash-card">
-      <div className="dash-card__title">{t('⏱️ Jejum intermitente')}</div>
+    <CollapsibleCard
+      title={t('⏱️ Jejum intermitente')} defaultOpen={!!active}
+      summary={active ? t('Em andamento: {d}', { d: fmtHM(p.elapsedMs) }) : t('Meta de {h} h · toque para abrir', { h: target })}
+    >
 
       {active ? (
         <>
@@ -206,6 +211,6 @@ export default function Fasting({ userId }) {
       <p className="dash-card__subtitle" style={{ marginTop: 10 }}>
         {t('O app só mede o tempo. Jejum não é indicado para todos (gestantes, diabéticos, quem tem histórico de transtorno alimentar ou usa medicamentos): converse com um profissional de saúde.')}
       </p>
-    </div>
+    </CollapsibleCard>
   );
 }
