@@ -156,9 +156,14 @@
    overflow:hidden (ex.: today-card) é esmagado pelo flex da coluna. */
 .page > * { flex-shrink: 0; }
 
+/* Trocar de aba acontece o tempo todo: só um surgimento curto, sem deslocar. */
 .page.active {
   display: flex;
-  animation: fadeUp 0.2s ease both;
+  animation: pageIn 120ms var(--ease-out) both;
+}
+
+@keyframes pageIn {
+  from { opacity: 0; }
 }
 
 @keyframes fadeUp {

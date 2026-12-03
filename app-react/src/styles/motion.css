@@ -1,0 +1,54 @@
+/* ============================================================
+   MOVIMENTO
+   Só onde evita um salto brusco em algo de uso ocasional. Trocar de aba,
+   digitar série e ler gráfico não se mexem. "Menos movimento" do sistema já
+   zera as durações (base.css). Sem @starting-style (aparelho antigo), as
+   janelas apenas aparecem, como antes.
+============================================================ */
+
+/* ---------- Janelas: o fundo escurece e o painel chega ---------- */
+.rating-modal__backdrop,
+.summary-modal__backdrop,
+.plan-modal__backdrop,
+.photo-modal__backdrop,
+.inbox__backdrop {
+  transition: opacity 200ms var(--ease-out);
+}
+
+.rating-modal__panel,
+.summary-modal__panel,
+.plan-modal__panel,
+.photo-modal__panel,
+.inbox__panel {
+  transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out);
+}
+
+/* ---------- Menu do topo: sai do canto do botão ---------- */
+.topbar-menu__list {
+  transform-origin: top right;
+  transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out);
+}
+
+@starting-style {
+  .rating-modal__backdrop,
+  .summary-modal__backdrop,
+  .plan-modal__backdrop,
+  .photo-modal__backdrop,
+  .inbox__backdrop {
+    opacity: 0;
+  }
+
+  .rating-modal__panel,
+  .summary-modal__panel,
+  .plan-modal__panel,
+  .photo-modal__panel,
+  .inbox__panel {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+
+  .topbar-menu__list {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}

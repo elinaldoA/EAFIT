@@ -10,6 +10,7 @@ import { showWorkoutNotice, clearWorkoutNotice } from '../lib/nativeWorkoutNotic
 import { allSetsDone, countSets, gatherExerciseDetails, setCountOf } from '../lib/workoutSets';
 import { useBackToClose } from '../hooks/useBackToClose';
 import { useWakeLock } from '../hooks/useWakeLock';
+import { useSlideOnChange } from '../hooks/useSlideOnChange';
 import { isCardioItem } from '../lib/cardio';
 import {
   coachSay, coachStop, coachRestTip, setDoneEvent, setFeedbackEvent, weekEvent, speechTime, speechDetail, speechExercise, FINISH_EVENTS,
@@ -67,6 +68,7 @@ export default function LiveWorkoutModal({ day, timer, week, renderExercise, onF
   useEffect(() => {
     bodyRef.current?.scrollTo({ top: 0 });
   }, [index]);
+  useSlideOnChange(bodyRef, index);
 
   // Treinador por voz (opcional, ver lib/coach.js): abertura do treino e a
   // apresentação de cada exercício. O primeiro entra na fila depois da abertura.
