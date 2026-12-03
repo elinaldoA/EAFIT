@@ -3,7 +3,7 @@
 PWA (Progressive Web App) para acompanhamento de treino, hidratação e evolução física, com sincronização em nuvem e uso offline.
 
 🔗 **App em produção:** https://eafit.com.br/app/
-📣 **Site:** https://eafit.com.br/ (home, Recursos, Como funciona, Para personais, Biblioteca de exercícios, Ajuda, Sobre, Segurança e privacidade e Novidades)
+📣 **Site:** https://eafit.com.br/ (home, Recursos, Como funciona, Para personais, Influenciadores, Biblioteca de exercícios, Ajuda, Sobre, Segurança e privacidade e Novidades)
 
 <img src="app-react/public/landing/img/app-treino.webp" alt="Tela de Treino do EAFIT" width="240" /> <img src="app-react/public/landing/img/app-agua.webp" alt="Tela de Água do EAFIT" width="240" />
 

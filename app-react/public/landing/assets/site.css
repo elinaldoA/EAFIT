@@ -181,10 +181,7 @@ h1 {
   font-size: clamp(34px, 4.4vw, 56px); line-height: 1.05; margin: 0 0 22px;
   letter-spacing: -.035em; font-weight: 850;
 }
-.grad {
-  background: linear-gradient(120deg, var(--primary) 10%, var(--primary-h) 60%, #fbbf24);
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-}
+.grad { color: var(--primary-ink); }
 .lead { font-size: clamp(16px, 1.6vw, 19px); color: var(--text-muted); max-width: 540px; margin: 0 0 32px; }
 .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 28px; }
 .hero-proof { display: flex; flex-wrap: wrap; gap: 8px 20px; list-style: none; padding: 0; margin: 0; color: var(--text-muted); font-size: 14px; font-weight: 600; }
@@ -222,9 +219,9 @@ h1 {
   transition: background .2s ease, color .2s ease;
 }
 .screen-tab[aria-selected="true"] { background: var(--surface-3); color: var(--text); }
-.screen-tab .prog { position: absolute; left: 0; bottom: 0; height: 2px; width: 0; background: var(--primary); }
+.screen-tab .prog { position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: var(--primary); transform: scaleX(0); transform-origin: left; }
 .screen-tab[aria-selected="true"] .prog.run { animation: tabprog var(--dur, 5s) linear forwards; }
-@keyframes tabprog { to { width: 100%; } }
+@keyframes tabprog { to { transform: scaleX(1); } }
 
 .float-chip {
   position: absolute; z-index: 6; display: flex; align-items: center; gap: 10px;
@@ -918,9 +915,6 @@ textarea.input { resize: vertical; min-height: 120px; }
     86% { transform: rotate(-12deg); }
     92% { transform: rotate(10deg); }
   }
-}
-[data-season="halloween"] .grad {
-  background-image: linear-gradient(120deg, var(--primary) 10%, var(--primary-h) 45%, #a855f7);
 }
 
 /* ── Dia das Bruxas: paleta do site inteiro ──
@@ -1663,9 +1657,6 @@ textarea.input { resize: vertical; min-height: 120px; }
   --season-accent: #a16207;
   --season-accent-soft: rgba(161, 98, 7, .10);
 }
-[data-season-style="soft"] .grad {
-  background-image: linear-gradient(120deg, var(--primary) 10%, var(--primary-h) 45%, var(--season-accent));
-}
 [data-season-style="soft"] header.nav { border-bottom-color: var(--season-accent); }
 [data-season-style="soft"] .season-bar {
   background: linear-gradient(100deg, var(--season-accent-soft), var(--primary-glow)), var(--surface);
@@ -1934,12 +1925,12 @@ textarea.input { resize: vertical; min-height: 120px; }
 @media (prefers-reduced-motion: no-preference) {
   .season-sleigh { display: block; animation: season-sleigh 38s ease-in-out infinite 5s; }
   @keyframes season-sleigh {
-    0% { left: -90px; opacity: 0; transform: translateY(0) rotate(-4deg); }
+    0% { opacity: 0; transform: translate(0, 0) rotate(-4deg); }
     2% { opacity: .95; }
-    9% { transform: translateY(-16px) rotate(-8deg); }
-    17% { transform: translateY(8px) rotate(2deg); }
-    26% { left: calc(100% + 90px); opacity: .95; transform: translateY(-6px) rotate(-5deg); }
-    28%, 100% { left: calc(100% + 90px); opacity: 0; }
+    9% { transform: translate(34vw, -16px) rotate(-8deg); }
+    17% { transform: translate(66vw, 8px) rotate(2deg); }
+    26% { opacity: .95; transform: translate(calc(100vw + 180px), -6px) rotate(-5deg); }
+    28%, 100% { opacity: 0; transform: translate(calc(100vw + 180px), -6px); }
   }
 }
 
@@ -1949,4 +1940,47 @@ textarea.input { resize: vertical; min-height: 120px; }
   background-repeat: no-repeat;
   background-position: top right;
   background-size: 44px;
+}
+
+/* ============================================================
+   PRIMEIRA TELA — o botão principal tem que aparecer sem rolar
+============================================================ */
+.hero { padding-top: clamp(20px, 3vw, 40px); }
+.hero-grid { align-items: start; }
+.hero h1 { font-size: clamp(32px, min(4.4vw, 6.6vh), 56px); margin-bottom: 16px; }
+.hero .lead { margin-bottom: 22px; }
+.hero-new { margin-bottom: 18px; }
+@media (max-width: 980px) {
+  .hero-copy { display: flex; flex-direction: column; align-items: center; }
+  .hero-copy > .hero-actions { order: 1; align-self: stretch; margin-bottom: 18px; }
+  .hero-copy > .lead { order: 2; }
+  .hero-copy > .hero-proof { order: 3; }
+}
+.teaser { padding: clamp(40px, 6vw, 64px) 0; }
+.teaser .section-head { margin-bottom: 20px; }
+
+/* chips do celular não saem da tela em telas médias */
+@media (max-width: 1180px) {
+  .float-chip--pr { left: 0; }
+  .float-chip--water { right: 0; }
+}
+@media (max-width: 980px) {
+  .float-chip--pr { left: max(0px, calc(50% - 260px)); }
+  .float-chip--water { right: max(0px, calc(50% - 260px)); }
+}
+
+/* contraste do selo "Sem plano" no tema claro */
+.compare-tag.bad { color: color-mix(in srgb, var(--error), var(--text) 20%); }
+/* alvo de toque dos links do rodapé */
+.footer-col ul { gap: 2px; }
+.footer-col a { display: inline-block; padding: 5px 0; }
+
+/* enfeites de temporada em telas menores: sem cobrir o botão e com menos animação */
+@media (max-width: 1100px) {
+  .season-snowbank, .season-gifts { display: none; }
+}
+@media (max-width: 760px) {
+  .season-bubble:nth-child(n+5), .season-sleigh { display: none; }
+  [data-season="natal"] header.nav::after,
+  [data-season="natal"] .logo::after { animation: none; }
 }

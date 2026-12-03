@@ -1144,8 +1144,8 @@ document.addEventListener('DOMContentLoaded', function () {
   if (btn) {
     btn.textContent = lang === 'en' ? 'PT' : 'EN';
     btn.setAttribute('aria-label', lang === 'en'
-      ? 'Language: English. Switch to Portuguese / Idioma: inglês. Mudar para português'
-      : 'Idioma: português. Mudar para inglês / Language: Portuguese. Switch to English');
+      ? 'PT: mudar para português / Switch to Portuguese'
+      : 'EN: switch to English / Mudar para inglês');
     btn.addEventListener('click', function () {
       try { localStorage.setItem('app_lang', lang === 'en' ? 'pt' : 'en'); } catch { /* sem storage */ }
       var url = new URL(location.href);

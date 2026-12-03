@@ -68,7 +68,7 @@ describe('site em inglês', () => {
       });
     }
     // o rótulo do botão de idioma é bilíngue de propósito
-    attrs.delete('Idioma: português. Mudar para inglês / Language: Portuguese. Switch to English');
+    attrs.delete('EN: switch to English / Mudar para inglês');
     expect([...attrs].filter(v => !(v in dict.attrs) && !SAME.has(v))).toEqual([]);
   });
 
