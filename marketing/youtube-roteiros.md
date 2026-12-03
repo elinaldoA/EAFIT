@@ -18,7 +18,7 @@ Duração: ~2 min 50 s
 | Tempo | Na tela | Narração |
 |---|---|---|
 | 0:00 | Logo + "eafit.com.br/app" | "Oi! Esse é o EAFIT App. Em três minutos você vai sair daqui com a conta criada e o seu treino pronto. Se puder, abra o app no celular agora e vá fazendo junto comigo: o endereço é eafit ponto com ponto br barra app." |
-| 0:15 | Tela inicial do app | "O EAFIT App monta o seu plano de treino pro seu objetivo, mostra como fazer cada exercício e guarda a sua evolução. Tudo no navegador do celular, sem baixar nada, sem cartão de crédito." |
+| 0:15 | Tela inicial do app | "O EAFIT App monta o seu plano de treino pro seu objetivo, mostra como fazer cada exercício e guarda a sua evolução. Tudo no navegador do celular, sem baixar nada." |
 | 0:35 | Tela de criar conta | "Primeiro passo: criar a conta. É só e-mail e senha. Faz agora, leva menos de um minuto." |
 | 0:50 | Peso e altura | "Agora ele pergunta o básico: seu peso e sua altura." |
 | 1:00 | Objetivo | "Escolha o seu objetivo. São seis: ganho de massa, força, emagrecimento, definição, saúde e resistência." |
@@ -34,7 +34,7 @@ Duração: ~2 min 50 s
 **Descrição:**
 > 👉 Crie sua conta agora: https://eafit.com.br/app/
 >
-> O EAFIT App monta o seu plano de treino pro seu objetivo, mostra como fazer cada exercício e guarda a sua evolução. Funciona no navegador do celular e do computador, sem baixar nada e sem cartão de crédito.
+> O EAFIT App monta o seu plano de treino pro seu objetivo, mostra como fazer cada exercício e guarda a sua evolução. Funciona no navegador do celular e do computador, sem baixar nada.
 >
 > 00:00 O que é o EAFIT App · 00:35 Criar a conta · 01:00 Objetivo e nível · 01:28 Onde você treina · 01:48 Como montar o treino · 02:12 Trocar exercícios · 02:28 Ver a demonstração
 
