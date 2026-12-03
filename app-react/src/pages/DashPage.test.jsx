@@ -35,7 +35,7 @@ vi.mock('../components/DiscomfortWidgets', () => ({
   DiscomfortHistory: () => null,
 }));
 vi.mock('../components/DashCharts', () => ({
-  Heatmap: () => null, WeeklyBars: () => null, WeekCompare: () => null, LoadHistory: () => null,
+  Heatmap: () => null, WeekCompare: () => null, LoadHistory: () => null,
   PRList: ({ logs }) => <div data-testid="pr-list">{logs.length}</div>,
 }));
 
@@ -115,14 +115,16 @@ describe('DashPage', () => {
 
   it('avatar: hoje sem treino concluído não marca grupos e explica o motivo', () => {
     render(<DashPage active />);
+    expect(screen.queryByTestId('avatar')).toBeNull(); // a visualização anatômica começa fechada
+    fireEvent.click(screen.getByRole('button', { name: /Visualização Anatômica/ }));
     expect(screen.getByTestId('avatar').textContent).toBe('0');
-    expect(screen.getByText(/treino de hoje ainda não concluído/)).toBeTruthy();
+    expect(screen.getAllByText(/treino de hoje ainda não concluído/).length).toBeGreaterThan(0);
   });
 
   it('sem treino planejado para hoje avisa', () => {
     workout.activePlanDays = [];
     render(<DashPage active />);
-    expect(screen.getByText('Sem treino planejado para hoje')).toBeTruthy();
+    expect(screen.getByText('Sem treino planejado para hoje')).toBeTruthy(); // no resumo da linha fechada
   });
 
   describe('abas', () => {

@@ -40,45 +40,6 @@ export function Heatmap({ workouts }) {
   );
 }
 
-export function WeeklyBars({ workouts, weeklyGoal }) {
-  const today = parseLocalDate(todayDate());
-  const todayDow = today.getDay();
-  const currentMonday = new Date(today);
-  currentMonday.setDate(today.getDate() - (todayDow === 0 ? 6 : todayDow - 1));
-
-  const buckets = [];
-  for (let w = 7; w >= 0; w--) {
-    const mon = new Date(currentMonday);
-    mon.setDate(currentMonday.getDate() - w * 7);
-    const sun = new Date(mon);
-    sun.setDate(mon.getDate() + 6);
-    const mStr = toDateStr(mon);
-    const sStr = toDateStr(sun);
-    const label = w === 0 ? t('Esta') : w === 1 ? t('Ant.') :
-      `${String(mon.getDate()).padStart(2, '0')}/${String(mon.getMonth() + 1).padStart(2, '0')}`;
-    buckets.push({ mStr, sStr, label, done: 0 });
-  }
-
-  workouts.filter(w => w.completed).forEach(w => {
-    const b = buckets.find(b => w.workout_date >= b.mStr && w.workout_date <= b.sStr);
-    if (b) b.done++;
-  });
-
-  return (
-    <div className="bar-chart" id="dashBarChart">
-      {buckets.map(b => (
-        <div className="bar-col" key={b.label + b.mStr}>
-          <div className="bar-col__wrap">
-            <div className="bar-col__fill" style={{ height: `${Math.round((b.done / weeklyGoal) * 100)}%` }} />
-          </div>
-          <span className="bar-col__val">{b.done}</span>
-          <span className="bar-col__label">{b.label}</span>
-        </div>
-      ))}
-    </div>
-  );
-}
-
 export function PRList({ logs }) {
   if (!logs.length) {
     return <p className="dash-empty">{t('Nenhuma carga registrada ainda. Registre cargas na aba Treino.')}</p>;

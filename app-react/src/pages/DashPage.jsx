@@ -13,6 +13,8 @@ import DashTreinosTab from '../components/DashTreinosTab';
 import DashRecordesTab from '../components/DashRecordesTab';
 import DashCorpoTab from '../components/DashCorpoTab';
 import DayGlance from '../components/DayGlance';
+import Challenges from '../components/Challenges';
+import LeagueCard from '../components/LeagueCard';
 import { addDays } from '../lib/pause';
 
 import { t } from '../lib/i18n';
@@ -59,7 +61,7 @@ function WeeklyWorkoutsCard({ workouts, goal }) {
             style={{ height: `${Math.max(6, (w.count / max) * 100)}%` }} title={String(w.count)} />
         ))}
       </div>
-      <div className="weekly-bars__labels">{weeks.map((w, i) => <span key={w.start}>{i === 7 ? t('Esta') : `S${i + 1}`}</span>)}</div>
+      <div className="weekly-bars__labels" aria-hidden="true">{weeks.map((w, i) => <span key={w.start}><b>{w.count}</b>{i === 7 ? t('Esta') : `S${i + 1}`}</span>)}</div>
     </div>
   );
 }
@@ -91,6 +93,8 @@ export default function DashPage({ active }) {
     try { localStorage.setItem(TAB_STORAGE_KEY, next); } catch { /* sem storage */ }
   }
   const weeklyGoal = getWeeklyGoal(user);
+  const challengesOn = isFlagOn(config.flags, 'desafios');
+  const hasFriendsTab = tabs.some(x => x.key === 'amigos');
   const weekStart = addDays(todayDate(), -6);
   const myWeek = new Set(workouts.filter(w => w.completed && w.workout_date >= weekStart).map(w => w.workout_date)).size;
 
@@ -120,7 +124,7 @@ export default function DashPage({ active }) {
           <span className="dash-kpi__label">{t('Treinos')}<br />{t('30 dias')}</span>
           {!loading && summary.treinosPrev30 > 0 && (
             <span className={`dash-kpi__delta${summary.treinos30 < summary.treinosPrev30 ? ' dash-kpi__delta--down' : ''}`}>
-              {summary.treinos30 >= summary.treinosPrev30 ? '▲' : '▼'} {Math.abs(summary.treinos30 - summary.treinosPrev30)} {summary.treinos30 >= summary.treinosPrev30 ? t('a mais que antes') : t('a menos que antes')}
+              {summary.treinos30 >= summary.treinosPrev30 ? '▲' : '▼'} {Math.abs(summary.treinos30 - summary.treinosPrev30)} <span className="dash-kpi__delta-text">{summary.treinos30 >= summary.treinosPrev30 ? t('a mais que antes') : t('a menos que antes')}</span>
             </span>
           )}
         </div>
@@ -155,13 +159,15 @@ export default function DashPage({ active }) {
       {tab === 'treinos' && (
         <DashTreinosTab
           active={active} toast={toast} workouts={workouts} logs={logs} allTimeLogs={allTimeLogs}
-          exercises={exercises} volumePoints={volumePoints} loading={loading} loadingPR={loadingPR} weeklyGoal={weeklyGoal}
+          exercises={exercises} volumePoints={volumePoints} loading={loading} loadingPR={loadingPR}
+          showChallenges={challengesOn && !hasFriendsTab}
           selectedView={selectedView} onViewChange={setSelectedView}
           selectedExercise={selectedExercise} onExerciseChange={setSelectedExercise}
         />
       )}
 
       {tab === 'amigos' && <Friends myWeek={myWeek} />}
+      {tab === 'amigos' && challengesOn && <><Challenges /><LeagueCard /></>}
 
       {tab === 'recordes' && (
         <DashRecordesTab

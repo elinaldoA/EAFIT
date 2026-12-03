@@ -21,7 +21,7 @@ vi.mock('../data/exerciseMedia', async orig => ({
 }));
 vi.mock('../hooks/useCustomExerciseMedia', () => ({ useCustomExerciseMedia: () => h.custom.value }));
 
-import { Heatmap, WeeklyBars, PRList, WeekCompare, LoadHistory } from './DashCharts';
+import { Heatmap, PRList, WeekCompare, LoadHistory } from './DashCharts';
 import Tutorial from './Tutorial';
 import ExerciseDemo from './ExerciseDemo';
 import { useTrainerGoalsSync } from '../hooks/useTrainerGoalsSync';
@@ -58,27 +58,6 @@ describe('Heatmap', () => {
     expect(byDate['2026-10-08']).toContain('--future');
     expect(byDate['2026-10-03']).toContain('--rest');
     expect(cells[0].title).toBe('2026-09-07');
-  });
-});
-
-describe('WeeklyBars', () => {
-  it('agrupa treinos concluídos por semana e rotula as duas últimas', () => {
-    const workouts = [
-      { workout_date: '2026-10-05', completed: true },
-      { workout_date: '2026-10-06', completed: true },
-      { workout_date: '2026-10-01', completed: true },
-      { workout_date: '2026-10-02', completed: false },
-    ];
-    const { container } = render(<WeeklyBars workouts={workouts} weeklyGoal={4} />);
-    const cols = container.querySelectorAll('.bar-col');
-    expect(cols).toHaveLength(8);
-    const last = cols[7];
-    expect(last.querySelector('.bar-col__label').textContent).toBe('Esta');
-    expect(last.querySelector('.bar-col__val').textContent).toBe('2');
-    expect(last.querySelector('.bar-col__fill').style.height).toBe('50%');
-    expect(cols[6].querySelector('.bar-col__label').textContent).toBe('Ant.');
-    expect(cols[6].querySelector('.bar-col__val').textContent).toBe('1');
-    expect(cols[0].querySelector('.bar-col__label').textContent).toBe('17/08');
   });
 });
 

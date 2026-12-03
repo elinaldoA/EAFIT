@@ -6,22 +6,24 @@ import { useWorkout } from '../context/useWorkout';
 import { isFlagOn } from '../lib/appConfig';
 import { fmtDate } from '../lib/utils';
 import BodyAvatar from './BodyAvatar';
+import CollapsibleCard from './CollapsibleCard';
 import LineChart from './LineChart';
 import MonthlyRecap from './MonthlyRecap';
 import Challenges from './Challenges';
 import LeagueCard from './LeagueCard';
 import Skeleton from './Skeleton';
-import { Heatmap, WeeklyBars, WeekCompare, LoadHistory } from './DashCharts';
+import { Heatmap, WeekCompare, LoadHistory } from './DashCharts';
 import { DiscomfortPanel } from './DiscomfortWidgets';
 import MuscleVolumeCard from './MuscleVolumeCard';
 import { t, tEx, tFoco } from '../lib/i18n';
 
-// Aba "Treinos" da Evolução: resumo do mês, desafios, visão anatômica, volume,
-// calendário, semanas e a evolução de carga de um exercício. A escolha da
+// Aba "Treinos" da Evolução: resumo do mês, visão anatômica, volume, calendário e
+// a evolução de carga de um exercício. Desafios e liga moram na aba Amigos e só
+// aparecem aqui (`showChallenges`) com essa aba desligada no painel. A escolha da
 // visão e do exercício fica na página (`selectedView`, `selectedExercise`),
 // para não zerar ao trocar de aba e voltar.
 export default function DashTreinosTab({
-  active, toast, workouts, logs, allTimeLogs, exercises, volumePoints, loading, loadingPR, weeklyGoal,
+  active, toast, workouts, logs, allTimeLogs, exercises, volumePoints, loading, loadingPR, showChallenges,
   selectedView, onViewChange, selectedExercise, onExerciseChange,
 }) {
   const { user } = useAuth();
@@ -82,34 +84,32 @@ export default function DashTreinosTab({
   return (
     <>
     <MonthlyRecap userId={user.id} allTimeLogs={allTimeLogs} loadingLogs={loadingPR} />
-    {isFlagOn(config.flags, 'desafios') && <Challenges />}
-    {isFlagOn(config.flags, 'desafios') && <LeagueCard />}
-    <div className="dash-card">
-      <div className="dash-card__title-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '8px' }}>
-        <div className="dash-card__title mb-0">{t('Visualização Anatômica')}</div>
-        <select
-          className="input input--sm"
-          aria-label={t('Visualização Anatômica')}
-          style={{ width: 'auto', minWidth: '180px', maxWidth: '100%', padding: '4px 8px' }}
-          value={selectedView}
-          onChange={e => onViewChange(e.target.value)}
-        >
-          <option value="today">{t('Hoje ({v1})', { v1: day ? t(day.dia) : t('Sem treino') })}</option>
-          {workouts.filter(w => w.completed).reverse().map(w => {
-            const planDay = activePlanDays.find(d => d.dia === w.day_of_week);
-            return (
-              <option key={w.id} value={`workout-${w.id}`}>
-                {fmtDate(w.workout_date)} · {w.day_of_week}{planDay ? ` (${tFoco(planDay.foco)})` : ''}
-              </option>
-            );
-          })}
-        </select>
-      </div>
-      <div className="dash-card__subtitle" style={{ marginBottom: '12px' }}>
+    {showChallenges && <Challenges />}
+    {showChallenges && <LeagueCard />}
+    {/* Fechada: o volume por músculo, logo abaixo, já mostra o corpo da semana. */}
+    <CollapsibleCard title={t('Visualização Anatômica')} summary={selectedSubtitle}>
+      <select
+        className="input input--sm"
+        aria-label={t('Visualização Anatômica')}
+        style={{ width: '100%', padding: '4px 8px' }}
+        value={selectedView}
+        onChange={e => onViewChange(e.target.value)}
+      >
+        <option value="today">{t('Hoje ({v1})', { v1: day ? t(day.dia) : t('Sem treino') })}</option>
+        {workouts.filter(w => w.completed).reverse().map(w => {
+          const planDay = activePlanDays.find(d => d.dia === w.day_of_week);
+          return (
+            <option key={w.id} value={`workout-${w.id}`}>
+              {fmtDate(w.workout_date)} · {w.day_of_week}{planDay ? ` (${tFoco(planDay.foco)})` : ''}
+            </option>
+          );
+        })}
+      </select>
+      <div className="dash-card__subtitle" style={{ margin: '8px 0 12px' }}>
         {selectedSubtitle}
       </div>
       <BodyAvatar activeGroups={viewActiveGroups} />
-    </div>
+    </CollapsibleCard>
 
     {isFlagOn(config.flags, 'volume_musculo') && (
       <MuscleVolumeCard userId={user.id} planDays={activePlanDays} active={active} />
@@ -149,11 +149,6 @@ export default function DashTreinosTab({
             </div>
           </>
         )}
-      </div>
-
-      <div className="dash-card">
-        <div className="dash-card__title">{t('Treinos concluídos por semana')}</div>
-        {loading ? <Skeleton height={110} /> : <WeeklyBars workouts={workouts} weeklyGoal={weeklyGoal} />}
       </div>
 
       <div className="dash-card">

@@ -58,7 +58,7 @@ export const STUDENT_STEPS = [
     text: t('Em Treinos ficam a retrospectiva do mês (com cartão para compartilhar), o avatar dos músculos trabalhados, os gráficos de carga e volume e as conquistas. Em Recordes, suas melhores cargas.'),
   },
   {
-    tab: 'dash', dashTab: 'treinos', flag: 'desafios', icon: '🏆', title: t('Desafios com amigos'),
+    tab: 'dash', dashTab: 'amigos', flag: 'desafios', icon: '🏆', title: t('Desafios com amigos'),
     text: t('Crie um desafio com prazo e mande o código, ou entre no de alguém. O placar conta os dias treinados no período, e os desafios oficiais do EAFIT também aparecem aqui.'),
   },
   {

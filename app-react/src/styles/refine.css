@@ -607,17 +607,22 @@ h1, h2, h3, h4 { overflow-wrap: anywhere; text-wrap: balance; }
 .week-strip__day--done .week-strip__dot, .week-strip__day--today .week-strip__dot { color: var(--hero-ink); }
 .profile-hero__sub { font-size: var(--fs-sm); color: var(--text-muted); margin-top: -4px; }
 
-/* ---------- Evolução: indicadores em grade 2×2 e barras por semana ---------- */
-.dash-kpis { grid-template-columns: 1fr 1fr; gap: 12px; }
+/* ---------- Evolução: indicadores em uma linha e barras por semana ---------- */
+/* Uma linha só, para as abas aparecerem sem rolar; em tela estreita, 2×2. */
+.dash-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+@media (max-width: 360px) { .dash-kpis { grid-template-columns: 1fr 1fr; } }
 .dash-kpi {
-  align-items: flex-start; text-align: left;
-  padding: 16px; gap: 6px;
-  border-radius: 20px;
+  position: relative;
+  align-items: center; text-align: center;
+  padding: 10px 4px; gap: 4px;
+  border-radius: 16px;
   box-shadow: var(--card-shadow);
 }
-.dash-kpi__value { order: 2; font-size: 1.875rem; font-weight: 800; letter-spacing: -.04em; color: var(--text); }
-.dash-kpi__label { order: 1; text-transform: none; letter-spacing: 0; font-size: var(--fs-sm); font-weight: 550; color: var(--text-muted); }
+.dash-kpi__value { order: 1; font-size: 1.375rem; font-weight: 800; letter-spacing: -.03em; color: var(--text); }
+.dash-kpi__label { order: 2; text-transform: none; letter-spacing: 0; font-size: var(--fs-xs); font-weight: 550; color: var(--text-muted); }
 .dash-kpi__delta { order: 3; font-size: var(--fs-xs); font-weight: 600; color: var(--success); }
+/* "a mais que antes" não cabe na coluna: fica só para o leitor de tela. */
+.dash-kpi__delta-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .dash-kpi__delta--down { color: var(--warning); }
 .weekly-card__title { font-size: var(--fs-base); font-weight: 650; margin: 0; }
 .weekly-card__sub { font-size: var(--fs-sm); color: var(--text-muted); margin: -6px 0 0; }
@@ -626,6 +631,7 @@ h1, h2, h3, h4 { overflow-wrap: anywhere; text-wrap: balance; }
 .weekly-bars__bar--hit { background: color-mix(in srgb, var(--primary) 45%, var(--surface-3)) !important; }
 .weekly-bars__bar--now { background: linear-gradient(180deg, #ff9a3d, #ff5a00) !important; }
 .weekly-bars__labels { display: flex; gap: 9px; margin-top: -6px; }
+.weekly-bars__labels b { display: block; color: var(--text); font-weight: 700; }
 .weekly-bars__labels span { flex: 1; text-align: center; font-size: 0.75rem; color: var(--text-dim); font-weight: 600; }
 
 /* ============================================================
