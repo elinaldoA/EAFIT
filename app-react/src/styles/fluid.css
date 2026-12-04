@@ -28,7 +28,9 @@ h1, h2, h3, h4, p, li, label, summary { overflow-wrap: anywhere; }
 /* ---------- área de toque de 44px sem mudar o visual ----------
    Amplia só o alvo (pseudo-elemento invisível) dos controles redondos e
    pequenos. O que já tinha ::after de 7px em controls.css passa a 44px. */
-.theme-toggle,
+/* :where = especificidade zero: quem já é absolute (câmera do avatar, editar e
+   apagar de alimento e foto) continua no canto. */
+:where(.theme-toggle,
 .inbox-bell,
 .topbar-menu__btn,
 .demo-modal__fullscreen,
@@ -53,7 +55,7 @@ h1, h2, h3, h4, p, li, label, summary { overflow-wrap: anywhere; }
 .run-comments__link,
 .link-btn,
 .survey__score,
-.nutri-ref summary { position: relative; }
+.nutri-ref summary) { position: relative; }
 
 .theme-toggle::after,
 .inbox-bell::after,

@@ -184,18 +184,18 @@ describe('Conta: sair de todos os aparelhos', () => {
   it('pede confirmação antes de encerrar as sessões', () => {
     const onLogoutEverywhere = vi.fn();
     render(<ProfileAccountSection {...base} onLogoutEverywhere={onLogoutEverywhere} />);
-    fireEvent.click(screen.getByText('🔒 Sair de todos os aparelhos'));
+    fireEvent.click(screen.getByText('Sair de todos os aparelhos'));
     expect(onLogoutEverywhere).not.toHaveBeenCalled();
     fireEvent.click(screen.getByText('Sair de todos'));
     expect(onLogoutEverywhere).toHaveBeenCalledTimes(1);
   });
   it('dá para desistir; sem a função, o botão nem aparece', () => {
     const { unmount } = render(<ProfileAccountSection {...base} onLogoutEverywhere={vi.fn()} />);
-    fireEvent.click(screen.getByText('🔒 Sair de todos os aparelhos'));
+    fireEvent.click(screen.getByText('Sair de todos os aparelhos'));
     fireEvent.click(screen.getAllByText('Cancelar')[0]);
-    expect(screen.getByText('🔒 Sair de todos os aparelhos')).toBeTruthy();
+    expect(screen.getByText('Sair de todos os aparelhos')).toBeTruthy();
     unmount();
     render(<ProfileAccountSection {...base} />);
-    expect(screen.queryByText('🔒 Sair de todos os aparelhos')).toBeNull();
+    expect(screen.queryByText('Sair de todos os aparelhos')).toBeNull();
   });
 });

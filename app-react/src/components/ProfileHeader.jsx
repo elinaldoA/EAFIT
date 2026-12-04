@@ -1,4 +1,5 @@
 import { useSeason } from '../hooks/useSeason';
+import UiIcon from './UiIcon';
 
 import { t } from '../lib/i18n';
 import { firstLetter } from '../lib/trainerRoster';
@@ -20,7 +21,7 @@ export default function ProfileHeader({ stats, weeklyGoalNum, runStats = null, n
             </span>
             {onAvatarChange && (
               <>
-                <span className="profile-hero__avatar-edit" aria-hidden="true">{uploadingAvatar ? '…' : '📷'}</span>
+                <span className="profile-hero__avatar-edit" aria-hidden="true">{uploadingAvatar ? '…' : <UiIcon icon="📷" />}</span>
                 <input type="file" accept="image/*" hidden disabled={uploadingAvatar} onChange={onAvatarChange} />
               </>
             )}

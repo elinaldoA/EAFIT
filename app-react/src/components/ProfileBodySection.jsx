@@ -2,6 +2,7 @@ import { t, decimal, locale } from '../lib/i18n';
 import { heightToCm, BODY_FIELD_IDS } from '../lib/profileValidation';
 import { invalidProps } from '../lib/fieldErrors';
 import FieldError from './FieldError';
+import IconText from './IconText';
 
 const ID = BODY_FIELD_IDS;
 
@@ -139,7 +140,7 @@ export default function ProfileBodySection({
       )}
       {showTraining && !imcInvite && (
         <button className="btn btn--outline btn--full" disabled={regenerating} onClick={onRegeneratePlan}>
-          {regenerating ? t('Gerando novo treino…') : t('🔄 Gerar novo treino com esses dados')}
+          <IconText>{regenerating ? t('Gerando novo treino…') : t('🔄 Gerar novo treino com esses dados')}</IconText>
         </button>
       )}
     </>

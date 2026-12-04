@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { version as APP_VERSION } from '../../package.json';
 import CollapsibleCard from './CollapsibleCard';
+import IconText from './IconText';
 import { isGoogleOnly } from '../lib/googleAuth';
 
 import { t, locale } from '../lib/i18n';
@@ -68,7 +69,7 @@ export default function ProfileAccountSection({
       </CollapsibleCard>
 
       {onLogoutEverywhere && (!logoutAsk ? (
-        <button type="button" className="link-btn" onClick={() => setLogoutAsk(true)}>{t('🔒 Sair de todos os aparelhos')}</button>
+        <button type="button" className="link-btn" onClick={() => setLogoutAsk(true)}><IconText>{t('🔒 Sair de todos os aparelhos')}</IconText></button>
       ) : (
         <div className="profile-field">
           <p className="profile-field__hint m-0">{t('Encerra a sessão neste e em todos os outros aparelhos onde você entrou. Para voltar, é preciso entrar de novo em cada um.')}</p>
@@ -94,7 +95,7 @@ export default function ProfileAccountSection({
                   <button
                     key={days} type="button" className="btn btn--primary btn--sm"
                     onClick={() => { onPause(days); setDeleteOpen(false); setDeleteConfirmText(''); }}
-                  >{t('⏸ Pausar {days} dias', { days })}</button>
+                  ><IconText>{t('⏸ Pausar {days} dias', { days })}</IconText></button>
                 ))}
               </div>
             </div>

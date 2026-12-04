@@ -134,7 +134,7 @@ describe('ProfileAccountSection', () => {
     render(<ProfileAccountSection {...props()} onPause={onPause} />);
     fireEvent.click(screen.getByText('Excluir minha conta'));
     expect(screen.getByText(/Só precisa de um tempo/)).toBeTruthy();
-    fireEvent.click(screen.getByText('⏸ Pausar 60 dias'));
+    fireEvent.click(screen.getByText('Pausar 60 dias'));
     expect(onPause).toHaveBeenCalledWith(60);
     expect(screen.getByText('Excluir minha conta')).toBeTruthy();
   });
@@ -210,7 +210,7 @@ describe('ProfileBodySection', () => {
     const p = base();
     const { rerender } = render(<ProfileBodySection {...p} />);
     fireEvent.click(screen.getByText('Salvar dados corporais'));
-    fireEvent.click(screen.getByText('🔄 Gerar novo treino com esses dados'));
+    fireEvent.click(screen.getByText('Gerar novo treino com esses dados'));
     expect(p.onSave).toHaveBeenCalled();
     expect(p.onRegeneratePlan).toHaveBeenCalled();
     rerender(<ProfileBodySection {...p} regenerating />);
@@ -221,7 +221,7 @@ describe('ProfileBodySection', () => {
     const p = { ...base(), onAcceptImcInvite: vi.fn(), onDismissImcInvite: vi.fn() };
     render(<ProfileBodySection {...p} imcInvite imc={{ value: '26.1', cls: 'Sobrepeso' }} />);
     expect(screen.getByRole('status').textContent).toMatch(/^Seu IMC mudou de faixa \(Sobrepeso\)\./);
-    expect(screen.queryByText('🔄 Gerar novo treino com esses dados')).toBeNull();
+    expect(screen.queryByText('Gerar novo treino com esses dados')).toBeNull();
     fireEvent.click(screen.getByText('Gerar treino novo'));
     fireEvent.click(screen.getByText('Agora não'));
     expect(p.onAcceptImcInvite).toHaveBeenCalled();

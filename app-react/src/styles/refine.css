@@ -920,3 +920,22 @@ h1, h2, h3, h4 { overflow-wrap: anywhere; text-wrap: balance; }
   background: transparent; border-width: 1px 0 0; border-radius: 0; box-shadow: none; margin: 0;
 }
 #page-perfil .section-group .collapse__body:has(> .collapse) { padding: 0; gap: 0; }
+
+/* ---------- Perfil: cabeçalho em linha (avatar ao lado do nome) ---------- */
+.profile-hero__who { align-self: stretch; padding-inline: 4px; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; row-gap: 2px; align-items: center; text-align: left; }
+.profile-hero__avatar-wrap, .profile-hero__who > label { grid-row: 1 / span 2; }
+.profile-hero__avatar { width: 64px; height: 64px; font-size: 1.5rem; }
+.profile-hero__name { align-self: end; }
+.profile-hero__name:last-child { grid-row: 1 / span 2; align-self: center; }
+.profile-hero__sub { align-self: start; margin-top: 0; }
+.profile-hero__avatar-edit .ui-icon { width: 14px; height: 14px; }
+/* os três números alinham pelo topo, mesmo quando um rótulo quebra */
+.profile-hero .stat-card { justify-content: flex-start; }
+
+/* resumo inteiro em até duas linhas, em vez de cortado */
+#page-perfil .collapse__summary { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow-wrap: anywhere; }
+
+/* o último cartão do grupo fecha os cantos mesmo com links embaixo (Conta) */
+#page-perfil .section-group .collapse:not(:has(+ .collapse, + .shortcut-card)) { border-bottom-width: 1px; border-bottom-left-radius: 20px; border-bottom-right-radius: 20px; }
+#page-perfil .section-group > .link-btn { align-self: center; margin-top: var(--sp-4); }
+#page-perfil .section-group > .profile-field { margin-top: var(--sp-3); }

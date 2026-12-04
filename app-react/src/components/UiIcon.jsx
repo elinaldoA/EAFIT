@@ -45,6 +45,8 @@ const PATHS = {
   cross: <path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" />,
   moon: <path d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z" />,
   bellOff: <path d="M6 8a6 6 0 0 1 10-4.5M18 8c0 7 3 9 3 9H8M6 9c-.3 6-3 8-3 8h2M10 21h4M3 3l18 18" />,
+  gear: <><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-2.8-1.1l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0-1.1-2.7H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.1-2.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 2.7-1.1V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.8 1.1l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.1 2.7h.1a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.4 1z" /></>,
+  dumbbell: <path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11" />,
   userPlus: <><circle cx="10" cy="8" r="4" /><path d="M3 20c0-4 3-6 7-6s7 2 7 6M19 8v6M16 11h6" /></>,
 };
 
@@ -57,7 +59,7 @@ const BY_EMOJI = {
   '🔕': 'bellOff', '⚡': 'bolt', '📅': 'calendar', '📥': 'download', '📤': 'upload', '🩹': 'bandage', '🦴': 'bandage', '📋': 'clipboard', '⏳': 'hourglass',
   '🚨': 'alert', '⚠': 'alert', '🔄': 'refresh', '🔁': 'refresh', '💰': 'money', '🧩': 'puzzle', '🏆': 'trophy', '🔗': 'link', '🖼': 'image',
   '✏': 'pencil', '📝': 'pencil', '📊': 'chart', '🔥': 'flame', '🏁': 'flag', '🏷': 'tag', '📄': 'file', '🕒': 'clock', '📸': 'camera',
-  '🗂': 'folder', '🚑': 'cross', '😴': 'moon', '👋': 'userPlus',
+  '⚙': 'gear', '🏋': 'dumbbell', '📷': 'camera', '🗂': 'folder', '🚑': 'cross', '😴': 'moon', '👋': 'userPlus',
 };
 
 // o mesmo emoji vem com ou sem o seletor de variação (U+FE0F)
