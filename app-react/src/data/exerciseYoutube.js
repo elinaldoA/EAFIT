@@ -210,7 +210,6 @@ export const EXERCISE_YOUTUBE = {
   'Supino no Solo com Halteres (Floor Press)': { id: 'infrlRhELEI', vertical: true, canal: 'Ricardo Cipolli' },
   'Supino Reto com Pegada Aberta': { id: 'yVpUZ0Tbk2M', canal: 'Tiger Fitness' },
   'Supino Reto com Pegada Neutra (Halteres)': { id: 'fZuQpjhaR_M', canal: 'PureGym' },
-  'Supino Unilateral com Halter': { id: 'q3cXdiyY7-Q', canal: 'OPEX Fitness' },
   'Supino Unilateral na Máquina': { id: 'b8_hggYXiu8', canal: 'ONE Life Health & Fitness' },
   'Supino Unilateral na Polia': { id: 'w6Ar00OUUkg', canal: 'OPEX Fitness' },
   'Svend Press com Anilha': { id: 'cIoUZOnypS8', canal: 'Bodybuilding.com' },
