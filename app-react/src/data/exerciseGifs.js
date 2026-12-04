@@ -80,6 +80,7 @@ export const EXERCISE_GIFS = {
   'Alongamento Lateral de Tronco': 'Alongamento Lateral de Tronco',
   'Abdominal Supra com Halter': 'Abdominal Supra com Halter',
   'Bicicleta no Solo': 'Bicicleta no Solo',
+  'Flexão de Pernas na Bola Suíça': 'Flexão de Pernas na Bola Suíça',
   'Desenvolvimento com Halteres': 'Desenvolvimento com Halteres',
   'Supino Reto na Máquina': 'Supino Reto na Máquina',
   'Supino Inclinado na Polia': 'Supino Inclinado na Polia',

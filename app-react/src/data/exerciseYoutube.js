@@ -76,7 +76,6 @@ export const EXERCISE_YOUTUBE = {
   'Flexora Nórdica (Nordic Curl)': { id: 'Wo746janD2E', canal: 'PureGym' },
   'Cadeira Flexora Unilateral': { id: 'FHBgoTDCm10', canal: 'My PT Hub' },
   'Flexora em Pé com Caneleira': { id: 'AAzdxbM6LVM', canal: 'Jamie Mraz at Reconnect Performance' },
-  'Flexão de Pernas na Bola Suíça': { id: 'R_ixoqCNuNE', canal: '[P]rehab' },
   'Ponte Unilateral (Glúteo)': { id: 'Sh1BBZZuBKE', canal: 'Code 3 Athletics' },
   'Pull Through na Polia': { id: 'fbF4_pn_0xc', canal: 'Live Lean TV Daily Exercises' },
   'Glúteo 4 Apoios com Caneleira': { id: '2RDRER7HSGs', canal: 'Stephanie Thomas Fitness' },
