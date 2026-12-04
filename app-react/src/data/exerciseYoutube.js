@@ -959,7 +959,6 @@ export const EXERCISE_YOUTUBE = {
   'Encolhimento com Barra': { id: 'fMTwe00HYWg', vertical: true, canal: 'Ricardo Cipolli' },
   'Barra Fixa com Pegada Aberta': { id: 'w1URM1Fv4gc', vertical: true, canal: 'Ricardo Cipolli' },
   'Levantamento Terra': { id: 'DjsLHZ4jxTU', vertical: true, canal: 'Ricardo Cipolli' },
-  'Desenvolvimento com Halteres': { id: '5I7ogOjvdnc', vertical: true, canal: 'Ricardo Cipolli' },
   'Desenvolvimento na Máquina': { id: 'uh0oZorifmM', vertical: true, canal: 'Ricardo Cipolli' },
   'Crucifixo Invertido na Máquina': { id: 'wUT3hmnzq3c', vertical: true, canal: 'Ricardo Cipolli' },
   'Desenvolvimento Militar em Pé': { id: '930c6LGuO6Q', vertical: true, canal: 'Ricardo Cipolli' },
