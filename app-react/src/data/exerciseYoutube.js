@@ -607,7 +607,6 @@ export const EXERCISE_YOUTUBE = {
   'Flexora na Fita de Suspensão': { id: '5Sp5VlNabdI', canal: 'Theory of Motion Exercise Library' },
   'Flexora Nórdica com Elástico': { id: 'QD7FZzjuqiM', canal: 'Towson Strength and Conditioning' },
   'Flexora Nórdica Excêntrica': { id: 'Lgibr8od0yA', canal: 'Champion Physical Therapy and Performance' },
-  'Flexora Sentado com Elástico': { id: '1dfa709or5o', canal: 'The Barbell Physio' },
   'Flexora Unilateral com Deslizamento': { id: 'SLRv1VZIpQs', canal: 'E3 Rehab Exercise Library' },
   'Flexora Unilateral na Bola Suíça': { id: 'cuM7OBHSVow', canal: 'Testosterone Nation' },
   'Glute-Ham Raise': { id: 'm0AIU1dCVkU', canal: 'CrossFit' },
