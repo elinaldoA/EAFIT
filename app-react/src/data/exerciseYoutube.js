@@ -142,7 +142,6 @@ export const EXERCISE_YOUTUBE = {
   'Rosca Martelo Inclinada': { id: '1Z6XiaBxwHQ', canal: 'OPEX Fitness' },
   'Rosca na Fita de Suspensão': { id: 'mL0mZQDUwaU', canal: 'Олег Башаров' },
   'Rosca Scott Inversa': { id: 'XmLcuGfGPAg', canal: 'higherpowertraining' },
-  'Rosca Scott Martelo': { id: '32W1sB5DkHY', canal: 'MyTraining App' },
   'Rosca Scott na Polia': { id: 'EjM-4wETEew', vertical: true, canal: 'Ricardo Cipolli' },
   'Rosca Scott Unilateral na Máquina': { id: 'ysxciKlyBso', canal: 'FITASTIC' },
   'Rosca Sentado com Barra': { id: 'fBceQY9LQzs', canal: 'Steam Training Fitness' },
