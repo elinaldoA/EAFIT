@@ -696,7 +696,6 @@ export const EXERCISE_YOUTUBE = {
   'Extensão Terminal de Joelho com Elástico': { id: 'xdKm8PSX438', canal: 'E3 Rehab Exercise Library' },
   'Extensora com Elástico': { id: 'NbcE0TCAE4s', canal: 'THE FITNESS BOOTH TRAINER TIPS' },
   'Flexão de Quadril com Elástico': { id: 'U7KaLsN3uE8', canal: 'Cohen Health and Performance' },
-  'Isometria na Cadeira Extensora': { id: 'A2xZFjPUX5M', canal: 'E3 Rehab Exercise Library' },
   'Leg Press Vertical': { id: 'MXYO2fMvrWk', vertical: true, canal: 'Ricardo Cipolli' },
   'Nordic Reverso': { id: 'x2K8uH7dcqg', canal: 'The Active Life' },
   'Passada Lateral com Halter': { id: 'lrhTa-GqCPY', canal: 'Rehab My Patient' },
