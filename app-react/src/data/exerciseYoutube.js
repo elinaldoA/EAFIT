@@ -207,7 +207,6 @@ export const EXERCISE_YOUTUBE = {
   'Supino em Pé na Polia': { id: 'VAtKKIl0v5Q', canal: 'Testosterone Nation' },
   'Supino Guilhotina': { id: 'a1UjqEKzZVk', canal: 'Tiger Fitness' },
   'Supino Inclinado com Pegada Neutra (Halteres)': { id: 'g4tj2lnUgpM', canal: 'OPEX Fitness' },
-  'Supino Inclinado na Polia': { id: 'K88hDCAfjMU', canal: 'My PT Hub' },
   'Supino Larsen': { id: '7UZx_M47Gnw', canal: 'Core Blend Training' },
   'Supino no Solo com Barra (Floor Press)': { id: '9vYCwtHkWgI', canal: 'Mike | J2FIT Strength & Conditioning' },
   'Supino no Solo com Halteres (Floor Press)': { id: 'infrlRhELEI', vertical: true, canal: 'Ricardo Cipolli' },
