@@ -702,7 +702,6 @@ export const EXERCISE_YOUTUBE = {
   'Salto em Profundidade': { id: 'XwZkwe0PyT4', canal: 'Storm Performance Volleyball' },
   'Salto no Caixote': { id: 'k7dmYdknbac', canal: 'PureGym' },
   'Salto Unilateral no Caixote': { id: 'w5PUa6QYpe0', canal: 'OPEX Fitness' },
-  'Sissy Squat na Máquina': { id: '-slSZpf-Kfo', canal: 'Testosterone Nation' },
   'Step-Down': { id: 'SZXOPRVP1Oc', canal: 'Made Possible Personal Training' },
   'Step-Up com Barra': { id: 'WqS_mJnjmnU', canal: 'P1 Athlete' },
   'Step-Up com Elevação de Joelho': { id: 'CsTElDw1oXg', canal: 'LEGACY HEALTH AND PERFORMANCE' },
