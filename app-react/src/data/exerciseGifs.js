@@ -80,6 +80,7 @@ export const EXERCISE_GIFS = {
   'Alongamento Lateral de Tronco': 'Alongamento Lateral de Tronco',
   'Abdominal Supra com Halter': 'Abdominal Supra com Halter',
   'Bicicleta no Solo': 'Bicicleta no Solo',
+  'Glúteo na Polia (Coice)': 'Glúteo na Polia (Coice)',
   'Supino Unilateral com Halter': 'Supino Unilateral com Halter',
   'Sissy Squat na Máquina': 'Sissy Squat na Máquina',
   'Rosca Scott Martelo': 'Rosca Scott Martelo',

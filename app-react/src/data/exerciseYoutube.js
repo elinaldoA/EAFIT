@@ -79,7 +79,6 @@ export const EXERCISE_YOUTUBE = {
   'Ponte Unilateral (Glúteo)': { id: 'Sh1BBZZuBKE', canal: 'Code 3 Athletics' },
   'Pull Through na Polia': { id: 'fbF4_pn_0xc', canal: 'Live Lean TV Daily Exercises' },
   'Glúteo 4 Apoios com Caneleira': { id: '2RDRER7HSGs', canal: 'Stephanie Thomas Fitness' },
-  'Glúteo na Polia (Coice)': { id: 'kBClX5iOtfA', canal: 'The Female Collective' },
   'Caminhada Lateral com Mini Band': { id: 'pzQ2M_iY0D8', canal: 'OPEX Fitness' },
   'Panturrilha Sentado com Halteres': { id: 'UnBXxegoaCI', canal: 'Josh Evans' },
   'Panturrilha Unilateral com Halter': { id: 'aF8R0jBwdes', canal: 'Critical Bench Compound' },
