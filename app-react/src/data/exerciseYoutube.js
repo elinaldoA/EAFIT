@@ -300,7 +300,6 @@ export const EXERCISE_YOUTUBE = {
   'Puxada Ajoelhado na Polia': { id: 'wjnXmtaj4Vw', vertical: true, canal: 'Ricardo Cipolli' },
   'Puxada Alta Olímpica': { id: 'HXzCOkKG_Y8', canal: 'CrossFit Invictus' },
   'Puxada Articulada (High Row)': { id: 'xE-W6DMh-Bo', vertical: true, canal: 'Ricardo Cipolli' },
-  'Puxada com Elástico': { id: 'MDAk3N1wEfI', canal: 'OPEX Fitness' },
   'Puxada com Pegada Neutra Aberta': { id: 'CXJQuXdwCU8', canal: 'Performance Personal Training' },
   'Puxada Fechada Pronada': { id: '8hzVLzu-RJk', canal: 'nutritioneering' },
   'Puxada na Máquina': { id: 'JGeRYIZdojU', canal: 'PureGym' },
