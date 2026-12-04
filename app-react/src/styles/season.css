@@ -928,9 +928,11 @@ body.live-open .season-fx { display: none; }
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .35));
   background: url('../assets/santa-hat.webp') center / contain no-repeat;
 }
-[data-season="natal"] .topbar__profile::before { left: -14px; top: 50%; margin-top: -42px; width: 52px; }
-[data-season="natal"] .profile-hero { padding-top: 54px; }
-[data-season="natal"] .profile-hero__avatar-wrap::before { left: -26px; top: -40px; width: 104px; }
+/* Menor que o dos logos: nos avatares o gorro fica na proporção do círculo
+   (40px no topo, 64px no Perfil), sem passar por cima do nome. */
+[data-season="natal"] .topbar__profile::before { left: 0; top: 50%; margin-top: -29px; width: 34px; }
+[data-season="natal"] .profile-hero { padding-top: 28px; }
+[data-season="natal"] .profile-hero__avatar-wrap::before { left: -2px; top: -15px; width: 58px; }
 @media (prefers-reduced-motion: no-preference) {
   [data-season="natal"] :is(.topbar__profile, .profile-hero__avatar-wrap)::before { animation: season-hat 4.5s ease-in-out infinite; }
 }
