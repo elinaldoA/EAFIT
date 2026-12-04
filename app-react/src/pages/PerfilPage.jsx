@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../context/useAuth';
 import ProfileAmbassadorSection from '../components/ProfileAmbassadorSection';
 import ProfilePreferencesGroup from '../components/ProfilePreferencesGroup';
@@ -19,6 +19,7 @@ import CollapsibleCard from '../components/CollapsibleCard';
 import ProfileHeader from '../components/ProfileHeader';
 import ProfilePersonalSection from '../components/ProfilePersonalSection';
 import ProfileBodySection from '../components/ProfileBodySection';
+import ProfileWorkoutPrefsSection from '../components/ProfileWorkoutPrefsSection';
 import { focusFirstError } from '../lib/fieldErrors';
 import { imcInfo, metaProgress } from '../lib/profileCalc';
 import { WeeklyGoalSection, MacrosSection } from '../components/ProfileGoalsSection';
@@ -68,12 +69,16 @@ export default function PerfilPage({ active }) {
   // Erros do "Meu corpo", mostrados junto de cada campo; mexer no campo apaga o dele.
   const [bodyErrs, setBodyErrs] = useState({});
   const clearBodyError = field => setBodyErrs(e => (e[field] ? { ...e, [field]: undefined } : e));
+  // Os erros da última tentativa: abrem o "Meu corpo" (pode estar fechado quando
+  // se pede um treino novo pelo "Meu treino") e levam ao primeiro campo.
+  const [errorsToShow, setErrorsToShow] = useState(null);
+  useEffect(() => { if (errorsToShow) focusFirstError(errorsToShow, BODY_FIELD_IDS); }, [errorsToShow]);
   // Marca os campos com problema, avisa e leva ao primeiro. Devolve se havia erro.
   function showBodyErrors(found) {
     setBodyErrs(found);
     if (!Object.keys(found).length) return false;
     toast(t('⚠️ Corrija os campos marcados em Meu corpo.'));
-    focusFirstError(found, BODY_FIELD_IDS);
+    setErrorsToShow(found);
     return true;
   }
   const { module: sport, available: sports, canSwitch } = useSportModule();
@@ -154,15 +159,12 @@ export default function PerfilPage({ active }) {
     const bracketChanged = !!prevBracket && !!parseFloat(peso) && !!parseFloat(altura)
       && computeImcBracket(peso, altura) !== prevBracket;
 
-    const { error } = await updateProfile({ sexo, idade, peso, altura, meta, nivel, local, pesoAlvo });
+    const { error } = await updateProfile({ sexo, idade, peso, altura, pesoAlvo });
     if (error) return toast(t('⚠️ Não foi possível salvar — tente novamente'));
     localStorage.setItem('profile_sexo', sexo);
     localStorage.setItem('profile_idade', idade);
     localStorage.setItem('profile_peso', peso);
     localStorage.setItem('profile_altura', altura);
-    localStorage.setItem('profile_meta', meta);
-    localStorage.setItem('profile_nivel', nivel);
-    localStorage.setItem('profile_local', local);
     localStorage.setItem('profile_pesoAlvo', pesoAlvo);
 
     if (user && peso) {
@@ -178,6 +180,17 @@ export default function PerfilPage({ active }) {
 
     if (user && usesWorkouts && bracketChanged && !planByTrainer) setImcInvite(true);
     toast(t('Perfil salvo!'));
+  }
+
+  // "Meu treino" salva só as preferências: um peso digitado e não salvo no outro
+  // cartão não vai junto.
+  async function handleSaveTraining() {
+    const { error } = await updateProfile({ meta, nivel, local });
+    if (error) return toast(t('⚠️ Não foi possível salvar — tente novamente'));
+    localStorage.setItem('profile_meta', meta);
+    localStorage.setItem('profile_nivel', nivel);
+    localStorage.setItem('profile_local', local);
+    toast(t('✅ Treino salvo!'));
   }
 
   // "Gerar treino novo" do convite: o convite já explica o que acontece, então sem outra confirmação.
@@ -257,9 +270,13 @@ export default function PerfilPage({ active }) {
   // Meta e nível, embaixo do nome no cartão do topo (só com plano de treino).
   const GOAL_LABEL = { massa: t('Ganho de massa'), forca: t('Aumento de força'), emagrecer: t('Emagrecimento'), definicao: t('Definição muscular'), saude: t('Saúde e bem-estar'), resistencia: t('Resistência / Condicionamento') };
   const LEVEL_LABEL = { iniciante: t('Iniciante'), intermediario: t('Intermediário'), avancado: t('Avançado') };
-  const heroSubtitle = usesWorkouts ? [GOAL_LABEL[meta], LEVEL_LABEL[String(nivel || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()]].filter(Boolean).join(' · ') : '';
+  const LOCAL_LABEL = { academia: t('Academia'), condominio: t('Academia do condomínio'), casa: t('Em casa') };
+  const levelLabel = value => LEVEL_LABEL[String(value || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()];
+  const heroSubtitle = usesWorkouts ? [GOAL_LABEL[meta], levelLabel(nivel)].filter(Boolean).join(' · ') : '';
+  // Como os outros resumos: o que está salvo, não o que está no formulário.
+  const trainingSummary = [GOAL_LABEL[md.meta || DEFAULT_META], levelLabel(md.nivel || 'intermediario'), LOCAL_LABEL[md.local || 'academia']].filter(Boolean).join(' · ');
   const bodySummary = [saved.peso && `${saved.peso}kg`, saved.altura && `${saved.altura}cm`, savedImc && t('IMC {v1}', { v1: decimal(savedImc.value) })]
-    .filter(Boolean).join(' · ') || t('Peso, altura, meta e nível');
+    .filter(Boolean).join(' · ') || t('Sexo, idade, peso e altura');
 
   return (
     <section id="page-perfil" className="page active">
@@ -283,19 +300,27 @@ export default function PerfilPage({ active }) {
           </CollapsibleCard>
         )}
 
-        <CollapsibleCard icon="📏" title={t('Meu corpo')} summary={bodySummary} defaultOpen={cardToOpen === 'corpo'}>
+        <CollapsibleCard icon="📏" title={t('Meu corpo')} summary={bodySummary} defaultOpen={cardToOpen === 'corpo'} openRequest={errorsToShow}>
           <ProfileBodySection
             sexo={sexo} setSexo={setSexo} idade={idade} setIdade={setIdade}
             peso={peso} setPeso={setPeso} altura={altura} setAltura={setAltura}
-            meta={meta} setMeta={setMeta} nivel={nivel} setNivel={setNivel} local={local} setLocal={setLocal}
             pesoAlvo={pesoAlvo} setPesoAlvo={setPesoAlvo}
             progress={progress} imc={imc} onSave={handleSave}
-            regenerating={regenerating} onRegeneratePlan={handleRegeneratePlan}
+            regenerating={regenerating}
             imcInvite={imcInvite} onAcceptImcInvite={handleAcceptImcInvite} onDismissImcInvite={() => setImcInvite(false)}
             showTraining={usesWorkouts}
             errors={bodyErrs} onFieldChange={clearBodyError}
           />
         </CollapsibleCard>
+
+        {usesWorkouts && (
+          <CollapsibleCard icon="🏋" title={t('Meu treino')} summary={trainingSummary}>
+            <ProfileWorkoutPrefsSection
+              meta={meta} setMeta={setMeta} nivel={nivel} setNivel={setNivel} local={local} setLocal={setLocal}
+              onSave={handleSaveTraining} regenerating={regenerating} onRegeneratePlan={handleRegeneratePlan}
+            />
+          </CollapsibleCard>
+        )}
 
         {usesWorkouts ? (
           <>

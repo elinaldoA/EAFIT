@@ -33,6 +33,7 @@ vi.mock('../data/treinoData', async orig => ({ ...(await orig()), todayDate: () 
 
 import CollapsibleCard from './CollapsibleCard';
 import ProfileAccountSection from './ProfileAccountSection';
+import ProfileWorkoutPrefsSection from './ProfileWorkoutPrefsSection';
 import ProfileBodySection from './ProfileBodySection';
 import { WeeklyGoalSection, MacrosSection } from './ProfileGoalsSection';
 import ProfileHeader from './ProfileHeader';
@@ -159,16 +160,16 @@ describe('ProfileAccountSection', () => {
 describe('ProfileBodySection', () => {
   const base = () => ({
     sexo: 'M', setSexo: vi.fn(), idade: '30', setIdade: vi.fn(), peso: '80', setPeso: vi.fn(),
-    altura: '180', setAltura: vi.fn(), meta: 'massa', setMeta: vi.fn(), nivel: 'iniciante', setNivel: vi.fn(),
+    altura: '180', setAltura: vi.fn(),
     pesoAlvo: '', setPesoAlvo: vi.fn(), progress: null, imc: null, onSave: vi.fn(),
-    regenerating: false, onRegeneratePlan: vi.fn(),
+    regenerating: false,
   });
 
-  it('sem plano de musculação (corrida) some meta, nível, local e gerar treino', () => {
-    render(<ProfileBodySection {...base()} showTraining={false} />);
+  it('só tem medidas: meta, nível, local e gerar treino ficam no "Meu treino"', () => {
+    render(<ProfileBodySection {...base()} />);
     expect(screen.getByLabelText('Peso (kg)')).toBeTruthy();
     expect(screen.getByLabelText('Altura (cm)')).toBeTruthy();
-    expect(screen.getByText('Salvar dados corporais')).toBeTruthy();
+    expect(screen.getByText('Salvar medidas')).toBeTruthy();
     expect(screen.queryByLabelText('Meta principal')).toBeNull();
     expect(screen.queryByLabelText('Nível de experiência')).toBeNull();
     expect(screen.queryByLabelText('Onde você treina')).toBeNull();
@@ -194,34 +195,25 @@ describe('ProfileBodySection', () => {
     fireEvent.change(screen.getByLabelText('Idade'), { target: { value: '31' } });
     fireEvent.change(screen.getByLabelText('Peso (kg)'), { target: { value: '81' } });
     fireEvent.change(screen.getByLabelText('Altura (cm)'), { target: { value: '181' } });
-    fireEvent.change(screen.getByLabelText('Meta principal'), { target: { value: 'forca' } });
-    fireEvent.change(screen.getByLabelText('Nível de experiência'), { target: { value: 'avancado' } });
     fireEvent.change(screen.getByLabelText('Peso alvo (kg)'), { target: { value: '75' } });
     expect(p.setSexo).toHaveBeenCalledWith('F');
     expect(p.setIdade).toHaveBeenCalledWith('31');
     expect(p.setPeso).toHaveBeenCalledWith('81');
     expect(p.setAltura).toHaveBeenCalledWith('181');
-    expect(p.setMeta).toHaveBeenCalledWith('forca');
-    expect(p.setNivel).toHaveBeenCalledWith('avancado');
     expect(p.setPesoAlvo).toHaveBeenCalledWith('75');
   });
 
-  it('salva e gera novo treino; desabilita enquanto gera', () => {
+  it('salva as medidas', () => {
     const p = base();
-    const { rerender } = render(<ProfileBodySection {...p} />);
-    fireEvent.click(screen.getByText('Salvar dados corporais'));
-    fireEvent.click(screen.getByText('Gerar novo treino com esses dados'));
+    render(<ProfileBodySection {...p} />);
+    fireEvent.click(screen.getByText('Salvar medidas'));
     expect(p.onSave).toHaveBeenCalled();
-    expect(p.onRegeneratePlan).toHaveBeenCalled();
-    rerender(<ProfileBodySection {...p} regenerating />);
-    expect(screen.getByText('Gerando novo treino…').disabled).toBe(true);
   });
 
-  it('convite de IMC: diz a faixa nova, oferece gerar ou deixar para depois e esconde o botão genérico', () => {
+  it('convite de IMC: diz a faixa nova, oferece gerar ou deixar para depois', () => {
     const p = { ...base(), onAcceptImcInvite: vi.fn(), onDismissImcInvite: vi.fn() };
     render(<ProfileBodySection {...p} imcInvite imc={{ value: '26.1', cls: 'Sobrepeso' }} />);
     expect(screen.getByRole('status').textContent).toMatch(/^Seu IMC mudou de faixa \(Sobrepeso\)\./);
-    expect(screen.queryByText('Gerar novo treino com esses dados')).toBeNull();
     fireEvent.click(screen.getByText('Gerar treino novo'));
     fireEvent.click(screen.getByText('Agora não'));
     expect(p.onAcceptImcInvite).toHaveBeenCalled();
@@ -237,6 +229,35 @@ describe('ProfileBodySection', () => {
     expect(document.querySelector('.progress-card__fill').style.width).toBe('50%');
     rerender(<ProfileBodySection {...p} progress={{ msg: 'Meta atingida!', pct: 100, done: true }} />);
     expect(document.querySelector('.progress-card__fill')).toBeNull();
+  });
+});
+
+describe('ProfileWorkoutPrefsSection', () => {
+  const base = () => ({
+    meta: 'massa', setMeta: vi.fn(), nivel: 'iniciante', setNivel: vi.fn(), local: 'academia', setLocal: vi.fn(),
+    onSave: vi.fn(), regenerating: false, onRegeneratePlan: vi.fn(),
+  });
+
+  it('propaga as escolhas', () => {
+    const p = base();
+    render(<ProfileWorkoutPrefsSection {...p} />);
+    fireEvent.change(screen.getByLabelText('Meta principal'), { target: { value: 'forca' } });
+    fireEvent.change(screen.getByLabelText('Nível de experiência'), { target: { value: 'avancado' } });
+    fireEvent.change(screen.getByLabelText('Onde você treina'), { target: { value: 'casa' } });
+    expect(p.setMeta).toHaveBeenCalledWith('forca');
+    expect(p.setNivel).toHaveBeenCalledWith('avancado');
+    expect(p.setLocal).toHaveBeenCalledWith('casa');
+  });
+
+  it('salva e gera novo treino; desabilita enquanto gera', () => {
+    const p = base();
+    const { rerender } = render(<ProfileWorkoutPrefsSection {...p} />);
+    fireEvent.click(screen.getByText('Salvar treino'));
+    fireEvent.click(screen.getByText('Gerar novo treino'));
+    expect(p.onSave).toHaveBeenCalled();
+    expect(p.onRegeneratePlan).toHaveBeenCalled();
+    rerender(<ProfileWorkoutPrefsSection {...p} regenerating />);
+    expect(screen.getByText('Gerando novo treino…').disabled).toBe(true);
   });
 });
 

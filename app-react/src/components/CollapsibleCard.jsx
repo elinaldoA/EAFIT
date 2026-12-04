@@ -3,8 +3,14 @@ import UiIcon from './UiIcon';
 
 // Card com cabeçalho clicável: fechado mostra só título + resumo de uma linha
 // (ex.: "80kg · 178cm · IMC 25,2"), aberto mostra o formulário.
-export default function CollapsibleCard({ icon, title, summary, defaultOpen = false, children }) {
+export default function CollapsibleCard({ icon, title, summary, defaultOpen = false, openRequest, children }) {
   const [open, setOpen] = useState(defaultOpen);
+  // openRequest novo (ex.: erro num campo de dentro) abre o cartão.
+  const [seenRequest, setSeenRequest] = useState(openRequest);
+  if (openRequest !== seenRequest) {
+    setSeenRequest(openRequest);
+    if (openRequest) setOpen(true);
+  }
   const bodyId = useId();
 
   return (

@@ -58,14 +58,22 @@ vi.mock('../components/ProfilePersonalSection', () => ({
   ),
 }));
 vi.mock('../components/ProfileBodySection', () => ({
-  default: ({ peso, setPeso, altura, setAltura, onSave, onRegeneratePlan, showTraining, errors = {}, onFieldChange, imcInvite, onAcceptImcInvite, onDismissImcInvite }) => (
+  default: ({ peso, setPeso, altura, setAltura, onSave, showTraining, errors = {}, onFieldChange, imcInvite, onAcceptImcInvite, onDismissImcInvite }) => (
     <div data-show-training={String(showTraining)}>
       <input id="profilePeso" aria-label="peso" value={peso} onChange={e => { setPeso(e.target.value); onFieldChange('peso'); }} />
       <input id="profileAltura" aria-label="altura" value={altura} onChange={e => { setAltura(e.target.value); onFieldChange('altura'); }} />
       {Object.entries(errors).filter(([, m]) => m).map(([field, m]) => <p key={field} data-testid={`erro-${field}`}>{m}</p>)}
       <button onClick={onSave}>salvar corpo</button>
-      <button onClick={onRegeneratePlan}>gerar treino</button>
       {imcInvite && <div data-testid="convite-imc"><button onClick={onAcceptImcInvite}>aceitar convite</button><button onClick={onDismissImcInvite}>agora não</button></div>}
+    </div>
+  ),
+}));
+vi.mock('../components/ProfileWorkoutPrefsSection', () => ({
+  default: ({ meta, setMeta, onSave, onRegeneratePlan }) => (
+    <div>
+      <input aria-label="meta principal" value={meta} onChange={e => setMeta(e.target.value)} />
+      <button onClick={onSave}>salvar treino</button>
+      <button onClick={onRegeneratePlan}>gerar treino</button>
     </div>
   ),
 }));
@@ -299,6 +307,30 @@ describe('PerfilPage', () => {
     });
   });
 
+  describe('meu treino', () => {
+    it('salva só meta, nível e local: peso digitado e não salvo não vai junto', async () => {
+      render(<PerfilPage active />);
+      expect(screen.getByTestId('summary-Meu treino').textContent).toBe('Ganho de massa · Intermediário · Academia');
+      type('peso', '850');
+      type('meta principal', 'forca');
+      fireEvent.click(screen.getByText('salvar treino'));
+      await waitFor(() => expect(mockToast).toHaveBeenCalledWith('✅ Treino salvo!'));
+      expect(auth.updateProfile).toHaveBeenCalledWith({ meta: 'forca', nivel: 'intermediario', local: 'academia' });
+      expect(localStorage.getItem('profile_meta')).toBe('forca');
+      expect(localStorage.getItem('profile_peso')).toBeNull();
+      expect(weight.upsertWeightLog).not.toHaveBeenCalled();
+    });
+
+    it('salvar as medidas não grava a meta escolhida e não salva', async () => {
+      render(<PerfilPage active />);
+      type('meta principal', 'forca');
+      fireEvent.click(screen.getByText('salvar corpo'));
+      await waitFor(() => expect(mockToast).toHaveBeenCalledWith('Perfil salvo!'));
+      expect(auth.updateProfile).toHaveBeenCalledWith({ sexo: '', idade: '', peso: '70', altura: '175', pesoAlvo: '' });
+      expect(localStorage.getItem('profile_meta')).toBeNull();
+    });
+  });
+
   describe('gerar novo treino', () => {
     it('sem peso e altura marca os dois campos antes', async () => {
       auth.user = { id: 'u1', user_metadata: {} };
@@ -475,6 +507,7 @@ describe('PerfilPage no módulo de corrida', () => {
     expect(screen.getByText('Meu programa')).toBeTruthy();
     expect(screen.getByText('Tênis e zonas de privacidade')).toBeTruthy();
     expect(screen.queryByTestId('card-Metas e nutrição')).toBeNull();
+    expect(screen.queryByTestId('card-Meu treino')).toBeNull();
     expect(screen.queryByText('Peso e fotos de progresso')).toBeNull();
     expect(screen.queryByText('Meu personal')).toBeNull();
     expect(screen.queryByText('Sou personal trainer')).toBeNull();

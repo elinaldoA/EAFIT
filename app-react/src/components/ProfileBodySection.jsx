@@ -2,18 +2,17 @@ import { t, decimal, locale } from '../lib/i18n';
 import { heightToCm, BODY_FIELD_IDS } from '../lib/profileValidation';
 import { invalidProps } from '../lib/fieldErrors';
 import FieldError from './FieldError';
-import IconText from './IconText';
 
 const ID = BODY_FIELD_IDS;
 
 export default function ProfileBodySection({
   sexo, setSexo, idade, setIdade, peso, setPeso, altura, setAltura,
-  meta, setMeta, nivel, setNivel, local, setLocal, pesoAlvo, setPesoAlvo,
-  progress, imc, onSave, regenerating, onRegeneratePlan, showTraining = true,
+  pesoAlvo, setPesoAlvo,
+  progress, imc, onSave, regenerating, showTraining = true,
   imcInvite = false, onAcceptImcInvite, onDismissImcInvite,
   errors = {}, onFieldChange = () => {},
 }) {
-  // showTraining false (módulo sem plano de musculação): só os dados do corpo.
+  // showTraining false (módulo sem plano de musculação): sem convite de treino novo.
   // errors: { campo: mensagem } da última tentativa de salvar; mexer no campo
   // avisa o Perfil (onFieldChange) para apagar o erro dele.
   const change = (field, set) => e => { set(e.target.value); onFieldChange(field); };
@@ -57,39 +56,6 @@ export default function ProfileBodySection({
           <FieldError id={ID.altura} message={errors.altura} />
         </div>
       </div>
-      {showTraining && (
-      <div className="profile-field">
-        <label className="profile-field__label" htmlFor="profileMeta">{t('Meta principal')}</label>
-        <select id="profileMeta" className="input input--sm" value={meta} onChange={e => setMeta(e.target.value)}>
-          <option value="massa">{t('Ganho de massa')}</option>
-          <option value="forca">{t('Aumento de força')}</option>
-          <option value="emagrecer">{t('Emagrecimento')}</option>
-          <option value="definicao">{t('Definição muscular')}</option>
-          <option value="saude">{t('Saúde e bem-estar')}</option>
-          <option value="resistencia">{t('Resistência / Condicionamento')}</option>
-        </select>
-      </div>
-      )}
-      {showTraining && (
-      <div className="profile-field">
-        <label className="profile-field__label" htmlFor="profileNivel">{t('Nível de experiência')}</label>
-        <select id="profileNivel" className="input input--sm" value={nivel} onChange={e => setNivel(e.target.value)}>
-          <option value="iniciante">{t('Iniciante')}</option>
-          <option value="intermediario">{t('Intermediário')}</option>
-          <option value="avancado">{t('Avançado')}</option>
-        </select>
-      </div>
-      )}
-      {showTraining && (
-      <div className="profile-field">
-        <label className="profile-field__label" htmlFor="profileLocal">{t('Onde você treina')}</label>
-        <select id="profileLocal" className="input input--sm" value={local} onChange={e => setLocal(e.target.value)}>
-          <option value="academia">{t('Academia')}</option>
-          <option value="condominio">{t('Academia do condomínio')}</option>
-          <option value="casa">{t('Em casa')}</option>
-        </select>
-      </div>
-      )}
       <div className="profile-field">
         <label className="profile-field__label" htmlFor="profilePesoAlvo">{t('Peso alvo (kg)')}</label>
         <input
@@ -125,7 +91,7 @@ export default function ProfileBodySection({
           <span className="imc-card__class">{imc.cls}</span>
         </div>
       )}
-      <button className="btn btn--primary btn--full" onClick={onSave}>{t('Salvar dados corporais')}</button>
+      <button className="btn btn--primary btn--full" onClick={onSave}>{t('Salvar medidas')}</button>
       {showTraining && imcInvite && (
         <div className="imc-invite" role="status">
           <p className="imc-invite__text">
@@ -137,11 +103,6 @@ export default function ProfileBodySection({
             <button type="button" className="link-btn" disabled={regenerating} onClick={onDismissImcInvite}>{t('Agora não')}</button>
           </div>
         </div>
-      )}
-      {showTraining && !imcInvite && (
-        <button className="btn btn--outline btn--full" disabled={regenerating} onClick={onRegeneratePlan}>
-          <IconText>{regenerating ? t('Gerando novo treino…') : t('🔄 Gerar novo treino com esses dados')}</IconText>
-        </button>
       )}
     </>
   );
