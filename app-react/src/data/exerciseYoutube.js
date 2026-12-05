@@ -518,7 +518,6 @@ export const EXERCISE_YOUTUBE = {
   'Russian Twist sem Peso': { id: 'E9E83VY8wDA', vertical: true, canal: 'Ricardo Cipolli' },
   'Sustentação em L Pendurado': { id: 'WHi1bvZLwlw', canal: 'CrossFit' },
   'Vácuo Abdominal': { id: 'cub3xhJXsAA', canal: 'wikiHow' },
-  'Abdução de Quadril na Polia': { id: 'oZODxYQcf1g', vertical: true, canal: 'Ricardo Cipolli' },
   'Abdução em Pé com Caneleira': { id: 'VVq6EBs6RX8', canal: 'HomeCEU' },
   'Abdução em Pé com Elástico': { id: 'fR_yq6V4yxc', canal: 'Glute Lab' },
   'Abdução em Pé na Máquina': { id: 'h_GFj05NehY', canal: 'Live Lean TV Daily Exercises' },
