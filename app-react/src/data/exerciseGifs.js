@@ -80,6 +80,7 @@ export const EXERCISE_GIFS = {
   'Alongamento Lateral de Tronco': 'Alongamento Lateral de Tronco',
   'Abdominal Supra com Halter': 'Abdominal Supra com Halter',
   'Bicicleta no Solo': 'Bicicleta no Solo',
+  'Agachamento Isométrico com Anilha': 'Agachamento Isométrico com Anilha',
   'Aperto de Bola entre os Joelhos': 'Aperto de Bola entre os Joelhos',
   'Abdução de Quadril na Polia': 'Abdução de Quadril na Polia',
   'Afundo Cruzado (Curtsy)': 'Afundo Cruzado (Curtsy)',
