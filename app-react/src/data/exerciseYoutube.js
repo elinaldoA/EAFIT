@@ -523,7 +523,6 @@ export const EXERCISE_YOUTUBE = {
   'Abdução em Pé com Elástico': { id: 'fR_yq6V4yxc', canal: 'Glute Lab' },
   'Abdução em Pé na Máquina': { id: 'h_GFj05NehY', canal: 'Live Lean TV Daily Exercises' },
   'Abdução Sentado com Mini Band': { id: 'DU9E7Oen4aM', canal: 'Training by Tatum | Menopause Muscle & Motion' },
-  'Afundo Cruzado (Curtsy)': { id: '2EyH9MN7hYE', canal: 'PureGym' },
   'Afundo Lateral com Deslizamento': { id: 'tyZNU8V5bJY', canal: 'Champion Physical Therapy and Performance' },
   'Agachamento Ajoelhado': { id: 'SbTegdZvIgA', canal: 'Testosterone Nation' },
   'Agachamento com Mini Band': { id: 'XjW00-M98Bs', canal: 'Theory of Motion Exercise Library' },
