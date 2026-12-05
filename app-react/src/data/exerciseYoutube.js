@@ -680,7 +680,6 @@ export const EXERCISE_YOUTUBE = {
   'Agachamento Unilateral no Banco': { id: '__V4UEzKSBg', canal: 'The Active Life' },
   'Agachamento Zercher': { id: 'eDf49a4Vx5k', canal: 'The Barbell Physio' },
   'Andar de Pato': { id: 'qM3GNLKI9rg', canal: 'Atomic Athlete' },
-  'Aperto de Bola entre os Joelhos': { id: 'nuMxlv2i8Aw', canal: 'OrthoRI Rehab' },
   'Arrasto de Trenó de Frente': { id: 'eOakNqRwNms', canal: 'Core Blend Training' },
   'Elevação de Perna Estendida com Caneleira': { id: 'ptPAXioOJ2s', canal: 'Steph Dorworth' },
   'Empurrada de Trenó': { id: 'QwscR2BhdEg', canal: 'PureGym' },
