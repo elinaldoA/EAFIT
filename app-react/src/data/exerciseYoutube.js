@@ -705,7 +705,6 @@ export const EXERCISE_YOUTUBE = {
   'Bicicleta ou Natação': { id: 'fW-gDFOLaCk', canal: 'Live Lean TV Daily Exercises' },
   'Caminhada Rápida ou Bicicleta': { id: '_Y_FTROkP-U', canal: 'Justin Agustin' },
   'Caminhada Rápida ou Bicicleta Leve': { id: '_Y_FTROkP-U', canal: 'Justin Agustin' },
-  'Cardio — Caminhada Inclinada': { id: '9ccVxEvWtpA', canal: 'VIVEHealthandFitness' },
   'Esteira — Caminhada Inclinada': { id: '9ccVxEvWtpA', canal: 'VIVEHealthandFitness' },
   'Corrida Intervalada (HIIT)': { id: 'PkAw3NbcJ78', canal: 'Live Lean TV Daily Exercises' },
   'Tiros de Corrida': { id: 'PkAw3NbcJ78', canal: 'Live Lean TV Daily Exercises' },
