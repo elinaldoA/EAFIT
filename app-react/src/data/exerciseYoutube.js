@@ -657,7 +657,6 @@ export const EXERCISE_YOUTUBE = {
   'Agachamento Hack Invertido': { id: 'jlVpRED1c5w', canal: 'Inspire US' },
   'Agachamento Hack Unilateral': { id: 'DEcYaWee-D8', canal: 'Legacy Health and Performance' },
   'Agachamento Hindu': { id: 'DXvIzLtN-qY', canal: 'Hockey Training Exercise Demonstrations' },
-  'Agachamento Isométrico na Parede': { id: 'cWTZ8Am1Ee0', canal: 'Medbridge' },
   'Agachamento Isométrico Unilateral na Parede': { id: 'Z_AMEENUVCA', canal: 'The Active Life' },
   'Agachamento Landmine': { id: 'YxaXaZxVcDU', canal: 'PureGym' },
   'Agachamento na Fita de Suspensão': { id: 'DTXphTGYd0g', canal: 'TRXtraining' },

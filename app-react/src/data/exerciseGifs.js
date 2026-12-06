@@ -80,6 +80,7 @@ export const EXERCISE_GIFS = {
   'Alongamento Lateral de Tronco': 'Alongamento Lateral de Tronco',
   'Abdominal Supra com Halter': 'Abdominal Supra com Halter',
   'Bicicleta no Solo': 'Bicicleta no Solo',
+  'Agachamento Isométrico na Parede': 'Agachamento Isométrico na Parede',
   'Adução de Quadril na Polia': 'Adução em Pé na Máquina',
   'Cardio — Caminhada ou Bicicleta': 'Caminhada Rápida ou Bicicleta',
   'Caminhada Rápida ou Bicicleta': 'Caminhada Rápida ou Bicicleta',
