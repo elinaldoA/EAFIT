@@ -626,7 +626,6 @@ export const EXERCISE_YOUTUBE = {
   'Stiff Unilateral sem Peso': { id: 'X28U6NKcaWc', canal: 'Theory of Motion Exercise Library' },
   'Swing com Halter': { id: 'cfYt7Q21w_0', canal: 'Joanna Soh' },
   'Adução de Quadril Deitado de Lado': { id: '-X3sDsQ4QhI', canal: 'Theory of Motion Exercise Library' },
-  'Adução de Quadril na Polia': { id: 'MlzuZq3yC8I', vertical: true, canal: 'Ricardo Cipolli' },
   'Adução em Pé com Elástico': { id: 'Vce3tIYpzhc', canal: 'AskDoctorJo' },
   'Afundo Búlgaro com Barra': { id: 'vLo49m8GUo4', canal: 'Sports Rehab Consulting' },
   'Afundo Caminhando com Halteres Acima da Cabeça': { id: 'RAL7xJz2snE', canal: 'Live Lean TV Daily Exercises' },
