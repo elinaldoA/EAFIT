@@ -354,7 +354,6 @@ export const EXERCISE_YOUTUBE = {
   'Elevação em T no Banco Inclinado': { id: 'jXt-5S8xkJo', canal: 'Orthopedic Institute Performance' },
   'Elevação em Y na Fita de Suspensão': { id: '2iTrqBSC_v4', canal: 'FITASTIC' },
   'Elevação em Y na Polia': { id: 'qn6wbrnAXGo', canal: 'OmarSittoFitness' },
-  'Elevação em Y no Banco Inclinado': { id: 'zTL8LfmFDSY', canal: 'jfreeperformance' },
   'Elevação Frontal com Anilha': { id: 'HN8HYJTOl8c', canal: 'PureGym' },
   'Elevação Frontal com Barra': { id: 'qqQa8TKu-oM', vertical: true, canal: 'Ricardo Cipolli' },
   'Elevação Frontal com Elástico': { id: 'LKvx4Y0G57w', canal: 'Famme' },
