@@ -676,7 +676,6 @@ export const EXERCISE_YOUTUBE = {
   'Arrasto de Trenó de Frente': { id: 'eOakNqRwNms', canal: 'Core Blend Training' },
   'Elevação de Perna Estendida com Caneleira': { id: 'ptPAXioOJ2s', canal: 'Steph Dorworth' },
   'Empurrada de Trenó': { id: 'QwscR2BhdEg', canal: 'PureGym' },
-  'Extensão de Joelho com Caneleira': { id: 'w2cmxrw9PhA', canal: 'CHESM' },
   'Extensão de Joelho na Polia': { id: '4uyqsPAk22A', canal: 'Alec Blenis' },
   'Extensão Terminal de Joelho com Elástico': { id: 'xdKm8PSX438', canal: 'E3 Rehab Exercise Library' },
   'Extensora com Elástico': { id: 'NbcE0TCAE4s', canal: 'THE FITNESS BOOTH TRAINER TIPS' },
