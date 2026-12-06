@@ -15,8 +15,8 @@ describe('AuthScreen em inglês', () => {
     vi.resetModules();
     const { default: AuthScreen } = await import('./AuthScreen');
     render(<AuthScreen />);
-    expect(screen.getByRole('tab', { name: 'Create account' }).getAttribute('aria-selected')).toBe('true');
-    expect(screen.getByText(/A workout plan for your goal/)).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Create account' })).toBeTruthy();
+    expect(screen.getByText('Your workout plan ready in a few minutes')).toBeTruthy();
     expect(screen.getByRole('link', { name: /Meet the app/ })).toBeTruthy();
     expect(screen.getByLabelText('Language')).toBeTruthy();
     expect(document.documentElement.lang).toBe('en-US');

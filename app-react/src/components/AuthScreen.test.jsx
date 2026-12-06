@@ -28,7 +28,7 @@ describe('AuthScreen', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Criar conta' }));
 
     expect(await screen.findByText(/Já existe uma conta com este e-mail/)).toBeTruthy();
-    expect(screen.getByRole('tab', { name: 'Entrar' }).getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByRole('heading', { name: 'Entrar' })).toBeTruthy();
     expect(screen.getByLabelText('E-mail').value).toBe('ana@gmail.com');
     expect(screen.getByLabelText('Senha').value).toBe('');
     expect(screen.queryByRole('checkbox')).toBeNull();
@@ -43,13 +43,13 @@ describe('AuthScreen', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Criar conta' }));
 
     expect(await screen.findByText(/Muitas tentativas/)).toBeTruthy();
-    expect(screen.getByRole('tab', { name: 'Criar conta' }).getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByRole('heading', { name: 'Criar conta' })).toBeTruthy();
   });
 
   it('visitante novo cai em "Criar conta", com o convite e o link pra landing', () => {
     render(<AuthScreen />);
-    expect(screen.getByRole('tab', { name: 'Criar conta' }).getAttribute('aria-selected')).toBe('true');
-    expect(screen.getByText(/Plano de treino pro seu objetivo/)).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Criar conta' })).toBeTruthy();
+    expect(screen.getByText('Seu plano de treino pronto em poucos minutos')).toBeTruthy();
     expect(screen.getByRole('link', { name: /Conheça o app/ }).getAttribute('href')).toBe('../');
   });
 
@@ -72,21 +72,21 @@ describe('AuthScreen', () => {
   it('aparelho que já teve conta abre em "Entrar", sem o convite', () => {
     markKnownUser();
     render(<AuthScreen />);
-    expect(screen.getByRole('tab', { name: 'Entrar' }).getAttribute('aria-selected')).toBe('true');
-    expect(screen.queryByText(/Plano de treino pro seu objetivo/)).toBeNull();
+    expect(screen.getByRole('heading', { name: 'Entrar' })).toBeTruthy();
+    expect(screen.queryByText('Seu plano de treino pronto em poucos minutos')).toBeNull();
     expect(screen.getByRole('link', { name: /Conheça o app/ })).toBeTruthy();
   });
 
-  it('o botão do Google fica abaixo do botão principal, nas duas abas', () => {
-    const below = () => {
-      const main = screen.getByRole('button', { name: /^(Criar conta|Entrar)$/, hidden: false, selector: '[type="submit"]' });
-      const google = screen.getByRole('button', { name: /Continuar com o Google/ });
-      return !!(main.compareDocumentPosition(google) & Node.DOCUMENT_POSITION_FOLLOWING);
-    };
+  it('o Google vem antes do formulário e o link do rodapé troca de tela', () => {
+    const above = () => !!(screen.getByRole('button', { name: /Continuar com o Google/ })
+      .compareDocumentPosition(screen.getByLabelText('E-mail')) & Node.DOCUMENT_POSITION_FOLLOWING);
     render(<AuthScreen />);
-    expect(below()).toBe(true);
-    fireEvent.click(screen.getByRole('tab', { name: 'Entrar' }));
-    expect(below()).toBe(true);
+    expect(above()).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Entrar' }));
+    expect(screen.getByRole('heading', { name: 'Entrar' })).toBeTruthy();
+    expect(above()).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Criar conta' }));
+    expect(screen.getByRole('heading', { name: 'Criar conta' })).toBeTruthy();
   });
 
   it('cadastro: o Google abre sem marcar a caixa, com o aviso de aceite sob o botão', () => {

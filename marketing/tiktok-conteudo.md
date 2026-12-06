@@ -13,7 +13,7 @@ Mesmo conteúdo dos pilares do YouTube ([youtube-conteudo-variado.md](youtube-co
 
 ## Conversão (sem QR)
 - **Link na bio** é o único link clicável: `https://eafit.com.br/app/?origem=tiktok`, para os cadastros aparecerem como TikTok nas visitas. Conferir/atualizar a bio no perfil.
-- A fala final de todo vídeo: "Crie sua conta de graça, o link está na bio" (3 s, depois do valor entregue).
+- A fala final de todo vídeo: "Crie sua conta, o link está na bio" (3 s, depois do valor entregue).
 - **Comentário fixado** em cada vídeo com pergunta + "link na bio".
 - Legenda: gancho, 1 linha de benefício, "Link na bio", hashtags. O texto `eafit.com.br/app` aparece na tela no fim.
 - Ponte para o app em 1 frase (descanso cronometrado, plano pelo objetivo, lembretes, sequência), como nos vídeos do YouTube.

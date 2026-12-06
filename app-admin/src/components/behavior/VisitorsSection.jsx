@@ -105,7 +105,7 @@ export default function VisitorsSection({ days }) {
 
       <Card
         title="Onde o cadastro trava" state={auth}
-        note="Contado 1 vez por sessão do navegador. “Começaram a preencher” = digitaram e-mail ou senha na aba Criar conta."
+        note="Contado 1 vez por sessão do navegador. “Começaram a preencher” = digitaram e-mail ou senha na tela Criar conta."
       >
         {data => (
           <>

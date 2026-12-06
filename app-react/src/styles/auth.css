@@ -58,14 +58,25 @@
   margin-top: var(--sp-1);
 }
 
-.auth-logo__pitch {
-  margin: 10px 0 0;
+.auth-logo__headline {
+  margin: 8px 0 0;
   max-width: 300px;
   text-align: center;
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.auth-logo__list {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
   font-size: var(--fs-md);
-  line-height: 1.45;
+  line-height: 1.5;
   color: var(--text-muted);
 }
+.auth-logo__list li::before { content: '✓' / ''; margin-right: 8px; color: var(--primary-text); font-weight: 700; }
 
 .auth-logo__more {
   margin-top: 6px;
@@ -161,12 +172,11 @@ h1.auth-logo__name { margin: 0; }
   .auth-logo__icon { width: 56px; height: 56px; margin: 0 0 4px; border-radius: 16px; box-shadow: 0 0 0 1px var(--border), 0 6px 20px var(--primary-glow); }
   .auth-logo__name { font-size: 1.9rem; letter-spacing: -1px; }
   .auth-logo__tagline { margin: 0; font-size: var(--fs-sm); line-height: 1.2; text-align: center; }
-  .auth-logo__pitch,
   .auth-logo__more { display: none; }
+  .auth-logo__headline { margin-top: 4px; font-size: var(--fs-lg, 1.05rem); }
+  .auth-logo__list { margin-top: 4px; font-size: var(--fs-sm); line-height: 1.4; }
   .auth-invite { grid-column: 1 / -1; margin-top: 6px; padding: 8px var(--sp-3); font-size: var(--fs-sm); }
   .auth-form { gap: 8px; }
-  .auth-tabs { margin-bottom: 0; }
-  .auth-tabs__tab { padding: 8px 0; }
   .auth-form .input { padding: 10px 14px; }
   .auth-form .btn { padding: 11px var(--sp-5); }
   .auth-form .field { gap: 4px; }
@@ -184,7 +194,7 @@ h1.auth-logo__name { margin: 0; }
   .auth-logo__icon { width: 44px; height: 44px; margin-bottom: 2px; border-radius: 13px; }
   .auth-logo__name { font-size: 1.6rem; }
   .auth-form .field__hint { display: none; }
-  .auth-tabs__tab { padding: 6px 0; }
+  .auth-logo__list { display: none; }
   .auth-form .input { padding: 8px 12px; }
   .auth-form .btn { padding: 9px var(--sp-4); }
   .auth-form__terms { font-size: var(--fs-xs); }
@@ -194,30 +204,10 @@ h1.auth-logo__name { margin: 0; }
 .auth-form__title { margin: 0; font-size: var(--fs-xl); font-weight: 700; }
 .auth-form__subtitle { margin: 0; font-size: var(--fs-md); color: var(--text-muted); line-height: 1.45; }
 
-/* Abas Entrar / Criar conta */
-.auth-tabs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--sp-1);
-  padding: var(--sp-1);
-  margin-bottom: 6px;
-  background: var(--surface-2);
-  border: 1.5px solid var(--border);
-  border-radius: var(--r-lg);
-}
-.auth-tabs__tab {
-  padding: 10px 0;
-  border: 0;
-  border-radius: calc(var(--r-lg) - 4px);
-  background: transparent;
-  color: var(--text-muted);
-  font: inherit;
-  font-size: var(--fs-md);
-  font-weight: 600;
-  cursor: pointer;
-  transition: background var(--t), color var(--t);
-}
-.auth-tabs__tab--active { background: var(--primary); color: var(--on-primary); }
+/* Só para leitor de tela: a frase sob o logo já faz o papel de título. */
+.auth-form__title--hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.auth-form__title--center { text-align: center; }
+.auth-form__switch { margin: 0; text-align: center; font-size: var(--fs-md); color: var(--text-muted); }
 
 /* Campo com rótulo visível (antes só placeholder, que some ao digitar) */
 .field { display: flex; flex-direction: column; gap: 6px; }
@@ -255,7 +245,6 @@ h1.auth-logo__name { margin: 0; }
 .auth-form__terms a { color: var(--primary-text); }
 
 /* Foco visível pra quem navega por teclado */
-.auth-tabs__tab:focus-visible,
 .auth-form__link:focus-visible,
 .password-input__toggle:focus-visible {
   outline: 2px solid var(--focus-outline);
