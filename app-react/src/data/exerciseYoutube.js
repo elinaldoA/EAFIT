@@ -700,7 +700,6 @@ export const EXERCISE_YOUTUBE = {
   'Thruster com Barra': { id: '8n1-ejbiCcw', canal: 'Tone and Tighten' },
   'Thruster com Halteres': { id: 'sLIswEpOHng', canal: 'OPEX Fitness' },
   'Bicicleta ou Natação': { id: 'fW-gDFOLaCk', canal: 'Live Lean TV Daily Exercises' },
-  'Caminhada Rápida ou Bicicleta': { id: '_Y_FTROkP-U', canal: 'Justin Agustin' },
   'Caminhada Rápida ou Bicicleta Leve': { id: '_Y_FTROkP-U', canal: 'Justin Agustin' },
   'Esteira — Caminhada Inclinada': { id: '9ccVxEvWtpA', canal: 'VIVEHealthandFitness' },
   'Corrida Intervalada (HIIT)': { id: 'PkAw3NbcJ78', canal: 'Live Lean TV Daily Exercises' },
