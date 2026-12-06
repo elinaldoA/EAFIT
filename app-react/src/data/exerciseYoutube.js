@@ -594,7 +594,6 @@ export const EXERCISE_YOUTUBE = {
   'Caminhada de Calcanhares na Ponte': { id: 'bTb2OJ4XLIE', canal: 'Elite Health & Fitness' },
   'Flexora com Deslizamento': { id: 'UaecXxAgsKA', canal: 'Theory of Motion Exercise Library' },
   'Flexora com Elástico': { id: 'fV--eazSoWk', canal: 'UCLA Recreation' },
-  'Flexora Deitado com Halter': { id: 'z6MvXsikOk0', canal: 'PureGym' },
   'Flexora em Pé com Elástico': { id: 'BCGWoSRC_P4', canal: 'Olympia Gymnastics' },
   'Flexora na Fita de Suspensão': { id: '5Sp5VlNabdI', canal: 'Theory of Motion Exercise Library' },
   'Flexora Nórdica com Elástico': { id: 'QD7FZzjuqiM', canal: 'Towson Strength and Conditioning' },
