@@ -89,19 +89,21 @@ describe('AuthScreen', () => {
     expect(below()).toBe(true);
   });
 
-  it('cadastro: um só aceite dos Termos, que o Google também exige', () => {
+  it('cadastro: o Google abre sem marcar a caixa, com o aviso de aceite sob o botão', () => {
     render(<AuthScreen />);
-    expect(screen.getAllByText(/Termos de Uso/)).toHaveLength(1);
-    expect(screen.queryByText(/Ao continuar com o Google/)).toBeNull();
-
-    fireEvent.click(screen.getByRole('button', { name: /Continuar com o Google/ }));
-    expect(screen.getByText('Aceite os Termos de Uso para criar a conta.')).toBeTruthy();
-    expect(auth.loginWithGoogle).not.toHaveBeenCalled();
-
-    fireEvent.click(screen.getByRole('checkbox'));
-    expect(screen.queryByText('Aceite os Termos de Uso para criar a conta.')).toBeNull();
+    expect(screen.getByText(/Ao continuar com o Google, você aceita os/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Continuar com o Google/ }));
     expect(auth.loginWithGoogle).toHaveBeenCalledTimes(1);
+  });
+
+  it('no navegador do Instagram não vai ao Google: explica e oferece abrir fora', () => {
+    const ua = vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (Linux; Android 14) Chrome/142.0 Mobile Instagram 400.0');
+    render(<AuthScreen />);
+    fireEvent.click(screen.getByRole('button', { name: /Continuar com o Google/ }));
+    expect(auth.loginWithGoogle).not.toHaveBeenCalled();
+    expect(screen.getByRole('link', { name: 'Abrir no Chrome' }).getAttribute('href')).toMatch(/^intent:\/\//);
+    expect(screen.getByRole('button', { name: 'Copiar link' })).toBeTruthy();
+    ua.mockRestore();
   });
 
   it('entrar: o Google abre direto, com o aviso de aceite sob o botão e sem checkbox', () => {

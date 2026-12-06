@@ -257,7 +257,7 @@ export function trackInstall(event) {
   }
 }
 
-const AUTH_EVENTS = ['signup_start', 'signup_submit', 'signup_error', 'signup_ok', 'login_error'];
+const AUTH_EVENTS = ['signup_start', 'signup_submit', 'signup_error', 'signup_ok', 'login_error', 'google_click', 'google_error'];
 
 // Evento anônimo da tela de acesso: 1 por sessão do navegador por evento+detalhe.
 // Vai com o identificador do navegador (jornada de quem não converte,

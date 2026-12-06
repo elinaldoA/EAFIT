@@ -7,6 +7,7 @@ import { claimLocalData, clearUserLocalData } from '../lib/localData';
 import { isAdminAccount } from '../lib/adminGuard';
 import { isAccountDeactivated } from '../lib/accountStatus';
 import { takeEmailLink } from '../lib/emailLink';
+import { takeOAuthError } from '../lib/oauthError';
 import { isNative } from '../lib/native';
 import { syncShareKinds } from '../lib/friends';
 import { WEB_APP_URL, parseAuthUrl, startNativeGoogleLogin, listenNativeAuthUrls, closeAuthBrowser } from '../lib/nativeAuth';
@@ -116,6 +117,15 @@ export function AuthProvider({ children }) {
     // Aberto por um link de e-mail (?token_hash=..., ver lib/emailLink.js):
     // troca o código pela sessão antes de olhar a sessão guardada. Dando certo,
     // o supabase-js dispara PASSWORD_RECOVERY/SIGNED_IN no listener abaixo.
+    // Voltou do Google sem entrar (cancelou, ou o login falhou lá).
+    const failed = takeOAuthError();
+    if (failed) {
+      trackAuthEvent('google_error', failed.code);
+      setLinkError(['otp_expired', 'user_banned'].includes(failed.code)
+        ? translateAuthError(failed)
+        : t('Não foi possível entrar com o Google. Tente de novo.'));
+    }
+
     const link = takeEmailLink();
     const verified = link
       ? db.auth.verifyOtp(link)
@@ -166,7 +176,7 @@ export function AuthProvider({ children }) {
       if (!auth) return;
       closeAuthBrowser();
       try {
-        if (auth.kind === 'error') { setLinkError(t('Não foi possível entrar com o Google. Tente de novo.')); return; }
+        if (auth.kind === 'error') { trackAuthEvent('google_error', 'retorno_app'); setLinkError(t('Não foi possível entrar com o Google. Tente de novo.')); return; }
         const { error } = auth.kind === 'oauth'
           ? await db.auth.exchangeCodeForSession(auth.code)
           : await db.auth.verifyOtp({ token_hash: auth.token_hash, type: auth.type });
@@ -233,7 +243,7 @@ export function AuthProvider({ children }) {
       ? await startNativeGoogleLogin(db)
       : await db.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: appUrl() } });
     if (error) {
-      trackAuthEvent('login_error', 'google');
+      trackAuthEvent('google_error', 'inicio');
       return { error: t('Não foi possível entrar com o Google. Tente de novo.') };
     }
     return {};

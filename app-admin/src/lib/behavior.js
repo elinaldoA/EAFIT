@@ -163,6 +163,12 @@ const AUTH_ERROR_LABELS = {
   user_banned: 'Conta suspensa',
   conta_admin: 'Conta de administrador',
   outro: 'Outro erro (rede, servidor)',
+  login: 'Na aba Entrar',
+  signup: 'Na aba Criar conta',
+  navegador_interno: 'Navegador do Instagram, TikTok etc. (bloqueado)',
+  access_denied: 'Cancelou no Google',
+  inicio: 'Não abriu o Google',
+  retorno_app: 'Falhou na volta ao app Android',
 };
 
 export function authErrorLabel(detail) {
@@ -181,7 +187,10 @@ export function buildSignup(rows) {
     .filter(r => r.event === event)
     .map(r => ({ detail: r.detail, label: authErrorLabel(r.detail), total: Number(r.total) || 0 }))
     .sort((a, b) => b.total - a.total || a.label.localeCompare(b.label));
-  return { steps, signupErrors: errorsOf('signup_error'), loginErrors: errorsOf('login_error') };
+  return {
+    steps, signupErrors: errorsOf('signup_error'), loginErrors: errorsOf('login_error'),
+    googleClicks: errorsOf('google_click'), googleErrors: errorsOf('google_error'),
+  };
 }
 
 // Jornada por navegador (20261130010000_visitor_journey.sql): etapa mais

@@ -116,6 +116,18 @@ export default function VisitorsSection({ days }) {
               head={['Motivo', 'Sessões']} empty="Nenhum erro de cadastro no período."
               rows={data.signupErrors.map(e => ({ key: e.detail, label: e.label, cells: [e.total] }))}
             />
+            <h3 className="subsection-title">Cliques no Google</h3>
+            <CountTable
+              csv="cliques-no-google"
+              head={['Onde', 'Sessões']} empty="Nenhum clique no Google no período."
+              rows={data.googleClicks.map(e => ({ key: e.detail, label: e.label, cells: [e.total] }))}
+            />
+            <h3 className="subsection-title">Falhas do Google</h3>
+            <CountTable
+              csv="falhas-do-google"
+              head={['Motivo', 'Sessões']} empty="Nenhuma falha do Google no período."
+              rows={data.googleErrors.map(e => ({ key: e.detail, label: e.label, cells: [e.total] }))}
+            />
             <h3 className="subsection-title">Erros ao entrar</h3>
             <CountTable
               csv="erros-de-login"

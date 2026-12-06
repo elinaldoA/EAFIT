@@ -129,6 +129,10 @@
 .auth-google__icon { width: 18px; height: 18px; flex-shrink: 0; }
 .auth-form__legal { margin: 0; font-size: var(--fs-xs); color: var(--text-muted); line-height: 1.4; text-align: center; }
 .auth-form__legal a { color: var(--primary-text); }
+.auth-inapp { display: flex; flex-direction: column; gap: var(--sp-2); padding: 10px var(--sp-3); border-radius: var(--r-md); background: var(--primary-glow); color: var(--text); font-size: var(--fs-md); }
+.auth-inapp p { margin: 0; }
+.auth-inapp a.btn { text-align: center; text-decoration: none; }
+.auth-inapp__url { font-size: var(--fs-sm); word-break: break-all; user-select: all; }
 
 .app-version {
   text-align: center;
