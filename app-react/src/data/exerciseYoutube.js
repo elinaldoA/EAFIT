@@ -628,7 +628,6 @@ export const EXERCISE_YOUTUBE = {
   'Adução de Quadril Deitado de Lado': { id: '-X3sDsQ4QhI', canal: 'Theory of Motion Exercise Library' },
   'Adução de Quadril na Polia': { id: 'MlzuZq3yC8I', vertical: true, canal: 'Ricardo Cipolli' },
   'Adução em Pé com Elástico': { id: 'Vce3tIYpzhc', canal: 'AskDoctorJo' },
-  'Adução em Pé na Máquina': { id: '_8l0A6EEjkY', canal: 'Live Lean TV Daily Exercises' },
   'Afundo Búlgaro com Barra': { id: 'vLo49m8GUo4', canal: 'Sports Rehab Consulting' },
   'Afundo Caminhando com Halteres Acima da Cabeça': { id: 'RAL7xJz2snE', canal: 'Live Lean TV Daily Exercises' },
   'Afundo com Pé da Frente Elevado': { id: '-1p7J51pLc0', canal: 'OPEX Fitness' },
