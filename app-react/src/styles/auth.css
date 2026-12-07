@@ -114,17 +114,6 @@
 .auth-form__msg--error   { color: var(--error); }
 .auth-form__msg--success { color: var(--success); }
 
-.auth-form__terms {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--sp-2);
-  font-size: var(--fs-sm);
-  color: var(--text-muted);
-  line-height: 1.4;
-}
-/* 20px em vez dos 13px padrão: alvo de toque maior no celular. */
-.auth-form__terms input { margin: 0; flex-shrink: 0; }
-
 /* "ou" + botão do Google */
 .auth-divider {
   display: flex;
@@ -193,11 +182,9 @@ h1.auth-logo__name { margin: 0; }
   .auth-form { gap: 6px; }
   .auth-logo__icon { width: 44px; height: 44px; margin-bottom: 2px; border-radius: 13px; }
   .auth-logo__name { font-size: 1.6rem; }
-  .auth-form .field__hint { display: none; }
   .auth-logo__list { display: none; }
   .auth-form .input { padding: 8px 12px; }
   .auth-form .btn { padding: 9px var(--sp-4); }
-  .auth-form__terms { font-size: var(--fs-xs); }
 }
 
 .auth-form__intro { display: flex; flex-direction: column; gap: 6px; margin-bottom: var(--sp-1); }
@@ -242,7 +229,6 @@ h1.auth-logo__name { margin: 0; }
   cursor: pointer;
 }
 .auth-form__link--right { align-self: flex-end; margin-top: -4px; }
-.auth-form__terms a { color: var(--primary-text); }
 
 /* Foco visível pra quem navega por teclado */
 .auth-form__link:focus-visible,

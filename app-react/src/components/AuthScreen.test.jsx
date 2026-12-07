@@ -24,7 +24,6 @@ describe('AuthScreen', () => {
     render(<AuthScreen />);
     fireEvent.change(screen.getByLabelText('E-mail'), { target: { value: 'ana@gmail.com' } });
     fireEvent.change(screen.getByLabelText('Senha'), { target: { value: 'segredo123' } });
-    fireEvent.click(screen.getByRole('checkbox'));
     fireEvent.click(screen.getByRole('button', { name: 'Criar conta' }));
 
     expect(await screen.findByText(/Já existe uma conta com este e-mail/)).toBeTruthy();
@@ -39,7 +38,6 @@ describe('AuthScreen', () => {
     render(<AuthScreen />);
     fireEvent.change(screen.getByLabelText('E-mail'), { target: { value: 'ana@gmail.com' } });
     fireEvent.change(screen.getByLabelText('Senha'), { target: { value: 'segredo123' } });
-    fireEvent.click(screen.getByRole('checkbox'));
     fireEvent.click(screen.getByRole('button', { name: 'Criar conta' }));
 
     expect(await screen.findByText(/Muitas tentativas/)).toBeTruthy();
@@ -57,7 +55,6 @@ describe('AuthScreen', () => {
     render(<AuthScreen />);
     fireEvent.change(screen.getByLabelText('E-mail'), { target: { value: 'ana@gmail' } });
     fireEvent.change(screen.getByLabelText('Senha'), { target: { value: '12345678' } });
-    fireEvent.click(screen.getByRole('checkbox'));
     fireEvent.click(screen.getByRole('button', { name: 'Criar conta' }));
     expect(screen.getByText('E-mail inválido.')).toBeTruthy();
     expect(auth.signup).not.toHaveBeenCalled();
@@ -89,9 +86,10 @@ describe('AuthScreen', () => {
     expect(screen.getByRole('heading', { name: 'Criar conta' })).toBeTruthy();
   });
 
-  it('cadastro: o Google abre sem marcar a caixa, com o aviso de aceite sob o botão', () => {
+  it('cadastro: um só aviso de aceite, sem caixa para marcar', () => {
     render(<AuthScreen />);
-    expect(screen.getByText(/Ao continuar com o Google, você aceita os/)).toBeTruthy();
+    expect(screen.queryByRole('checkbox')).toBeNull();
+    expect(screen.getByText(/Ao criar a conta, você aceita os/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Continuar com o Google/ }));
     expect(auth.loginWithGoogle).toHaveBeenCalledTimes(1);
   });
@@ -106,7 +104,7 @@ describe('AuthScreen', () => {
     ua.mockRestore();
   });
 
-  it('entrar: o Google abre direto, com o aviso de aceite sob o botão e sem checkbox', () => {
+  it('entrar: o Google abre direto, com o aviso de aceite e sem checkbox', () => {
     markKnownUser();
     render(<AuthScreen />);
     expect(screen.queryByRole('checkbox')).toBeNull();

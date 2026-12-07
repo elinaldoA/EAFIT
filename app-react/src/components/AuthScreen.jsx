@@ -33,7 +33,6 @@ export default function AuthScreen() {
   const [mode, setMode] = useState(() => (isKnownUser() ? 'login' : 'signup'));
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [msg, setMsg] = useState(() => (linkError ? { text: linkError, type: 'error' } : { text: '', type: '' }));
   const [needsConfirmation, setNeedsConfirmation] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -83,10 +82,6 @@ export default function AuthScreen() {
       if (signingUp) trackAuthEvent('signup_error', 'sem_senha');
       setMsg({ text: t('Informe sua senha.'), type: 'error' }); return;
     }
-    if (signingUp && !acceptedTerms) {
-      trackAuthEvent('signup_error', 'termos');
-      setMsg({ text: t('Aceite os Termos de Uso para criar a conta.'), type: 'error' }); return;
-    }
 
     setBusy(true);
     setNeedsConfirmation(false);
@@ -115,8 +110,8 @@ export default function AuthScreen() {
   }
 
   // Entrar e criar conta são o mesmo clique no Google; conta nova é criada lá.
-  // Aceite dos Termos: o aviso sob o botão, nas duas abas (a caixa do cadastro
-  // vale só para e-mail). Gravado na primeira volta do Google.
+  // Aceite dos Termos: o aviso sob o botão de enviar vale para e-mail e Google.
+  // No Google, é gravado na primeira volta.
   async function handleGoogle() {
     // Navegador de dentro de outro app: o Google recusaria o login.
     if (isInAppBrowser()) {
@@ -190,10 +185,6 @@ export default function AuthScreen() {
                 </svg>
                 {t('Continuar com o Google')}
               </button>
-              <p className="auth-form__legal">
-                {t('Ao continuar com o Google, você aceita os')} <a href="legal/termos.html" target="_blank" rel="noopener noreferrer">{t('Termos de Uso')}</a> {t('e a')}{' '}
-                <a href="legal/privacidade.html" target="_blank" rel="noopener noreferrer">{t('Política de Privacidade')}</a>.
-              </p>
               {blockedGoogle && <InAppBrowserNotice />}
               {googleError && <p className="auth-form__msg auth-form__msg--error" role="alert">{googleError}</p>}
               <div className="auth-divider" role="separator"><span>{t('ou')}</span></div>
@@ -228,19 +219,16 @@ export default function AuthScreen() {
             </button>
           )}
 
-          {mode === 'signup' && (
-            <label className="auth-form__terms">
-              <input type="checkbox" checked={acceptedTerms} onChange={e => setAcceptedTerms(e.target.checked)} />
-              <span>
-                {t('Li e aceito os')} <a href="legal/termos.html" target="_blank" rel="noopener noreferrer">{t('Termos de Uso')}</a> {t('e a')}{' '}
-                <a href="legal/privacidade.html" target="_blank" rel="noopener noreferrer">{t('Política de Privacidade')}</a>
-              </span>
-            </label>
-          )}
-
           <button type="submit" className="btn btn--primary btn--full" disabled={busy}>
             {busy ? labels.busy : labels.submit}
           </button>
+
+          {mode !== 'forgot' && (
+            <p className="auth-form__legal">
+              {mode === 'signup' ? t('Ao criar a conta, você aceita os') : t('Ao continuar com o Google, você aceita os')} <a href="legal/termos.html" target="_blank" rel="noopener noreferrer">{t('Termos de Uso')}</a> {t('e a')}{' '}
+              <a href="legal/privacidade.html" target="_blank" rel="noopener noreferrer">{t('Política de Privacidade')}</a>.
+            </p>
+          )}
 
           <p className={`auth-form__msg${msg.type ? ' auth-form__msg--' + msg.type : ''}`} role="status" aria-live="polite">
             {msg.text}
