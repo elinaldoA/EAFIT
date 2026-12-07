@@ -356,7 +356,7 @@
 .run-zones__list li { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); font-size: var(--fs-sm); }
 .run-zones__form { display: flex; flex-direction: column; gap: var(--sp-3); }
 .run-zones__actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
-.run-item__body > .btn { width: 100%; }
+.run-item__body > .btn { width: 100%; white-space: normal; }
 
 /* ---- Mapa em tela cheia (RouteDrawing.jsx) ---- */
 .run-map--tap { cursor: zoom-in; }
