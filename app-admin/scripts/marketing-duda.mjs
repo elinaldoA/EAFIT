@@ -2,7 +2,7 @@
 // de 08/12 a 20/12. Nunca falar de preço; nada de "compensar" a ceia; o Natal não vende nada.
 //
 //   HF=<pasta com node_modules/hyperframes e gsap> EDGE_TTS=<edge-tts> node app-admin/scripts/marketing-duda.mjs   (grava em marketing/reels)
-//   ONLY=<slug> refaz um só
+//   ONLY=<slug> refaz um só; AUDIO=1 refaz só o som
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -308,7 +308,7 @@ window.__timelines.duda = tl;
 </script></body></html>`;
 }
 
-function render(reel, n) {
+function render(reel) {
   const out = join(root, 'marketing', 'reels', `${reel.date}_${reel.slug}.mp4`);
   const dir = join(HF, 'work', `duda-${reel.slug}`);
   mkdirSync(dir, { recursive: true });
@@ -327,19 +327,20 @@ function render(reel, n) {
   });
   writeFileSync(join(dir, 'index.html'), composition(scenes, mouths(scenes, total * FPS), total, reel.quiet));
   const silent = join(dir, 'video.mp4');
-  run(process.execPath, [join(HF, 'node_modules', 'hyperframes', 'bin', 'hyperframes.mjs'), 'render', dir, '--output', silent, '--workers', '1', '--quiet']);
+  // AUDIO=1 só refaz o som, aproveitando o vídeo já renderizado.
+  if (!process.env.AUDIO) run(process.execPath, [join(HF, 'node_modules', 'hyperframes', 'bin', 'hyperframes.mjs'), 'render', dir, '--output', silent, '--workers', '1', '--quiet']);
 
   // Falas nos seus instantes, com a música baixa por trás.
   const graph = [
     ...scenes.map((s, i) => `[${i + 2}:a]aresample=48000,adelay=${Math.round(s.at * 1000)}:all=1[v${i}]`),
-    '[1:a]aresample=48000,volume=0.12,afade=t=out:st=' + (total - 1) + ':d=1[m]',
+    '[1:a]aresample=48000,volume=0.10,afade=t=out:st=' + (total - 1) + ':d=1[m]',
     `[m]${scenes.map((_, i) => `[v${i}]`).join('')}amix=inputs=${scenes.length + 1}:normalize=0:duration=first,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[a]`,
   ].join(';');
-  run('ffmpeg', ['-y', '-v', 'error', '-i', silent, '-stream_loop', '-1', '-t', String(total), '-i', join(root, 'marketing', 'music', `song00${(n % 6) + 1}.mp3`),
+  run('ffmpeg', ['-y', '-v', 'error', '-i', silent, '-stream_loop', '-1', '-t', String(total), '-i', join(root, 'marketing', 'music', 'song.mpeg'),
     ...scenes.flatMap(s => ['-i', s.wav]), '-filter_complex', graph, '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '128k', '-t', String(total), '-movflags', '+faststart', out]);
   console.log('ok', out, total, 's');
 }
 
-REELS.forEach((reel, n) => {
-  if (!process.env.ONLY || process.env.ONLY === reel.slug) render(reel, n);
+REELS.forEach(reel => {
+  if (!process.env.ONLY || process.env.ONLY === reel.slug) render(reel);
 });
