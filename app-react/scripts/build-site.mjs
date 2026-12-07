@@ -97,7 +97,7 @@ const UI_EN = {
   'Compostos trabalham vários músculos de uma vez; isolados focam em um.': 'Compound moves work several muscles at once; isolation moves focus on one.',
   'Monte seu treino com esses exercícios': 'Build your workout with these exercises',
   'O EAFIT escolhe os exercícios pelo seu objetivo e nível, mostra a execução de cada um e registra a sua evolução. Comece agora, sem anúncios.':
-    'EAFIT picks the exercises for your goal and level, shows how to do each one and tracks your progress. Start now, ad-free.',
+    'EAFIT picks the exercises for your goal and level, shows how to do each one and tracks your progress. Start now, with no ads.',
   'Começar agora': 'Start now',
 };
 
