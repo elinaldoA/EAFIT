@@ -816,6 +816,7 @@ h1, h2, h3, h4 { overflow-wrap: anywhere; text-wrap: balance; }
   text-align: left;
   justify-content: flex-start;
 }
+.run-record__weather { padding: 11px 14px; align-items: flex-start; }
 .run-record__advice { color: #7c2d00; }
 .run-today__done { color: #064e3b; font-weight: 700; margin: 0; }
 /* Ações secundárias: linhas de lista, não botões soltos no meio do cartão. */
