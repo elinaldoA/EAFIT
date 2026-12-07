@@ -199,7 +199,12 @@ h1 {
   content: ""; position: absolute; top: 20px; left: 50%; transform: translateX(-50%);
   width: 86px; height: 24px; border-radius: 14px; background: #000; z-index: 5;
 }
+/* As telas dos celulares ficam no tema claro, mesmo com o site no escuro. */
 .phone__screen {
+  --bg: #fafafa; --bg-2: #f4f4f5; --surface: #ffffff; --surface-2: #f4f4f5; --surface-3: #e4e4e7;
+  --border: #e4e4e7; --border-2: #d4d4d8; --text: #18181b; --text-muted: #52525b; --text-dim: #71717a;
+  --primary-glow: rgba(249, 115, 22, .14); --primary-ink: #c2410c; --success: #16a34a; --water: #0284c7; --error: #dc2626;
+  color: var(--text); color-scheme: light;
   position: relative; width: 100%; height: 100%; overflow: hidden;
   border-radius: 36px; background: var(--bg);
   font-size: 11px; line-height: 1.35;
@@ -1808,11 +1813,11 @@ textarea.input { resize: vertical; min-height: 120px; }
 }
 
 /* ---- celular com prints reais do app (home: topo e Nutrição) ---- */
-/* Os prints são do tema escuro do app: a tela fica escura nos dois temas do site. */
-.phone__screen--shots { background: #0e0e12; }
+/* Os prints são do tema claro do app. */
+.phone__screen--shots { background: #fafafa; }
 .scr--shot img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
 /* hora e bateria por cima da faixa da barra de status do print */
-.m-status--over { position: absolute; inset: 0 0 auto; z-index: 4; color: #f4f4f5; pointer-events: none; }
+.m-status--over { position: absolute; inset: 0 0 auto; z-index: 4; color: #18181b; pointer-events: none; }
 
 /* ---------- contagem regressiva da abertura do EAFIT Run ---------- */
 .run-countdown { text-align: center; margin: 24px auto; max-width: 520px; }
