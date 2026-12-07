@@ -104,6 +104,16 @@ const REELS = [
     t('No histórico do EAFIT App, você vê o que foi feito.', 'No EAFIT App', 'Seu histórico', 'historico'),
     fim('historico'),
   ] },
+  // 30/12 já está agendado como img/marketing/reel-ano.mp4: copiar o vídeo novo para lá.
+  { date: '2026-12-30', slug: 'ano', scenes: [
+    t('O que você construiu em dezembro?', 'Fim de ano', 'E o seu dezembro?'),
+    t(`${oi} Vale olhar para o que você já fez.`, 'Antes de virar', 'Olhe para trás', 'historico'),
+    t('A retrospectiva do mês mostra os seus treinos e séries.', 'No EAFIT App', 'Retrospectiva do mês', 'evolucao'),
+    t('E também a sua maior sequência de dias.', 'Constância', 'Maior sequência', 'historico'),
+    t('Muito ou pouco, foi seu.', 'Valorize', 'Foi seu'),
+    t('Em janeiro, continue de onde parou.', 'Em 2027', 'Continue daqui'),
+    fim('historico'),
+  ] },
   { date: '2026-12-31', slug: 'ultimo-do-ano', scenes: [
     t('Vai fazer o último treino do ano?', '31 de dezembro', 'Último do ano?'),
     t(`${oi} Pode ser bem simples.`, 'Do seu jeito', 'Simples vale'),
