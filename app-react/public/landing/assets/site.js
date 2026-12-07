@@ -752,7 +752,7 @@
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href="/app/"], a[data-app-ref]');
     if (a) track('cta_click', clickPlace(a));
-    // "Começar grátis" / "Abrir app" abre o app limpo: sem código de
+    // "Começar agora" / "Abrir app" abre o app limpo: sem código de
     // embaixador, influenciador ou personal guardado de outra visita.
     if (a && !ref) forgetReferrals();
     if (a && ref && a.getAttribute('href') === '/app/') a.setAttribute('href', appRefUrl);
