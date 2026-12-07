@@ -1,4 +1,4 @@
--- Marketing: stories agendados de Natal, Ano Novo e verão (12/12/2026 a 07/01/2027) saem de 18h
+-- Marketing: todos os stories agendados (08/12/2026 a 07/01/2027) saem de 18h
 -- para a manhã (Brasília, -03): Instagram às 09h00, Facebook às 12h00.
 -- Nas métricas da conta, os stories do Instagram alcançam bem mais entre 7h e 12h do que à tarde
 -- (ver 20270306060000). Para o Facebook não há medição própria: 12h é referência de mercado.
@@ -12,11 +12,11 @@ with horarios as (
          ((p.scheduled_at at time zone 'America/Sao_Paulo')::date + time '12:00') at time zone 'America/Sao_Paulo' as facebook
   from public.marketing_posts p
   where p.format = 'story'
-    and p.scheduled_at >= '2026-12-12 00:00-03' and p.scheduled_at < '2027-01-08 00:00-03'
+    and p.scheduled_at >= '2026-12-08 00:00-03' and p.scheduled_at < '2027-01-08 00:00-03'
     and (p.scheduled_at at time zone 'America/Sao_Paulo')::time = time '18:00'
     -- as 9h do mesmo dia ainda não passaram
     and ((p.scheduled_at at time zone 'America/Sao_Paulo')::date + time '09:00') at time zone 'America/Sao_Paulo' > now()
-    and p.media -> 0 ->> 'url' ~ '/img/marketing/story-(natal|verao|ano)-'
+    and p.media -> 0 ->> 'url' ~ '/img/marketing/story-'
 ),
 alvos as (
   update public.marketing_post_targets t
