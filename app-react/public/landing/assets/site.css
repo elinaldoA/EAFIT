@@ -28,9 +28,7 @@
   --shadow-lg:    0 40px 80px -30px rgba(0, 0, 0, .75);
   --r-md: 12px; --r-lg: 18px; --r-xl: 26px;
 }
-/* Tema claro: segue o sistema, a menos que o visitante tenha escolhido no botão
-   do menu (data-theme no <html>, chave "theme" do localStorage, a mesma do
-   app). Os dois blocos abaixo têm que ficar iguais. */
+/* O site é sempre claro: toda página tem data-theme="light" no <html>. */
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
     --bg:           #fafafa;
@@ -136,16 +134,7 @@ header.nav.is-scrolled { border-bottom-color: var(--border); }
 .logo img { width: 30px; height: 30px; border-radius: 8px; }
 .nav-inner > nav { margin-left: auto; display: flex; align-items: center; gap: 12px; }
 .nav-tools { display: flex; align-items: center; gap: 8px; }
-.theme-btn { display: grid; place-items: center; padding: 8px; }
-.theme-btn svg { width: 18px; height: 18px; }
 /* Mostra o ícone do tema pra onde o clique leva. */
-.theme-btn .sun { display: none; }
-:root[data-theme="dark"] .theme-btn .sun { display: block; }
-:root[data-theme="dark"] .theme-btn .moon { display: none; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) .theme-btn .sun { display: block; }
-  :root:not([data-theme]) .theme-btn .moon { display: none; }
-}
 .nav-links { display: flex; gap: 4px; list-style: none; padding: 0; margin: 0; }
 .nav-links a { display: block; white-space: nowrap; padding: 8px 12px; border-radius: 8px; color: var(--text-muted); font-size: 14.5px; font-weight: 600; text-decoration: none; }
 .nav-links a:hover { color: var(--text); background: var(--surface-2); }

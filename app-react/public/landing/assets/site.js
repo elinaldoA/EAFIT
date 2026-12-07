@@ -51,21 +51,6 @@
     });
   }
 
-  // ---------- tema claro/escuro ----------
-  // Sem escolha salva, o CSS segue o sistema. O clique grava em "theme", a
-  // mesma chave do app (context/ThemeContext.jsx), então site e app andam juntos.
-  var themeToggle = document.getElementById('theme-toggle');
-  if (themeToggle) {
-    themeToggle.addEventListener('click', function () {
-      var root = document.documentElement;
-      var current = root.getAttribute('data-theme') ||
-        (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
-      var next = current === 'light' ? 'dark' : 'light';
-      root.setAttribute('data-theme', next);
-      try { localStorage.setItem('theme', next); } catch { /* sem storage: vale só nesta página */ }
-    });
-  }
-
   // Âncoras da landing de página única que mudaram de página.
   var MOVED = { '#recursos': '/recursos/', '#instalar': '/ajuda/#instalar' };
   if (here === '/' && MOVED[location.hash]) location.replace(MOVED[location.hash]);
@@ -1071,7 +1056,7 @@
       : new Array(7).join('<span class="season-bubble"></span>');
     document.body.appendChild(fx);
     document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) {
-      m.setAttribute('content', SEASON_BAR_COLOR[theme][/light/.test(m.getAttribute('media') || '') ? 0 : 1]);
+      m.setAttribute('content', SEASON_BAR_COLOR[theme][0]);
     });
     // Mesmos desenhos de app-react/src/lib/season.js
     var icon = document.querySelector('link[rel="icon"]');

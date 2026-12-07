@@ -202,7 +202,7 @@ export function renderIndex(all, shell) {
   const desc = `${s.total} exercícios de musculação e cardio em ${s.groups.length} grupos musculares, ${s.demos} deles com demonstração de execução. Veja como a biblioteca do EAFIT se divide por grupo, equipamento, tipo e nível.`;
   return `<!doctype html>
 <!-- Gerado por scripts/build-site.mjs. Não edite: mude o script e rode \`npm run site\`. -->
-<html lang="pt-br">
+<html lang="pt-br" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
