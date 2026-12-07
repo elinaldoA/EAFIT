@@ -107,6 +107,20 @@ export default function ReminderScheduler() {
   const waterTo = user?.user_metadata?.waterTo;
   const quietFrom = user?.user_metadata?.quietFrom;
   const quietTo = user?.user_metadata?.quietTo;
+  // Registro que falhou: tenta de novo quando a rede volta ou o app volta à frente.
+  const [retryTick, setRetryTick] = useState(0);
+  useEffect(() => {
+    if (!isNative()) return undefined;
+    const retry = () => {
+      if (document.visibilityState === 'visible' && !getStoredFcmToken()) setRetryTick(n => n + 1);
+    };
+    window.addEventListener('online', retry);
+    document.addEventListener('visibilitychange', retry);
+    return () => {
+      window.removeEventListener('online', retry);
+      document.removeEventListener('visibilitychange', retry);
+    };
+  }, []);
   useEffect(() => {
     if (!isNative() || !userId) return;
     (async () => {
@@ -117,7 +131,7 @@ export default function ReminderScheduler() {
       if (token || !waterOn) await cancelNativeWaterReminders();
       else await scheduleNativeWaterReminders(waterTimesFor(readWaterPrefs({ waterFrom, waterTo })).filter(time => !isQuietAt({ quietFrom, quietTo }, time)));
     })().catch(err => console.error('lembretes no app:', err));
-  }, [userId, waterOn, waterFrom, waterTo, quietFrom, quietTo, remindersOn]);
+  }, [userId, waterOn, waterFrom, waterTo, quietFrom, quietTo, remindersOn, retryTick]);
 
   // Suplementos e medicamentos: a lista ativa fica em cópia local (lib/supplements.js)
   // e é relida quando o card muda algo. No app Android os avisos são agendados no

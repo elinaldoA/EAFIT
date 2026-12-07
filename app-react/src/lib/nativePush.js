@@ -16,6 +16,13 @@ const TOKEN_KEY = 'eafit_fcm_token';
 // Mesmo id usado no envio (_shared/fcm.ts, FCM_CHANNEL).
 export const CHANNEL_ID = 'eafit_default';
 const REGISTRATION_TIMEOUT_MS = 15000;
+// SERVICE_NOT_AVAILABLE: o Google Play Services não entregou o token naquela
+// hora (rede trocando, economia de bateria). Costuma passar em segundos.
+const RETRY_DELAYS_MS = [2000, 5000];
+
+let inFlight = null;
+// Muda ao desligar os avisos: um registro em andamento não grava o token depois.
+let generation = 0;
 
 let listening = false;
 let waiters = [];
@@ -136,8 +143,25 @@ function waitForToken() {
 // Registra o aparelho no FCM e guarda o token na conta. Devolve o token, ou
 // null se não deu (sem permissão, sem Google Play Services, sem google-services.json
 // no build, sem rede): quem chama cai nos lembretes locais.
-export async function registerNativePush() {
-  if (!isNative()) return null;
+export function registerNativePush() {
+  if (!isNative()) return Promise.resolve(null);
+  // Ligar os avisos chama daqui e do ReminderScheduler ao mesmo tempo: um registro só.
+  if (!inFlight) {
+    const run = register().finally(() => { if (inFlight === run) inFlight = null; });
+    inFlight = run;
+  }
+  return inFlight;
+}
+
+async function requestToken() {
+  lastRegistrationError = '';
+  const tokenPromise = waitForToken();
+  await PushNotifications.register();
+  return tokenPromise;
+}
+
+async function register() {
+  const started = generation;
   initNativePush();
   try {
     let { receive } = await PushNotifications.checkPermissions();
@@ -148,10 +172,14 @@ export async function registerNativePush() {
       id: CHANNEL_ID, name: 'Avisos', description: 'Lembretes, avisos e novidades do EAFIT', importance: 4, visibility: 1, vibration: true,
     }).catch(() => {});
 
-    lastRegistrationError = '';
-    const tokenPromise = waitForToken();
-    await PushNotifications.register();
-    const token = await tokenPromise;
+    let token = await requestToken();
+    for (const delay of RETRY_DELAYS_MS) {
+      if (token || !lastRegistrationError.includes('SERVICE_NOT_AVAILABLE')) break;
+      await new Promise(resolve => setTimeout(resolve, delay));
+      if (generation !== started) return null;
+      token = await requestToken();
+    }
+    if (generation !== started) return null;
     if (!token) return fail('token', lastRegistrationError || 'o Firebase não respondeu');
 
     const { error } = await db.rpc('push_register_fcm', { p_token: token });
@@ -168,6 +196,9 @@ export async function registerNativePush() {
 // Desliga os avisos neste aparelho: tira o token da conta e do FCM.
 export async function unregisterNativePush() {
   const token = getStoredFcmToken();
+  generation += 1;
+  inFlight = null;
+  lastFailure = '';
   storeToken('');
   if (!isNative()) return;
   try {

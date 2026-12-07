@@ -7,7 +7,7 @@ const h = vi.hoisted(() => ({
 }));
 vi.mock('../lib/native', () => ({ isNative: () => true }));
 vi.mock('../lib/notifications', () => ({ requestNotificationPermission: h.perm }));
-vi.mock('../lib/nativePush', () => ({ registerNativePush: h.register, unregisterNativePush: h.unregister, getLastPushFailure: () => 'token: teste' }));
+vi.mock('../lib/nativePush', () => ({ registerNativePush: h.register, unregisterNativePush: h.unregister }));
 vi.mock('../lib/nativeReminders', () => ({ scheduleNativeWaterReminders: h.schedule, cancelNativeWaterReminders: h.cancel }));
 vi.mock('../lib/pushSubscriptions', () => ({ subscribeToPush: h.webSub, unsubscribeFromPush: h.webUnsub }));
 
@@ -44,8 +44,9 @@ describe('useReminders no app Android', () => {
     await act(async () => { await result.current[1](); });
     expect(h.schedule).toHaveBeenCalledTimes(1);
     expect(result.current[0]).toBe(true);
-    // a mensagem diz por que o FCM não registrou
-    expect(toast.mock.calls.at(-1)[0]).toContain('[push: token: teste]');
+    // a mensagem não mostra o erro técnico
+    expect(toast.mock.calls.at(-1)[0]).toContain('o app tenta de novo');
+    expect(toast.mock.calls.at(-1)[0]).not.toContain('token: teste');
   });
 
   it('permissão negada: não liga nem registra nada', async () => {

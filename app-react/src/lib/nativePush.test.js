@@ -88,8 +88,30 @@ describe('registerNativePush', () => {
     expect(getLastPushFailure()).toContain('registro: Default FirebaseApp');
     expect(reportError).toHaveBeenCalledWith('error', expect.objectContaining({ message: expect.stringContaining('FCM registro') }));
     h.push.register.mockImplementation(async () => { setTimeout(() => h.listeners.registrationError?.({ error: 'SERVICE_NOT_AVAILABLE' }), 0); });
-    await registerNativePush();
+    vi.useFakeTimers();
+    try {
+      const p = registerNativePush();
+      await vi.advanceTimersByTimeAsync(8000);
+      await p;
+    } finally { vi.useRealTimers(); }
     expect(getLastPushFailure()).toBe('token: SERVICE_NOT_AVAILABLE');
+  });
+
+  it('SERVICE_NOT_AVAILABLE passageiro: tenta de novo e registra', async () => {
+    h.push.register.mockImplementationOnce(async () => { setTimeout(() => h.listeners.registrationError?.({ error: 'java.io.IOException: SERVICE_NOT_AVAILABLE' }), 0); });
+    vi.useFakeTimers();
+    try {
+      const p = registerNativePush();
+      await vi.advanceTimersByTimeAsync(3000);
+      expect(await p).toBe(TOKEN);
+    } finally { vi.useRealTimers(); }
+    expect(h.push.register).toHaveBeenCalledTimes(2);
+  });
+
+  it('chamadas simultâneas fazem um registro só', async () => {
+    const [a, b] = await Promise.all([registerNativePush(), registerNativePush()]);
+    expect([a, b]).toEqual([TOKEN, TOKEN]);
+    expect(h.push.register).toHaveBeenCalledTimes(1);
   });
 
   it('registrationError do FCM devolve null', async () => {

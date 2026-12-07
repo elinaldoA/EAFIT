@@ -3,7 +3,7 @@ import { requestNotificationPermission } from '../lib/notifications';
 import { subscribeToPush, unsubscribeFromPush } from '../lib/pushSubscriptions';
 import { isNative } from '../lib/native';
 import { scheduleNativeWaterReminders, cancelNativeWaterReminders } from '../lib/nativeReminders';
-import { registerNativePush, unregisterNativePush, getLastPushFailure } from '../lib/nativePush';
+import { registerNativePush, unregisterNativePush } from '../lib/nativePush';
 
 import { t } from '../lib/i18n';
 export function useReminders(toast, user) {
@@ -43,8 +43,8 @@ export function useReminders(toast, user) {
       }
       try {
         await scheduleNativeWaterReminders();
-        // Mostra o motivo do FCM não ter registrado (ver lib/nativePush.js).
-        toast(`${t('🔔 Lembretes de água ativados (funcionam mesmo com o app fechado)')} [push: ${getLastPushFailure() || '?'}]`);
+        // O motivo técnico fica no Perfil e no painel de erros (lib/nativePush.js).
+        toast(t('🔔 Lembretes de água ativados. Os outros avisos não conectaram agora; o app tenta de novo sozinho.'));
       } catch (err) {
         console.error('scheduleNativeWaterReminders:', err);
         toast(t('⚠️ Não foi possível agendar os lembretes'));

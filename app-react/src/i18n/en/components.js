@@ -359,7 +359,7 @@ export default {
   'Avisos no app: indisponíveis ({reason}). Só a água chega, pelos lembretes do aparelho.': 'App alerts: unavailable ({reason}). Only water reminders arrive, from the device reminders.',
   'Avisos no app: ainda não registrados. Reabra o app.': 'App alerts: not registered yet. Reopen the app.',
   'Beba um copo de água e registre no app.': 'Have a glass of water and log it in the app.',
-  '🔔 Lembretes de água ativados (funcionam mesmo com o app fechado)': '🔔 Water reminders on (they work even with the app closed)',
+  '🔔 Lembretes de água ativados. Os outros avisos não conectaram agora; o app tenta de novo sozinho.': '🔔 Water reminders on. Other notifications could not connect right now; the app will retry on its own.',
   '⚠️ Não foi possível agendar os lembretes': '⚠️ Could not schedule the reminders',
   'Treino, água e incentivos, mesmo com o app fechado.': 'Workouts, water and nudges, even with the app closed.',
   'Notificações não são suportadas neste navegador.': 'Notifications are not supported in this browser.',
