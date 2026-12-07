@@ -1052,7 +1052,7 @@
     + '<span class="season-spider"></span><span class="season-fog"></span>'
     + '<span class="season-grave"></span><span class="season-pumpkin"></span><span class="season-ghost"></span>'
     + new Array(6).join('<span class="season-leaf"></span>');
-  var SEASON_FALLING = { natal: true, carnaval: true };
+  var SEASON_FALLING = { carnaval: true };
   var SEASON_BAR_COLOR = {
     carnaval: ['#f3fafc', '#081416'],
     pascoa: ['#fcf7f3', '#140f0b'],
@@ -1061,7 +1061,6 @@
     outubro_rosa: ['#fdf4f8', '#160b13'],
     halloween: ['#faf6fd', '#110b18'],
     novembro_azul: ['#f3f6fc', '#0a1120'],
-    natal: ['#f3fcf7', '#09150f'],
     ano_novo: ['#fcf9f3', '#13110b'],
   };
   function showSeasonFx(theme) {
@@ -1069,16 +1068,18 @@
     fx.className = 'season-fx' + (SEASON_FALLING[theme] ? ' season-fx--fall' : '');
     fx.setAttribute('aria-hidden', 'true');
     fx.innerHTML = theme === 'halloween' ? HALLOWEEN_FX
-      : theme === 'natal' ? new Array(11).join('<span class="season-bubble"></span>') + '<span class="season-snowbank"></span><span class="season-gifts"></span><span class="season-sleigh"></span>'
       : new Array(7).join('<span class="season-bubble"></span>');
     document.body.appendChild(fx);
     document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) {
       m.setAttribute('content', SEASON_BAR_COLOR[theme][0]);
     });
     // Mesmos desenhos de app-react/src/lib/season.js
+    setSeasonFavicon(theme);
+    swapSeasonEmojis(document.body, theme);
+  }
+  function setSeasonFavicon(theme) {
     var icon = document.querySelector('link[rel="icon"]');
     if (icon) icon.setAttribute('href', SEASON_FAVICON[theme] || emojiFavicon(SEASONS[theme].emoji));
-    swapSeasonEmojis(document.body, theme);
   }
   function emojiFavicon(emoji) {
     return 'data:image/svg+xml,' + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>" + emoji + '</text></svg>');
@@ -1100,7 +1101,6 @@
     outubro_rosa: { '🔥': '💗', '🎉': '💗' },
     halloween: { '🔥': '🎃', '🎉': '👻', '💪': '🦇', '🎯': '🔮', '🚀': '🧹', '💡': '🕯️' },
     novembro_azul: { '🔥': '💙', '🎉': '💙' },
-    natal: { '🔥': '🎄', '🎉': '🎁' },
     ano_novo: { '🔥': '✨', '🎉': '🥂' },
   };
   function swapSeasonEmojis(root, theme) {
@@ -1129,6 +1129,14 @@
           && today >= x.startsOn && today <= x.endsOn;
       })[0];
       if (!p) { document.documentElement.classList.remove('season-wait'); return; }
+      // Natal discreto no site (o app segue com o tema completo): faixa de
+      // aviso, gorro no logo e favicon, sem trocar cores nem criar efeitos.
+      if (p.theme === 'natal') {
+        document.documentElement.setAttribute('data-natal', '');
+        showSeasonBanner(p.theme, p.startsOn.slice(0, 4), p.endsOn);
+        setSeasonFavicon(p.theme);
+        return;
+      }
       document.documentElement.setAttribute('data-season', p.theme);
       if (p.theme !== 'halloween') document.documentElement.setAttribute('data-season-style', 'soft');
       showSeasonBanner(p.theme, p.startsOn.slice(0, 4), p.endsOn);

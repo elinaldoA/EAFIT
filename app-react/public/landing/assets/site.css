@@ -1532,71 +1532,6 @@ textarea.input { resize: vertical; min-height: 120px; }
   --season-accent: #b91c1c;
   --season-accent-soft: rgba(185, 28, 28, .10);
 }
-/* Natal */
-:root[data-season="natal"] {
-  --bg:           #09150f;
-  --bg-2:         #0b1b13;
-  --surface:      #0f1f17;
-  --surface-2:    #12261c;
-  --surface-3:    #1c3629;
-  --border:       #1c3126;
-  --border-2:     #365947;
-  --text:         #ebf4f0;
-  --text-muted:   #b1c9bd;
-  --text-dim:     #91ac9e;
-  --primary:      #ef4444 !important;
-  --primary-h:    #f87171 !important;
-  --primary-glow: rgba(239, 68, 68, .20) !important;
-  --primary-ink:  #f87171 !important;
-  --nav-bg:       rgba(9, 21, 15, .8);
-  --phone-frame:  #1a2e24;
-  --season-accent: #4ade80;
-  --season-accent-soft: rgba(74, 222, 128, .14);
-  --season-glow:  rgba(239, 68, 68, .35);
-  --season-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Ccircle cx='150' cy='60' r='46' fill='%234ade80' fill-opacity='.07'/%3E%3Cg fill='%2322c55e' fill-opacity='.55'%3E%3Cpath d='M150 22l18 26h-36z'/%3E%3Cpath d='M150 38l25 32h-50z'/%3E%3Cpath d='M150 56l32 38h-64z'/%3E%3C/g%3E%3Crect x='145' y='94' width='10' height='12' fill='%23a16207' fill-opacity='.6'/%3E%3Cpolygon points='150.0,12.0 152.1,17.1 157.6,17.5 153.4,21.1 154.7,26.5 150.0,23.6 145.3,26.5 146.6,21.1 142.4,17.5 147.9,17.1' fill='%23facc15'/%3E%3Cg fill='%23ef4444' fill-opacity='.85'%3E%3Ccircle cx='140' cy='52' r='3'/%3E%3Ccircle cx='160' cy='66' r='3'/%3E%3Ccircle cx='136' cy='82' r='3'/%3E%3Ccircle cx='164' cy='86' r='3'/%3E%3C/g%3E%3C/svg%3E");
-  --season-particle: radial-gradient(circle, #ffffff 0 42%%, transparent 70%%);
-  --season-particle-border: 0;
-}
-@media (prefers-color-scheme: light) {
-  :root[data-season="natal"]:not([data-theme="dark"]) {
-    --bg:           #f3fcf7;
-    --bg-2:         #ebf7f1;
-    --surface:      #ffffff;
-    --surface-2:    #edf8f2;
-    --surface-3:    #ddeee6;
-    --border:       #d6ebe0;
-    --border-2:     #9fc6b2;
-    --text:         #0e251a;
-    --text-muted:   #426754;
-    --text-dim:     #547866;
-    --primary-glow: rgba(239, 68, 68, .13) !important;
-    --primary-ink:  #15803d !important;
-    --nav-bg:       rgba(243, 252, 247, .84);
-    --phone-frame:  #0e251a;
-    --season-accent: #15803d;
-    --season-accent-soft: rgba(21, 128, 61, .10);
-    --season-particle: radial-gradient(circle, #94a3b8 0 42%, transparent 70%);
-  }
-}
-:root[data-season="natal"][data-theme="light"] {
-  --bg:           #f3fcf7;
-  --bg-2:         #ebf7f1;
-  --surface:      #ffffff;
-  --surface-2:    #edf8f2;
-  --surface-3:    #ddeee6;
-  --border:       #d6ebe0;
-  --border-2:     #9fc6b2;
-  --text:         #0e251a;
-  --text-muted:   #426754;
-  --text-dim:     #547866;
-  --primary-glow: rgba(239, 68, 68, .13) !important;
-  --primary-ink:  #15803d !important;
-  --nav-bg:       rgba(243, 252, 247, .84);
-  --phone-frame:  #0e251a;
-  --season-accent: #15803d;
-  --season-accent-soft: rgba(21, 128, 61, .10);
-  --season-particle: radial-gradient(circle, #94a3b8 0 42%, transparent 70%);
-}
 /* Ano Novo */
 :root[data-season="ano_novo"] {
   --bg:           #13110b;
@@ -1828,12 +1763,10 @@ textarea.input { resize: vertical; min-height: 120px; }
 .run-countdown__done { margin: 0; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--primary); color: var(--text); font-weight: 700; }
 .run-countdown [hidden] { display: none; }
 
-/* ── Natal, mais vivo: gorro de Papai Noel nos logos, pisca-pisca pendurado na
-   barra de cima, flocos de neve, monte de neve com presentes na base, trenó
-   do Papai Noel cruzando a tela e azevinho no canto dos cartões (site.js).
-   Tudo sem toque; quem pediu menos movimento fica com a cena parada. ── */
-[data-season="natal"] .logo { position: relative; }
-[data-season="natal"] .logo::after {
+/* ── Natal discreto: só o gorro no logo e a faixa de aviso; cores e fundo do
+   site continuam os de sempre (site.js liga <html data-natal>). ── */
+[data-natal] .logo { position: relative; }
+[data-natal] .logo::after {
   content: '';
   position: absolute;
   z-index: 1;
@@ -1847,104 +1780,15 @@ textarea.input { resize: vertical; min-height: 120px; }
   background: url('santa-hat.webp') center / contain no-repeat;
 }
 @media (prefers-reduced-motion: no-preference) {
-  [data-season="natal"] .logo::after { animation: season-hat 4.5s ease-in-out infinite; }
+  [data-natal] .logo::after { animation: season-hat 4.5s ease-in-out infinite; }
   @keyframes season-hat {
     0%, 100% { transform: rotate(-2deg); }
     50% { transform: rotate(2deg) translateY(-1px); }
   }
 }
 
-/* Pisca-pisca pendurado na barra de cima */
-[data-season="natal"] header.nav::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 100%;
-  height: 20px;
-  pointer-events: none;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 20'%3E%3Cpath d='M0 1Q18 11 36 1T72 1' fill='none' stroke='%2364748b' stroke-width='1.2'/%3E%3Cg stroke='%2364748b' stroke-width='1.6'%3E%3Cpath d='M9 6.5v2M27 6.5v2M45 6.5v2M63 6.5v2'/%3E%3C/g%3E%3Ccircle cx='9' cy='11' r='3.2' fill='%23ef4444'/%3E%3Ccircle cx='27' cy='11' r='3.2' fill='%23facc15'/%3E%3Ccircle cx='45' cy='11' r='3.2' fill='%2322c55e'/%3E%3Ccircle cx='63' cy='11' r='3.2' fill='%233b82f6'/%3E%3C/svg%3E") top left / 72px 20px repeat-x;
-  filter: drop-shadow(0 0 4px rgba(250, 204, 21, .55));
-}
-@media (prefers-reduced-motion: no-preference) {
-  [data-season="natal"] header.nav::after { animation: season-twinkle 2.4s ease-in-out infinite; }
-  @keyframes season-twinkle {
-    0%, 100% { opacity: 1; }
-    50% { opacity: .55; }
-  }
-}
-
-/* Flocos de neve no lugar das bolinhas */
-:root[data-season="natal"] {
-  --season-particle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20' fill='none' stroke='%23ffffff' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M0 -8V8M-6.9 -4L6.9 4M-6.9 4L6.9 -4M-2 -6L0 -4L2 -6M-2 6L0 4L2 6'/%3E%3C/svg%3E") center / contain no-repeat;
-  --season-particle-radius: 0;
-  --season-particle-border: 0;
-}
-@media (prefers-color-scheme: light) {
-  :root[data-season="natal"]:not([data-theme="dark"]) { --season-particle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20' fill='none' stroke='%2393a9c4' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M0 -8V8M-6.9 -4L6.9 4M-6.9 4L6.9 -4M-2 -6L0 -4L2 -6M-2 6L0 4L2 6'/%3E%3C/svg%3E") center / contain no-repeat; }
-}
-:root[data-season="natal"][data-theme="light"] { --season-particle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20' fill='none' stroke='%2393a9c4' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M0 -8V8M-6.9 -4L6.9 4M-6.9 4L6.9 -4M-2 -6L0 -4L2 -6M-2 6L0 4L2 6'/%3E%3C/svg%3E") center / contain no-repeat; }
-[data-season="natal"] .season-bubble { scale: 1.7; }
-.season-bubble:nth-child(7) { left: 6%; width: 8px; height: 8px; }
-.season-bubble:nth-child(8) { left: 22%; width: 11px; height: 11px; }
-.season-bubble:nth-child(9) { left: 56%; width: 6px; height: 6px; }
-.season-bubble:nth-child(10) { left: 86%; width: 10px; height: 10px; }
-@media (prefers-reduced-motion: no-preference) {
-  .season-bubble:nth-child(7) { animation-duration: 21s; animation-delay: 2s; }
-  .season-bubble:nth-child(8) { animation-duration: 25s; animation-delay: 11s; }
-  .season-bubble:nth-child(9) { animation-duration: 18s; animation-delay: 7s; }
-  .season-bubble:nth-child(10) { animation-duration: 23s; animation-delay: 14s; }
-}
-
-/* Monte de neve com presentes, rente à barra de baixo */
-.season-snowbank, .season-gifts, .season-sleigh { position: absolute; }
-.season-snowbank {
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 34px;
-  opacity: .85;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 34' preserveAspectRatio='none'%3E%3Cpath d='M0 34V20Q40 8 90 18T190 16T300 18T420 12V34z' fill='%23f1f5f9' stroke='%23cbd5e1' stroke-width='1.2'/%3E%3C/svg%3E") bottom / 420px 34px repeat-x;
-}
-[data-theme="light"] .season-snowbank { opacity: .95; }
-.season-gifts {
-  left: 10px;
-  bottom: 6px;
-  width: 76px;
-  height: 36px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 42'%3E%3Crect x='2' y='16' width='28' height='24' rx='2' fill='%23dc2626'/%3E%3Crect x='14' y='16' width='4' height='24' fill='%23facc15'/%3E%3Cpath d='M16 16c-8-9-14-2-8 0zM16 16c8-9 14-2 8 0z' fill='%23facc15'/%3E%3Crect x='32' y='4' width='24' height='36' rx='2' fill='%2316a34a'/%3E%3Crect x='32' y='18' width='24' height='4' fill='%23ffffff'/%3E%3Crect x='42' y='4' width='4' height='36' fill='%23ffffff'/%3E%3Cpath d='M44 4c-7-8-12-2-7 0zM44 4c7-8 12-2 7 0z' fill='%23ffffff'/%3E%3Crect x='58' y='22' width='28' height='18' rx='2' fill='%233b82f6'/%3E%3Crect x='70' y='22' width='4' height='18' fill='%23fde68a'/%3E%3Cpath d='M72 22c-7-8-12-2-7 0zM72 22c7-8 12-2 7 0z' fill='%23fde68a'/%3E%3C/svg%3E") center / contain no-repeat;
-  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .3));
-}
-/* Papai Noel de trenó cruzando a tela de vez em quando */
-.season-sleigh {
-  display: none;
-  top: 20%;
-  left: -90px;
-  width: 78px;
-  height: 36px;
-  opacity: 0;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 36'%3E%3Cpath d='M4 31h54q12 0 12-9' fill='none' stroke='%23facc15' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M12 28V15q0-4 4-4h34q4 0 4 4l9 5q-3 9-11 8z' fill='%23dc2626'/%3E%3Ccircle cx='24' cy='9' r='5' fill='%23fecaca'/%3E%3Cpath d='M19 8q5-10 11-2z' fill='%23dc2626'/%3E%3Ccircle cx='31' cy='5' r='2' fill='%23ffffff'/%3E%3Ccircle cx='42' cy='13' r='7' fill='%2392400e'/%3E%3Cpath d='M64 8l4-6 2 7 6-1-5 5z' fill='%23fde68a'/%3E%3C/svg%3E") center / contain no-repeat;
-  filter: drop-shadow(0 0 6px rgba(250, 204, 21, .6));
-}
-@media (prefers-reduced-motion: no-preference) {
-  .season-sleigh { display: block; animation: season-sleigh 38s ease-in-out infinite 5s; }
-  @keyframes season-sleigh {
-    0% { opacity: 0; transform: translate(0, 0) rotate(-4deg); }
-    2% { opacity: .95; }
-    9% { transform: translate(34vw, -16px) rotate(-8deg); }
-    17% { transform: translate(66vw, 8px) rotate(2deg); }
-    26% { opacity: .95; transform: translate(calc(100vw + 180px), -6px) rotate(-5deg); }
-    28%, 100% { opacity: 0; transform: translate(calc(100vw + 180px), -6px); }
-  }
-}
-
-/* Azevinho no canto dos cartões */
-[data-season="natal"] :is(.card, .step) {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 40'%3E%3Cpath d='M44 4c-9 0-16 5-18 13 8 2 16-3 18-13zM30 24c-1-9 4-16 12-18 2 8-3 16-12 18z' fill='%2316a34a' fill-opacity='.55'/%3E%3Cg fill='%23dc2626' fill-opacity='.85'%3E%3Ccircle cx='28' cy='18' r='3.4'/%3E%3Ccircle cx='34' cy='22' r='3.4'/%3E%3Ccircle cx='31' cy='13' r='3.4'/%3E%3C/g%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: top right;
-  background-size: 44px;
-}
+[data-natal] .season-bar { background: var(--bg-2); border-bottom: 1px solid var(--border); }
+[data-natal] .season-bar__emoji { animation: none; }
 
 /* ============================================================
    PRIMEIRA TELA — o botão principal tem que aparecer sem rolar
@@ -1979,14 +1823,10 @@ textarea.input { resize: vertical; min-height: 120px; }
 .footer-col ul { gap: 2px; }
 .footer-col a { display: inline-block; padding: 5px 0; }
 
-/* enfeites de temporada em telas menores: sem cobrir o botão e com menos animação */
-@media (max-width: 1100px) {
-  .season-snowbank, .season-gifts { display: none; }
-}
+/* enfeites de temporada em telas menores: menos animação */
 @media (max-width: 760px) {
-  .season-bubble:nth-child(n+5), .season-sleigh { display: none; }
-  [data-season="natal"] header.nav::after,
-  [data-season="natal"] .logo::after { animation: none; }
+  .season-bubble:nth-child(n+5) { display: none; }
+  [data-natal] .logo::after { animation: none; }
 }
 
 /* ============================================================
