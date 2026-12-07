@@ -116,8 +116,59 @@
     }
   }
   var heroVisual = document.querySelector('.hero-visual:not([data-carousel])');
-  if (heroVisual) initCarousel(heroVisual, function (i) { if (i === 0) startLiveRest(); });
+  if (heroVisual && heroVisual.querySelector('.screen-tab')) initCarousel(heroVisual, function (i) { if (i === 0) startLiveRest(); });
   document.querySelectorAll('[data-carousel]').forEach(function (root) { initCarousel(root); });
+
+  // ---------- vídeo do app no topo ----------
+  // A imagem é o que carrega primeiro; o vídeo (gravado em português) só entra
+  // depois, e fica de fora para quem reduz animações ou economiza dados.
+  (function () {
+    var box = document.querySelector('[data-video]');
+    if (!box || reduceMotion || window.LANDING_LANG === 'en') return;
+    if (navigator.connection && navigator.connection.saveData) return;
+    var btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'carousel-pause'; btn.hidden = true;
+    btn.textContent = '⏸ Pausar vídeo';
+    box.appendChild(btn);
+    window.addEventListener('load', function () {
+      var video = document.createElement('video');
+      video.muted = true; video.loop = true; video.playsInline = true;
+      video.setAttribute('aria-hidden', 'true');
+      video.className = 'phone__video';
+      video.src = box.getAttribute('data-video');
+      video.addEventListener('playing', function () { video.classList.add('is-on'); });
+      box.querySelector('.scr').appendChild(video);
+      var paused = false, inView = true;
+      function sync() {
+        btn.textContent = paused ? '▶ Continuar vídeo' : '⏸ Pausar vídeo';
+        if (paused || !inView) video.pause(); else video.play().catch(function () {});
+      }
+      btn.addEventListener('click', function () { paused = !paused; sync(); });
+      btn.hidden = false;
+      sync();
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(function (en) { inView = en[0].isIntersecting; sync(); }).observe(box);
+      }
+    });
+  })();
+
+  // ---------- passeio pelo app: o celular mostra a tela do trecho que está sendo lido ----------
+  (function () {
+    var steps = document.querySelectorAll('.story-step');
+    var screens = document.querySelectorAll('.story-stage .scr');
+    if (!steps.length || !('IntersectionObserver' in window)) return;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        steps.forEach(function (step, i) {
+          var on = step === entry.target;
+          step.classList.toggle('is-active', on);
+          if (screens[i]) screens[i].classList.toggle('is-active', on);
+        });
+      });
+    }, { rootMargin: '-45% 0px -45% 0px' });
+    steps.forEach(function (step) { io.observe(step); });
+  })();
 
   // ---------- descanso contando (celular + vitrine) ----------
   function fmt(s) { return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
