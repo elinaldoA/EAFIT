@@ -9,6 +9,10 @@
    entrada ou está na lista de textos que não mudam). */
 window.LANDING_EN = {
   text: {
+    'Passo a passo': 'Step by step',
+    'Como protegemos a sua conta': 'How we protect your account',
+    '▶ Continuar telas': '▶ Resume screens',
+    '⏸ Pausar telas': '⏸ Pause screens',
     // EAFIT Run no ar (home, /corrida e /run)
     "A musculação é o EAFIT de sempre. Cada conta fica no esporte escolhido no cadastro.": "Strength training is the regular EAFIT. Each account stays in the sport chosen at sign-up.",
     "O EAFIT Run já abriu": "EAFIT Run is open",

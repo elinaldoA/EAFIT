@@ -62,6 +62,23 @@
     var tabs = root.querySelectorAll('.screen-tab');
     var current = 0, timer = null, paused = false, inView = true;
 
+    // Botão para parar a troca automática (não aparece para quem reduz animações).
+    var toggle = null;
+    function setPaused(value) {
+      paused = value;
+      if (toggle) toggle.textContent = paused ? '▶ Continuar telas' : '⏸ Pausar telas';
+      if (paused) clearTimeout(timer);
+    }
+    var tablist = root.querySelector('.screen-tabs');
+    if (tablist && !reduceMotion) {
+      toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 'carousel-pause';
+      setPaused(false);
+      toggle.addEventListener('click', function () { setPaused(!paused); show(current); schedule(); });
+      tablist.insertAdjacentElement('afterend', toggle);
+    }
+
     function show(i) {
       current = i;
       screens.forEach(function (s, k) { s.classList.toggle('is-active', k === i); });
@@ -82,13 +99,13 @@
     }
     tabs.forEach(function (tab, i) {
       tab.style.setProperty('--dur', DUR + 'ms');
-      tab.addEventListener('click', function () { paused = true; clearTimeout(timer); show(i); });
+      tab.addEventListener('click', function () { setPaused(true); show(i); });
       tab.addEventListener('keydown', function (e) {
         var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
         if (!d) return;
         e.preventDefault();
         var n = (current + d + tabs.length) % tabs.length;
-        paused = true; clearTimeout(timer); show(n); tabs[n].focus();
+        setPaused(true); show(n); tabs[n].focus();
       });
     });
     if ('IntersectionObserver' in window) {
