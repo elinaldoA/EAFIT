@@ -58,7 +58,29 @@ export async function fetchCountrySummary() {
   }
 }
 
-export async function fetchUsersPage({ search = '', status = '', sort = '', nivel = '', meta = '', country = '', page = 0, pageSize = PAGE_SIZE } = {}) {
+// Contas por país/estado/cidade: [{ country, state, city, users }].
+export async function fetchPlaceSummary() {
+  try {
+    const rows = await fetchAllRows(() => db.rpc('admin_users_by_place').order('ubp_country').order('ubp_state').order('ubp_city'));
+    return rows.map(r => ({ country: r.ubp_country, state: r.ubp_state, city: r.ubp_city, users: Number(r.ubp_users) }));
+  } catch {
+    return [];
+  }
+}
+
+// Opções de um filtro de local: soma as contas por `key` ('state' ou 'city'),
+// só dentro do país/estado já escolhidos.
+export function placeOptions(rows, key, { country = '', state = '' } = {}) {
+  const totals = new Map();
+  for (const r of rows) {
+    if (!r[key] || (country && r.country !== country) || (state && r.state !== state)) continue;
+    totals.set(r[key], (totals.get(r[key]) || 0) + r.users);
+  }
+  return [...totals].map(([value, users]) => ({ value, users }))
+    .sort((a, b) => a.value.localeCompare(b.value, 'pt-BR'));
+}
+
+export async function fetchUsersPage({ search = '', status = '', sort = '', nivel = '', meta = '', country = '', state = '', city = '', page = 0, pageSize = PAGE_SIZE } = {}) {
   const { data, error } = await db.rpc('admin_list_users_page', {
     search: search || null,
     status_filter: status || null,
@@ -68,6 +90,8 @@ export async function fetchUsersPage({ search = '', status = '', sort = '', nive
     nivel_filter: nivel || null,
     meta_filter: meta || null,
     ...(country ? { country_filter: country } : {}),
+    ...(state ? { state_filter: state } : {}),
+    ...(city ? { city_filter: city } : {}),
   });
   if (error) throw error;
   const rows = data || [];

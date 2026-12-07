@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useAdminAuth } from '../context/useAdminAuth';
 import { useAdminAccess } from '../context/useAdminAccess';
 import { fetchSegments, createSegment, hasFilters } from '../lib/segments';
-import { fetchUsersPage, fetchDeactivatedIds, fetchProviders, fetchCountries, fetchCountrySummary, PAGE_SIZE } from '../lib/users';
+import { fetchUsersPage, fetchDeactivatedIds, fetchProviders, fetchCountries, fetchCountrySummary, fetchPlaceSummary, placeOptions, PAGE_SIZE } from '../lib/users';
 import { countryName, flag } from '../lib/geo';
 import { exportCutNotice } from '../lib/listLimits';
 import { toCsv, downloadCsv } from '../lib/csv';
@@ -114,6 +114,9 @@ export default function UsersList() {
   const [nivel, setNivel] = useState('');
   const [meta, setMeta] = useState('');
   const [country, setCountry] = useState('');
+  const [state, setState] = useState('');
+  const [city, setCity] = useState('');
+  const [places, setPlaces] = useState([]);
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(PAGE_SIZE);
   const [exportMsg, setExportMsg] = useState('');
@@ -140,6 +143,7 @@ export default function UsersList() {
 
   useEffect(() => { fetchSegments().then(setSegments).catch(softFail('Usuários: segmentos')); }, []);
   useEffect(() => { fetchCountrySummary().then(setCountrySummary); }, []);
+  useEffect(() => { fetchPlaceSummary().then(setPlaces); }, []);
 
   // Filtro novo volta para a primeira página (na mesma atualização: uma consulta só).
   const filterBy = setter => e => { setter(e.target.value); setPage(0); };
@@ -151,6 +155,8 @@ export default function UsersList() {
     setNivel(f.nivel || '');
     setMeta(f.meta || '');
     setCountry(f.country || '');
+    setState(f.state || '');
+    setCity(f.city || '');
     setPage(0);
   }
 
@@ -164,7 +170,7 @@ export default function UsersList() {
   }, [segmentParam, segments, setSearchParams]);
 
   async function handleSaveSegment() {
-    const filters = { search, status, nivel, meta, country };
+    const filters = { search, status, nivel, meta, country, state, city };
     const name = await prompt({ title: 'Salvar segmento', label: 'Nome do segmento (ex.: Iniciantes inativos)' });
     if (!name?.trim()) return;
     setSegmentMsg('');
@@ -181,12 +187,12 @@ export default function UsersList() {
     let active = true;
     setLoading(true);
     setError('');
-    fetchPage({ search, status, sort, nivel, meta, country, page, pageSize })
+    fetchPage({ search, status, sort, nivel, meta, country, state, city, page, pageSize })
       .then(({ rows, total }) => { if (active) { rows.forEach(r => seenRows.current.set(r.id, r)); setUsers(rows); setTotal(total); } })
       .catch(err => { if (active) setError(err.message); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [search, status, sort, nivel, meta, country, page, pageSize]);
+  }, [search, status, sort, nivel, meta, country, state, city, page, pageSize]);
 
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
 
@@ -217,7 +223,7 @@ export default function UsersList() {
     // paginar N vezes.
     setExportMsg('');
     try {
-      const { rows, total: all } = await fetchPage({ search, status, sort, nivel, meta, country, page: 0, pageSize: 10000 });
+      const { rows, total: all } = await fetchPage({ search, status, sort, nivel, meta, country, state, city, page: 0, pageSize: 10000 });
       downloadCsv('usuarios.csv', toCsv(rows, CSV_COLUMNS));
       // O servidor pode cortar a resposta: avisa em vez de entregar um CSV incompleto sem dizer.
       setExportMsg(exportCutNotice(rows.length, all));
@@ -250,7 +256,7 @@ export default function UsersList() {
   const handleBulkBan = (action, verb, confirmText) => handleBulk(verb, confirmText, async () => {
     const res = await bulkAction(action, bannable);
     setSelected(new Set());
-    setUsers(await fetchPage({ search, status, sort, nivel, meta, country, page, pageSize }).then(r => r.rows));
+    setUsers(await fetchPage({ search, status, sort, nivel, meta, country, state, city, page, pageSize }).then(r => r.rows));
     return summarize(res, verb);
   });
 
@@ -285,7 +291,7 @@ export default function UsersList() {
           <RequireArea area="segments" quiet>
             <button
               className="btn btn--small" onClick={handleSaveSegment}
-              disabled={!hasFilters({ search, status, nivel, meta, country })}
+              disabled={!hasFilters({ search, status, nivel, meta, country, state, city })}
               title="Guarda os filtros atuais como um segmento reutilizável"
             >
               Salvar segmento
@@ -315,13 +321,21 @@ export default function UsersList() {
             <option value="">Todos os objetivos</option>
             {METAS.map(m => <option key={m} value={m}>{m}</option>)}
           </select>
-          <select className="input" value={country} onChange={filterBy(setCountry)} aria-label="País">
+          <select className="input" value={country} aria-label="País" onChange={e => { setCountry(e.target.value); setState(''); setCity(''); setPage(0); }}>
             <option value="">Todos os países</option>
             {countrySummary.map(c => (
               <option key={c.country || '__none'} value={c.country || '__none'}>
                 {c.country ? `${flag(c.country)} ${countryName(c.country)}` : 'Sem localização'} ({c.users})
               </option>
             ))}
+          </select>
+          <select className="input" value={state} aria-label="Estado" onChange={e => { setState(e.target.value); setCity(''); setPage(0); }}>
+            <option value="">Todos os estados</option>
+            {placeOptions(places, 'state', { country }).map(o => <option key={o.value} value={o.value}>{o.value} ({o.users})</option>)}
+          </select>
+          <select className="input" value={city} onChange={filterBy(setCity)} aria-label="Cidade">
+            <option value="">Todas as cidades</option>
+            {placeOptions(places, 'city', { country, state }).map(o => <option key={o.value} value={o.value}>{o.value} ({o.users})</option>)}
           </select>
           <select className="input" value={sort} onChange={filterBy(setSort)} aria-label="Ordenar por">
             {SORT_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
@@ -335,7 +349,7 @@ export default function UsersList() {
               {segments.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}
             </select>
           )}
-          {hasFilters({ search, status, nivel, meta, country }) && (
+          {hasFilters({ search, status, nivel, meta, country, state, city }) && (
             <button type="button" className="btn btn--ghost btn--small" onClick={() => applyFilters()}>Limpar filtros</button>
           )}
         </div>

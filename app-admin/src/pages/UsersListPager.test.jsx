@@ -4,12 +4,12 @@ import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/re
 import { MemoryRouter } from 'react-router-dom';
 
 const { lib } = vi.hoisted(() => ({
-  lib: { fetchUsersPage: vi.fn(), fetchDeactivatedIds: vi.fn(), fetchSegments: vi.fn() },
+  lib: { fetchUsersPage: vi.fn(), fetchDeactivatedIds: vi.fn(), fetchSegments: vi.fn(), fetchPlaceSummary: vi.fn() },
 }));
 vi.mock('../lib/supabase', () => ({ db: {} }));
 vi.mock('../context/useAdminAuth', () => ({ useAdminAuth: () => ({ adminUser: { id: 'adm1' } }) }));
 vi.mock('../context/useAdminAccess', () => ({ useAdminAccess: () => ({ can: () => true }) }));
-vi.mock('../lib/users', async orig => ({ ...(await orig()), fetchUsersPage: lib.fetchUsersPage, fetchDeactivatedIds: lib.fetchDeactivatedIds }));
+vi.mock('../lib/users', async orig => ({ ...(await orig()), fetchUsersPage: lib.fetchUsersPage, fetchDeactivatedIds: lib.fetchDeactivatedIds, fetchPlaceSummary: lib.fetchPlaceSummary }));
 vi.mock('../lib/csv', async orig => ({ ...(await orig()), downloadCsv: vi.fn() }));
 vi.mock('../lib/segments', async orig => ({ ...(await orig()), fetchSegments: lib.fetchSegments }));
 
@@ -25,6 +25,7 @@ beforeEach(() => {
   lib.fetchUsersPage.mockResolvedValue({ rows: [user(1), user(2)], total: 120 });
   lib.fetchDeactivatedIds.mockResolvedValue(new Set());
   lib.fetchSegments.mockResolvedValue([]);
+  lib.fetchPlaceSummary.mockResolvedValue([]);
 });
 afterEach(cleanup);
 
@@ -58,6 +59,24 @@ describe('UsersList — paginação', () => {
     fireEvent.change(screen.getAllByLabelText('Usuários por página')[0], { target: { value: '25' } });
     await waitFor(() => expect(lib.fetchUsersPage).toHaveBeenLastCalledWith(expect.objectContaining({ page: 0, pageSize: 25 })));
     expect((await screen.findAllByText(/120 usuário\(s\) · página 1 de 5/)).length).toBe(2);
+  });
+});
+
+describe('UsersList — estado e cidade', () => {
+  it('filtra por estado e cidade, e trocar o estado limpa a cidade', async () => {
+    lib.fetchPlaceSummary.mockResolvedValue([
+      { country: 'BR', state: 'ES', city: 'Vitória', users: 2 },
+      { country: 'BR', state: 'SP', city: 'Santos', users: 1 },
+    ]);
+    wrap();
+    await screen.findByText('u1@x.com');
+    await screen.findByRole('option', { name: 'ES (2)' });
+    fireEvent.change(screen.getByLabelText('Estado'), { target: { value: 'ES' } });
+    expect(screen.queryByRole('option', { name: 'Santos (1)' })).toBeNull();
+    fireEvent.change(screen.getByLabelText('Cidade'), { target: { value: 'Vitória' } });
+    await waitFor(() => expect(lib.fetchUsersPage).toHaveBeenLastCalledWith(expect.objectContaining({ state: 'ES', city: 'Vitória', page: 0 })));
+    fireEvent.change(screen.getByLabelText('Estado'), { target: { value: 'SP' } });
+    await waitFor(() => expect(lib.fetchUsersPage).toHaveBeenLastCalledWith(expect.objectContaining({ state: 'SP', city: '' })));
   });
 });
 
