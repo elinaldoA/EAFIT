@@ -1722,30 +1722,6 @@ textarea.input { resize: vertical; min-height: 120px; }
 }
 @media (max-width: 560px) { .bento { grid-template-columns: 1fr; } }
 
-/* ---- Preço ---- */
-.price-card {
-  position: relative; overflow: hidden;
-  display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 5vw, 64px); align-items: center;
-  padding: clamp(28px, 5vw, 56px); border-radius: var(--r-xl);
-  background: linear-gradient(150deg, var(--primary-glow), var(--surface) 55%);
-  border: 1px solid rgba(249, 115, 22, .4);
-}
-.price-card::before {
-  content: ""; position: absolute; right: -120px; top: -120px; width: 320px; height: 320px; border-radius: 50%;
-  background: radial-gradient(circle, var(--primary-glow), transparent 70%); pointer-events: none;
-}
-.price-card > * { position: relative; }
-.price-main h2 { font-size: clamp(30px, 3.8vw, 46px); line-height: 1.05; letter-spacing: -.03em; margin: 0 0 18px; }
-.price-value { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 26px; }
-.price-value b { font-size: clamp(44px, 6vw, 64px); line-height: 1; letter-spacing: -.04em; }
-.price-value span { color: var(--text-muted); font-weight: 600; }
-.price-note { margin: 14px 0 0; color: var(--text-dim); font-size: 14px; }
-.price-list { gap: 14px; }
-@media (max-width: 860px) {
-  .price-card { grid-template-columns: 1fr; }
-  .price-main .btn { width: 100%; }
-}
-
 /* ---- celular com prints reais do app (home: topo e Nutrição) ---- */
 /* Os prints são do tema claro do app. */
 .phone__screen--shots { background: #fafafa; }
@@ -1885,7 +1861,7 @@ header.nav.is-scrolled { box-shadow: 0 8px 24px -20px rgba(16, 18, 24, .4); }
 /* seções */
 section { padding: clamp(64px, 8vw, 104px) 0; }
 .section-head { max-width: 680px; margin-bottom: clamp(36px, 5vw, 56px); }
-.section-head h2, .cta-band h2, .price-main h2 { font-weight: 700; letter-spacing: -.032em; line-height: 1.14; }
+.section-head h2, .cta-band h2 { font-weight: 700; letter-spacing: -.032em; line-height: 1.14; }
 .section-head h2 { font-size: clamp(28px, 3.2vw, 40px); }
 .section-head p { font-size: clamp(16px, 1.3vw, 17.5px); line-height: 1.65; }
 .eyebrow { font-size: 12.5px; font-weight: 700; letter-spacing: .08em; }
@@ -1922,10 +1898,6 @@ section { padding: clamp(64px, 8vw, 104px) 0; }
 .compare-tag { font-weight: 700; }
 
 /* preço e chamada final */
-.price-card { background: var(--surface); border-color: var(--border); box-shadow: var(--shadow-md); }
-.price-card::before { content: none; }
-.price-value b { font-weight: 800; }
-.price-card .checks li { font-size: 15px; }
 .cta-band { background: radial-gradient(60% 100% at 50% 0%, var(--primary-glow), transparent 75%), var(--bg-2); border-radius: var(--r-xl); }
 
 /* perguntas */
