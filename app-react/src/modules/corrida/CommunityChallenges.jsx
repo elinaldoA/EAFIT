@@ -81,7 +81,7 @@ function CommunityCard({ c, today, busy, onJoin, onLeave }) {
           {communityGoalText(c)} · {day(c.start)} – {day(c.end)}
         </span>
         <span className="run-community__people">
-          {t('{v1} participantes', { v1: c.members })}
+          {c.members === 1 ? t('1 participante') : t('{v1} participantes', { v1: c.members })}
           {status === 'upcoming' && ` · ${t('começa em {v1}', { v1: day(c.start) })}`}
           {status === 'running' && ` · ${left === 1 ? t('último dia') : t('faltam {v1} dias', { v1: left })}`}
           {status === 'ended' && ` · ${t('encerrado')}`}

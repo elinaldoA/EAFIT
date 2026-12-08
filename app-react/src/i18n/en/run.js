@@ -709,6 +709,7 @@ export default {
   "📥 Exportar todas as corridas (planilha)": "📥 Export all runs (spreadsheet)",
   "🏆 Desafios da comunidade": "🏆 Community challenges",
   "{v1} participantes": "{v1} participants",
+  "1 participante": "1 participant",
   "começa em {v1}": "starts {v1}",
   "último dia": "last day",
   "faltam {v1} dias": "{v1} days left",

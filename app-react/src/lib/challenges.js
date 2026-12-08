@@ -86,11 +86,11 @@ export function daysLeft(c, today) {
 // Recado que avisa a turma de um desafio criado pelo personal.
 export function classChallengeMessage(title, endDate) {
   const [, m, d] = endDate.split('-');
-  return t('Novo desafio da turma: "{title}", até {d}/{m}. Vence quem treinar mais dias! Acompanhe em Dashboard → Treinos → Desafios.', { title, d, m });
+  return t('Novo desafio da turma: "{title}", até {d}/{m}. Vence quem treinar mais dias! Acompanhe em Dashboard → Amigos → Desafios.', { title, d, m });
 }
 
 export function inviteText(c) {
-  return t('Bora treinar juntos? Entra no desafio "{title}" no meu app de treino com o código {invite_code} (Dashboard → Treinos → Desafios).', { title: c.title, invite_code: c.invite_code });
+  return t('Bora treinar juntos? Entra no desafio "{title}" no meu app de treino com o código {invite_code} (Dashboard → Amigos → Desafios).', { title: c.title, invite_code: c.invite_code });
 }
 
 function mapChallenge(r) {
