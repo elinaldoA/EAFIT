@@ -390,3 +390,6 @@ button.profile-section__title {
 }
 .imc-invite__text { margin: 0; font-size: var(--fs-sm); line-height: 1.45; }
 .imc-invite__actions { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; }
+
+/* Grupo de caixas de seleção sem a borda padrão do navegador. */
+fieldset.profile-field { border: 0; padding: 0; margin: 0; min-width: 0; }

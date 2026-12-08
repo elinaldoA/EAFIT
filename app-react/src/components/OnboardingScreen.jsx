@@ -15,6 +15,7 @@ import FieldError from './FieldError';
 import { markWelcomeWorkout } from '../lib/welcomeWorkout';
 import { markTutorialSeen } from '../lib/tutorial';
 import SportPicker from './SportPicker';
+import TrainingLimitsFields from './TrainingLimitsFields';
 import { useSportModule } from '../hooks/useSportModule';
 import { preferredSport, clearSportPref } from '../lib/sportPreference';
 
@@ -45,6 +46,8 @@ export default function OnboardingScreen() {
   // Sem nível pré-marcado: quem é iniciante e não olha recebia um plano pesado demais.
   const [nivel, setNivel] = useState('');
   const [local, setLocal] = useState('academia');
+  const [diasSemana, setDiasSemana] = useState('');
+  const [limitacoes, setLimitacoes] = useState([]);
   // Esporte = versão do app (modules/registry.js); só pergunta com mais de um liberado.
   // A pergunta de esporte só existe com o módulo liberado para todos (`released`);
   // antes disso o cadastro é só de musculação, como sempre foi.
@@ -177,7 +180,7 @@ export default function OnboardingScreen() {
       // pode disparar o fallback de plano padrão antes dele existir,
       // gerando dois planos ativos.
       if (!seeded.current && usesPlan) {
-        const generatedDays = await generatePlan({ sexo, idade: idadeNum, peso: pesoNum, altura: alturaNum, meta, nivel, local });
+        const generatedDays = await generatePlan({ sexo, idade: idadeNum, peso: pesoNum, altura: alturaNum, meta, nivel, local, diasSemana, limitacoes });
         await seedGeneratedPlan(user.id, generatedDays);
         seeded.current = true;
       }
@@ -189,7 +192,7 @@ export default function OnboardingScreen() {
         markTutorialSeen('aluno', user.id);
       }
 
-      const { error } = await updateProfile({ nome: cleanName(nome), sexo, idade: idadeNum, peso: pesoNum, altura: alturaNum, meta, nivel, local, esporte });
+      const { error } = await updateProfile({ nome: cleanName(nome), sexo, idade: idadeNum, peso: pesoNum, altura: alturaNum, meta, nivel, local, esporte, diasSemana, limitacoes, ...(diasSemana && { weeklyGoal: diasSemana }) });
       if (error) throw error;
       // O peso do cadastro é o primeiro ponto do gráfico da Evolução (antes ia só
       // para o perfil, e a aba Corpo dizia "Nenhum peso registrado" para quem tinha
@@ -315,6 +318,10 @@ export default function OnboardingScreen() {
                   <option value="casa">{t('Em casa')}</option>
                 </select>
               </div>
+              <TrainingLimitsFields
+                idPrefix="onb"
+                diasSemana={diasSemana} setDiasSemana={setDiasSemana} limitacoes={limitacoes} setLimitacoes={setLimitacoes}
+              />
             </>
           )}
           <div className="onb-actions">

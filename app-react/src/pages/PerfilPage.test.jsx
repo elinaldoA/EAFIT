@@ -250,7 +250,7 @@ describe('PerfilPage', () => {
       fireEvent.click(screen.getByText('aceitar convite'));
       await waitFor(() => expect(mockToast).toHaveBeenCalledWith('✅ Novo treino gerado e ativado!', 6000, expect.anything()));
       expect(confirm).not.toHaveBeenCalled();
-      expect(templates.generatePlan).toHaveBeenCalledWith({ peso: 80, altura: 175, meta: 'massa', nivel: 'intermediario', local: 'academia' });
+      expect(templates.generatePlan).toHaveBeenCalledWith({ peso: 80, altura: 175, meta: 'massa', nivel: 'intermediario', local: 'academia', diasSemana: '', limitacoes: [] });
       expect(plans.createGeneratedPlan).toHaveBeenCalledWith('u1', expect.any(String), [{ dia: 'Segunda' }]);
       expect(workout.refreshPlan).toHaveBeenCalled();
       expect(screen.queryByTestId('convite-imc')).toBeNull();
@@ -315,7 +315,7 @@ describe('PerfilPage', () => {
       type('meta principal', 'forca');
       fireEvent.click(screen.getByText('salvar treino'));
       await waitFor(() => expect(mockToast).toHaveBeenCalledWith('✅ Treino salvo!'));
-      expect(auth.updateProfile).toHaveBeenCalledWith({ meta: 'forca', nivel: 'intermediario', local: 'academia' });
+      expect(auth.updateProfile).toHaveBeenCalledWith({ meta: 'forca', nivel: 'intermediario', local: 'academia', diasSemana: '', limitacoes: [] });
       expect(localStorage.getItem('profile_meta')).toBe('forca');
       expect(localStorage.getItem('profile_peso')).toBeNull();
       expect(weight.upsertWeightLog).not.toHaveBeenCalled();
@@ -358,7 +358,7 @@ describe('PerfilPage', () => {
       fireEvent.click(screen.getByText('gerar treino'));
       await waitFor(() => expect(mockToast).toHaveBeenCalledWith('✅ Novo treino gerado e ativado!', 6000, expect.objectContaining({ action: expect.objectContaining({ label: 'Desfazer' }) })));
       expect(confirm).not.toHaveBeenCalled();
-      expect(templates.generatePlan).toHaveBeenCalledWith({ peso: 70, altura: 175, meta: 'massa', nivel: 'intermediario', local: 'academia' });
+      expect(templates.generatePlan).toHaveBeenCalledWith({ peso: 70, altura: 175, meta: 'massa', nivel: 'intermediario', local: 'academia', diasSemana: '', limitacoes: [] });
       expect(plans.createGeneratedPlan).toHaveBeenCalledWith('u1', expect.any(String), [{ dia: 'Segunda' }]);
       expect(workout.refreshPlan).toHaveBeenCalled();
     });

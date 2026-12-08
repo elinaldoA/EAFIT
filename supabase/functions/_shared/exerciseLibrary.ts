@@ -6,7 +6,7 @@
 // exerciseLibrary.test.ts cobre este arquivo isoladamente.
 import { exerciseFitsLocal, isRestOrCardioDay, type Day, type Exercise } from './workoutAdjustments.ts';
 
-export type LibraryRow = Exercise & { grupo_muscular?: string; tipo: string };
+export type LibraryRow = Exercise & { grupo_muscular?: string; tipo: string; equipamento?: string; principal?: boolean };
 
 // Cliente mínimo que precisamos do supabase-js — recebido por parâmetro pra
 // função não depender de variáveis de ambiente (e ficar testável).
@@ -15,6 +15,9 @@ type LibraryQuery = {
   eq(col: string, value: unknown): LibraryQuery;
 } & PromiseLike<{ data: LibraryRow[] | null; error: unknown }>;
 export type LibraryClient = { from(table: string): { select(cols: string): LibraryQuery } };
+import { applyGoalToRow, exerciseFitsLimits } from './planPersonalization.ts';
+
+export type PlanPrefs = { meta?: string; limitacoes?: string[]; idade?: unknown };
 
 export const FOCO_TO_GRUPOS: Record<string, string[]> = {
   'Peito / Ombro / Tríceps': ['peito', 'ombro', 'triceps'],
@@ -71,7 +74,7 @@ export function pickExercisesForFoco(
 
   const compostos = new Map<string, LibraryRow[]>(order.map(g => [g, []]));
   const outros = new Map<string, LibraryRow[]>(order.map(g => [g, []]));
-  shuffle(candidates).forEach(c => {
+  shuffle(candidates).sort((a, b) => Number(!!b.principal) - Number(!!a.principal)).forEach(c => {
     const bucket = c.tipo === 'composto' ? compostos : outros;
     if (bucket.has(groupOf(c))) bucket.get(groupOf(c))!.push(c);
   });
@@ -114,11 +117,12 @@ export function pickExercisesForFoco(
   return picked.map(toExerciseShape);
 }
 
-function fitDayToLocal(day: Day, local: string | undefined, rows: LibraryRow[], fromLibrary: boolean): Day {
+function fitDayToLocal(day: Day, local: string | undefined, rows: LibraryRow[], fromLibrary: boolean, prefs: PlanPrefs): Day {
   if (isRestOrCardioDay(day)) return day;
-  const pos = day.pos.filter(p => exerciseFitsLocal(p.nome, local));
+  const fits = (nome: string) => exerciseFitsLocal(nome, local) && exerciseFitsLimits(nome, prefs.limitacoes, prefs.idade);
+  const pos = day.pos.filter(p => fits(p.nome));
   if (fromLibrary) return { ...day, pos };
-  const keep = day.exercicios.filter(e => exerciseFitsLocal(e.nome, local));
+  const keep = day.exercicios.filter(e => fits(e.nome));
   const removed = day.exercicios.length - keep.length;
   if (!removed) return { ...day, pos };
   let exercicios = keep;
@@ -128,32 +132,41 @@ function fitDayToLocal(day: Day, local: string | undefined, rows: LibraryRow[], 
     const candidates = rows.filter(r => grupos.includes(r.grupo_muscular ?? '') && !names.has(r.nome));
     exercicios = [...keep, ...pickExercisesForFoco(candidates, { count: removed, grupos })];
   }
-  return { ...day, exercicios: exercicios.length ? exercicios : day.exercicios, pos };
+  // Nada compatível: melhor uma atividade de baixo impacto que repetir o que foi vetado.
+  if (!exercicios.length) {
+    exercicios = (prefs.limitacoes?.length)
+      ? [{ nome: 'Bicicleta ou Natação', series: '-', reps: '30min', descanso: '-', tecnica: 'Intensidade moderada' }]
+      : day.exercicios;
+  }
+  return { ...day, exercicios, pos };
 }
 
-function fitDaysToLocal(days: Day[], local: string | undefined, rows: LibraryRow[], fromLibrary: Set<number> = new Set()): Day[] {
-  if (local !== 'condominio' && local !== 'casa') return days;
-  return days.map((d, i) => fitDayToLocal(d, local, rows, fromLibrary.has(i)));
+function fitDaysToLocal(days: Day[], local: string | undefined, rows: LibraryRow[], prefs: PlanPrefs, fromLibrary: Set<number> = new Set()): Day[] {
+  if (local !== 'condominio' && local !== 'casa' && !prefs.limitacoes?.length && !prefs.idade) return days;
+  return days.map((d, i) => fitDayToLocal(d, local, rows, fromLibrary.has(i), prefs));
 }
 
-export async function withLibraryExercises(client: LibraryClient, days: Day[], nivel: string | undefined, local?: string): Promise<Day[]> {
+export async function withLibraryExercises(client: LibraryClient, days: Day[], nivel: string | undefined, local?: string, prefs: PlanPrefs = {}): Promise<Day[]> {
   const allGrupos = [...new Set(days.flatMap(d => FOCO_TO_GRUPOS[d.foco] || []))];
-  if (!allGrupos.length) return fitDaysToLocal(days, local, []);
+  if (!allGrupos.length) return fitDaysToLocal(days, local, [], prefs);
 
   let rows: LibraryRow[];
   try {
     const { data, error } = await client
       .from('exercise_library')
-      .select('nome, grupo_muscular, tipo, series, reps, descanso, tecnica')
+      .select('nome, grupo_muscular, tipo, equipamento, series, reps, descanso, tecnica')
       .in('grupo_muscular', allGrupos)
       .in('nivel_minimo', allowedNiveis(nivel))
       .in('equipamento', allowedEquipamentos(local))
       .eq('is_post_workout', false);
     if (error) throw error;
     rows = data || [];
+    rows = rows
+      .filter(r => exerciseFitsLimits(r.nome, prefs.limitacoes, prefs.idade))
+      .map(r => applyGoalToRow(r, prefs.meta, nivel));
   } catch (err) {
     console.warn('withLibraryExercises:', err);
-    return fitDaysToLocal(days, local, []);
+    return fitDaysToLocal(days, local, [], prefs);
   }
 
   const fromLibrary = new Set<number>();
@@ -165,5 +178,5 @@ export async function withLibraryExercises(client: LibraryClient, days: Day[], n
     fromLibrary.add(i);
     return { ...day, exercicios: pickExercisesForFoco(candidates, { grupos }) };
   });
-  return fitDaysToLocal(picked, local, rows, fromLibrary);
+  return fitDaysToLocal(picked, local, rows, prefs, fromLibrary);
 }

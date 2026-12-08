@@ -1,10 +1,12 @@
 import { t } from '../lib/i18n';
 import IconText from './IconText';
+import TrainingLimitsFields from './TrainingLimitsFields';
 
 // Preferências de treino (cartão "Meu treino"): meta, nível e onde treina. São
 // o que o treino automático usa, junto com o peso e a altura do "Meu corpo".
 export default function ProfileWorkoutPrefsSection({
   meta, setMeta, nivel, setNivel, local, setLocal,
+  diasSemana, setDiasSemana, limitacoes, setLimitacoes,
   onSave, regenerating, onRegeneratePlan,
 }) {
   return (
@@ -36,6 +38,10 @@ export default function ProfileWorkoutPrefsSection({
           <option value="casa">{t('Em casa')}</option>
         </select>
       </div>
+      <TrainingLimitsFields
+        idPrefix="profile" inputClass="input input--sm"
+        diasSemana={diasSemana} setDiasSemana={setDiasSemana} limitacoes={limitacoes} setLimitacoes={setLimitacoes}
+      />
       <button className="btn btn--primary btn--full" onClick={onSave}>{t('Salvar treino')}</button>
       <button className="btn btn--outline btn--full" disabled={regenerating} onClick={onRegeneratePlan}>
         <IconText>{regenerating ? t('Gerando novo treino…') : t('🔄 Gerar novo treino')}</IconText>

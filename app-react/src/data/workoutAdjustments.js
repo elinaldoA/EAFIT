@@ -10,6 +10,7 @@
 // applyImcAdjustment — replique a mudança lá também. Os testes de
 // app-react/src/data/workoutTemplates.test.js cobrem este arquivo e
 // _shared/workoutAdjustments.test.ts cobre o port (rodam os dois no CI).
+import { exerciseFitsLimits } from './planPersonalization';
 export function computeImcBracket(peso, altura) {
     const p = parseFloat(peso);
     const a = parseFloat(altura);
@@ -77,13 +78,17 @@ function lightCardioDay(dia) {
 
 // Ajusta o template base por faixa de IMC, sempre preservando as 7 entradas
 // (uma por dia da semana) — várias telas (heatmap, TreinoPage) assumem isso.
-export function applyImcAdjustment(templateDays, bracket) {
+export function applyImcAdjustment(templateDays, bracket, nivel) {
     const days = templateDays.map(cloneDay);
 
     if (bracket === 'abaixo') {
         return days.map(d => (isRestOrCardioDay(d) ? d : trimCardio(d)));
     }
     if (bracket === 'sobrepeso') {
+        return days.map(d => (isRestOrCardioDay(d) ? d : ensureCardio(d)));
+    }
+    // IMC não distingue músculo de gordura: quem já treina mantém os dias de força.
+    if (bracket === 'obesidade' && (nivel === 'intermediario' || nivel === 'avancado')) {
         return days.map(d => (isRestOrCardioDay(d) ? d : ensureCardio(d)));
     }
     if (bracket === 'obesidade') {
@@ -151,9 +156,9 @@ export const LEVEL_EXERCISE_SUBS = {
 // relata dor/desconforto forte nesse exercício — mesma variante, motivo
 // diferente (reduzir demanda técnica/articular, não nível de experiência).
 // Retorna null se o exercício não tiver uma variante mais simples curada.
-export function getSaferAlternative(nome, local) {
+export function getSaferAlternative(nome, local, limitacoes) {
     const alt = LEVEL_EXERCISE_SUBS[nome]?.iniciante ?? null;
-    return alt && exerciseFitsLocal(alt.nome, local) ? alt : null;
+    return alt && exerciseFitsLocal(alt.nome, local) && exerciseFitsLimits(alt.nome, limitacoes) ? alt : null;
 }
 
 export const SERIES_DELTA = { iniciante: -1, intermediario: 0, avancado: 1 };
@@ -184,9 +189,9 @@ function adjustDescanso(descanso, deltaSeconds) {
     return formatDescansoSeconds(Math.max(30, s + deltaSeconds));
 }
 
-function applyLevelToExercise(ex, nivel, allowSub, local) {
+function applyLevelToExercise(ex, nivel, allowSub, local, limitacoes, idade) {
     const wanted = allowSub ? LEVEL_EXERCISE_SUBS[ex.nome]?.[nivel] : null;
-    const sub = wanted && exerciseFitsLocal(wanted.nome, local) ? wanted : null;
+    const sub = wanted && exerciseFitsLocal(wanted.nome, local) && exerciseFitsLimits(wanted.nome, limitacoes, idade) ? wanted : null;
     const seriesDelta = SERIES_DELTA[nivel] ?? 0;
     const descansoDelta = DESCANSO_DELTA_S[nivel] ?? 0;
     return {
@@ -202,14 +207,14 @@ function applyLevelToExercise(ex, nivel, allowSub, local) {
 // experiência: iniciante troca lifts complexos por variações guiadas e
 // reduz volume; avançado troca por variações mais exigentes e aumenta
 // volume. Dias de descanso/cardio leve e itens de cardio (🏃) não mudam.
-export function applyLevelAdjustment(templateDays, nivel, local) {
+export function applyLevelAdjustment(templateDays, nivel, local, limitacoes, idade) {
     if (!nivel || nivel === 'intermediario') return templateDays.map(cloneDay);
     return templateDays.map(day => {
         if (isRestOrCardioDay(day)) return cloneDay(day);
         return {
             dia: day.dia,
             foco: day.foco,
-            exercicios: day.exercicios.map(ex => applyLevelToExercise(ex, nivel, true, local)),
+            exercicios: day.exercicios.map(ex => applyLevelToExercise(ex, nivel, true, local, limitacoes, idade)),
             pos: day.pos.map(ex => (ex.nome.startsWith('🏃') ? { ...ex } : applyLevelToExercise(ex, nivel, false, local))),
         };
     });

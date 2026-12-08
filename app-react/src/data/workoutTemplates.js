@@ -2,6 +2,7 @@ import { db } from '../lib/supabase';
 import { treinoData } from './treinoData';
 import { computeImcBracket, applyImcAdjustment, applyLevelAdjustment, NIVEIS, getSaferAlternative } from './workoutAdjustments';
 import { withLibraryExercises } from './exerciseLibrary';
+import { applyDaysPerWeek, applyAgeAdjustment } from './planPersonalization';
 
 export { computeImcBracket, applyImcAdjustment, applyLevelAdjustment, NIVEIS, getSaferAlternative };
 
@@ -229,12 +230,11 @@ async function fetchBaseTemplate(meta) {
     }
 }
 
-// sexo/idade não influenciam a seleção de exercícios nesta versão. Aceitos
-// aqui só para manter a mesma assinatura de perfil usada na tela de onboarding.
-export async function generatePlan({ peso, altura, meta, nivel, local }) {
-    const base = await fetchBaseTemplate(meta);
-    const withLibrary = await withLibraryExercises(base, nivel, local);
-    const leveled = applyLevelAdjustment(withLibrary, nivel, local);
+// O sexo não muda a prescrição: as regras de volume e progressão são as mesmas.
+export async function generatePlan({ peso, altura, meta, nivel, local, idade, diasSemana, limitacoes }) {
+    const base = applyDaysPerWeek(await fetchBaseTemplate(meta), diasSemana, meta);
+    const withLibrary = await withLibraryExercises(base, nivel, local, { meta, idade, limitacoes });
+    const leveled = applyLevelAdjustment(withLibrary, nivel, local, limitacoes, idade);
     const bracket = computeImcBracket(peso, altura);
-    return applyImcAdjustment(leveled, bracket);
+    return applyAgeAdjustment(applyImcAdjustment(leveled, bracket, nivel), idade);
 }

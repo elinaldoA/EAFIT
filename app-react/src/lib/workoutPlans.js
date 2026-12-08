@@ -217,7 +217,7 @@ export async function autoGenerateNextCycle(userId, plan, evaluation, meta = {})
   if (!meta?.peso || !meta?.altura) return { switched: false, evaluation };
 
   const nivelAjustado = adjustNivelForVerdict(meta.nivel, evaluation.verdict);
-  const generatedDays = await generatePlan({ peso: meta.peso, altura: meta.altura, meta: meta.meta, nivel: nivelAjustado, local: meta.local });
+  const generatedDays = await generatePlan({ peso: meta.peso, altura: meta.altura, meta: meta.meta, nivel: nivelAjustado, local: meta.local, idade: meta.idade, diasSemana: meta.diasSemana, limitacoes: meta.limitacoes });
 
   const label = VERDICT_LABEL[evaluation.verdict] || t('Continuidade');
   const name = t('{label} automática ({v1})', { label, v1: todayDate() });

@@ -1,0 +1,125 @@
+// Personalização do treino por objetivo, idade, limitações e dias por semana.
+// Lógica pura, espelhada em supabase/functions/_shared/planPersonalization.ts:
+// se mudar aqui, replique lá.
+
+// [séries, reps, descanso] por objetivo, para composto e isolado. 'massa' fica
+// com a prescrição da própria biblioteca (4×8-10 e 3×12-15).
+const PRESCRICAO = {
+    forca:       { composto: ['5', '3-5', '3min'],  isolado: ['3', '6-8', '90s'] },
+    emagrecer:   { composto: ['3', '15-20', '30s'], isolado: ['3', '15-20', '30s'] },
+    definicao:   { composto: ['4', '10-12', '60s'], isolado: ['3', '12-15', '45s'] },
+    saude:       { composto: ['3', '12-15', '60s'], isolado: ['3', '12-15', '45s'] },
+    resistencia: { composto: ['3', '12-15', '60s'], isolado: ['3', '15-20', '45s'] },
+};
+// Sem carga externa ajustável não existe série pesada de 3 a 5 repetições.
+const SEM_CARGA_PESADA = ['peso corporal', 'elástico', 'fita de suspensão', 'bola'];
+const REPS_NUMERICAS = /^\d+(\s*-\s*\d+)?(\s+cada.*)?$/;
+
+// Os levantamentos que aceitam carga quase máxima. No objetivo força só eles
+// recebem 3 a 5 repetições, e o sorteio os coloca na frente.
+const PRINCIPAL = /^(supino (reto|inclinado)( com (barra|halteres)| no smith| na máquina)$|agachamento (livre|frontal|no smith)$|leg press 45°$|hack squat na máquina$|levantamento terra($| sumô$| com barra hexagonal$)|(romeno|stiff) com barra$|remada curvada com barra$|remada com barra t$|remada baixa na polia$|remada máquina articulada$|puxada aberta frente$|puxada alta na polia|desenvolvimento (com barra|com halteres|militar em pé|no smith|na máquina)$|elevação pélvica($| na máquina$| no smith$))/i;
+
+export function applyGoalToRow(row, meta, nivel) {
+    const principal = meta === 'forca' && PRINCIPAL.test(row.nome);
+    const pesado = row.tipo === 'composto' && (meta !== 'forca' || principal);
+    const p = PRESCRICAO[meta]?.[pesado ? 'composto' : 'isolado'];
+    if (!p || !REPS_NUMERICAS.test(row.reps)) return row;
+    if (meta === 'forca' && SEM_CARGA_PESADA.includes(row.equipamento)) return row;
+    const [series, reps, descanso] = p;
+    // Iniciante não começa em carga quase máxima.
+    return { ...row, principal, series, reps: nivel === 'iniciante' && reps === '3-5' ? '6-8' : reps, descanso };
+}
+
+// Menores de 18 e a partir de 60: sem séries quase máximas, sem saltos e com
+// pelo menos 60s de descanso.
+export function needsCare(idade) {
+    const n = Number(idade);
+    return n > 0 && (n < 18 || n >= 60);
+}
+
+const SALTO = /salto|pliom|burpee|jump/i;
+
+function careExercise(ex) {
+    const teto = REPS_NUMERICAS.test(ex.reps) ? parseInt(ex.reps.split('-').pop(), 10) : null;
+    const reps = teto !== null && teto <= 6 ? '8-10' : ex.reps;
+    const descanso = /^(30|45)s$/.test(ex.descanso) ? '60s' : ex.descanso;
+    return { ...ex, reps, descanso };
+}
+
+export function applyAgeAdjustment(days, idade) {
+    if (!needsCare(idade)) return days;
+    return days.map(d => ({ ...d, exercicios: d.exercicios.map(careExercise) }));
+}
+
+export const LIMITACOES = ['joelho', 'ombro', 'lombar'];
+
+// Movimentos evitados por limitação, reconhecidos pelo nome do exercício.
+const EVITAR = {
+    joelho: /agachamento|afundo|avan[çc]o|passada|extensora|leg press|hack|salto|pistol|step[ -]?up|burpee|sissy|corrida|fartlek|thruster|wall ball|andar de pato|devil press|man maker|extens[ãa]o (terminal )?de joelho|\brecuo\b|patinador|sprint|tiros|pular corda|polichinelo|saltito|escada|stairmaster|tabata|circuito|turco|nordic reverso|clean|snatch|step[ -]?down/i,
+    ombro: /desenvolvimento|push press|militar|remada alta|paralelas|mergulho|supino.*(barra|declinado)|eleva[çc][ãa]o frontal|pike|parada de m[ãa]o|jerk|snatch|thruster|devil press|man maker|clean e press|viking press|z press|guilhotina|acima da cabe[çc]a|overhead|muscle-up|skin the cat|wall walk|turco|moinho/i,
+    lombar: /levantamento terra|romeno|stiff|remada curvada|good ?morning|agachamento (livre|com barra)|hiperextens|barra t\b|russian|abdominal supra com halter|swing|push press|militar|rack pull|clean|snatch|jerk|ol[íi]mpica|pendlay|meadows|gorila|renegada|extens[ãa]o lombar|superman|twist russo|moinho|turco|zercher|thruster|agachamento (overhead|anderson|hack com barra|sum[ôo] com barra|no banco|frontal$)/i,
+};
+
+export function exerciseFitsLimits(nome, limitacoes, idade) {
+    if (needsCare(idade) && SALTO.test(nome)) return false;
+    return !(limitacoes || []).some(l => EVITAR[l]?.test(nome));
+}
+
+const isRest = d => d.foco.includes('Cardio Leve') || d.foco.includes('Descanso');
+const SEMANA = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta'];
+const SLOTS = {
+    2: ['Segunda', 'Quinta'],
+    3: ['Segunda', 'Quarta', 'Sexta'],
+    4: ['Segunda', 'Terça', 'Quinta', 'Sexta'],
+    5: SEMANA,
+};
+const SUPERIOR = { foco: 'Superiores', match: /Peito|Costas|Ombro|Superiores/ };
+const INFERIOR = { foco: 'Força / Estabilidade', match: /Pernas|Posterior|Força \/ Estabilidade/ };
+
+const descanso = dia => ({
+    dia, foco: 'Descanso Total',
+    exercicios: [{ nome: 'Sem treino', series: '-', reps: '-', descanso: '-', tecnica: 'Recuperação ativa' }],
+    pos: [],
+});
+
+// Dia de superiores ou inferiores montado com os dias do template: é o que
+// vale quando a biblioteca não responde (ela troca os exercícios depois).
+function combinedDay(training, tipo, dia, vez) {
+    const fontes = training.filter(d => tipo.match.test(d.foco));
+    if (!fontes.length) return null;
+    const fila = [];
+    const maior = Math.max(...fontes.map(d => d.exercicios.length));
+    for (let i = 0; i < maior; i++) fontes.forEach(d => d.exercicios[i] && fila.push(d.exercicios[i]));
+    const inicio = (vez * 5) % fila.length;
+    const exercicios = [...fila.slice(inicio), ...fila.slice(0, inicio)].slice(0, 5);
+    return { dia, foco: tipo.foco, exercicios, pos: fontes[vez % fontes.length].pos };
+}
+
+// Encaixa o template na quantidade de dias escolhida (2 a 5; o Sábado do template não muda). Sem escolha, o
+// template fica como está. Até 4 dias alterna superiores e inferiores, para
+// nenhum grupo muscular ficar de fora. O plano de corrida só encurta ou ganha
+// os dias que já tem.
+export function applyDaysPerWeek(days, dias, meta) {
+    const slots = SLOTS[Number(dias)];
+    if (!slots) return days;
+    const training = days.filter(d => !isRest(d));
+    if (!training.length) return days;
+    const vezes = { sup: 0, inf: 0 };
+    const novo = new Map();
+    slots.forEach((dia, i) => {
+        const atual = days.find(d => d.dia === dia);
+        if (meta === 'resistencia') {
+            novo.set(dia, { ...training[i % training.length], dia });
+            return;
+        }
+        if (slots.length === 5 && atual && !isRest(atual)) { novo.set(dia, atual); return; }
+        const inferior = i % 2 === 1;
+        const k = inferior ? 'inf' : 'sup';
+        const montado = combinedDay(training, inferior ? INFERIOR : SUPERIOR, dia, vezes[k]++);
+        novo.set(dia, montado || { ...training[i % training.length], dia });
+    });
+    return days.map(d => {
+        if (novo.has(d.dia)) return novo.get(d.dia);
+        return isRest(d) ? d : descanso(d.dia);
+    });
+}

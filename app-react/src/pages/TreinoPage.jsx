@@ -141,7 +141,7 @@ export default function TreinoPage() {
     setRestSession({ key: restKey.current, label, seconds });
   }
 
-  const workDays = activePlanDays.filter(d => d.dia !== 'Sábado' && d.dia !== 'Domingo');
+  const workDays = activePlanDays.filter(d => d.dia !== 'Sábado' && d.dia !== 'Domingo' && d.foco !== 'Descanso Total');
   const done = workDays.filter(d => localStorage.getItem(`treino_${d.dia}`) === 'true').length;
   const total = workDays.length;
   // Treino no tempo disponível (lib/quickWorkout.js): só o dia de hoje muda,

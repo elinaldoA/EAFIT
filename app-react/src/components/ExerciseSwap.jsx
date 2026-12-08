@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { fetchSwapContext, pickAlternatives } from '../lib/exerciseSwap';
 import { substituteExercise } from '../lib/workoutPlans';
 import { logExerciseSwap } from '../lib/tracking';
+import { exerciseFitsLimits } from '../data/planPersonalization';
 import { saveDaySwap, clearDaySwap } from '../lib/daySwap';
 import { isFlagOn } from '../lib/appConfig';
 import { useAppConfig } from '../context/useAppConfig';
@@ -28,7 +29,8 @@ export default function ExerciseSwap({ ex, day, user, toast, onSwapped, onSwappe
     try {
       const { library, avoidNames } = await fetchSwapContext(user.id);
       const { known, options } = pickAlternatives({
-        current: ex, library, nivel: user.user_metadata?.nivel, local: user.user_metadata?.local,
+        current: ex, nivel: user.user_metadata?.nivel, local: user.user_metadata?.local,
+        library: library.filter(r => exerciseFitsLimits(r.nome, user.user_metadata?.limitacoes, user.user_metadata?.idade)),
         dayNames: [...day.exercicios, ...day.pos].map(e => e.nome), avoidNames,
       });
       setState({ loading: false, known, options, error: '' });

@@ -7,6 +7,7 @@
 // também. workoutAdjustments.test.ts cobre este arquivo isoladamente; os
 // testes de app-react/src/data/workoutTemplates.test.js cobrem só o lado
 // app-react — não há verificação automática de que os dois lados batem.
+import { exerciseFitsLimits } from './planPersonalization.ts';
 export type Exercise = { nome: string; series: string; reps: string; descanso: string; tecnica: string };
 export type Day = { dia: string; foco: string; exercicios: Exercise[]; pos: Exercise[] };
 
@@ -75,13 +76,17 @@ function lightCardioDay(dia: string): Day {
   };
 }
 
-export function applyImcAdjustment(templateDays: Day[], bracket: string): Day[] {
+export function applyImcAdjustment(templateDays: Day[], bracket: string, nivel?: string): Day[] {
   const days = templateDays.map(cloneDay);
 
   if (bracket === 'abaixo') {
     return days.map(d => (isRestOrCardioDay(d) ? d : trimCardio(d)));
   }
   if (bracket === 'sobrepeso') {
+    return days.map(d => (isRestOrCardioDay(d) ? d : ensureCardio(d)));
+  }
+  // IMC não distingue músculo de gordura: quem já treina mantém os dias de força.
+  if (bracket === 'obesidade' && (nivel === 'intermediario' || nivel === 'avancado')) {
     return days.map(d => (isRestOrCardioDay(d) ? d : ensureCardio(d)));
   }
   if (bracket === 'obesidade') {
@@ -166,9 +171,9 @@ function adjustDescanso(descanso: string, deltaSeconds: number): string {
   return formatDescansoSeconds(Math.max(30, s + deltaSeconds));
 }
 
-function applyLevelToExercise(ex: Exercise, nivel: string, allowSub: boolean, local?: string): Exercise {
+function applyLevelToExercise(ex: Exercise, nivel: string, allowSub: boolean, local?: string, limitacoes?: string[], idade?: unknown): Exercise {
   const wanted = allowSub ? LEVEL_EXERCISE_SUBS[ex.nome]?.[nivel] : null;
-  const sub = wanted && exerciseFitsLocal(wanted.nome, local) ? wanted : null;
+  const sub = wanted && exerciseFitsLocal(wanted.nome, local) && exerciseFitsLimits(wanted.nome, limitacoes, idade) ? wanted : null;
   const seriesDelta = SERIES_DELTA[nivel] ?? 0;
   const descansoDelta = DESCANSO_DELTA_S[nivel] ?? 0;
   return {
@@ -180,14 +185,14 @@ function applyLevelToExercise(ex: Exercise, nivel: string, allowSub: boolean, lo
   };
 }
 
-export function applyLevelAdjustment(templateDays: Day[], nivel?: string, local?: string): Day[] {
+export function applyLevelAdjustment(templateDays: Day[], nivel?: string, local?: string, limitacoes?: string[], idade?: unknown): Day[] {
   if (!nivel || nivel === 'intermediario') return templateDays.map(cloneDay);
   return templateDays.map(day => {
     if (isRestOrCardioDay(day)) return cloneDay(day);
     return {
       dia: day.dia,
       foco: day.foco,
-      exercicios: day.exercicios.map(ex => applyLevelToExercise(ex, nivel, true, local)),
+      exercicios: day.exercicios.map(ex => applyLevelToExercise(ex, nivel, true, local, limitacoes, idade)),
       pos: day.pos.map(ex => (ex.nome.startsWith('🏃') ? { ...ex } : applyLevelToExercise(ex, nivel, false, local))),
     };
   });

@@ -480,9 +480,9 @@ describe('OnboardingScreen', () => {
     submit();
     await waitFor(() => expect(h.auth.updateProfile).toHaveBeenCalled());
     expect(order).toEqual(['generate', 'seed', 'profile']);
-    expect(h.tpl.generatePlan).toHaveBeenCalledWith({ sexo: 'M', idade: 30, peso: 80, altura: 180, meta: 'forca', nivel: 'avancado', local: 'casa' });
+    expect(h.tpl.generatePlan).toHaveBeenCalledWith({ sexo: 'M', idade: 30, peso: 80, altura: 180, meta: 'forca', nivel: 'avancado', local: 'casa', diasSemana: '', limitacoes: [] });
     expect(h.plans.seedGeneratedPlan).toHaveBeenCalledWith('u1', [{ dia: 'Seg' }]);
-    expect(h.auth.updateProfile).toHaveBeenCalledWith({ nome: 'Ana', sexo: 'M', idade: 30, peso: 80, altura: 180, meta: 'forca', nivel: 'avancado', local: 'casa', esporte: 'musculacao' });
+    expect(h.auth.updateProfile).toHaveBeenCalledWith({ nome: 'Ana', sexo: 'M', idade: 30, peso: 80, altura: 180, meta: 'forca', nivel: 'avancado', local: 'casa', esporte: 'musculacao', diasSemana: '', limitacoes: [] });
   });
 
   it('o peso do cadastro vira o primeiro registro do gráfico de peso', async () => {
