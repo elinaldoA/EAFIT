@@ -1,0 +1,89 @@
+// Vídeos das novidades de fim de ano (marketing/roteiros-novidades.md), com telas reais do app no tema claro.
+//
+//   SHOTS=pasta-das-capturas EDGE_TTS=.../edge-tts node app-admin/scripts/marketing-novidades.mjs
+//   ONLY=retrospectiva ...
+//
+// Grava em marketing/novidades. Não entra na fila. Nunca dizer "grátis" nem falar de preço.
+import { loadImage } from '@napi-rs/canvas';
+import { mkdirSync } from 'node:fs';
+import { dirname, join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { W, easeOut, roundRect } from '../src/lib/reelRender.js';
+import { renderVideo } from './marketing-corrida-launch.mjs';
+import { big, makeFrame } from './marketing-reels-dezembro.mjs';
+import { narratedWav, narration } from './marketing-reels-dezembro-voz.mjs';
+import { end, hook, title } from './marketing-stories-dezembro.mjs';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const OUT = join(root, 'app-react', 'public', 'landing', 'img', 'marketing');
+const DEST = join(root, 'marketing', 'novidades');
+const SHOTS = process.env.SHOTS;
+
+// Celular com a captura, sem véu; o destaque é só um contorno. `box` = [x1, y1, x2, y2] em frações da tela.
+const screen = (heading, shot, box, seconds = 4) => [seconds, (ctx, lt, assets) => {
+  title(ctx, heading, lt);
+  const img = assets[shot];
+  const h = 1180;
+  const w = (h * img.width) / img.height;
+  const x = (W - w) / 2;
+  const y = 500 + (1 - easeOut(lt / 0.4)) * 200;
+  ctx.save();
+  ctx.fillStyle = '#d4d4d8';
+  roundRect(ctx, x - 14, y - 14, w + 28, h + 28, 56);
+  ctx.fill();
+  roundRect(ctx, x, y, w, h, 44);
+  ctx.clip();
+  ctx.drawImage(img, x, y, w, h);
+  ctx.restore();
+  if (box && lt > 0.9) {
+    const [x1, y1, x2, y2] = box;
+    const pad = 8 + 4 * Math.sin(lt * 7);
+    ctx.save();
+    ctx.strokeStyle = '#f97316';
+    ctx.lineWidth = 9;
+    roundRect(ctx, x + x1 * w - pad, y + y1 * h - pad, (x2 - x1) * w + pad * 2, (y2 - y1) * h + pad * 2, 24);
+    ctx.stroke();
+    ctx.restore();
+  }
+}];
+
+const frac = (x1, y1, x2, y2) => [x1 / 360, y1 / 732, x2 / 360, y2 / 732];
+
+const VIDEOS = {
+  '2026-12-15_story_retrospectiva': {
+    scenes: [hook('Quanto você treinou em 2026?'), screen('Sua retrospectiva do ano', 'retro', frac(185, 235, 229, 256), 5), end('Poste a sua no EAFIT App')],
+    voice: ['Quanto você treinou em dois mil e vinte e seis?', 'No EAFIT App, toque em dois mil e vinte e seis e veja treinos, tempo, volume e recordes.', 'Poste a sua. Link na bio.'],
+  },
+  '2026-12-19_reel_modo-viagem': {
+    scenes: [hook('Vai viajar e ficar sem academia?'), screen('Um toque troca o treino de hoje', 'treino', frac(84, 382, 277, 399)), screen('Uns 20 minutos, sem equipamento', 'viagem', null, 4.5), end('Seu plano continua igual no EAFIT App')],
+    voice: ['Vai viajar e ficar sem academia?', 'No treino de hoje, toque em viajando.', 'Entra um circuito de uns vinte minutos, sem equipamento.', 'Seu plano continua igual. EAFIT App, link na bio.'],
+  },
+  '2026-12-22_story_corrida-da-virada': {
+    scenes: [hook('Como você vai virar o ano?'), screen('20 km de 26/12 a 02/01', 'virada', [207 / 1082, 640 / 2201, 1010 / 1082, 719 / 2201], 5), end('Entre no desafio pelo EAFIT App')],
+    voice: ['Como você vai virar o ano?', 'Corrida da virada: some vinte quilômetros entre vinte e seis de dezembro e dois de janeiro.', 'Entre no desafio pelo EAFIT App. Link na bio.'],
+  },
+  '2026-12-29_story_dupla': {
+    scenes: [hook('Quem vai com você em janeiro?'), screen('Chame sua dupla', 'dupla-botao', frac(29, 582, 176, 609)), screen('Um acompanha o outro', 'dupla-placar', null), end('Mande o convite pelo EAFIT App')],
+    voice: ['Quem vai com você em janeiro?', 'Um toque cria o desafio de vinte e um dias.', 'Mande o código, e um acompanha o outro.', 'Chame sua dupla no EAFIT App. Link na bio.'],
+  },
+  '2027-01-03_reel_desafio-21-dias': {
+    scenes: [hook('21 dias. Começa amanhã.'), screen('De 04/01 a 24/01', 'desafio21', frac(29, 530, 101, 559), 5), end('Cada treino conta no EAFIT App')],
+    voice: ['Vinte e um dias. Começa amanhã.', 'De quatro a vinte e quatro de janeiro. Abra a aba Amigos e toque em participar.', 'Cada dia treinado conta. EAFIT App, link na bio.'],
+  },
+};
+
+const SHOT_NAMES = ['treino', 'viagem', 'retro', 'virada', 'dupla-botao', 'dupla-placar', 'desafio21'];
+const assets = { logo: await loadImage(join(root, 'app-react', 'public', 'icon-512.png')) };
+for (const name of SHOT_NAMES) assets[name] = await loadImage(join(SHOTS, `${name}.png`));
+mkdirSync(DEST, { recursive: true });
+
+for (const [i, [name, video]] of Object.entries(VIDEOS).entries()) {
+  if (process.env.ONLY && !name.includes(process.env.ONLY)) continue;
+  const voice = narration(name, video.scenes.map(([d]) => d), video.voice.map(line => [[0.1, line]]));
+  const timed = video.scenes.map(([, draw], n) => [voice.durations[n], draw]);
+  // Uma faixa diferente por vídeo.
+  const song = join(root, 'marketing', 'music', `song00${i + 1}.mp3`);
+  const mix = narratedWav(name, voice, { song, start: 12 });
+  await renderVideo(relative(OUT, join(DEST, `${name}.mp4`)), voice.total, { song: mix, start: 0 }, makeFrame(timed, assets), null);
+  console.log('ok', name, voice.total, 's');
+}
