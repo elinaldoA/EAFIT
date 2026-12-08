@@ -98,9 +98,20 @@ const VIDEOS = {
     ],
     voice: ['Sua corrida, quilômetro por quilômetro.', 'No EAFIT Run, você acompanha a distância e o ritmo ao vivo.', 'E a voz avisa a cada quilômetro, sem você olhar para o celular.', 'Corra com o É A Fit App. Link na bio.'],
   },
+  'story-qual-vibe': {
+    site: true,
+    scenes: [
+      hook('Qual é a sua vibe?'),
+      hook('Musculação ou Corrida?'),
+      screen('Time Ferro: treino pronto', 'treino-hoje', [32 / 360, 383 / 779, 328 / 360, 430 / 779], 4),
+      screen('Time Asfalto: ritmo ao vivo', 'run-ao-vivo', [16 / 360, 362 / 779, 344 / 360, 440 / 779], 4),
+      end('O EAFIT App se adapta a você'),
+    ],
+    voice: ['Qual é a sua vibe?', 'Musculação ou corrida?', 'Se é puxar ferro, seu treino do dia já está montado.', 'Se é correr, acompanhe a distância e o ritmo ao vivo.', 'Os dois? Melhor ainda. O EAFIT App se adapta a você.'],
+  },
 };
 
-const SHOT_NAMES = ['treino', 'viagem', 'retro', 'virada', 'dupla-botao', 'dupla-placar', 'desafio21', 'natal', 'run-ao-vivo'];
+const SHOT_NAMES = ['treino', 'viagem', 'retro', 'virada', 'dupla-botao', 'dupla-placar', 'desafio21', 'natal', 'run-ao-vivo', 'treino-hoje'];
 const assets = { logo: await loadImage(join(root, 'app-react', 'public', 'icon-512.png')) };
 for (const name of SHOT_NAMES) assets[name] = await loadImage(join(SHOTS, `${name}.png`));
 mkdirSync(DEST, { recursive: true });
