@@ -238,8 +238,6 @@ export default function TreinoPage() {
           onDiscard={() => resolveAbandoned('descartar')}
         />
       )}
-      {/* Convite aos lembretes já nos primeiros dias, sem esperar o primeiro treino terminar. */}
-      {isNewAccount(user) && !welcome && !liveDay && !summary && <PushPrompt card />}
       {welcomeOpen && (
         <FirstWorkoutWelcome
           isToday={firstDay.dia === todayName()}
@@ -279,6 +277,8 @@ export default function TreinoPage() {
         />
       )}
       {!today && !loading && coach && <div className="today-card">{coachEl}</div>}
+      {/* Convite aos lembretes já nos primeiros dias, abaixo do treino de hoje para não empurrá-lo. */}
+      {isNewAccount(user) && !welcome && !liveDay && !summary && <PushPrompt card />}
       <WeekProgressCard
         workDays={workDays} done={done} total={total} isDayDone={isDayDone} missedSet={missedSet} volume={volume} load={load} muscles={muscles}
         planStartDate={planStartDate} planEndDate={planEndDate} planExpired={planExpired} planByTrainer={planByTrainer}
