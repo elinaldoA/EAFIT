@@ -20,11 +20,13 @@ const DEST = join(root, 'marketing');
 const SHOTS = process.env.SHOTS;
 
 // Celular com a captura, sem véu; o destaque é só um contorno. `box` = [x1, y1, x2, y2] em frações da tela.
-const screen = (heading, shot, box, seconds = 4) => [seconds, (ctx, lt, assets) => {
+// `top`: faixa livre no alto, para a câmera não cobrir capturas que começam sem respiro.
+const screen = (heading, shot, box, seconds = 4, top = 0) => [seconds, (ctx, lt, assets) => {
   title(ctx, heading, lt);
   const img = assets[shot];
   const h = 1180;
-  const w = (h * img.width) / img.height;
+  const ih = h - top;
+  const w = (ih * img.width) / img.height;
   const x = (W - w) / 2;
   const y = 500 + (1 - easeOut(lt / 0.4)) * 200;
   ctx.save();
@@ -44,7 +46,9 @@ const screen = (heading, shot, box, seconds = 4) => [seconds, (ctx, lt, assets) 
   ctx.fill();
   roundRect(ctx, x, y, w, h, 44);
   ctx.clip();
-  ctx.drawImage(img, x, y, w, h);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(x, y, w, h);
+  ctx.drawImage(img, x, y + top, w, ih);
   ctx.restore();
   // Câmera frontal, na faixa vazia do topo da captura.
   ctx.fillStyle = '#09090b';
@@ -56,7 +60,7 @@ const screen = (heading, shot, box, seconds = 4) => [seconds, (ctx, lt, assets) 
     ctx.save();
     ctx.strokeStyle = '#f97316';
     ctx.lineWidth = 9;
-    roundRect(ctx, x + x1 * w - pad, y + y1 * h - pad, (x2 - x1) * w + pad * 2, (y2 - y1) * h + pad * 2, 24);
+    roundRect(ctx, x + x1 * w - pad, y + top + y1 * ih - pad, (x2 - x1) * w + pad * 2, (y2 - y1) * ih + pad * 2, 24);
     ctx.stroke();
     ctx.restore();
   }
@@ -100,7 +104,7 @@ const VIDEOS = {
   // Story de temporada que a fila automática publica: vai para o site, no mesmo endereço.
   'story-temporada': {
     site: true,
-    scenes: [hook('O Natal chegou no EAFIT'), screen('Conquista Treino de Natal', 'natal', [8 / 360, 4 / 779, 352 / 360, 72 / 779], 5), end('Feche o ano treinando no EAFIT App')],
+    scenes: [hook('O Natal chegou no EAFIT'), screen('Conquista Treino de Natal', 'natal', [8 / 360, 4 / 779, 352 / 360, 72 / 779], 5, 54), end('Feche o ano treinando no EAFIT App')],
     voice: ['O Natal chegou no EAFIT.', 'Treine no dia vinte e quatro, ou faça três treinos de dezoito a vinte e seis de dezembro, e ganhe a conquista Treino de Natal.', 'Feche o ano treinando no EAFIT App. Link na bio.'],
   },
   'story-run-km': {
