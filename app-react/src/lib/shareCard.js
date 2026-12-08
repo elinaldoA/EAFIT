@@ -1020,7 +1020,7 @@ export async function renderMonthlyRecapCard(recap, refCode = myRefCode()) {
   ctx.fillStyle = ORANGE_LIGHT;
   ctx.font = `800 30px ${FONT}`;
   setTracking(ctx, 4);
-  ctx.fillText(t('MEU MÊS NO EAFIT'), PAD_X, 250);
+  ctx.fillText(recap.yearly ? t('MEU ANO NO EAFIT') : t('MEU MÊS NO EAFIT'), PAD_X, 250);
   setTracking(ctx, 0);
 
   ctx.fillStyle = '#ffffff';
@@ -1077,7 +1077,10 @@ export async function shareMonthlyRecap(recap) {
   trackFeature('share_card');
   const refCode = myRefCode();
   const blob = await renderMonthlyRecapCard(recap, refCode);
-  return shareImageBlob(blob, 'meu-mes-eafit.png', t('Meu mês no EAFIT'), t('Meu mês no EAFIT 💪 Monte o seu: {SHARE_CARD_URL}', { SHARE_CARD_URL: cardUrl(refCode) }));
+  const link = { SHARE_CARD_URL: cardUrl(refCode) };
+  return recap.yearly
+    ? shareImageBlob(blob, 'meu-ano-eafit.png', t('Meu ano no EAFIT'), t('Meu ano no EAFIT 💪 Monte o seu: {SHARE_CARD_URL}', link))
+    : shareImageBlob(blob, 'meu-mes-eafit.png', t('Meu mês no EAFIT'), t('Meu mês no EAFIT 💪 Monte o seu: {SHARE_CARD_URL}', link));
 }
 
 const signedNum = v => `${v > 0 ? '+' : ''}${decimal(v)}`;

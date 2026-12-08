@@ -36,6 +36,17 @@ export function monthBounds(today, offset = 0) {
   };
 }
 
+// Ano da retrospectiva anual: em janeiro ainda mostra o ano que acabou.
+export function recapYearOf(today) {
+  const { y, m } = parts(today);
+  return m === 0 ? y - 1 : y;
+}
+
+function yearBounds(today) {
+  const y = recapYearOf(today);
+  return { start: `${y}-01-01`, end: `${y}-12-31`, label: String(y) };
+}
+
 function inRange(date, { start, end }) {
   return date >= start && date <= end;
 }
@@ -63,12 +74,14 @@ export function pctChange(cur, prev) {
 // feitas (as mesmas fontes do Dashboard). `allTimeLogs` = séries com carga de
 // todo o histórico ({ exercise_name, carga, reps, workout_date }).
 export function buildMonthlyRecap({ workouts, allTimeLogs, today, offset = 0 }) {
-  const range = monthBounds(today, offset);
+  // offset 'year' = o ano inteiro, sem comparação com o anterior.
+  const yearly = offset === 'year';
+  const range = yearly ? yearBounds(today) : monthBounds(today, offset);
   // Mês em andamento (offset 0) é comparado com o mesmo pedaço do anterior
   // (do dia 1 até o dia de hoje): contra o mês anterior inteiro, no meio do
   // mês quase sempre dava "queda", mesmo para quem treinava no mesmo ritmo.
   const partial = offset === 0;
-  const prevRange = monthBounds(today, offset - 1);
+  const prevRange = yearly ? { start: '', end: '' } : monthBounds(today, offset - 1);
   if (partial) {
     const lastDay = Number(prevRange.end.slice(8));
     prevRange.end = `${prevRange.end.slice(0, 8)}${pad(Math.min(parts(today).d, lastDay))}`;
@@ -84,6 +97,7 @@ export function buildMonthlyRecap({ workouts, allTimeLogs, today, offset = 0 }) 
   let volume = 0;
   const bestBefore = {};
   const bestInMonth = {};
+  const firstInYear = {}; // { exercício: { date, carga } }, só no resumo anual
   for (const s of allTimeLogs || []) {
     const carga = parseFloat(s.carga);
     if (!Number.isFinite(carga) || carga <= 0 || !s.workout_date) continue;
@@ -91,13 +105,22 @@ export function buildMonthlyRecap({ workouts, allTimeLogs, today, offset = 0 }) 
       const reps = parseFloat(s.reps);
       if (Number.isFinite(reps) && reps > 0) volume += carga * reps;
       bestInMonth[s.exercise_name] = Math.max(bestInMonth[s.exercise_name] || 0, carga);
+      if (yearly) {
+        const first = firstInYear[s.exercise_name];
+        if (!first || s.workout_date < first.date) firstInYear[s.exercise_name] = { date: s.workout_date, carga };
+        else if (s.workout_date === first.date) first.carga = Math.max(first.carga, carga);
+      }
     } else if (s.workout_date < range.start) {
       bestBefore[s.exercise_name] = Math.max(bestBefore[s.exercise_name] || 0, carga);
     }
   }
   // Recorde = bateu a maior carga que já tinha registrada (o primeiro registro
   // de um exercício não conta como recorde).
-  const prCount = Object.keys(bestInMonth).filter(n => bestBefore[n] && bestInMonth[n] > bestBefore[n]).length;
+  // No ano, quem começou o exercício dentro dele é comparado com o primeiro dia.
+  const prCount = Object.keys(bestInMonth).filter(n => {
+    const base = bestBefore[n] || firstInYear[n]?.carga;
+    return base && bestInMonth[n] > base;
+  }).length;
 
   const byWeekday = {};
   inMonth.forEach(w => { const d = weekdayOf(w.workout_date); byWeekday[d] = (byWeekday[d] || 0) + 1; });
@@ -105,6 +128,7 @@ export function buildMonthlyRecap({ workouts, allTimeLogs, today, offset = 0 }) 
 
   return {
     label: range.label,
+    yearly,
     treinos: inMonth.length,
     treinosPrev: inPrev.length,
     deltaPct: pctChange(inMonth.length, inPrev.length),
@@ -127,7 +151,9 @@ export function formatMinutes(total) {
 
 // Treinos do mês anterior e do atual (a retrospectiva compara os dois).
 export async function fetchRecapWorkouts(userId, today) {
-  const since = monthBounds(today, -2).start;
+  const months = monthBounds(today, -2).start;
+  const year = yearBounds(today).start;
+  const since = year < months ? year : months;
   const { data, error } = await db
     .from('workouts')
     .select('workout_date, completed, duration_seconds')

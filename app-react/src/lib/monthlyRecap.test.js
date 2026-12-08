@@ -106,3 +106,23 @@ describe('buildMonthlyRecap', () => {
     expect(r.favWeekday).toBe('segunda');
   });
 });
+
+describe('retrospectiva do ano', () => {
+  const w = workout_date => ({ workout_date, completed: true, duration_seconds: 3600 });
+  const log = (carga, workout_date) => ({ exercise_name: 'Supino', carga, reps: '10', workout_date });
+
+  it('soma o ano inteiro, sem comparação, e conta evolução dentro do ano como recorde', () => {
+    const r = buildMonthlyRecap({
+      workouts: [w('2025-12-30'), w('2026-02-01'), w('2026-11-10')],
+      allTimeLogs: [log('40', '2026-02-01'), log('50', '2026-11-10')],
+      today: '2026-12-08',
+      offset: 'year',
+    });
+    expect(r).toMatchObject({ label: '2026', yearly: true, treinos: 2, minutes: 120, volume: 900, prCount: 1, deltaPct: null });
+  });
+
+  it('em janeiro mostra o ano que acabou', () => {
+    const r = buildMonthlyRecap({ workouts: [w('2026-05-01'), w('2027-01-02')], allTimeLogs: [], today: '2027-01-05', offset: 'year' });
+    expect(r).toMatchObject({ label: '2026', treinos: 1 });
+  });
+});

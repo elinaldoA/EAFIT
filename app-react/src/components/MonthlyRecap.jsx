@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { todayDate } from '../data/treinoData';
 import { useToast } from '../context/useToast';
-import { buildMonthlyRecap, fetchRecapWorkouts, formatMinutes } from '../lib/monthlyRecap';
+import { buildMonthlyRecap, fetchRecapWorkouts, formatMinutes, recapYearOf } from '../lib/monthlyRecap';
 import { shareMonthlyRecap } from '../lib/shareCard';
 
 import { t, locale, nDias } from '../lib/i18n';
-// Retrospectiva do mês (este mês ou o anterior) no Dashboard: números simples
+// Retrospectiva do mês (este ou o anterior) ou do ano no Dashboard: números simples
 // de ler e um cartão compartilhável. Volume e recordes vêm do histórico de
 // séries já carregado pelo Dashboard (allTimeLogs); enquanto ele carrega, esses
 // dois mostram "…".
@@ -66,6 +66,7 @@ export default function MonthlyRecap({ userId, allTimeLogs, loadingLogs }) {
         <div className="recap__toggle" role="group" aria-label={t('Período da retrospectiva')}>
           <button type="button" aria-pressed={offset === 0} className={offset === 0 ? 'recap__btn recap__btn--active' : 'recap__btn'} onClick={() => setOffset(0)}>{t('Este mês')}</button>
           <button type="button" aria-pressed={offset === -1} className={offset === -1 ? 'recap__btn recap__btn--active' : 'recap__btn'} onClick={() => setOffset(-1)}>{t('Mês passado')}</button>
+          <button type="button" aria-pressed={offset === 'year'} className={offset === 'year' ? 'recap__btn recap__btn--active' : 'recap__btn'} onClick={() => setOffset('year')}>{recapYearOf(todayDate())}</button>
         </div>
       </div>
 
