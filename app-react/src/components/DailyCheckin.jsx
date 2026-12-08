@@ -7,6 +7,7 @@ import { getModalRoot } from '../lib/modalRoot';
 import { todayDate } from '../data/treinoData';
 import { CHECKIN_FIELDS, fetchCheckins, saveCheckin, checkinTip } from '../lib/checkin';
 import { hasSeenTutorial } from '../lib/tutorial';
+import { hasWelcomeWorkout } from '../lib/welcomeWorkout';
 
 import { t } from '../lib/i18n';
 
@@ -90,13 +91,13 @@ export default function DailyCheckin({ onChange }) {
         setSaved(row);
         onChange?.(row);
         // Sem resposta de hoje: abre sozinho, salvo se a pessoa já dispensou hoje,
-        // se o tutorial de boas-vindas ainda vai abrir ou se há outro modal aberto.
-        if (!row && !skippedToday(userId, today) && hasSeenTutorial('aluno', userId)
+        // se o tutorial ou o cartão do primeiro treino está pendente ou se há outro modal aberto.
+        if (!row && !skippedToday(userId, today) && hasSeenTutorial('aluno', userId) && !hasWelcomeWorkout(userId)
           && !document.body.classList.contains('modal-open')) setOpen(true);
       })
       .catch(err => {
         console.error('fetchCheckins:', err);
-        if (active && !skippedToday(userId, today) && hasSeenTutorial('aluno', userId)
+        if (active && !skippedToday(userId, today) && hasSeenTutorial('aluno', userId) && !hasWelcomeWorkout(userId)
           && !document.body.classList.contains('modal-open')) setOpen(true);
       })
       .finally(() => { if (active) setLoaded(true); });

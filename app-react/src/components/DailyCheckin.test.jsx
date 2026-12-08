@@ -41,6 +41,13 @@ afterEach(() => {
 });
 
 describe('DailyCheckin (modal)', () => {
+  it('não abre sozinho enquanto o cartão do primeiro treino está pendente', async () => {
+    localStorage.setItem('eafit_welcome_workout_u1', '1');
+    render(<DailyCheckin />);
+    expect(await screen.findByRole('button', { name: 'Fazer check-in' })).toBeTruthy();
+    expect(modal()).toBeNull();
+  });
+
   it('não aparece sem usuário nem enquanto carrega', () => {
     h.user = null;
     const { container } = render(<DailyCheckin />);
