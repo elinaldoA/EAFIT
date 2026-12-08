@@ -439,6 +439,8 @@ export default {
   'Período da retrospectiva': 'Recap period',
   'Este mês': 'This month',
   'Mês passado': 'Last month',
+  'Minha dupla · 21 dias': 'My buddy · 21 days',
+  '👥 Chamar minha dupla': '👥 Invite my buddy',
   'Treino do plano de volta': 'Your plan workout is back',
   '🧳 Treino de viagem ativado só para hoje': '🧳 Travel workout on for today only',
   'Voltar ao treino do plano': 'Back to your plan workout',

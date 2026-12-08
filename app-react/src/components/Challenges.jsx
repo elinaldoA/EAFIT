@@ -109,6 +109,23 @@ export default function Challenges() {
     }
   }
 
+  // Dupla: um desafio de 21 dias já criado, aberto e com o convite pronto para mandar.
+  async function handleDuo() {
+    setBusy(true); setError(''); setMode(null);
+    try {
+      const id = await createChallenge(t('Minha dupla · 21 dias'), today, addDaysStr(today, 20));
+      const list = await fetchMyChallenges();
+      setItems(list);
+      setOpen(id);
+      const created = list.find(c => c.id === id);
+      if (created) await handleShare(created);
+    } catch (err) {
+      setError(friendlyChallengeError(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   // Some na hora; sair de verdade (o último a sair apaga o desafio, sem volta)
   // roda em 6s, a não ser que desfaça.
   function handleLeave(c) {
@@ -214,6 +231,7 @@ export default function Challenges() {
       {error && <p className="profile-field__hint text-error" role="alert">{error}</p>}
 
       <div className="challenge__actions">
+        <button type="button" className="btn btn--primary btn--sm" disabled={busy} onClick={handleDuo}>{t('👥 Chamar minha dupla')}</button>
         <button type="button" className="btn btn--outline btn--sm" onClick={() => { setMode(mode === 'create' ? null : 'create'); setError(''); }}>{t('+ Criar desafio')}</button>
         <button type="button" className="btn btn--outline btn--sm" onClick={() => { setMode(mode === 'join' ? null : 'join'); setError(''); }}>{t('Entrar com código')}</button>
       </div>

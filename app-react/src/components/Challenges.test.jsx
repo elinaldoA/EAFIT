@@ -238,3 +238,16 @@ describe('Leaderboard', () => {
     expect(container.querySelectorAll('li')).toHaveLength(0);
   });
 });
+
+describe('Challenges — dupla', () => {
+  it('cria o desafio de 21 dias e já abre o convite', async () => {
+    const share = vi.fn().mockResolvedValue(undefined);
+    navigator.share = share;
+    h.api.createChallenge.mockResolvedValue('c1');
+    await setup();
+    fireEvent.click(screen.getByRole('button', { name: '👥 Chamar minha dupla' }));
+    await waitFor(() => expect(share).toHaveBeenCalledWith(expect.objectContaining({ text: expect.stringContaining('ABC123') })));
+    expect(h.api.createChallenge).toHaveBeenCalledWith('Minha dupla · 21 dias', '2026-10-07', '2026-10-27');
+    expect(screen.getByRole('button', { name: /Convidar · ABC123/ })).toBeTruthy();
+  });
+});
