@@ -1,5 +1,4 @@
-// Reels de 21/12/2026 a 02/01/2027 com a apresentadora animada Duda (HyperFrames), no layout da série
-// de 08/12 a 20/12. Nunca falar de preço; nada de "compensar" a ceia; o Natal não vende nada.
+// Reels de 09/12/2026 a 02/01/2027 com a apresentadora animada Duda (HyperFrames), no layout da série. Nunca falar de preço; nada de "compensar" a ceia; o Natal não vende nada.
 //
 //   HF=<pasta com node_modules/hyperframes e gsap> EDGE_TTS=<edge-tts> node app-admin/scripts/marketing-duda.mjs   (grava em marketing)
 //   ONLY=<slug> refaz um só; AUDIO=1 refaz só o som
@@ -23,6 +22,122 @@ const fim = print => ({ say: 'Crie sua conta e compartilhe!', title: 'Crie sua c
 const natal = (say, title) => ({ say, title, sub: 'EAFIT App', print: 'historico' });
 
 const REELS = [
+  { date: '2026-12-08', slug: 'lembretes', scenes: [
+    t('Vive esquecendo o horário do treino?', 'Rotina', 'Esqueceu de novo?'),
+    t(`${oi} Um lembrete ajuda muito.`, 'Dica', 'Ligue o lembrete'),
+    t('Escolha um horário que caiba no seu dia.', 'Primeiro', 'Horário possível'),
+    t('Deixe a roupa e a garrafa separadas.', 'Segundo', 'Deixe pronto'),
+    t('No sino do EAFIT App, você liga os lembretes neste aparelho.', 'No EAFIT App', 'Ligue no sino', 'treino'),
+    fim('treino'),
+  ] },
+  { date: '2026-12-09', slug: 'respiracao', scenes: [
+    t('Você prende o ar na hora de levantar o peso?', 'Respiração', 'Prende o ar?'),
+    t(`${oi} Respirar bem ajuda no controle do movimento.`, 'Na prática', 'Respire no ritmo'),
+    g('Solte o ar na hora do esforço.', 'Supino Reto com Halteres', 'Solte no esforço'),
+    g('Puxe o ar na volta, sem pressa.', 'Agachamento Livre', 'Puxe na volta'),
+    t('Sentiu tontura? Pare e procure orientação.', 'Atenção', 'Tontura? Pare'),
+    t('No EAFIT App, o modo treino guia você série por série.', 'No EAFIT App', 'Série por série', 'ao-vivo'),
+    fim('ao-vivo'),
+  ] },
+  { date: '2026-12-10', slug: 'anotar', scenes: [
+    t('Quanto você levantou na semana passada?', 'Memória', 'Lembra a carga?'),
+    t(`${oi} Quem anota não precisa adivinhar.`, 'Anote', 'Sem adivinhar'),
+    g('Anote o peso de cada exercício.', 'Rosca Scott', 'Peso'),
+    g('E quantas repetições você fez.', 'Remada Curvada com Halteres', 'Repetições'),
+    t('No EAFIT App, a última carga aparece na hora de treinar.', 'No EAFIT App', 'Última carga', 'ao-vivo'),
+    t('E o gráfico mostra a sua evolução.', 'Evolução', 'Veja o gráfico', 'evolucao'),
+    fim('evolucao'),
+  ] },
+  { date: '2026-12-11', slug: 'suor', scenes: [
+    t('Suou muito, então queimou muita gordura?', 'Mito ou verdade', 'Mais suor?'),
+    t(`${oi} Não é bem assim.`, 'Resposta', 'Não é bem assim'),
+    t('O suor serve para o corpo se resfriar.', 'Por quê', 'Resfriar o corpo'),
+    t('Calor, roupa e o seu próprio corpo mudam o quanto você sua.', 'Depende de', 'Calor e roupa'),
+    g('Olhe para o que você consegue fazer.', 'Cardio — Esteira', 'Desempenho'),
+    t('No histórico do EAFIT App, os seus treinos ficam registrados.', 'No EAFIT App', 'Seu histórico', 'historico'),
+    fim('historico'),
+  ] },
+  { date: '2026-12-12', slug: 'proteina', scenes: [
+    t('A proteína do seu dia fica toda no jantar?', 'Alimentação', 'Só no jantar?'),
+    t(`${oi} Vale distribuir ao longo do dia.`, 'Dica', 'Distribua'),
+    t('Um pouco no café da manhã, como ovo ou iogurte.', 'Café', 'Ovo ou iogurte'),
+    t('No almoço, feijão, frango, carne ou peixe.', 'Almoço', 'No prato'),
+    t('A quantidade certa varia: um nutricionista pode ajudar.', 'Atenção', 'Cada um é um'),
+    t('No diário do EAFIT App, você vê a proteína do dia.', 'No EAFIT App', 'Proteína do dia', 'nutricao-diario'),
+    fim('nutricao-diario'),
+  ] },
+  { date: '2026-12-13', slug: 'aquecimento', scenes: [
+    t('Você começa direto na carga pesada?', 'Antes do treino', 'Direto no peso?'),
+    t(`${oi} Cinco minutos de aquecimento já ajudam.`, 'Primeiro', 'Aqueça antes'),
+    g('Comece com uma caminhada leve.', 'Cardio — Caminhada Leve', 'Caminhada leve'),
+    g('Solte os ombros.', 'Círculos de Ombro', 'Ombros'),
+    t('E faça séries leves antes das pesadas.', 'Depois', 'Séries leves'),
+    t('No EAFIT App, o treino do dia já está montado.', 'No EAFIT App', 'Treino do dia', 'treino'),
+    fim('treino'),
+  ] },
+  { date: '2026-12-14', slug: 'agua', scenes: [
+    t('Quantos copos de água você bebeu hoje?', 'Hidratação', 'Quantos copos?'),
+    t(`${oi} É fácil esquecer na correria.`, 'Rotina', 'Fácil esquecer'),
+    t('Deixe a garrafa sempre à vista.', 'Primeiro', 'Garrafa à vista'),
+    t('Beba um pouco ao acordar.', 'Segundo', 'Ao acordar'),
+    t('E leve água para o treino.', 'Terceiro', 'No treino'),
+    t('No EAFIT App, cada copo é um toque.', 'No EAFIT App', 'Um toque por copo', 'agua'),
+    fim('agua'),
+  ] },
+  { date: '2026-12-15', slug: 'festas', scenes: [
+    t('Dezembro cheio e o treino ficando para depois?', 'Fim de ano', 'Sem tempo?'),
+    t(`${oi} Um treino curto ainda conta.`, 'Vale', 'Curto conta'),
+    t('Marque o dia como um compromisso.', 'Primeiro', 'Marque o dia'),
+    g('Escolha os exercícios principais.', 'Agachamento Livre', 'O principal'),
+    t('E sem culpa se um dia escapar.', 'Sem cobrança', 'Sem culpa'),
+    t('No EAFIT App, você enxuga o treino quando o tempo aperta.', 'No EAFIT App', 'Encurte o treino', 'treino'),
+    fim('treino'),
+  ] },
+  { date: '2026-12-16', slug: 'carga', scenes: [
+    t('Quando é hora de aumentar o peso?', 'Progressão', 'Subir a carga?'),
+    t(`${oi} Observe a sua última série.`, 'Sinal', 'Olhe a série'),
+    g('Se completou as repetições com boa técnica, dá para subir.', 'Supino Reto com Barra', 'Com boa técnica'),
+    g('Suba pouco de cada vez.', 'Leg Press 45°', 'Aos poucos'),
+    t('Se a forma piorar, volte um passo.', 'Atenção', 'Piorou? Volte'),
+    t('O EAFIT App sugere a carga a partir da última vez.', 'No EAFIT App', 'Carga sugerida', 'ao-vivo'),
+    fim('evolucao'),
+  ] },
+  { date: '2026-12-17', slug: 'prancha', scenes: [
+    t('Quanto tempo você segura a prancha?', 'Abdômen', 'Quanto tempo?'),
+    t(`${oi} Forma vale mais que cronômetro.`, 'Primeiro a forma', 'Forma antes'),
+    g('Cotovelos abaixo dos ombros e corpo em linha.', 'Prancha Frontal Estática', 'Corpo em linha'),
+    g('Varie com a prancha lateral.', 'Prancha Lateral Estática', 'Lateral'),
+    t('A lombar cedeu ou doeu? Pare.', 'Atenção', 'Doeu? Pare'),
+    t('Registre no EAFIT App e acompanhe.', 'No EAFIT App', 'Acompanhe', 'historico'),
+    fim('historico'),
+  ] },
+  { date: '2026-12-18', slug: 'alongar', scenes: [
+    t('Alongar antes ou depois do treino?', 'Alongamento', 'Antes ou depois?'),
+    t(`${oi} Cada momento pede uma coisa.`, 'Entenda', 'Cada um na sua hora'),
+    g('Antes, prefira movimentos que aquecem.', 'Círculos de Ombro', 'Antes: movimento'),
+    g('Depois, segure o alongamento com calma.', 'Alongamento de Posterior Sentado', 'Depois: com calma'),
+    g('Respire e relaxe o músculo.', 'Alongamento de Quadríceps em Pé', 'Respire'),
+    t('Sem forçar: alongamento não precisa doer.', 'Atenção', 'Sem forçar'),
+    fim('historico'),
+  ] },
+  { date: '2026-12-19', slug: 'abdominal', scenes: [
+    t('Abdominal todo dia tira barriga?', 'Mito ou verdade', 'Tira barriga?'),
+    t(`${oi} Sozinho, não.`, 'Resposta', 'É mito'),
+    g('O exercício fortalece o músculo.', 'Abdominal na Máquina', 'Fortalece'),
+    t('Mas não escolhe de onde sai a gordura.', 'Entenda', 'Gordura local não'),
+    t('Alimentação, sono e rotina de treino contam juntos.', 'O conjunto', 'Tudo conta'),
+    t('No EAFIT App, o abdômen entra no seu plano.', 'No EAFIT App', 'No seu plano', 'treino'),
+    fim('treino'),
+  ] },
+  { date: '2026-12-20', slug: 'viagem', scenes: [
+    t('Vai viajar e não vai ter academia?', 'Férias', 'Sem academia?'),
+    t(`${oi} Vinte minutos já mantêm o hábito.`, 'Sem equipamento', 'Só o corpo'),
+    g('Agachamento para as pernas.', 'Agachamento Livre', 'Pernas'),
+    g('Prancha para o abdômen.', 'Prancha Frontal Estática', 'Abdômen'),
+    t('E uma caminhada para conhecer o lugar.', 'Passeio', 'Caminhe'),
+    t('No EAFIT App, toque em Viajando e receba um treino sem equipamento.', 'No EAFIT App', 'Modo viagem', 'viagem'),
+    fim('viagem'),
+  ] },
   { date: '2026-12-21', slug: 'treino-curto', scenes: [
     t('Só tem vinte minutos para treinar?', 'Pergunta rápida', 'Só 20 minutos?'),
     t(`${oi} Dá para fazer um bom treino nesse tempo.`, 'Plano curto', '20 minutos', 'treino'),
@@ -157,7 +272,15 @@ function speak(dir, reel) {
     const raw = join(dir, `fala-${i}.mp3`);
     const wav = join(dir, `fala-${i}.wav`);
     // "EAFIT" é lido como "É A Fit".
-    run(EDGE_TTS, ['--voice', VOICE, '--rate=-6%', '--text', scene.say.replaceAll('EAFIT', 'É A Fit'), '--write-media', raw]);
+    // O serviço de voz às vezes expira: tenta até 4 vezes.
+    for (let attempt = 1; ; attempt += 1) {
+      try {
+        run(EDGE_TTS, ['--voice', VOICE, '--rate=-6%', '--text', scene.say.replaceAll('EAFIT', 'É A Fit'), '--write-media', raw]);
+        break;
+      } catch (error) {
+        if (attempt === 4) throw error;
+      }
+    }
     run('ffmpeg', ['-y', '-v', 'error', '-i', raw, '-af', 'silenceremove=start_periods=1:start_threshold=-50dB,areverse,silenceremove=start_periods=1:start_threshold=-50dB,areverse', wav]);
     const length = pcm(wav).length / RATE;
     const out = { ...scene, wav, start, at: start + 0.15, length, end: start + length + 0.45 };
@@ -352,5 +475,6 @@ function render(reel) {
 }
 
 REELS.forEach(reel => {
-  if (!process.env.ONLY || process.env.ONLY === reel.slug) render(reel);
+  // UNTIL=<data> limita aos reels até essa data.
+  if ((!process.env.ONLY || process.env.ONLY === reel.slug) && (!process.env.UNTIL || reel.date <= process.env.UNTIL)) render(reel);
 });
