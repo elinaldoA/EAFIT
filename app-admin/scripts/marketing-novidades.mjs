@@ -88,9 +88,19 @@ const VIDEOS = {
     scenes: [hook('O Natal chegou no EAFIT'), screen('Conquista Treino de Natal', 'natal', [8 / 360, 4 / 779, 352 / 360, 72 / 779], 5), end('Feche o ano treinando no EAFIT App')],
     voice: ['O Natal chegou no EAFIT.', 'Treine no dia vinte e quatro, ou faça três treinos de dezoito a vinte e seis de dezembro, e ganhe a conquista Treino de Natal.', 'Feche o ano treinando no EAFIT App. Link na bio.'],
   },
+  'story-run-km': {
+    site: true,
+    scenes: [
+      hook('Sua corrida, km por km'),
+      screen('Distância e ritmo ao vivo', 'run-ao-vivo', [16 / 360, 362 / 779, 344 / 360, 440 / 779], 5),
+      screen('A voz avisa cada km', 'run-ao-vivo', [226 / 360, 113 / 779, 342 / 360, 145 / 779], 4),
+      end('Corra com o EAFIT App'),
+    ],
+    voice: ['Sua corrida, quilômetro por quilômetro.', 'No EAFIT Run, você acompanha a distância e o ritmo ao vivo.', 'E a voz avisa a cada quilômetro, sem você olhar para o celular.', 'Corra com o É A Fit App. Link na bio.'],
+  },
 };
 
-const SHOT_NAMES = ['treino', 'viagem', 'retro', 'virada', 'dupla-botao', 'dupla-placar', 'desafio21', 'natal'];
+const SHOT_NAMES = ['treino', 'viagem', 'retro', 'virada', 'dupla-botao', 'dupla-placar', 'desafio21', 'natal', 'run-ao-vivo'];
 const assets = { logo: await loadImage(join(root, 'app-react', 'public', 'icon-512.png')) };
 for (const name of SHOT_NAMES) assets[name] = await loadImage(join(SHOTS, `${name}.png`));
 mkdirSync(DEST, { recursive: true });
