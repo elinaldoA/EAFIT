@@ -6,7 +6,7 @@ import {
 Deno.test('português é o padrão e mantém os textos de sempre', () => {
   assertEquals(waterText('pt', 1500, 3500), { title: '💧 Hora de beber água', body: 'Você bebeu 1.5L de 3.5L hoje.' });
   assertEquals(streakRiskText('pt', 5).title, '🔥 Sua sequência está em risco!');
-  assertEquals(inactivityText('pt', 4).body, 'Já fazem 4 dias sem treino. Que tal voltar hoje?');
+  assertEquals(inactivityText('pt', 4).body, 'Faz 4 dias desde o último treino. Um treino leve de 20 minutos hoje já vale para recomeçar.');
   assertEquals(weeklySummaryText('pt', 3, 5, 1200).body, '3/5 treinos concluídos · 1200kg de volume total.');
   assertEquals(weightUpdateText('pt').title, '⚖️ Hora de atualizar seu peso');
 });

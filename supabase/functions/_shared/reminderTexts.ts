@@ -21,8 +21,8 @@ export function streakRiskText(lang: Lang, streak: number): Text {
 
 export function inactivityText(lang: Lang, gap: number): Text {
   return lang === 'en'
-    ? { title: '💤 We miss you', body: `It's been ${gap} days since your last workout. How about getting back to it today?` }
-    : { title: '💤 Sentimos sua falta', body: `Já fazem ${gap} dias sem treino. Que tal voltar hoje?` };
+    ? { title: '💤 Ease back in', body: `It's been ${gap} days since your last workout. A light 20-minute session today is enough to restart.` }
+    : { title: '💤 Volte no seu ritmo', body: `Faz ${gap} dias desde o último treino. Um treino leve de 20 minutos hoje já vale para recomeçar.` };
 }
 
 export function weeklySummaryText(lang: Lang, count: number, goal: number, volume: number): Text {
