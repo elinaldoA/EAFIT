@@ -1165,6 +1165,9 @@ export const names = {
 };
 
 export const techniques = {
+  'Abdômen firme': 'Brace your core',
+  'Costas apoiadas': 'Back supported',
+  'Controle o movimento': 'Control the movement',
   'Alterne sem pressa, respiração controlada': 'Alternate without rushing, controlled breathing',
   'Ritmo em que dá pra conversar': 'A pace where you can hold a conversation',
   'Dia da prova: comece conservador e acelere no final': 'Race day: start conservative and speed up at the end',
@@ -2238,6 +2241,7 @@ export const techniques = {
 // Focos: traduzidos por inteiro quando listados; senão, parte por parte
 // (separadas por " / ").
 export const focos = {
+  'Viagem: sem equipamento': 'Travel: no equipment',
   'Cardio Leve / Recuperação': 'Light Cardio / Recovery',
   'Corrida Fartlek': 'Fartlek Run',
   'Corrida Intervalada': 'Interval Run',

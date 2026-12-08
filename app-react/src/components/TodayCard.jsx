@@ -3,7 +3,7 @@ import { estimateMinutes } from '../lib/quickWorkout';
 import { t, tFoco } from '../lib/i18n';
 
 // Card "Treino de hoje": resumo do dia, progresso e o botão que abre o modo treino.
-export default function TodayCard({ day, sets, done, onStart, quickMinutes, onQuick, mobility, coach, firstDay, onStartFirst }) {
+export default function TodayCard({ day, sets, done, onStart, quickMinutes, onQuick, mobility, coach, firstDay, onStartFirst, travel, onTravel }) {
   const hasSets = sets.total > 0;
   const pct = hasSets ? (sets.done / sets.total) * 100 : 0;
   let cta = t('⚡ Começar treino');
@@ -46,6 +46,11 @@ export default function TodayCard({ day, sets, done, onStart, quickMinutes, onQu
       {hasSets && !done && onQuick && (
         <button type="button" className="today-card__link" onClick={onQuick}>
           {quickMinutes ? t('Mudar o tempo ou voltar ao treino completo') : t('⏱ Pouco tempo hoje? Enxugar o treino')}
+        </button>
+      )}
+      {!done && onTravel && (travel || sets.done === 0) && (
+        <button type="button" className="today-card__link" onClick={onTravel}>
+          {travel ? t('Voltar ao treino do plano') : t('🧳 Viajando? Treino sem equipamento')}
         </button>
       )}
       {!hasSets && mobility && <MobilityButton kind="rest" minutes={8} className="btn btn--outline btn--full" />}

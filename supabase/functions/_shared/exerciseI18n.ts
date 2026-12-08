@@ -1163,6 +1163,7 @@ export const exerciseNames: Record<string, string> = {
 };
 
 export const focoNames: Record<string, string> = {
+  "Viagem: sem equipamento": "Travel: no equipment",
   "Cardio Leve / Recuperação": "Light Cardio / Recovery",
   "Corrida Fartlek": "Fartlek Run",
   "Corrida Intervalada": "Interval Run",

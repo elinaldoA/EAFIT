@@ -37,6 +37,7 @@ import { trainingLoad } from '../lib/trainingLoad';
 import { readinessFromCheckins, readDeloadOverride, setDeloadOverride } from '../lib/readiness';
 import { estimateMinutes, fitDayToTime, readQuickChoice, saveQuickChoice, QUICK_OPTIONS } from '../lib/quickWorkout';
 import { trackFeature } from '../lib/tracking';
+import { travelDay, isTravelOn, setTravel } from '../lib/travelWorkout';
 import { activePause, addDays } from '../lib/pause';
 import { fetchLibraryMap, weekMuscleProgress } from '../lib/muscleVolume';
 import {
@@ -142,12 +143,14 @@ export default function TreinoPage() {
   const checkinDeload = checkinOn && !periodization?.deload && readDeloadOverride(todayDate());
   const sourceDays = checkinDeload ? applyPeriodization(activePlanDays, { deload: true }) : activePlanDays;
   const fullToday = sourceDays.find(d => d.dia === todayName());
-  const quickMinutes = quickOn && fullToday ? readQuickChoice(fullToday.dia) : null;
+  // Modo viagem (lib/travelWorkout.js) substitui o dia de hoje; o enxugamento não se aplica a ele.
+  const travel = !!fullToday && isTravelOn(fullToday.dia);
+  const quickMinutes = quickOn && fullToday && !travel ? readQuickChoice(fullToday.dia) : null;
   // Treino que já cabe no menor tempo não tem o que enxugar: sem o link (ele abria
   // uma janela só para dizer isso). Já enxugado, o link segue para voltar ao completo.
-  const canQuick = quickOn && !!fullToday && (!!quickMinutes || QUICK_OPTIONS.some(m => m < estimateMinutes(fullToday)));
+  const canQuick = quickOn && !travel && !!fullToday && (!!quickMinutes || QUICK_OPTIONS.some(m => m < estimateMinutes(fullToday)));
   // Trocas só de hoje (lib/daySwap.js) entram depois do enxugamento por tempo.
-  const today = applyDaySwaps(quickMinutes ? fitDayToTime(fullToday, quickMinutes).day : fullToday);
+  const today = applyDaySwaps(travel ? travelDay(fullToday) : quickMinutes ? fitDayToTime(fullToday, quickMinutes).day : fullToday);
   const planDays = sourceDays.map(d => (d === fullToday ? today : d));
   const todaySets = today ? countSets(gatherExerciseDetails(today)) : { done: 0, total: 0 };
   const todayDone = today && localStorage.getItem(`treino_${today.dia}`) === 'true';
@@ -174,7 +177,7 @@ export default function TreinoPage() {
   const startFirst = firstDay ? () => { trackFeature('first_workout_start'); setLiveDay(firstDay.dia); } : null;
   const coach = history && !planExpired && !activePause(user?.user_metadata || {}, todayStr)
     ? buildTrainingCoach({
-        today: today && { hasSets: todayHasSets, done: todayDone, started: todaySets.done > 0, quick: !!quickMinutes },
+        today: today && { hasSets: todayHasSets, done: todayDone, started: todaySets.done > 0, quick: !!quickMinutes || travel },
         checkin,
         sore: today && todayHasSets ? sorePlannedMuscles(today, history.sets, todayStr, history.libMap) : [],
         readings: today && todayHasSets ? exerciseReadings(today, history.sets, todayStr) : null,
@@ -189,7 +192,7 @@ export default function TreinoPage() {
   const coachEl = (
     <TrainingCoach
       coach={coach}
-      onQuick={quickOn && fullToday ? () => handleQuickChoice(30) : null}
+      onQuick={quickOn && fullToday && !travel ? () => handleQuickChoice(30) : null}
       onCatchup={dia => { trackFeature('treino_recuperado'); setLiveDay(dia); }}
       onDeload={() => { setDeloadOverride(true, todayStr); trackFeature('semana_leve_checkin'); toast(t('🌿 Semana leve ativada')); bump(); }}
       onUndoDeload={() => { setDeloadOverride(false, todayStr); toast(t('Volume normal de volta')); bump(); }}
@@ -218,6 +221,13 @@ export default function TreinoPage() {
           quickMinutes={quickMinutes}
           onQuick={canQuick ? () => setShowQuick(true) : null}
           mobility={isFlagOn(config.flags, 'mobilidade')}
+          travel={travel}
+          onTravel={() => {
+            setTravel(fullToday.dia, !travel);
+            if (!travel) trackFeature('modo_viagem');
+            toast(travel ? t('Treino do plano de volta') : t('🧳 Treino de viagem ativado só para hoje'));
+            bump();
+          }}
           coach={coachEl}
           firstDay={firstDay && firstDay.dia !== today.dia ? firstDay : null}
           onStartFirst={startFirst}
