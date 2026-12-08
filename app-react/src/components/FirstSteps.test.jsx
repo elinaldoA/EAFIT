@@ -59,4 +59,14 @@ describe('FirstSteps', () => {
     fireEvent.click(await screen.findByRole('button', { name: /Fazer o primeiro treino/ }));
     expect(onStart).toHaveBeenCalledTimes(1);
   });
+  it('treino concluído na tela conta na hora, sem esperar o servidor', async () => {
+    render(<FirstSteps workoutDone />);
+    expect(await screen.findByText('1/4')).toBeTruthy();
+  });
+
+  it('com o convite de lembretes na tela, não pede a mesma coisa de novo', async () => {
+    render(<FirstSteps hideReminders />);
+    expect(await screen.findByText('0/3')).toBeTruthy();
+    expect(screen.queryByText('Ligar os lembretes')).toBeNull();
+  });
 });

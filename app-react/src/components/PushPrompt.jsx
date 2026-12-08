@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useAuth } from '../context/useAuth';
 import { useToast } from '../context/useToast';
 import { useReminders } from '../hooks/useReminders';
@@ -11,7 +11,7 @@ import { t } from '../lib/i18n';
 // aparece se ainda faz sentido (ver shouldOfferPush). Ativar usa o mesmo fluxo
 // do Perfil (permissão do navegador + inscrição push no servidor).
 // running: versão do módulo de corrida (aba Início), em cartão e com o texto de corrida.
-export default function PushPrompt({ running = false, card = false }) {
+export default function PushPrompt({ running = false, card = false, onOffer = null }) {
   const { user } = useAuth();
   const toast = useToast();
   const [remindersEnabled, toggleReminders] = useReminders(toast, user);
@@ -24,7 +24,14 @@ export default function PushPrompt({ running = false, card = false }) {
     remindersEnabled,
     dismissedAt: readDismissedAt(),
   });
-  if (!offer || !user) return null;
+  const visible = offer && !!user;
+  // Avisa a tela que o convite está à mostra (o "Primeiros passos" esconde o item repetido).
+  useEffect(() => {
+    if (!visible || !onOffer) return undefined;
+    onOffer(true);
+    return () => onOffer(false);
+  }, [visible, onOffer]);
+  if (!visible) return null;
 
   async function handleEnable() {
     await toggleReminders();

@@ -7,7 +7,7 @@ import { isPushSupported } from '../lib/pushSubscriptions';
 import { goTo } from '../lib/appNav';
 import { trackFeature } from '../lib/tracking';
 import {
-  STEP_KEYS, countDone, dismissFirstSteps, fetchFirstSteps, isFirstStepsDismissed, isNewAccount,
+  STEP_KEYS, dismissFirstSteps, fetchFirstSteps, isFirstStepsDismissed, isNewAccount,
 } from '../lib/firstSteps';
 
 import { t } from '../lib/i18n';
@@ -19,7 +19,9 @@ const STEPS = {
 };
 
 // Checklist dos primeiros dias, no topo do Treino (ver lib/firstSteps.js).
-export default function FirstSteps({ onStartWorkout = null }) {
+// workoutDone: a tela já sabe que há treino concluído, antes de o servidor ser consultado de novo.
+// hideReminders: o convite de lembretes está na tela; não pedir a mesma coisa duas vezes.
+export default function FirstSteps({ onStartWorkout = null, workoutDone = false, hideReminders = false }) {
   const { user } = useAuth();
   const toast = useToast();
   const [, toggleReminders] = useReminders(toast, user);
@@ -36,8 +38,14 @@ export default function FirstSteps({ onStartWorkout = null }) {
   }, [eligible, userId]);
 
   if (!eligible || hidden || !steps) return null;
-  const done = countDone(steps);
-  if (done === STEP_KEYS.length) return null;
+  const view = {
+    ...steps,
+    workout: steps.workout || workoutDone,
+    reminders: steps.reminders || (isNotificationSupported() && Notification.permission === 'granted'),
+  };
+  const keys = STEP_KEYS.filter(k => !(k === 'reminders' && hideReminders && !view.reminders));
+  const done = keys.filter(k => view[k]).length;
+  if (done === keys.length) return null;
 
   // Liga os lembretes aqui mesmo, num toque, quando o navegador pergunta
   // (permissão ainda não decidida); senão leva ao Perfil, onde há o motivo.
@@ -59,14 +67,14 @@ export default function FirstSteps({ onStartWorkout = null }) {
     <section className="first-steps" aria-label={t('Primeiros passos')}>
       <div className="first-steps__head">
         <strong>{t('Primeiros passos')}</strong>
-        <span className="first-steps__count">{done}/{STEP_KEYS.length}</span>
+        <span className="first-steps__count">{done}/{keys.length}</span>
         <button type="button" className="first-steps__close" onClick={handleDismiss} aria-label={t('Dispensar')}>✕</button>
       </div>
-      <div className="first-steps__bar" aria-hidden="true"><span style={{ width: `${(done / STEP_KEYS.length) * 100}%` }} /></div>
+      <div className="first-steps__bar" aria-hidden="true"><span style={{ width: `${(done / keys.length) * 100}%` }} /></div>
       <ul className="first-steps__list">
-        {STEP_KEYS.map(key => {
+        {keys.map(key => {
           const s = STEPS[key];
-          const ok = steps[key];
+          const ok = view[key];
           const inner = (
             <>
               <span className="first-steps__icon" aria-hidden="true">{ok ? '✅' : s.icon}</span>

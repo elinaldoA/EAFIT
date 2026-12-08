@@ -74,6 +74,7 @@ export default function TreinoPage() {
   const [welcome, setWelcome] = useState(() => hasWelcomeWorkout(user?.id));
   // Muda quando um treino em aberto é resolvido: os dias releem o aparelho.
   const [dayEpoch, setDayEpoch] = useState(0);
+  const [pushOffered, setPushOffered] = useState(false);
   const [checkin, setCheckin] = useState(null);
   const [history, setHistory] = useState(null); // { sets, libMap } das últimas semanas
   const [recentCheckins, setRecentCheckins] = useState([]); // check-ins dos últimos dias, para a prontidão
@@ -247,7 +248,7 @@ export default function TreinoPage() {
       )}
       <PersonalMessages />
       <MyAppointments onlyPending />
-      <FirstSteps onStartWorkout={startFirst} />
+      <FirstSteps onStartWorkout={startFirst} workoutDone={done > 0} hideReminders={pushOffered} />
       {planByTrainer && !planExpired && <p className="trainer-plan-note">{t('📋 Plano montado pelo seu personal')}</p>}
       {planExpired && (
         <div className="plan-expired-banner">
@@ -278,7 +279,7 @@ export default function TreinoPage() {
       )}
       {!today && !loading && coach && <div className="today-card">{coachEl}</div>}
       {/* Convite aos lembretes já nos primeiros dias, abaixo do treino de hoje para não empurrá-lo. */}
-      {isNewAccount(user) && !welcome && !liveDay && !summary && <PushPrompt card />}
+      {isNewAccount(user) && !welcome && !liveDay && !summary && <PushPrompt card onOffer={setPushOffered} />}
       <WeekProgressCard
         workDays={workDays} done={done} total={total} isDayDone={isDayDone} missedSet={missedSet} volume={volume} load={load} muscles={muscles}
         planStartDate={planStartDate} planEndDate={planEndDate} planExpired={planExpired} planByTrainer={planByTrainer}

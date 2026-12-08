@@ -570,7 +570,6 @@
   letter-spacing: 0.7px;
   color: var(--primary-text);
 }
-.today-card--done .today-card__kicker { color: var(--success); }
 
 .today-card__title {
   font-size: var(--fs-xl);
