@@ -11,7 +11,7 @@ import { t } from '../lib/i18n';
 // aparece se ainda faz sentido (ver shouldOfferPush). Ativar usa o mesmo fluxo
 // do Perfil (permissão do navegador + inscrição push no servidor).
 // running: versão do módulo de corrida (aba Início), em cartão e com o texto de corrida.
-export default function PushPrompt({ running = false }) {
+export default function PushPrompt({ running = false, card = false }) {
   const { user } = useAuth();
   const toast = useToast();
   const [remindersEnabled, toggleReminders] = useReminders(toast, user);
@@ -37,7 +37,7 @@ export default function PushPrompt({ running = false }) {
   }
 
   return (
-    <div className={running ? 'dash-card push-prompt' : 'summary-section push-prompt'}>
+    <div className={running || card ? 'dash-card push-prompt' : 'summary-section push-prompt'}>
       {running
         ? <strong>{t('🔔 Quer ser avisado para correr?')}</strong>
         : <div className="summary-section__title">{t('🔔 Quer ser lembrado de treinar?')}</div>}

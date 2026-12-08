@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, cleanup, act } from '@testing-library/react';
+import { render, screen, within, fireEvent, cleanup, act } from '@testing-library/react';
 
-const { workout, mockToast, deleteChain, surveys, clock, history } = vi.hoisted(() => ({
+const { auth, workout, mockToast, deleteChain, surveys, clock, history } = vi.hoisted(() => ({
+  auth: { user: { id: 'u1' } },
   surveys: { fetchPendingSurvey: vi.fn() },
   clock: { name: 'Segunda', date: '2026-10-26' },
   history: { fetchRecentSets: vi.fn() },
@@ -14,7 +15,7 @@ const { workout, mockToast, deleteChain, surveys, clock, history } = vi.hoisted(
 vi.mock('../lib/supabase', () => ({
   db: { from: () => ({ delete: () => deleteChain }) },
 }));
-vi.mock('../context/useAuth', () => ({ useAuth: () => ({ user: { id: 'u1' } }) }));
+vi.mock('../context/useAuth', () => ({ useAuth: () => auth }));
 vi.mock('../context/useWorkout', () => ({ useWorkout: () => workout }));
 vi.mock('../context/useToast', () => ({ useToast: () => mockToast }));
 // Dia fixo: o teste não pode depender do dia da semana em que roda.
@@ -230,5 +231,44 @@ describe('TreinoPage', () => {
       expect(await screen.findByText(/5 semanas seguidas de treino puxado/)).toBeTruthy();
       expect(container.querySelector('.footer').textContent).toContain('Deload esta semana');
     });
+  });
+});
+
+describe('TreinoPage: treino em aberto', () => {
+  const abrir = () => localStorage.setItem('treino_Segunda_timer', JSON.stringify({ status: 'running', startedAt: Date.now() - 5 * 3600000 }));
+
+  it('com série marcada salva o dia como feito', () => {
+    workout.saveWorkoutStatus = vi.fn();
+    abrir();
+    localStorage.setItem('set_Segunda_Supino_1_done', 'true');
+    render(<TreinoPage />);
+    fireEvent.click(screen.getByText('Salvar como feito'));
+    expect(workout.saveWorkoutStatus).toHaveBeenCalledWith('Segunda', true);
+    expect(screen.queryByText('Salvar como feito')).toBeNull();
+    expect(localStorage.getItem('treino_Segunda_timer')).toBeNull();
+  });
+
+  it('sem série marcada dá para descartar o cronômetro', () => {
+    workout.saveWorkoutTimer = vi.fn();
+    abrir();
+    render(<TreinoPage />);
+    expect(screen.queryByText('Salvar como feito')).toBeNull();
+    fireEvent.click(screen.getByText('Descartar cronômetro'));
+    expect(workout.saveWorkoutTimer).toHaveBeenCalledWith('Segunda', { startedAt: null, finishedAt: null, durationSeconds: null });
+    expect(screen.queryByText('Descartar cronômetro')).toBeNull();
+  });
+});
+
+describe('TreinoPage: cartão do primeiro treino', () => {
+  it('aparece para a conta nova e some com "Agora não"', async () => {
+    const created = auth.user.created_at;
+    auth.user.created_at = new Date().toISOString();
+    localStorage.setItem('eafit_welcome_workout_u1', '1');
+    render(<TreinoPage />);
+    expect(await screen.findByText('Começar o treino de hoje')).toBeTruthy();
+    fireEvent.click(within(screen.getByRole('dialog')).getByText('Agora não'));
+    expect(screen.queryByText('Começar o treino de hoje')).toBeNull();
+    expect(localStorage.getItem('eafit_welcome_workout_u1')).toBeNull();
+    auth.user.created_at = created;
   });
 });

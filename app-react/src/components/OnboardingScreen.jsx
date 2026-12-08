@@ -12,6 +12,8 @@ import { heightToCm, bodyErrors, cleanName, NAME_MAX } from '../lib/profileValid
 import { firstNameFromAccount } from '../lib/namePrompt';
 import { invalidProps, focusFirstError } from '../lib/fieldErrors';
 import FieldError from './FieldError';
+import { markWelcomeWorkout } from '../lib/welcomeWorkout';
+import { markTutorialSeen } from '../lib/tutorial';
 import SportPicker from './SportPicker';
 import { useSportModule } from '../hooks/useSportModule';
 import { preferredSport, clearSportPref } from '../lib/sportPreference';
@@ -178,6 +180,13 @@ export default function OnboardingScreen() {
         const generatedDays = await generatePlan({ sexo, idade: idadeNum, peso: pesoNum, altura: alturaNum, meta, nivel, local });
         await seedGeneratedPlan(user.id, generatedDays);
         seeded.current = true;
+      }
+
+      // Antes de salvar o perfil, que já troca de tela: o cartão do primeiro
+      // treino entra no lugar do tour.
+      if (usesPlan) {
+        markWelcomeWorkout(user.id);
+        markTutorialSeen('aluno', user.id);
       }
 
       const { error } = await updateProfile({ nome: cleanName(nome), sexo, idade: idadeNum, peso: pesoNum, altura: alturaNum, meta, nivel, local, esporte });

@@ -18,6 +18,11 @@ import DayCard from '../components/WorkoutDayCard';
 import PauseBanner from '../components/PauseBanner';
 import DailyCheckin from '../components/DailyCheckin';
 import FirstSteps from '../components/FirstSteps';
+import FirstWorkoutWelcome from '../components/FirstWorkoutWelcome';
+import AbandonedWorkout from '../components/AbandonedWorkout';
+import PushPrompt from '../components/PushPrompt';
+import { hasWelcomeWorkout, clearWelcomeWorkout } from '../lib/welcomeWorkout';
+import { findAbandonedDay, dropLocalTimer } from '../lib/abandonedWorkout';
 import NamePrompt from '../components/NamePrompt';
 import { isNewAccount } from '../lib/firstSteps';
 import { pickFirstWorkoutDay } from '../lib/firstWorkout';
@@ -50,7 +55,7 @@ import { t } from '../lib/i18n';
 export default function TreinoPage() {
   const { user } = useAuth();
   const { config } = useAppConfig();
-  const { dataVersion, syncStatus, syncNow, periodization, activePlanDays, planExpired, planByTrainer, planStartDate, planEndDate, saveWorkoutRating, refreshPlan } = useWorkout();
+  const { dataVersion, syncStatus, syncNow, periodization, activePlanDays, planExpired, planByTrainer, planStartDate, planEndDate, saveWorkoutRating, saveWorkoutStatus, saveWorkoutTimer, refreshPlan } = useWorkout();
   const toast = useToast();
   const loading = syncStatus === 'loading';
   const [_tick, setTick] = useState(0);
@@ -66,6 +71,9 @@ export default function TreinoPage() {
   const [survey, setSurvey] = useState(null);
   const [showQuick, setShowQuick] = useState(false);
   const [showImport, setShowImport] = useState(false);
+  const [welcome, setWelcome] = useState(() => hasWelcomeWorkout(user?.id));
+  // Muda quando um treino em aberto é resolvido: os dias releem o aparelho.
+  const [dayEpoch, setDayEpoch] = useState(0);
   const [checkin, setCheckin] = useState(null);
   const [history, setHistory] = useState(null); // { sets, libMap } das últimas semanas
   const [recentCheckins, setRecentCheckins] = useState([]); // check-ins dos últimos dias, para a prontidão
@@ -175,6 +183,26 @@ export default function TreinoPage() {
     ? pickFirstWorkoutDay(activePlanDays, todayName(), d => countSets(gatherExerciseDetails(d)).total > 0)
     : null;
   const startFirst = firstDay ? () => { trackFeature('first_workout_start'); setLiveDay(firstDay.dia); } : null;
+  function closeWelcome() {
+    clearWelcomeWorkout(user?.id);
+    setWelcome(false);
+  }
+  const welcomeOpen = welcome && !loading && !!startFirst;
+  const abandoned = !loading && !liveDay ? findAbandonedDay(planDays) : null;
+  function resolveAbandoned(action) {
+    const { dia } = abandoned;
+    trackFeature(`treino_aberto_${action}`);
+    dropLocalTimer(dia);
+    if (action === 'salvar') {
+      localStorage.setItem(`treino_${dia}`, 'true');
+      saveWorkoutStatus(dia, true);
+      toast(t('✅ Treino marcado!'));
+    } else {
+      saveWorkoutTimer(dia, { startedAt: null, finishedAt: null, durationSeconds: null });
+    }
+    setDayEpoch(n => n + 1);
+    if (action === 'recomecar') setLiveDay(dia);
+  }
   const coach = history && !planExpired && !activePause(user?.user_metadata || {}, todayStr)
     ? buildTrainingCoach({
         today: today && { hasSets: todayHasSets, done: todayDone, started: todaySets.done > 0, quick: !!quickMinutes || travel },
@@ -202,6 +230,23 @@ export default function TreinoPage() {
   return (
     <section id="page-treino" className="page active">
       <PauseBanner />
+      {abandoned && (
+        <AbandonedWorkout
+          day={abandoned} setsDone={countSets(gatherExerciseDetails(abandoned)).done}
+          onSave={() => resolveAbandoned('salvar')}
+          onRestart={() => resolveAbandoned('recomecar')}
+          onDiscard={() => resolveAbandoned('descartar')}
+        />
+      )}
+      {/* Convite aos lembretes já nos primeiros dias, sem esperar o primeiro treino terminar. */}
+      {isNewAccount(user) && !welcome && !liveDay && !summary && <PushPrompt card />}
+      {welcomeOpen && (
+        <FirstWorkoutWelcome
+          isToday={firstDay.dia === todayName()}
+          onStart={() => { closeWelcome(); startFirst(); }}
+          onLater={closeWelcome}
+        />
+      )}
       <PersonalMessages />
       <MyAppointments onlyPending />
       <FirstSteps onStartWorkout={startFirst} />
@@ -253,7 +298,7 @@ export default function TreinoPage() {
         </div>
       </div>
       <div id="treinoContainer">
-        <div className={`accordion${loading ? ' accordion--loading' : ''}`} key={dataVersion}>
+        <div className={`accordion${loading ? ' accordion--loading' : ''}`} key={`${dataVersion}-${dayEpoch}`}>
           {planDays.map(day => (
             <DayCard
               key={day.dia} day={day} isToday={day.dia === todayName()} bump={bump}
