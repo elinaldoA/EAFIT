@@ -1,4 +1,4 @@
-// Carrosséis do feed de 21/12/2026 a 02/01/2027 (marketing/feed) e as legendas do período.
+// Carrosséis do feed de 21/12/2026 a 02/01/2027 (marketing) e as legendas do período.
 // Os Reels são gerados por marketing-duda.mjs.
 //
 //   HF=<pasta com node_modules/gsap> node app-admin/scripts/marketing-virada-ano.mjs
@@ -88,7 +88,7 @@ async function carousel(page, [date, slug, cover, slides, print, cta]) {
       ? `<h1 style="font-size:62px;text-align:center">${cta}</h1><div class="phone" style="width:400px;align-self:center"><img src="print.webp"></div>`
       : `<div style="display:flex;flex-direction:column;align-items:center;gap:60px;text-align:center"><img class="logo" src="logo.png"><h1 style="font-size:84px">${cta}</h1></div>`,
   ];
-  const out = join(root, 'marketing', 'feed', `${date}_${slug}`);
+  const out = join(root, 'marketing', `${date}_feed_${slug}`);
   mkdirSync(out, { recursive: true });
   for (const [i, body] of bodies.entries()) {
     writeFileSync(join(dir, `${i}.html`), `<!doctype html><meta charset="utf-8"><style>${css(1080, 1350)}

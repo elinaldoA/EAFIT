@@ -1,7 +1,7 @@
 // Reels de 21/12/2026 a 02/01/2027 com a apresentadora animada Duda (HyperFrames), no layout da série
 // de 08/12 a 20/12. Nunca falar de preço; nada de "compensar" a ceia; o Natal não vende nada.
 //
-//   HF=<pasta com node_modules/hyperframes e gsap> EDGE_TTS=<edge-tts> node app-admin/scripts/marketing-duda.mjs   (grava em marketing/reels)
+//   HF=<pasta com node_modules/hyperframes e gsap> EDGE_TTS=<edge-tts> node app-admin/scripts/marketing-duda.mjs   (grava em marketing)
 //   ONLY=<slug> refaz um só; AUDIO=1 refaz só o som
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -319,7 +319,7 @@ window.__timelines.duda = tl;
 }
 
 function render(reel) {
-  const out = join(root, 'marketing', 'reels', `${reel.date}_${reel.slug}.mp4`);
+  const out = join(root, 'marketing', `${reel.date}_reel_${reel.slug}.mp4`);
   const dir = join(HF, 'work', `duda-${reel.slug}`);
   mkdirSync(dir, { recursive: true });
   const pub = join(root, 'app-react', 'public');
@@ -346,7 +346,7 @@ function render(reel) {
     '[1:a]aresample=48000,volume=0.10,afade=t=out:st=' + (total - 1) + ':d=1[m]',
     `[m]${scenes.map((_, i) => `[v${i}]`).join('')}amix=inputs=${scenes.length + 1}:normalize=0:duration=first,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[a]`,
   ].join(';');
-  run('ffmpeg', ['-y', '-v', 'error', '-i', silent, '-stream_loop', '-1', '-t', String(total), '-i', join(root, 'marketing', 'music', 'song.mpeg'),
+  run('ffmpeg', ['-y', '-v', 'error', '-i', silent, '-stream_loop', '-1', '-t', String(total), '-i', join(root, 'marketing', 'song.mpeg'),
     ...scenes.flatMap(s => ['-i', s.wav]), '-filter_complex', graph, '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '128k', '-t', String(total), '-movflags', '+faststart', out]);
   console.log('ok', out, total, 's');
 }

@@ -3,7 +3,7 @@
 //   SHOTS=pasta-das-capturas EDGE_TTS=.../edge-tts node app-admin/scripts/marketing-novidades.mjs
 //   ONLY=retrospectiva ...
 //
-// Grava em marketing/novidades. Não entra na fila. Nunca dizer "grátis" nem falar de preço.
+// Grava em marketing. Não entra na fila. Nunca dizer "grátis" nem falar de preço.
 import { loadImage } from '@napi-rs/canvas';
 import { mkdirSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
@@ -16,7 +16,7 @@ import { end, hook, title } from './marketing-stories-dezembro.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OUT = join(root, 'app-react', 'public', 'landing', 'img', 'marketing');
-const DEST = join(root, 'marketing', 'novidades');
+const DEST = join(root, 'marketing');
 const SHOTS = process.env.SHOTS;
 
 // Celular com a captura, sem véu; o destaque é só um contorno. `box` = [x1, y1, x2, y2] em frações da tela.
@@ -94,7 +94,7 @@ for (const [i, [name, video]] of Object.entries(VIDEOS).entries()) {
   const voice = narration(name, video.scenes.map(([d]) => d), video.voice.map(line => [[0.1, line]]));
   const timed = video.scenes.map(([, draw], n) => [voice.durations[n], draw]);
   // Uma faixa diferente por vídeo.
-  const song = join(root, 'marketing', 'music', `song00${(i % 6) + 1}.mp3`);
+  const song = join(root, 'marketing', `song00${(i % 6) + 1}.mp3`);
   const mix = narratedWav(name, voice, { song, start: 12 });
   await renderVideo(relative(OUT, join(DEST, `${name}.mp4`)), voice.total, { song: mix, start: 0 }, makeFrame(timed, assets), null);
   console.log('ok', name, voice.total, 's');
