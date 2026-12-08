@@ -122,7 +122,6 @@ const SEASON_COLOR = {
   outubro_rosa: '#170c14',
   halloween: '#120c1a',
   novembro_azul: '#0b1220',
-  natal: '#09150f',
   ano_novo: '#13110b',
 };
 const original = {};
@@ -133,9 +132,12 @@ export function applySeason(theme) {
   setCurrentSeason(theme);
   if (typeof document === 'undefined') return;
   const root = document.documentElement;
-  if (theme) root.setAttribute('data-season', theme);
+  // Natal discreto: sem repintar o app (atrapalhava o cadastro).
+  const natal = theme === 'natal';
+  root.toggleAttribute('data-natal', natal);
+  if (theme && !natal) root.setAttribute('data-season', theme);
   else root.removeAttribute('data-season');
-  if (theme && theme !== 'halloween') root.setAttribute('data-season-style', 'soft');
+  if (theme && !natal && theme !== 'halloween') root.setAttribute('data-season-style', 'soft');
   else root.removeAttribute('data-season-style');
 
   const meta = document.querySelector('meta[name="theme-color"]');
@@ -164,7 +166,6 @@ const SEASON_EMOJI = {
   outubro_rosa: { '🔥': '💗', '🎉': '💗' },
   halloween: { '🔥': '🎃', '🎉': '👻', '💪': '🦇', '🎯': '🔮', '🚀': '🧹', '💡': '🕯️' },
   novembro_azul: { '🔥': '💙', '🎉': '💙' },
-  natal: { '🔥': '🎄', '🎉': '🎁' },
   ano_novo: { '🔥': '✨', '🎉': '🥂' },
 };
 const SEASON_EMOJI_RE = Object.fromEntries(Object.entries(SEASON_EMOJI).map(([theme, map]) =>

@@ -270,10 +270,11 @@ describe('tema no documento e nos textos', () => {
     expect(document.querySelector('link[rel="icon"]').getAttribute('href')).toMatch(/db2777/);
   });
 
-  it('temas fora o Dia das Bruxas usam a decoração suave e no Natal o logo com gorro como favicon', () => {
+  it('temas fora o Dia das Bruxas usam a decoração suave; o Natal é discreto, com gorro no logo e no favicon', () => {
     const root = document.documentElement;
     applySeason('natal');
-    expect(root.getAttribute('data-season-style')).toBe('soft');
+    expect(root.hasAttribute('data-season')).toBe(false);
+    expect(root.hasAttribute('data-natal')).toBe(true);
     expect(document.querySelector('link[rel="icon"]').getAttribute('href')).toBe('favicon-natal.png');
     applySeason('halloween');
     expect(root.hasAttribute('data-season-style')).toBe(false);

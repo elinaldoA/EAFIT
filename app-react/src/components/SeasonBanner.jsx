@@ -11,7 +11,7 @@ function wasDismissed(id) {
   try { return localStorage.getItem(DISMISS_KEY) === id; } catch { return false; }
 }
 
-const FALLING = new Set(['natal', 'carnaval']);
+const FALLING = new Set(['carnaval']);
 
 // Aplica o tema de temporada no documento (lib/season.js: <html data-season>,
 // barra de status, favicon e o que card de compartilhar, treinador por voz e
@@ -22,16 +22,14 @@ export function SeasonDecor() {
   const { config, loaded } = useAppConfig();
   useEffect(() => { applySeason(theme); }, [theme]);
   useEffect(() => { if (loaded) cacheSeason(config.season); }, [loaded, config.season]);
-  if (!theme) return null;
+  // Natal não tem efeitos na tela: só o gorro no logo e a faixa.
+  if (!theme || theme === 'natal') return null;
   if (theme !== 'halloween') {
-    // Partículas do tema subindo devagar, ou caindo (neve, confete), bem
+    // Partículas do tema subindo devagar, ou caindo (confete), bem
     // discretas (styles/season.css).
-    // No Natal vem mais: flocos extras, monte de neve com presentes e o trenó.
-    const natal = theme === 'natal';
     return (
       <div className={`season-fx${FALLING.has(theme) ? ' season-fx--fall' : ''}`} aria-hidden="true">
-        {Array.from({ length: natal ? 10 : 6 }, (_, i) => <span key={i} className="season-bubble" />)}
-        {natal && <><span className="season-snowbank" /><span className="season-gifts" /><span className="season-sleigh" /></>}
+        {Array.from({ length: 6 }, (_, i) => <span key={i} className="season-bubble" />)}
       </div>
     );
   }
