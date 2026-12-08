@@ -1,4 +1,4 @@
-// Vídeos das novidades de fim de ano (marketing/roteiros-novidades.md), com telas reais do app no tema claro.
+// Vídeos das novidades e séries de fim de ano (marketing/roteiros-novidades.md), com telas reais do app no tema claro.
 //
 //   SHOTS=pasta-das-capturas EDGE_TTS=.../edge-tts node app-admin/scripts/marketing-novidades.mjs
 //   ONLY=retrospectiva ...
@@ -70,6 +70,18 @@ const VIDEOS = {
     scenes: [hook('21 dias. Começa amanhã.'), screen('De 04/01 a 24/01', 'desafio21', frac(29, 530, 101, 559), 5), end('Cada treino conta no EAFIT App')],
     voice: ['Vinte e um dias. Começa amanhã.', 'De quatro a vinte e quatro de janeiro. Abra a aba Amigos e toque em participar.', 'Cada dia treinado conta. EAFIT App, link na bio.'],
   },
+  '2026-12-26_story_ceia-1-voltar': {
+    scenes: [hook('Comeu bem na ceia? Ótimo.'), hook('Hoje é só retomar.'), end('Retome a rotina no EAFIT App')],
+    voice: ['Comeu bem na ceia? Ótimo.', 'Sem culpa. Hoje é só retomar.', 'Retome a rotina no EAFIT App. Link na bio.'],
+  },
+  '2026-12-27_story_ceia-2-agua': {
+    scenes: [hook('Água e prato normal'), hook('Nada de pular refeição'), end('Volte ao normal com o EAFIT App')],
+    voice: ['Hoje é água e prato normal.', 'Nada de compensar pulando refeição.', 'Volte ao normal com o EAFIT App. Link na bio.'],
+  },
+  '2026-12-28_story_ceia-3-primeiro-treino': {
+    scenes: [hook('O primeiro treino depois da ceia'), screen('Comece leve: 20 minutos contam', 'treino', null, 5), end('Seu treino está no EAFIT App')],
+    voice: ['E o primeiro treino depois da ceia?', 'Comece leve. Vinte minutos já contam.', 'Seu treino está no EAFIT App. Link na bio.'],
+  },
 };
 
 const SHOT_NAMES = ['treino', 'viagem', 'retro', 'virada', 'dupla-botao', 'dupla-placar', 'desafio21'];
@@ -82,7 +94,7 @@ for (const [i, [name, video]] of Object.entries(VIDEOS).entries()) {
   const voice = narration(name, video.scenes.map(([d]) => d), video.voice.map(line => [[0.1, line]]));
   const timed = video.scenes.map(([, draw], n) => [voice.durations[n], draw]);
   // Uma faixa diferente por vídeo.
-  const song = join(root, 'marketing', 'music', `song00${i + 1}.mp3`);
+  const song = join(root, 'marketing', 'music', `song00${(i % 6) + 1}.mp3`);
   const mix = narratedWav(name, voice, { song, start: 12 });
   await renderVideo(relative(OUT, join(DEST, `${name}.mp4`)), voice.total, { song: mix, start: 0 }, makeFrame(timed, assets), null);
   console.log('ok', name, voice.total, 's');
