@@ -82,9 +82,15 @@ const VIDEOS = {
     scenes: [hook('O primeiro treino depois da ceia'), screen('Comece leve: 20 minutos contam', 'treino', null, 5), end('Seu treino está no EAFIT App')],
     voice: ['E o primeiro treino depois da ceia?', 'Comece leve. Vinte minutos já contam.', 'Seu treino está no EAFIT App. Link na bio.'],
   },
+  // Story de temporada que a fila automática publica: vai para o site, no mesmo endereço.
+  'story-temporada': {
+    site: true,
+    scenes: [hook('O Natal chegou no EAFIT'), screen('Conquista Treino de Natal', 'natal', [8 / 360, 4 / 779, 352 / 360, 72 / 779], 5), end('Feche o ano treinando no EAFIT App')],
+    voice: ['O Natal chegou no EAFIT.', 'Treine no dia vinte e quatro, ou faça três treinos de dezoito a vinte e seis de dezembro, e ganhe a conquista Treino de Natal.', 'Feche o ano treinando no EAFIT App. Link na bio.'],
+  },
 };
 
-const SHOT_NAMES = ['treino', 'viagem', 'retro', 'virada', 'dupla-botao', 'dupla-placar', 'desafio21'];
+const SHOT_NAMES = ['treino', 'viagem', 'retro', 'virada', 'dupla-botao', 'dupla-placar', 'desafio21', 'natal'];
 const assets = { logo: await loadImage(join(root, 'app-react', 'public', 'icon-512.png')) };
 for (const name of SHOT_NAMES) assets[name] = await loadImage(join(SHOTS, `${name}.png`));
 mkdirSync(DEST, { recursive: true });
@@ -96,6 +102,6 @@ for (const [i, [name, video]] of Object.entries(VIDEOS).entries()) {
   // Uma faixa diferente por vídeo.
   const song = join(root, 'marketing', `song00${(i % 6) + 1}.mp3`);
   const mix = narratedWav(name, voice, { song, start: 12 });
-  await renderVideo(relative(OUT, join(DEST, `${name}.mp4`)), voice.total, { song: mix, start: 0 }, makeFrame(timed, assets), null);
+  await renderVideo(relative(OUT, join(video.site ? OUT : DEST, `${name}.mp4`)), voice.total, { song: mix, start: 0 }, makeFrame(timed, assets), null);
   console.log('ok', name, voice.total, 's');
 }
