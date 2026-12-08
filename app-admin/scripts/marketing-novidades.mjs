@@ -28,13 +28,28 @@ const screen = (heading, shot, box, seconds = 4) => [seconds, (ctx, lt, assets) 
   const x = (W - w) / 2;
   const y = 500 + (1 - easeOut(lt / 0.4)) * 200;
   ctx.save();
-  ctx.fillStyle = '#d4d4d8';
-  roundRect(ctx, x - 14, y - 14, w + 28, h + 28, 56);
+  // Moldura de smartphone: aro metálico, borda preta e botões laterais.
+  ctx.fillStyle = '#52525b';
+  roundRect(ctx, x - 32, y + 190, 14, 90, 6);
+  ctx.fill();
+  roundRect(ctx, x - 32, y + 300, 14, 90, 6);
+  ctx.fill();
+  roundRect(ctx, x + w + 18, y + 240, 14, 150, 6);
+  ctx.fill();
+  ctx.fillStyle = '#a1a1aa';
+  roundRect(ctx, x - 26, y - 26, w + 52, h + 52, 72);
+  ctx.fill();
+  ctx.fillStyle = '#09090b';
+  roundRect(ctx, x - 20, y - 20, w + 40, h + 40, 66);
   ctx.fill();
   roundRect(ctx, x, y, w, h, 44);
   ctx.clip();
   ctx.drawImage(img, x, y, w, h);
   ctx.restore();
+  // Câmera frontal, na faixa vazia do topo da captura.
+  ctx.fillStyle = '#09090b';
+  roundRect(ctx, x + w / 2 - 60, y + 10, 120, 30, 15);
+  ctx.fill();
   if (box && lt > 0.9) {
     const [x1, y1, x2, y2] = box;
     const pad = 8 + 4 * Math.sin(lt * 7);
@@ -98,8 +113,9 @@ const VIDEOS = {
     ],
     voice: ['Sua corrida, quilômetro por quilômetro.', 'No EAFIT Run, você acompanha a distância e o ritmo ao vivo.', 'E a voz avisa a cada quilômetro, sem você olhar para o celular.', 'Corra com o É A Fit App. Link na bio.'],
   },
-  'story-qual-vibe': {
+  'story-qual-vibe-v2': {
     site: true,
+    song: 2, // a mesma do story do Run
     scenes: [
       hook('Qual é a sua vibe?'),
       hook('Musculação ou Corrida?'),
@@ -121,7 +137,7 @@ for (const [i, [name, video]] of Object.entries(VIDEOS).entries()) {
   const voice = narration(name, video.scenes.map(([d]) => d), video.voice.map(line => [[0.1, line]]));
   const timed = video.scenes.map(([, draw], n) => [voice.durations[n], draw]);
   // Uma faixa diferente por vídeo.
-  const song = join(root, 'marketing', `song00${(i % 6) + 1}.mp3`);
+  const song = join(root, 'marketing', `song00${video.song || (i % 6) + 1}.mp3`);
   const mix = narratedWav(name, voice, { song, start: 12 });
   await renderVideo(relative(OUT, join(video.site ? OUT : DEST, `${name}.mp4`)), voice.total, { song: mix, start: 0 }, makeFrame(timed, assets), null);
   console.log('ok', name, voice.total, 's');
