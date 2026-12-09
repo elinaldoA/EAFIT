@@ -149,6 +149,7 @@ export const EXERCISE_GIFS = {
   'Extensão de Joelho na Polia': 'Extensão de Joelho na Polia',
   'Tríceps Coice com Peito Apoiado': 'Tríceps Coice com Peito Apoiado',
   'Agachamento com Halteres': 'Agachamento com Halteres',
+  'Tríceps Testa Cruzado com Halter': 'Tríceps Testa Cruzado com Halter',
 };
 
 // Os GIFs mantêm o nome ao serem trocados; o ?v= faz o navegador buscar de novo.

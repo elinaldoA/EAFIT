@@ -246,7 +246,6 @@ export const EXERCISE_YOUTUBE = {
   'Tríceps Testa com Elástico': { id: 'lMB1A5epepI', canal: 'Army Health' },
   'Tríceps Testa com Kettlebells': { id: 'z576pm_9SVw', canal: 'The Neuro Strength Coach' },
   'Tríceps Testa com Pullover': { id: 'aWMJKaA67lM', canal: 'Banque de mouvements - CrossFit Gooroo' },
-  'Tríceps Testa Cruzado com Halter': { id: 'v5ISKbphgz0', canal: 'Danny Nichols Fitness' },
   'Tríceps Testa Inclinado': { id: '1sUU9zqs3LA', vertical: true, canal: 'Ricardo Cipolli' },
   'Tríceps Testa na Polia': { id: 'PfK51UcnHW0', vertical: true, canal: 'Ricardo Cipolli' },
   'Tríceps Testa no Solo': { id: '3laZCB52tFo', canal: 'Tr[ai]nStation' },
