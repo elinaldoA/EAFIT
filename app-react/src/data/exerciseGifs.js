@@ -162,6 +162,8 @@ export const EXERCISE_GIFS = {
   'Passada com Foco Glúteo': 'Passada com Foco Glúteo',
   'Ponte de Posterior': 'Ponte de Posterior',
   'Puxada com Pegada Neutra Aberta': 'Puxada com Pegada Neutra Aberta',
+  'Remada Alta com Barra': 'Remada Alta com Barra',
+  'Remada Baixa com Pegada Supinada': 'Remada Baixa com Pegada Supinada',
 };
 
 // Os GIFs mantêm o nome ao serem trocados; o ?v= faz o navegador buscar de novo.
