@@ -172,6 +172,8 @@ export const EXERCISE_GIFS = {
   'Rosca com Anilha': 'Rosca com Anilha',
   'Rosca Isométrica a 90°': 'Rosca Isométrica a 90°',
   'Step-Up com Foco Glúteo': 'Step-Up com Foco Glúteo',
+  'Step-Up Cruzado': 'Step-Up Cruzado',
+  'Stiff com Barra': 'Stiff com Barra',
 };
 
 // Os GIFs mantêm o nome ao serem trocados; o ?v= faz o navegador buscar de novo.
