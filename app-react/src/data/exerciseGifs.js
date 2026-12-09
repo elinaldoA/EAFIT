@@ -168,6 +168,8 @@ export const EXERCISE_GIFS = {
   'Romeno na Polia': 'Romeno na Polia',
   'Rosca Alternada com Halteres': 'Rosca Alternada com Halteres',
   'Rosca Bayesian na Polia': 'Rosca Bayesian na Polia',
+  'Rosca Alternada com Isometria': 'Rosca Alternada com Isometria',
+  'Rosca com Anilha': 'Rosca com Anilha',
 };
 
 // Os GIFs mantêm o nome ao serem trocados; o ?v= faz o navegador buscar de novo.
