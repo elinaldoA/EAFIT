@@ -11,7 +11,6 @@
 export const EXERCISE_VIDEOS = {
   'Abdominal com Pernas a 90°': 'abdominal-pernas-90',
   'Burpee': 'burpee',
-  'Afundo Estático': 'afundo-estatico',
   'Barra Fixa Assistida': 'barra-fixa-assistida',
   'Crucifixo Invertido com Halteres': 'crucifixo-invertido-halteres',
   'Elevação Lateral na Polia': 'elevacao-lateral-polia',

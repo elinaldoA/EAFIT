@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { EXERCISE_MEDIA, getExerciseMedia, normalizeExerciseName } from './exerciseMedia';
-import { EXERCISE_VIDEOS } from './exerciseVideos';
+import { EXERCISE_VIDEOS, videoCredit } from './exerciseVideos';
 import { EXERCISE_YOUTUBE, youtubeEmbedUrl } from './exerciseYoutube';
 
 const PUBLIC_DIR = fileURLToPath(new URL('../../public/', import.meta.url));
@@ -42,9 +42,9 @@ describe('getExerciseMedia', () => {
   });
 
   it('vídeo curto tem prioridade sobre os quadros', () => {
-    expect(getExerciseMedia('🔷 Afundo Estático', '/EAFIT/')).toEqual({
-      stock: true, type: 'video', url: '/EAFIT/videos/afundo-estatico.mp4',
-      credit: 'Vídeo: Goulart · wger.de · CC BY-SA 4.0',
+    expect(getExerciseMedia('🔷 Afundo Caminhando', '/EAFIT/')).toEqual({
+      stock: true, type: 'video', url: '/EAFIT/videos/afundo-caminhando.mp4',
+      credit: videoCredit('afundo-caminhando'),
     });
   });
 
