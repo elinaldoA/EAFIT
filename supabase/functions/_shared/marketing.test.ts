@@ -89,6 +89,7 @@ Deno.test('Instagram: Reels fica em processamento até o container ficar pronto'
   const post = { id: 'p', caption: 'Reels', media: [{ type: 'video' as const, url: 'https://x.com/v.mp4' }] };
   assertEquals(await startPublish(api, IG, post), { state: 'processing', containerId: 'C1', retryInSec: 30 });
   assertEquals(calls[0].params.media_type, 'REELS');
+  assertEquals(calls[0].params.trial_params, '{"graduation_strategy":"SS_PERFORMANCE"}');
   status = 'FINISHED';
   assertEquals(await continuePublish(api, IG, post, 'C1'), { state: 'published', externalId: 'M1', permalink: 'https://instagram.com/p/M1' });
 });

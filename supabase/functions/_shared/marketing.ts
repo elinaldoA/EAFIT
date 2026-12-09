@@ -292,8 +292,10 @@ async function createInstagramContainer(api: Api, account: Account, post: Post):
   }
   if (post.media.length === 1) {
     const m = post.media[0];
+    // Todo Reel sai primeiro como Reel de teste (só para quem não segue). Se for bem, o próprio
+    // Instagram libera para os seguidores; também dá para liberar à mão no app.
     const params = m.type === 'video'
-      ? { media_type: 'REELS', video_url: m.url, caption: post.caption, share_to_feed: true }
+      ? { media_type: 'REELS', video_url: m.url, caption: post.caption, trial_params: JSON.stringify({ graduation_strategy: 'SS_PERFORMANCE' }) }
       : { image_url: m.url, caption: post.caption };
     return String((await api.post(`/${ig}/media`, params)).id);
   }
