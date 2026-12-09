@@ -654,7 +654,6 @@ export const EXERCISE_YOUTUBE = {
   'Agachamento na Fita de Suspensão': { id: 'DTXphTGYd0g', canal: 'TRXtraining' },
   'Agachamento na Máquina V-Squat': { id: '5KlSXnQWCXg', canal: 'Sean McInroy' },
   'Agachamento na Parede com Bola Suíça': { id: 'dxWQgMpEFjs', canal: 'K-State Extension' },
-  'Agachamento no Banco (Box Squat)': { id: 'rMEPHwNhQfo', canal: 'The Active Life' },
   'Agachamento no Cinto (Belt Squat)': { id: 'Zj3oT1AauYs', canal: 'Titan Fitness' },
   'Agachamento Overhead': { id: 'BYi-TBOtNTo', canal: 'Bobby Maximus' },
   'Agachamento Pendulum': { id: '6TmNNi08N1g', canal: 'Jacob Price' },
