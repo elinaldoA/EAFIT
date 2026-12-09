@@ -920,7 +920,6 @@ export const EXERCISE_YOUTUBE = {
   'Barra Fixa com Pegada Aberta': { id: 'w1URM1Fv4gc', vertical: true, canal: 'Ricardo Cipolli' },
   'Levantamento Terra': { id: 'DjsLHZ4jxTU', vertical: true, canal: 'Ricardo Cipolli' },
   'Desenvolvimento na Máquina': { id: 'uh0oZorifmM', vertical: true, canal: 'Ricardo Cipolli' },
-  'Crucifixo Invertido na Máquina': { id: 'wUT3hmnzq3c', vertical: true, canal: 'Ricardo Cipolli' },
   'Desenvolvimento Militar em Pé': { id: '930c6LGuO6Q', vertical: true, canal: 'Ricardo Cipolli' },
   'Rosca Direta com Halteres': { id: 'MfsDC0ymFm8', vertical: true, canal: 'Ricardo Cipolli' },
   'Rosca no Cabo (Polia Baixa)': { id: 'x6JCKfdzPJE', vertical: true, canal: 'Ricardo Cipolli' },
