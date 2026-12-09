@@ -45,7 +45,8 @@ describe('mediaKindFor / normalizeName', () => {
 
 describe('defaultDemoFor', () => {
   it('diz o que o app mostra sem mídia própria', () => {
-    expect(defaultDemoFor('Afundo Estático')).toBe('video');
+    expect(defaultDemoFor('Afundo Estático')).toBe('gif');
+    expect(defaultDemoFor('Barra Fixa Assistida')).toBe('video');
     expect(defaultDemoFor('🔷 Burpee')).toBe('video');
     expect(defaultDemoFor('Crucifixo Reto com Halteres')).toBe('youtube');
     expect(defaultDemoFor('Esteira — Caminhada Inclinada')).toBe('youtube');
