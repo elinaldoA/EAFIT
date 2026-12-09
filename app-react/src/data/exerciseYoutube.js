@@ -642,7 +642,6 @@ export const EXERCISE_YOUTUBE = {
   'Agachamento Ciclista': { id: 'sLfR_BaKWIA', canal: 'Cosnett Training Systems' },
   'Agachamento com Anilha Acima da Cabeça': { id: 'Sf2qFFBds6w', canal: 'FINES FITNESS' },
   'Agachamento com Elástico': { id: 'KXWyWQ2lSCM', canal: 'Dr. Christy Lee' },
-  'Agachamento com Halteres': { id: 'OwWCkwdATnE', vertical: true, canal: 'Ricardo Cipolli' },
   'Agachamento com Salto': { id: 'BRfxI2Es2lE', canal: 'PureGym' },
   'Agachamento Cossaco': { id: 'iPZNB5GsOnM', canal: 'The Active Life' },
   'Agachamento Frontal com Halteres': { id: 'OtOayZUX370', canal: 'Atomic Athlete' },

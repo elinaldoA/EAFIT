@@ -148,6 +148,7 @@ export const EXERCISE_GIFS = {
   'Abdução de Quadril na Máquina': 'Cadeira Abdutora',
   'Extensão de Joelho na Polia': 'Extensão de Joelho na Polia',
   'Tríceps Coice com Peito Apoiado': 'Tríceps Coice com Peito Apoiado',
+  'Agachamento com Halteres': 'Agachamento com Halteres',
 };
 
 // Os GIFs mantêm o nome ao serem trocados; o ?v= faz o navegador buscar de novo.
