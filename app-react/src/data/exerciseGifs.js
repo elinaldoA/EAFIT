@@ -174,6 +174,8 @@ export const EXERCISE_GIFS = {
   'Step-Up com Foco Glúteo': 'Step-Up com Foco Glúteo',
   'Step-Up Cruzado': 'Step-Up Cruzado',
   'Stiff com Barra': 'Stiff com Barra',
+  'Supino Inclinado com Pegada Neutra (Halteres)': 'Supino Inclinado com Pegada Neutra (Halteres)',
+  'Supino no Solo com Halteres (Floor Press)': 'Supino no Solo com Halteres (Floor Press)',
 };
 
 // Os GIFs mantêm o nome ao serem trocados; o ?v= faz o navegador buscar de novo.
