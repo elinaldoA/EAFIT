@@ -160,6 +160,8 @@ export const EXERCISE_GIFS = {
   'Flexora em Pé Unilateral': 'Flexora em Pé Unilateral',
   'Elevação Trap-3': 'Elevação Trap-3',
   'Passada com Foco Glúteo': 'Passada com Foco Glúteo',
+  'Ponte de Posterior': 'Ponte de Posterior',
+  'Puxada com Pegada Neutra Aberta': 'Puxada com Pegada Neutra Aberta',
 };
 
 // Os GIFs mantêm o nome ao serem trocados; o ?v= faz o navegador buscar de novo.
