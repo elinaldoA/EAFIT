@@ -151,6 +151,7 @@ export const EXERCISE_GIFS = {
   'Agachamento com Halteres': 'Agachamento com Halteres',
   'Tríceps Testa Cruzado com Halter': 'Tríceps Testa Cruzado com Halter',
   'Afundo com Halteres': 'Afundo com Halteres',
+  'Afundo Estático': 'Afundo Estático',
 };
 
 // Os GIFs mantêm o nome ao serem trocados; o ?v= faz o navegador buscar de novo.
