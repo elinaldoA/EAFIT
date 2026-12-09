@@ -170,6 +170,8 @@ export const EXERCISE_GIFS = {
   'Rosca Bayesian na Polia': 'Rosca Bayesian na Polia',
   'Rosca Alternada com Isometria': 'Rosca Alternada com Isometria',
   'Rosca com Anilha': 'Rosca com Anilha',
+  'Rosca Isométrica a 90°': 'Rosca Isométrica a 90°',
+  'Step-Up com Foco Glúteo': 'Step-Up com Foco Glúteo',
 };
 
 // Os GIFs mantêm o nome ao serem trocados; o ?v= faz o navegador buscar de novo.
