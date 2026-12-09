@@ -873,7 +873,6 @@ export const EXERCISE_YOUTUBE = {
   'Tríceps Testa com Corda na Polia Baixa': { id: 'rAhmVnJjY-M', vertical: true, canal: 'Ricardo Cipolli' },
   'Tríceps Francês Curvado na Polia': { id: 'mtqdJ9W4aks', vertical: true, canal: 'Ricardo Cipolli' },
   'Tríceps Francês Fechado com Barra W': { id: 'x1u6herdiO8', vertical: true, canal: 'Ricardo Cipolli' },
-  'Afundo com Halteres': { id: 'rltJymhFtHg', vertical: true, canal: 'Ricardo Cipolli' },
   'Agachamento Articulado': { id: 'qBy3jgt1yO0', vertical: true, canal: 'Ricardo Cipolli' },
   'Agachamento Fechado Articulado': { id: 'I9fpFItSw7Y', vertical: true, canal: 'Ricardo Cipolli' },
   'Agachamento Invertido Unilateral Articulado': { id: 'pDne07teq-0', vertical: true, canal: 'Ricardo Cipolli' },
