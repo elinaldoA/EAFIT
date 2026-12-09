@@ -155,6 +155,8 @@ export const EXERCISE_GIFS = {
   'Agachamento no Banco (Box Squat)': 'Agachamento no Banco (Box Squat)',
   'Coice Diagonal na Polia': 'Coice Diagonal na Polia',
   'Crucifixo Invertido na Máquina': 'Crucifixo Invertido na Máquina',
+  'Crucifixo Invertido Unilateral na Polia': 'Crucifixo Invertido Unilateral na Polia',
+  'Curl na Polia Alta (Bíceps)': 'Curl na Polia Alta (Bíceps)',
 };
 
 // Os GIFs mantêm o nome ao serem trocados; o ?v= faz o navegador buscar de novo.
