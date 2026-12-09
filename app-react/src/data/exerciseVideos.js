@@ -15,7 +15,6 @@ export const EXERCISE_VIDEOS = {
   'Crucifixo Invertido com Halteres': 'crucifixo-invertido-halteres',
   'Elevação Lateral na Polia': 'elevacao-lateral-polia',
   'Extensão de Tríceps Unilateral na Polia': 'triceps-unilateral-polia',
-  'Flexora em Pé Unilateral': 'flexora-em-pe',
   'Hack Squat na Máquina': 'hack-squat',
   'Afundo Estático com Barra': 'afundo-estatico-barra',
   'Afundo Caminhando': 'afundo-caminhando',

@@ -157,6 +157,7 @@ export const EXERCISE_GIFS = {
   'Crucifixo Invertido na Máquina': 'Crucifixo Invertido na Máquina',
   'Crucifixo Invertido Unilateral na Polia': 'Crucifixo Invertido Unilateral na Polia',
   'Curl na Polia Alta (Bíceps)': 'Curl na Polia Alta (Bíceps)',
+  'Flexora em Pé Unilateral': 'Flexora em Pé Unilateral',
 };
 
 // Os GIFs mantêm o nome ao serem trocados; o ?v= faz o navegador buscar de novo.
