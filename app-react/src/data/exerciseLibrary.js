@@ -37,7 +37,7 @@ const MIN_POOL_SIZE = 3;
 // Dia "Superiores" (4 dias por semana: cada grupo aparece só duas vezes na
 // semana): mais exercícios, 3 compostos e garantia de um desenvolvimento de
 // ombro e de uma puxada vertical, que o sorteio puro podia deixar de fora.
-const DIA_SUPERIORES = { count: 7, compostoCount: 3, garantir: [/^(puxada|pulldown|barra fixa)/i, /^desenvolvimento/i] };
+const DIA_SUPERIORES = { count: 7, compostoCount: 3, garantir: [/^(puxada|pulldown|barra fixa)/i, /^desenvolvimento/i], garantirIsolado: [/^eleva[cç][aã]o lateral/i] };
 const OPCOES_POR_FOCO = { 'Superiores': DIA_SUPERIORES };
 
 const NIVEL_ORDER = ['iniciante', 'intermediario', 'avancado'];
@@ -89,7 +89,7 @@ function toExerciseShape(row) {
 //   3. completa o total alternando entre os grupos, isolados antes de compostos.
 // Nunca repete exercício e nunca retorna menos do que `candidates` permite.
 // Sem `grupos`, usa a ordem em que os grupos aparecem em `candidates`.
-export function pickExercisesForFoco(candidates, { count = TARGET_COUNT, compostoCount = COMPOSTO_COUNT, grupos, garantir = [] } = {}) {
+export function pickExercisesForFoco(candidates, { count = TARGET_COUNT, compostoCount = COMPOSTO_COUNT, grupos, garantir = [], garantirIsolado = [] } = {}) {
   const groupOf = c => c.grupo_muscular ?? '';
   const order = grupos ?? [...new Set(candidates.map(groupOf))];
 
@@ -147,6 +147,19 @@ export function pickExercisesForFoco(candidates, { count = TARGET_COUNT, compost
   for (const g of order) {
     if (picked.length >= count) break;
     if (!coveredGroups.has(g) && !take(outros, g)) take(compostos, g);
+  }
+  // `garantirIsolado`: como `garantir`, mas para isolados (ex.: elevação lateral).
+  for (const re of garantirIsolado) {
+    if (picked.length >= count) break;
+    if (picked.some(p => re.test(p.nome))) continue;
+    for (const g of order) {
+      const list = outros.get(g);
+      const i = list.findIndex(c => re.test(c.nome) && !pickedNames.has(c.nome));
+      if (i === -1) continue;
+      const [c] = list.splice(i, 1);
+      picked.push(c); pickedNames.add(c.nome); coveredGroups.add(g);
+      break;
+    }
   }
   roundRobin(outros, count);
   roundRobin(compostos, count);

@@ -61,6 +61,26 @@ Deno.test('pickExercisesForFoco - garantir traz puxada e desenvolvimento entre m
   }
 });
 
+Deno.test('pickExercisesForFoco - garantirIsolado traz a elevação lateral entre muitos isolados', () => {
+  const candidates = [
+    ...Array.from({ length: 8 }, (_, i) => row(`Supino${i}`, 'composto', 'peito')),
+    ...Array.from({ length: 8 }, (_, i) => row(`Remada${i}`, 'composto', 'costas')),
+    ...Array.from({ length: 8 }, (_, i) => row(`Rosca${i}`, 'isolado', 'biceps')),
+    ...Array.from({ length: 8 }, (_, i) => row(`Crucifixo${i}`, 'isolado', 'peito')),
+    row('Elevação Lateral com Halteres', 'isolado', 'ombro'),
+    row('Desenvolvimento Barra', 'composto', 'ombro'),
+  ];
+  for (let run = 0; run < 30; run++) {
+    const picked = pickExercisesForFoco(candidates, {
+      count: 7, compostoCount: 3, grupos: ['peito', 'costas', 'ombro', 'biceps'],
+      garantir: [/^desenvolvimento/i], garantirIsolado: [/^eleva[cç][aã]o lateral/i],
+    }).map((p) => p.nome);
+    assert(picked.includes('Elevação Lateral com Halteres'));
+    assert(picked.includes('Desenvolvimento Barra'));
+    assertEquals(picked.length, 7);
+  }
+});
+
 Deno.test('pickExercisesForFoco - garantir sem candidato segue o sorteio normal', () => {
   const candidates = [row('C1', 'composto'), row('C2', 'composto'), row('I1', 'isolado'), row('I2', 'isolado')];
   assertEquals(pickExercisesForFoco(candidates, { count: 3, compostoCount: 2, garantir: [/^puxada/i] }).length, 3);

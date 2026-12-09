@@ -38,8 +38,8 @@ const MIN_POOL_SIZE = 3;
 // Dia "Superiores" (4 dias por semana: cada grupo aparece só duas vezes na
 // semana): mais exercícios, 3 compostos e garantia de um desenvolvimento de
 // ombro e de uma puxada vertical, que o sorteio puro podia deixar de fora.
-const DIA_SUPERIORES = { count: 7, compostoCount: 3, garantir: [/^(puxada|pulldown|barra fixa)/i, /^desenvolvimento/i] };
-const OPCOES_POR_FOCO: Record<string, { count: number; compostoCount: number; garantir: RegExp[] }> = { 'Superiores': DIA_SUPERIORES };
+const DIA_SUPERIORES = { count: 7, compostoCount: 3, garantir: [/^(puxada|pulldown|barra fixa)/i, /^desenvolvimento/i], garantirIsolado: [/^eleva[cç][aã]o lateral/i] };
+const OPCOES_POR_FOCO: Record<string, { count: number; compostoCount: number; garantir: RegExp[]; garantirIsolado: RegExp[] }> = { 'Superiores': DIA_SUPERIORES };
 
 const NIVEL_ORDER = ['iniciante', 'intermediario', 'avancado'];
 
@@ -73,7 +73,7 @@ function toExerciseShape(row: LibraryRow): Exercise {
 
 export function pickExercisesForFoco(
   candidates: LibraryRow[],
-  { count = TARGET_COUNT, compostoCount = COMPOSTO_COUNT, grupos, garantir = [] }: { count?: number; compostoCount?: number; grupos?: string[]; garantir?: RegExp[] } = {},
+  { count = TARGET_COUNT, compostoCount = COMPOSTO_COUNT, grupos, garantir = [], garantirIsolado = [] }: { count?: number; compostoCount?: number; grupos?: string[]; garantir?: RegExp[]; garantirIsolado?: RegExp[] } = {},
 ): Exercise[] {
   const groupOf = (c: LibraryRow) => c.grupo_muscular ?? '';
   const order = grupos ?? [...new Set(candidates.map(groupOf))];
@@ -130,6 +130,19 @@ export function pickExercisesForFoco(
   for (const g of order) {
     if (picked.length >= count) break;
     if (!coveredGroups.has(g) && !take(outros, g)) take(compostos, g);
+  }
+  // `garantirIsolado`: como `garantir`, mas para isolados (ex.: elevação lateral).
+  for (const re of garantirIsolado) {
+    if (picked.length >= count) break;
+    if (picked.some(p => re.test(p.nome))) continue;
+    for (const g of order) {
+      const list = outros.get(g)!;
+      const i = list.findIndex(c => re.test(c.nome) && !pickedNames.has(c.nome));
+      if (i === -1) continue;
+      const [c] = list.splice(i, 1);
+      picked.push(c); pickedNames.add(c.nome); coveredGroups.add(g);
+      break;
+    }
   }
   roundRobin(outros, count);
   roundRobin(compostos, count);
