@@ -145,6 +145,8 @@ export const EXERCISE_GIFS = {
   'Puxada Alta na Polia (Pegada Aberta)': 'Puxada Aberta Frente',
   'HIIT na Esteira (Sprints)': 'Cardio — HIIT Esteira',
   'Cardio — Caminhada (6km/h)': 'Cardio — Caminhada Leve',
+  'Abdução de Quadril na Máquina': 'Cadeira Abdutora',
+  'Extensão de Joelho na Polia': 'Extensão de Joelho na Polia',
 };
 
 // Os GIFs mantêm o nome ao serem trocados; o ?v= faz o navegador buscar de novo.
