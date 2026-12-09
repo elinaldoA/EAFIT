@@ -147,6 +147,7 @@ export const EXERCISE_GIFS = {
   'Cardio — Caminhada (6km/h)': 'Cardio — Caminhada Leve',
   'Abdução de Quadril na Máquina': 'Cadeira Abdutora',
   'Extensão de Joelho na Polia': 'Extensão de Joelho na Polia',
+  'Tríceps Coice com Peito Apoiado': 'Tríceps Coice com Peito Apoiado',
 };
 
 // Os GIFs mantêm o nome ao serem trocados; o ?v= faz o navegador buscar de novo.

@@ -229,7 +229,6 @@ export const EXERCISE_YOUTUBE = {
   'Supino Fechado no Solo': { id: 'wWRcX3jYzOc', canal: 'Ferrari Wellness' },
   'Tate Press': { id: 'LX7VB8xY90E', canal: 'Train With Cuz' },
   'Tríceps Coice com Elástico': { id: 'vzi_BxHuKqA', canal: 'OPEX Fitness' },
-  'Tríceps Coice com Peito Apoiado': { id: 'ucDrxT3UB4U', canal: 'OPEX Fitness' },
   'Tríceps Cruzado na Polia': { id: '-SCZxYxhm2k', canal: 'Functional Bodybuilding' },
   'Tríceps Deitado de Lado com Halter': { id: 'cdpEYDD1qvM', canal: 'CaseStrength' },
   'Tríceps Francês com Anilha': { id: 'ICywBF4qiIw', canal: 'Green Way Of Health iRnsca' },
