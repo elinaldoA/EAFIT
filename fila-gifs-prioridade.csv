@@ -1,0 +1,358 @@
+﻿posicao;onda;exercicio;grupo;na_biblioteca;pessoas;treinos_feitos;vezes_nos_modelos;demonstracao_atual
+1;1;"Caminhada Rápida ou Bicicleta";;não;32;0;7;YouTube
+2;1;"Bicicleta no Solo";core;sim;16;0;2;YouTube
+3;1;"Roda (Ab Wheel)";;não;14;3;2;video
+4;1;"Abdominal Supra com Halter";;não;12;9;1;YouTube
+5;1;"Cardio — Esteira";;não;12;0;4;video
+6;1;"Prancha Lateral Estática";core;sim;9;3;1;YouTube
+7;1;"Prancha com Braços Estendidos";;não;9;1;1;YouTube
+8;1;"Cadeira Extensora Unilateral";quadriceps;sim;9;1;0;YouTube
+9;1;"Cadeira Abdutora";quadriceps;sim;7;4;0;YouTube
+10;1;"Flexão de Quadril na Polia";quadriceps;sim;7;1;0;YouTube
+11;1;"Flexora Deitado na Polia";posterior_coxa;sim;7;1;0;YouTube
+12;1;"Cardio — Caminhada Inclinada";;não;7;0;1;YouTube
+13;1;"Flexora Deitado com Halter";posterior_coxa;sim;6;1;0;YouTube
+14;1;"Adução em Pé na Máquina";quadriceps;sim;6;0;0;YouTube
+15;1;"Aperto de Bola entre os Joelhos";quadriceps;sim;6;0;0;YouTube
+16;1;"Agachamento Isométrico com Anilha";quadriceps;sim;5;0;0;YouTube
+17;1;"Crucifixo Invertido no Banco Inclinado";ombro;sim;5;0;0;YouTube
+18;1;"Elevação em Y no Banco Inclinado";ombro;sim;5;0;0;YouTube
+19;1;"Flexora em Pé na Polia";posterior_coxa;sim;5;0;0;YouTube
+20;1;"Supino Sentado na Polia";peito;sim;5;0;0;YouTube
+21;2;"Supino Inclinado na Polia";peito;sim;4;1;0;YouTube
+22;2;"Abdução de Quadril na Máquina";gluteos;sim;4;0;0;YouTube
+23;2;"Agachamento com Halteres";quadriceps;sim;4;0;0;YouTube
+24;2;"Desenvolvimento com Halteres";ombro;sim;4;0;0;YouTube
+25;2;"Extensão de Joelho na Polia";quadriceps;sim;4;0;0;YouTube
+26;2;"Flexão de Pernas na Bola Suíça";posterior_coxa;sim;4;0;0;YouTube
+27;2;"Flexora Sentado com Elástico";posterior_coxa;sim;4;0;0;YouTube
+28;2;"Isometria na Cadeira Extensora";quadriceps;sim;4;0;0;YouTube
+29;2;"Poliquin Step-Up";quadriceps;sim;4;0;0;YouTube
+30;2;"Puxada com Cabos Cruzados";costas;sim;4;0;0;YouTube
+31;2;"Puxada com Elástico";costas;sim;4;0;0;YouTube
+32;2;"Rosca Scott Martelo";biceps;sim;4;0;0;YouTube
+33;2;"Sissy Squat na Máquina";quadriceps;sim;4;0;0;YouTube
+34;2;"Supino Unilateral com Halter";peito;sim;4;0;0;YouTube
+35;2;"Tríceps Coice com Peito Apoiado";triceps;sim;4;0;0;YouTube
+36;2;"Tríceps Testa Cruzado com Halter";triceps;sim;4;0;0;YouTube
+37;2;"Glúteo na Polia (Coice)";gluteos;sim;3;1;1;YouTube
+38;2;"Adução de Quadril Deitado de Lado";quadriceps;sim;3;1;0;YouTube
+39;2;"Afundo Cruzado (Curtsy)";gluteos;sim;3;1;0;YouTube
+40;2;"Agachamento Isométrico na Parede";quadriceps;sim;3;1;0;YouTube
+41;2;"Extensão de Joelho com Caneleira";quadriceps;sim;3;1;0;YouTube
+42;2;"Adução de Quadril na Polia";quadriceps;sim;3;0;0;YouTube
+43;2;"Afundo com Halteres";quadriceps;sim;3;0;0;YouTube
+44;2;"Afundo Estático";quadriceps;sim;3;0;0;video
+45;2;"Agachamento Espanhol com Elástico";quadriceps;sim;3;0;0;YouTube
+46;2;"Agachamento Hack Invertido";quadriceps;sim;3;0;0;YouTube
+47;2;"Agachamento no Banco (Box Squat)";quadriceps;sim;3;0;0;YouTube
+48;2;"Cardio — Caminhada ou Bicicleta";;não;3;0;0;nenhuma
+49;2;"Coice Diagonal na Polia";gluteos;sim;3;0;0;YouTube
+50;2;"Crucifixo Invertido na Máquina";ombro;sim;3;0;0;YouTube
+51;2;"Crucifixo Invertido Unilateral na Polia";ombro;sim;3;0;0;YouTube
+52;2;"Curl na Polia Alta (Bíceps)";biceps;sim;3;0;0;YouTube
+53;2;"Elevação Trap-3";ombro;sim;3;0;0;YouTube
+54;2;"Extensora com Elástico";quadriceps;sim;3;0;0;YouTube
+55;2;"Flexão de Quadril com Elástico";quadriceps;sim;3;0;0;YouTube
+56;2;"Flexora em Pé Unilateral";posterior_coxa;sim;3;0;0;video
+57;2;"Passada com Foco Glúteo";gluteos;sim;3;0;0;YouTube
+58;2;"Ponte de Posterior";posterior_coxa;sim;3;0;0;YouTube
+59;2;"Puxada com Pegada Neutra Aberta";costas;sim;3;0;0;YouTube
+60;2;"Remada Alta com Barra";ombro;sim;3;0;0;YouTube
+61;2;"Remada Baixa com Pegada Supinada";costas;sim;3;0;0;YouTube
+62;2;"Remada com Peito Apoiado (Halteres)";costas;sim;3;0;0;YouTube
+63;2;"Romeno na Polia";posterior_coxa;sim;3;0;0;YouTube
+64;2;"Rosca Alternada com Halteres";biceps;sim;3;0;0;YouTube
+65;2;"Rosca Alternada com Isometria";biceps;sim;3;0;0;YouTube
+66;2;"Rosca Bayesian na Polia";biceps;sim;3;0;0;YouTube
+67;2;"Rosca com Anilha";biceps;sim;3;0;0;YouTube
+68;2;"Rosca Isométrica a 90°";biceps;sim;3;0;0;YouTube
+69;2;"Step-Up com Foco Glúteo";gluteos;sim;3;0;0;YouTube
+70;2;"Step-Up Cruzado";quadriceps;sim;3;0;0;YouTube
+71;2;"Stiff com Barra";posterior_coxa;sim;3;0;0;YouTube
+72;2;"Supino Inclinado com Pegada Neutra (Halteres)";peito;sim;3;0;0;YouTube
+73;2;"Supino no Solo com Halteres (Floor Press)";peito;sim;3;0;0;YouTube
+74;2;"Supino Reto com Pegada Neutra (Halteres)";peito;sim;3;0;0;YouTube
+75;2;"Thruster com Halteres";quadriceps;sim;3;0;0;YouTube
+76;2;"Tríceps na Máquina";triceps;sim;3;0;0;YouTube
+77;2;"Tríceps no Banco Declinado";triceps;sim;3;0;0;YouTube
+78;2;"Tríceps Pulley Barra V";triceps;sim;3;0;0;YouTube
+79;3;"Crucifixo Reto com Halteres";peito;sim;2;1;1;YouTube
+80;3;"Elevação em Y na Polia";ombro;sim;2;1;0;YouTube
+81;3;"Step-Up com Elevação de Joelho";quadriceps;sim;2;1;0;YouTube
+82;3;"Supino Reto na Máquina";peito;sim;2;1;0;YouTube
+83;3;"Remada Baixa na Polia";costas;sim;2;0;1;YouTube
+84;3;"Rosca Concentrada com Halter";biceps;sim;2;0;1;YouTube
+85;3;"Afundo com Pé da Frente Elevado";quadriceps;sim;2;0;0;YouTube
+86;3;"Afundo Relógio";quadriceps;sim;2;0;0;YouTube
+87;3;"Agachamento Frontal no Smith";quadriceps;sim;2;0;0;YouTube
+88;3;"Agachamento Sumô com Déficit";gluteos;sim;2;0;0;YouTube
+89;3;"Agachamento Sumô sem Peso";quadriceps;sim;2;0;0;YouTube
+90;3;"Coice na Máquina (Glúteo)";gluteos;sim;2;0;0;YouTube
+91;3;"Coice no Smith";gluteos;sim;2;0;0;YouTube
+92;3;"Concha com Elástico";gluteos;sim;2;0;0;YouTube
+93;3;"Cross Over Alto (Peito Inferior)";peito;sim;2;0;0;YouTube
+94;3;"Crucifixo Declinado na Polia (Banco)";peito;sim;2;0;0;YouTube
+95;3;"Crucifixo no Solo com Halteres";peito;sim;2;0;0;YouTube
+96;3;"Desenvolvimento Cubano";ombro;sim;2;0;0;YouTube
+97;3;"Elevação Lateral com Cotovelos Flexionados";ombro;sim;2;0;0;YouTube
+98;3;"Elevação Lateral Deitado de Lado";ombro;sim;2;0;0;YouTube
+99;3;"Elevação Lateral Inclinada (Apoiado)";ombro;sim;2;0;0;YouTube
+100;3;"Elevação Pélvica na Máquina";gluteos;sim;2;0;0;YouTube
+101;3;"Encolhimento Acima da Cabeça";ombro;sim;2;0;0;YouTube
+102;3;"Encolhimento com Barra por Trás";costas;sim;2;0;0;YouTube
+103;3;"Encolhimento na Máquina";costas;sim;2;0;0;YouTube
+104;3;"Extensão de Tríceps na Fita de Suspensão";triceps;sim;2;0;0;YouTube
+105;3;"Extensão de Tríceps Unilateral na Polia";triceps;sim;2;0;0;video
+106;3;"Extensão Terminal de Joelho com Elástico";quadriceps;sim;2;0;0;YouTube
+107;3;"Flexão com Déficit (Mãos em Halteres)";peito;sim;2;0;0;video
+108;3;"Flexão de Braço Inclinada (Mãos no Banco)";peito;sim;2;0;0;YouTube
+109;3;"Flexora com Elástico";posterior_coxa;sim;2;0;0;YouTube
+110;3;"Landmine Press Meio Ajoelhado";ombro;sim;2;0;0;YouTube
+111;3;"Mesa Flexora Unilateral";posterior_coxa;sim;2;0;0;YouTube
+112;3;"Nordic Reverso";quadriceps;sim;2;0;0;YouTube
+113;3;"Paralelas Assistidas (Peito)";peito;sim;2;0;0;YouTube
+114;3;"Press de Peito Landmine";peito;sim;2;0;0;YouTube
+115;3;"Pull Through na Polia";gluteos;sim;2;0;0;YouTube
+116;3;"Pullover com Barra";peito;sim;2;0;0;YouTube
+117;3;"Puxada na Máquina";costas;sim;2;0;0;YouTube
+118;3;"Puxada Unilateral Meio Ajoelhado";costas;sim;2;0;0;YouTube
+119;3;"Remada Curvada com Barra Hexagonal";costas;sim;2;0;0;YouTube
+120;3;"Remada em Pé na Polia";costas;sim;2;0;0;YouTube
+121;3;"Remada Invertida (Peso Corporal)";costas;sim;2;0;0;YouTube
+122;3;"Remada Invertida Supinada";costas;sim;2;0;0;YouTube
+123;3;"Remada na Fita de Suspensão";costas;sim;2;0;0;video
+124;3;"Remada no Banco Inclinado na Polia";costas;sim;2;0;0;YouTube
+125;3;"Remada para Deltoide Posterior com Barra";ombro;sim;2;0;0;YouTube
+126;3;"Remada Sirena (Seal Row)";costas;sim;2;0;0;YouTube
+127;3;"Remada Unilateral em Pé na Polia";costas;sim;2;0;0;YouTube
+128;3;"Remada Unilateral na Máquina";costas;sim;2;0;0;YouTube
+129;3;"Rosca com Barra Suíça";biceps;sim;2;0;0;YouTube
+130;3;"Rosca com Halteres Sentado";biceps;sim;2;0;0;YouTube
+131;3;"Rosca Concentrada Martelo";biceps;sim;2;0;0;YouTube
+132;3;"Rosca Drag com Barra";biceps;sim;2;0;0;YouTube
+133;3;"Rosca Drag com Halteres";biceps;sim;2;0;0;YouTube
+134;3;"Rosca Inclinada com Halteres";biceps;sim;2;0;0;YouTube
+135;3;"Rosca Martelo na Polia (Corda)";biceps;sim;2;0;0;YouTube
+136;3;"Rosca Sentado com Barra";biceps;sim;2;0;0;YouTube
+137;3;"Rosca Zottman";biceps;sim;2;0;0;YouTube
+138;3;"Rotação Externa com Cotovelo no Joelho";ombro;sim;2;0;0;YouTube
+139;3;"Squeeze Press com Halteres";peito;sim;2;0;0;YouTube
+140;3;"Step-Up com Barra";quadriceps;sim;2;0;0;YouTube
+141;3;"Supino Declinado no Smith";peito;sim;2;0;0;YouTube
+142;3;"Supino em Pé na Polia";peito;sim;2;0;0;YouTube
+143;3;"Supino Unilateral na Polia";peito;sim;2;0;0;YouTube
+144;3;"Tríceps Deitado de Lado com Halter";triceps;sim;2;0;0;YouTube
+145;3;"Tríceps Francês na Polia (Corda)";triceps;sim;2;0;0;YouTube
+146;3;"Tríceps Francês Unilateral com Halter";triceps;sim;2;0;0;YouTube
+147;3;"Tríceps Testa com Halteres";triceps;sim;2;0;0;YouTube
+148;3;"Tríceps Testa com Kettlebells";triceps;sim;2;0;0;YouTube
+149;3;"Tríceps Testa na Polia";triceps;sim;2;0;0;YouTube
+150;4;"Panturrilha Agachado (Sóleo)";panturrilha;sim;1;3;0;YouTube
+151;4;"Fartlek (variação de ritmo)";;não;1;1;1;YouTube
+152;4;"Agachamento Anderson";quadriceps;sim;1;1;0;YouTube
+153;4;"Agachamento com Anilha Acima da Cabeça";quadriceps;sim;1;1;0;YouTube
+154;4;"Agachamento com Kettlebell (Goblet)";quadriceps;sim;1;1;0;video
+155;4;"Desenvolvimento Bottoms-Up com Kettlebell";ombro;sim;1;1;0;YouTube
+156;4;"Desenvolvimento halter";;não;1;1;0;YouTube
+157;4;"Desenvolvimento na Máquina";ombro;sim;1;1;0;YouTube
+158;4;"Elevação lateral polia";;não;1;1;0;video
+159;4;"Extensão de Tríceps alternado";;não;1;1;0;nenhuma
+160;4;"Flexão com Peso nas Costas";peito;sim;1;1;0;YouTube
+161;4;"Good Morning no Smith";posterior_coxa;sim;1;1;0;YouTube
+162;4;"Panturrilha Sentado com Halteres";panturrilha;sim;1;1;0;YouTube
+163;4;"Tríceps testa";;não;1;1;0;YouTube
+164;4;"Tríceps Testa com Elástico";triceps;sim;1;1;0;YouTube
+165;4;"Bicicleta ou Natação";;não;1;0;1;YouTube
+166;4;"Caminhada Rápida ou Bicicleta Leve";;não;1;0;1;YouTube
+167;4;"Corrida Contínua (Longão)";;não;1;0;1;YouTube
+168;4;"Corrida Intervalada (HIIT)";;não;1;0;1;YouTube
+169;4;"Encolhimento com Barra";costas;sim;1;0;1;YouTube
+170;4;"Ponte Unilateral (Glúteo)";;não;1;0;1;YouTube
+171;4;"Abdominal obliquio unilateral";;não;1;0;0;nenhuma
+172;4;"Abdominal supra";;não;1;0;0;YouTube
+173;4;"Abdução de Quadril na Polia";gluteos;sim;1;0;0;YouTube
+174;4;"Abdução em Pé na Máquina";gluteos;sim;1;0;0;YouTube
+175;4;"Abdução Sentado com Mini Band";gluteos;sim;1;0;0;YouTube
+176;4;"Adução em Pé com Elástico";quadriceps;sim;1;0;0;YouTube
+177;4;"Afundo com Rotação de Tronco";quadriceps;sim;1;0;0;YouTube
+178;4;"Afundo com Salto";quadriceps;sim;1;0;0;YouTube
+179;4;"Afundo Cruzado com Halteres";gluteos;sim;1;0;0;YouTube
+180;4;"Afundo Cruzado no Smith";gluteos;sim;1;0;0;YouTube
+181;4;"Afundo no Smith";quadriceps;sim;1;0;0;YouTube
+182;4;"Afundo Reverso com Barra";quadriceps;sim;1;0;0;YouTube
+183;4;"Afundo Reverso com Déficit";quadriceps;sim;1;0;0;YouTube
+184;4;"Afundo Reverso no Smith";quadriceps;sim;1;0;0;YouTube
+185;4;"Agachamento Ajoelhado";gluteos;sim;1;0;0;YouTube
+186;4;"Agachamento Cossaco";quadriceps;sim;1;0;0;YouTube
+187;4;"Agachamento em pêndulo";;não;1;0;0;nenhuma
+188;4;"Agachamento Fechado Articulado";quadriceps;sim;1;0;0;YouTube
+189;4;"Agachamento Frontal com Kettlebells";quadriceps;sim;1;0;0;video
+190;4;"Agachamento Goblet com Halter";quadriceps;sim;1;0;0;YouTube
+191;4;"Agachamento Hack";;não;1;0;0;YouTube
+192;4;"Agachamento Hack com Barra";quadriceps;sim;1;0;0;YouTube
+193;4;"Agachamento na Parede com Bola Suíça";quadriceps;sim;1;0;0;YouTube
+194;4;"Agachamento no Cinto (Belt Squat)";quadriceps;sim;1;0;0;YouTube
+195;4;"Agachamento Pendulum";quadriceps;sim;1;0;0;YouTube
+196;4;"Agachamento Sumô";;não;1;0;0;YouTube
+197;4;"Agachamento Sumô com Kettlebell";gluteos;sim;1;0;0;YouTube
+198;4;"Alomgamento de quadríceps";;não;1;0;0;nenhuma
+199;4;"Around the World com Halteres";ombro;sim;1;0;0;YouTube
+200;4;"Arremesso de Medicine Ball no Peito";peito;sim;1;0;0;YouTube
+201;4;"Avanço com Halteres";;não;1;0;0;nenhuma
+202;4;"Barra Fixa (peso corporal)";costas;sim;1;0;0;video
+203;4;"Barra Fixa Assistida";costas;sim;1;0;0;video
+204;4;"Bike";;não;1;0;0;nenhuma
+205;4;"Caminhada de Calcanhares na Ponte";posterior_coxa;sim;1;0;0;YouTube
+206;4;"Clean e Press com Halteres";ombro;sim;1;0;0;YouTube
+207;4;"Coice com Halter em 4 Apoios";gluteos;sim;1;0;0;YouTube
+208;4;"Concha Lateral (Clamshell)";gluteos;sim;1;0;0;YouTube
+209;4;"Crossover Unilateral Alto";peito;sim;1;0;0;YouTube
+210;4;"Crucifixo com Halteres na Bola Suíça";peito;sim;1;0;0;YouTube
+211;4;"Crucifixo Declinado com Halteres";peito;sim;1;0;0;YouTube
+212;4;"Crucifixo Invertido com Halteres";ombro;sim;1;0;0;video
+213;4;"Crucifixo Invertido na Máquina com Pegada Inversa";ombro;sim;1;0;0;YouTube
+214;4;"Crucifixo Invertido na Polia";ombro;sim;1;0;0;YouTube
+215;4;"Crucifixo na Polia (Cross Over)";peito;sim;1;0;0;YouTube
+216;4;"Crucifixo Unilateral com Halter";peito;sim;1;0;0;YouTube
+217;4;"Desenvolvimento Alternado com Halteres";ombro;sim;1;0;0;YouTube
+218;4;"Desenvolvimento na Polia";ombro;sim;1;0;0;YouTube
+219;4;"Desenvolvimento Unilateral com Halter";ombro;sim;1;0;0;YouTube
+220;4;"Deslizamento na Parede (Wall Slide)";ombro;sim;1;0;0;YouTube
+221;4;"Elevação de Panturrilha";;não;1;0;0;nenhuma
+222;4;"Elevação de Perna Estendida com Caneleira";quadriceps;sim;1;0;0;YouTube
+223;4;"Elevação em 6 Tempos";ombro;sim;1;0;0;YouTube
+224;4;"Elevação em T no Banco Inclinado";ombro;sim;1;0;0;YouTube
+225;4;"Elevação em Y na Fita de Suspensão";ombro;sim;1;0;0;YouTube
+226;4;"Elevação Frontal com Barra";ombro;sim;1;0;0;YouTube
+227;4;"Elevação frontal polia com corda";;não;1;0;0;YouTube
+228;4;"Elevação Frontal Sentado com Rotação";ombro;sim;1;0;0;YouTube
+229;4;"Elevação Lateral na Máquina";ombro;sim;1;0;0;YouTube
+230;4;"Elevação Lateral na Polia";ombro;sim;1;0;0;video
+231;4;"Elevação Lateral no Banco Inclinado";ombro;sim;1;0;0;YouTube
+232;4;"Elevação Lateral Sentado";ombro;sim;1;0;0;YouTube
+233;4;"Elevação Lateral Sentado com halteres";;não;1;0;0;nenhuma
+234;4;"Elevação Lateral Unilateral com Halter";ombro;sim;1;0;0;YouTube
+235;4;"Elevação Lateral Unilateral na Polia Inclinado";ombro;sim;1;0;0;YouTube
+236;4;"Elevação Pélvica com Base Escalonada (B-Stance)";gluteos;sim;1;0;0;YouTube
+237;4;"Elevação Pélvica com Elástico";gluteos;sim;1;0;0;YouTube
+238;4;"Elevação Pélvica com Halter";gluteos;sim;1;0;0;YouTube
+239;4;"Elevação Pélvica com Peso";;não;1;0;0;nenhuma
+240;4;"Encolhimento com Barra Hexagonal";costas;sim;1;0;0;YouTube
+241;4;"Encolhimento com Halteres";costas;sim;1;0;0;YouTube
+242;4;"Encolhimento na Polia";costas;sim;1;0;0;YouTube
+243;4;"Extensão de Quadril Ajoelhado com Elástico";gluteos;sim;1;0;0;YouTube
+244;4;"Extensão de Tríceps";;não;1;0;0;nenhuma
+245;4;"Flexão Declinada (Pés no Banco)";peito;sim;1;0;0;YouTube
+246;4;"Flexão Escapular";ombro;sim;1;0;0;YouTube
+247;4;"Flexão na Fita de Suspensão";peito;sim;1;0;0;video
+248;4;"Flexão Negativa";peito;sim;1;0;0;YouTube
+249;4;"Flexora em Pé com Elástico";posterior_coxa;sim;1;0;0;YouTube
+250;4;"Flexora Nórdica com Elástico";posterior_coxa;sim;1;0;0;YouTube
+251;4;"Frog Pump (Elevação com Pés Unidos)";gluteos;sim;1;0;0;YouTube
+252;4;"Glute-Ham Raise";posterior_coxa;sim;1;0;0;YouTube
+253;4;"Glúteo 4 Apoios com Caneleira";gluteos;sim;1;0;0;YouTube
+254;4;"Glúteo Máquina";;não;1;0;0;nenhuma
+255;4;"Good Morning com Barra";posterior_coxa;sim;1;0;0;YouTube
+256;4;"Good Morning com Halter";posterior_coxa;sim;1;0;0;YouTube
+257;4;"Hiperextensão Lombar com Anilha";costas;sim;1;0;0;YouTube
+258;4;"Leg Press 45° (unilateral)";;não;1;0;0;YouTube
+259;4;"Leg Press 45° Sumô";quadriceps;sim;1;0;0;YouTube
+260;4;"Leg Press Horizontal";quadriceps;sim;1;0;0;YouTube
+261;4;"Leg Press Vertical";quadriceps;sim;1;0;0;YouTube
+262;4;"Levantamento Terra com Halteres";posterior_coxa;sim;1;0;0;YouTube
+263;4;"Levantamento Terra com Kettlebell";posterior_coxa;sim;1;0;0;YouTube
+264;4;"Levantamento Terra Sumô com Halter";gluteos;sim;1;0;0;YouTube
+265;4;"Ostra com Mini Band";gluteos;sim;1;0;0;YouTube
+266;4;"Panturrilha na maquina";;não;1;0;0;nenhuma
+267;4;"Paralelas Assistidas (Tríceps)";triceps;sim;1;0;0;YouTube
+268;4;"Passada com Barra";quadriceps;sim;1;0;0;video
+269;4;"Pistol Squat Assistido";quadriceps;sim;1;0;0;YouTube
+270;4;"Pull-Over na Polia Alta";costas;sim;1;0;0;YouTube
+271;4;"Pulldown";;não;1;0;0;YouTube
+272;4;"Pulldown na Polia (Braços Estendidos)";costas;sim;1;0;0;YouTube
+273;4;"Pulldown Unilateral com Braço Estendido";costas;sim;1;0;0;YouTube
+274;4;"Pullover com Elástico";costas;sim;1;0;0;YouTube
+275;4;"Pullover Deitado na Polia";costas;sim;1;0;0;YouTube
+276;4;"Puxada aberto a neutra";;não;1;0;0;YouTube
+277;4;"Puxada Ajoelhado na Polia";costas;sim;1;0;0;YouTube
+278;4;"Puxada Fechada Pronada";costas;sim;1;0;0;YouTube
+279;4;"Puxada neutra";;não;1;0;0;YouTube
+280;4;"Puxada Supinada (Pegada Fechada)";costas;sim;1;0;0;YouTube
+281;4;"Puxada Unilateral na Polia";costas;sim;1;0;0;YouTube
+282;4;"Remada Apoiada no Banco Inclinado com Halteres";costas;sim;1;0;0;YouTube
+283;4;"Remada Baixa";;não;1;0;0;YouTube
+284;4;"Remada Baixa com Corda";costas;sim;1;0;0;YouTube
+285;4;"Remada Baixa com Pegada Aberta";costas;sim;1;0;0;YouTube
+286;4;"Remada Baixa Unilateral na Polia";costas;sim;1;0;0;YouTube
+287;4;"Remada com barra w";;não;1;0;0;nenhuma
+288;4;"Remada Curvada com Kettlebells";costas;sim;1;0;0;video
+289;4;"Remada Curvada no Smith";costas;sim;1;0;0;YouTube
+290;4;"Remada Curvada Supinada com Barra";costas;sim;1;0;0;YouTube
+291;4;"Remada Máquina Articulada";costas;sim;1;0;0;video
+292;4;"Remada Meadows";costas;sim;1;0;0;YouTube
+293;4;"Remada no triângulo";;não;1;0;0;nenhuma
+294;4;"Retração Escapular na Polia";costas;sim;1;0;0;YouTube
+295;4;"Romeno com Base Escalonada (B-Stance)";posterior_coxa;sim;1;0;0;YouTube
+296;4;"Romeno com Dois Kettlebells";posterior_coxa;sim;1;0;0;YouTube
+297;4;"Rosca Alternada";;não;1;0;0;YouTube
+298;4;"Rosca Alternada Sentado com Rotação";biceps;sim;1;0;0;YouTube
+299;4;"Rosca alternado halter";;não;1;0;0;YouTube
+300;4;"Rosca Apoiado na Parede";biceps;sim;1;0;0;YouTube
+301;4;"Rosca Barra W Pegada Fechada";biceps;sim;1;0;0;YouTube
+302;4;"Rosca com Barra no Banco Inclinado";biceps;sim;1;0;0;YouTube
+303;4;"Rosca Concentrada na Polia";biceps;sim;1;0;0;YouTube
+304;4;"Rosca Deitado no Banco Reto";biceps;sim;1;0;0;YouTube
+305;4;"Rosca Direta Barra";;não;1;0;0;YouTube
+306;4;"Rosca Direta com Barra";biceps;sim;1;0;0;YouTube
+307;4;"Rosca Direta com Halteres";biceps;sim;1;0;0;YouTube
+308;4;"Rosca Direta na Máquina";biceps;sim;1;0;0;YouTube
+309;4;"Rosca Drag na Polia";biceps;sim;1;0;0;YouTube
+310;4;"Rosca Inversa com Rotação";biceps;sim;1;0;0;YouTube
+311;4;"Rosca Martelo";;não;1;0;0;YouTube
+312;4;"Rosca Martelo com Halteres";biceps;sim;1;0;0;YouTube
+313;4;"Rosca Martelo Inclinada";biceps;sim;1;0;0;YouTube
+314;4;"Rosca Martelo Sentado";biceps;sim;1;0;0;YouTube
+315;4;"Rosca no Cabo (Polia Baixa)";biceps;sim;1;0;0;YouTube
+316;4;"Rosca Scott na Polia";biceps;sim;1;0;0;YouTube
+317;4;"Rosca Scott Unilateral com Halter";biceps;sim;1;0;0;video
+318;4;"Rosca Unilateral na Polia Baixa";biceps;sim;1;0;0;YouTube
+319;4;"Salto em Distância";quadriceps;sim;1;0;0;YouTube
+320;4;"Scott máquina";;não;1;0;0;nenhuma
+321;4;"Snatch com Halter";ombro;sim;1;0;0;YouTube
+322;4;"Squeeze Press Inclinado";peito;sim;1;0;0;YouTube
+323;4;"Step-Up Lateral";quadriceps;sim;1;0;0;YouTube
+324;4;"Step-Up no Banco";quadriceps;sim;1;0;0;YouTube
+325;4;"Stiff";;não;1;0;0;YouTube
+326;4;"Stiff no Smith";posterior_coxa;sim;1;0;0;YouTube
+327;4;"Stiff Unilateral com Halter";posterior_coxa;sim;1;0;0;YouTube
+328;4;"Stiff Unilateral com Kettlebell";posterior_coxa;sim;1;0;0;YouTube
+329;4;"Stiff Unilateral Landmine";posterior_coxa;sim;1;0;0;YouTube
+330;4;"Stiff Unilateral sem Peso";posterior_coxa;sim;1;0;0;YouTube
+331;4;"Superman (Extensão Lombar no Solo)";costas;sim;1;0;0;video
+332;4;"Supino com Pegada Invertida";peito;sim;1;0;0;YouTube
+333;4;"Supino com Ponte de Glúteo";peito;sim;1;0;0;YouTube
+334;4;"Supino com Tábua (Board Press)";peito;sim;1;0;0;YouTube
+335;4;"Supino Declinado com Barra";peito;sim;1;0;0;YouTube
+336;4;"Supino Declinado na Máquina";peito;sim;1;0;0;YouTube
+337;4;"Swing com Halter";posterior_coxa;sim;1;0;0;YouTube
+338;4;"Tate Press";triceps;sim;1;0;0;YouTube
+339;4;"Tríceps Coice com Elástico";triceps;sim;1;0;0;YouTube
+340;4;"Tríceps Francês com Anilha";triceps;sim;1;0;0;YouTube
+341;4;"Tríceps Francês com Barra W";triceps;sim;1;0;0;YouTube
+342;4;"Tríceps Francês com Elástico";triceps;sim;1;0;0;YouTube
+343;4;"Tríceps Francês Unilateral na Polia";triceps;sim;1;0;0;YouTube
+344;4;"Triceps na polia barra w";;não;1;0;0;nenhuma
+345;4;"Tríceps Pulley";;não;1;0;0;YouTube
+346;4;"Tríceps Pulley com Elástico";triceps;sim;1;0;0;YouTube
+347;4;"Tríceps Pulley Pegada Invertida";triceps;sim;1;0;0;YouTube
+348;4;"Tríceps Pulley Unilateral Invertido";triceps;sim;1;0;0;YouTube
+349;4;"Tríceps Rolling com Halteres";triceps;sim;1;0;0;YouTube
+350;4;"Tríceps Testa";;não;1;0;0;YouTube
+351;4;"Tríceps Testa com Corda na Polia Baixa";triceps;sim;1;0;0;YouTube
+352;4;"Tríceps testa corda";;não;1;0;0;nenhuma
+353;4;"Tríceps Testa no Solo";triceps;sim;1;0;0;YouTube
+354;4;"Tríceps Unilateral Deitado com Halter";triceps;sim;1;0;0;YouTube
+355;4;"Voador Inclinado na Polia";peito;sim;1;0;0;YouTube
+356;4;"Levantamento Terra";costas;sim;0;0;1;YouTube
+357;4;"Supino Fechado com Barra";peito;sim;0;0;1;YouTube

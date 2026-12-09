@@ -5,3 +5,10 @@ app-admin/music/
 
 # musica local do painel admin
 app-admin/public/song.mp3
+
+# ferramentas locais (skills, agentes, videos em producao): nao versionar
+.claude/
+.agents/
+.impeccable/
+skills-lock.json
+marketing/videos/
