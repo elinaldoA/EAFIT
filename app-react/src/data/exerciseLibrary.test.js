@@ -79,6 +79,33 @@ describe('pickExercisesForFoco', () => {
     expect(picked.filter(p => p.nome.startsWith('P'))).toHaveLength(1);
     expect(picked.filter(p => p.nome.startsWith('C'))).toHaveLength(1);
   });
+
+  it('garantir: traz o composto que casa com cada expressão, mesmo entre muitos candidatos', () => {
+    const candidates = [
+      ...Array.from({ length: 8 }, (_, i) => row(`Supino${i}`, 'composto', 'peito')),
+      ...Array.from({ length: 8 }, (_, i) => row(`Remada${i}`, 'composto', 'costas')),
+      row('Puxada Aberta', 'composto', 'costas'),
+      ...Array.from({ length: 8 }, (_, i) => row(`Rosca${i}`, 'isolado', 'biceps')),
+      ...Array.from({ length: 6 }, (_, i) => row(`Lateral${i}`, 'isolado', 'ombro')),
+      row('Desenvolvimento Barra', 'composto', 'ombro'),
+    ];
+    for (let run = 0; run < 30; run++) {
+      const picked = pickExercisesForFoco(candidates, {
+        count: 7, compostoCount: 3, grupos: ['peito', 'costas', 'ombro', 'biceps'],
+        garantir: [/^puxada/i, /^desenvolvimento/i],
+      }).map(p => p.nome);
+      expect(picked).toContain('Puxada Aberta');
+      expect(picked).toContain('Desenvolvimento Barra');
+      expect(picked).toHaveLength(7);
+      expect(new Set(picked).size).toBe(7);
+    }
+  });
+
+  it('garantir: sem candidato que case, segue o sorteio normal', () => {
+    const candidates = [row('C1', 'composto'), row('C2', 'composto'), row('I1', 'isolado'), row('I2', 'isolado')];
+    const picked = pickExercisesForFoco(candidates, { count: 3, compostoCount: 2, garantir: [/^puxada/i] });
+    expect(picked).toHaveLength(3);
+  });
 });
 
 describe('allowedNiveis', () => {

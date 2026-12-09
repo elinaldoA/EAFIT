@@ -12,7 +12,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeadersFor } from '../_shared/cors.ts';
 import { computeImcBracket, applyImcAdjustment, applyLevelAdjustment, type Day } from '../_shared/workoutAdjustments.ts';
 import { withLibraryExercises, type LibraryClient } from '../_shared/exerciseLibrary.ts';
-import { applyDaysPerWeek, applyAgeAdjustment } from '../_shared/planPersonalization.ts';
+import { applyDaysPerWeek, applyAgeAdjustment, applyCardioLast } from '../_shared/planPersonalization.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY')!;
@@ -89,7 +89,7 @@ Deno.serve(async (req) => {
     const withLibrary = await withLibraryExercises(admin as unknown as LibraryClient, base, nivel, local, { meta, idade, limitacoes });
     const leveled = applyLevelAdjustment(withLibrary, nivel, local, limitacoes, idade);
     const bracket = computeImcBracket(peso, altura);
-    const generatedDays = applyAgeAdjustment(applyImcAdjustment(leveled, bracket, nivel), idade);
+    const generatedDays = applyCardioLast(applyAgeAdjustment(applyImcAdjustment(leveled, bracket, nivel), idade));
 
     // Cria, preenche e ativa o plano numa transação só (RPC de
     // supabase/migrations/20260925020000_atomic_plan_rpcs.sql) — uma falha no

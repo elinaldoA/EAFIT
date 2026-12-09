@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { applyGoalToRow, applyAgeAdjustment, applyDaysPerWeek, exerciseFitsLimits } from './planPersonalization';
+import { applyGoalToRow, applyAgeAdjustment, applyDaysPerWeek, exerciseFitsLimits, applyCardioLast } from './planPersonalization';
 import { applyImcAdjustment } from './workoutAdjustments';
 
 const ROWS = ['peito', 'costas', 'ombro', 'biceps', 'triceps', 'quadriceps', 'posterior_coxa', 'gluteos'].flatMap(g => [
@@ -97,5 +97,13 @@ describe('idade, limitações e dias', () => {
     const day = { dia: 'Segunda', foco: 'Superiores', exercicios: [{ series: '4' }], pos: [] };
     expect(applyImcAdjustment([day], 'obesidade', 'avancado')[0].exercicios[0].series).toBe('4');
     expect(applyImcAdjustment([day], 'obesidade', 'iniciante')[0].foco).toMatch(/Cardio Leve/);
+  });
+
+  it('pós-treino: core primeiro e cardio por último, sem trocar a ordem dentro de cada grupo', () => {
+    const pos = [{ nome: '🏃 Cardio — Esteira' }, { nome: '🔷 Prancha' }, { nome: '🔷 Abdominal' }];
+    const [d] = applyCardioLast([{ dia: 'Segunda', foco: 'Superiores', exercicios: [], pos }]);
+    expect(d.pos.map(p => p.nome)).toEqual(['🔷 Prancha', '🔷 Abdominal', '🏃 Cardio — Esteira']);
+    const sem = { dia: 'Quarta', foco: 'Descanso Total', exercicios: [] };
+    expect(applyCardioLast([sem])[0]).toBe(sem);
   });
 });

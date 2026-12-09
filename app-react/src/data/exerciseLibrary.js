@@ -34,6 +34,12 @@ const COMPOSTO_COUNT = 2;
 // do que gerar um dia repetitivo.
 const MIN_POOL_SIZE = 3;
 
+// Dia "Superiores" (4 dias por semana: cada grupo aparece só duas vezes na
+// semana): mais exercícios, 3 compostos e garantia de um desenvolvimento de
+// ombro e de uma puxada vertical, que o sorteio puro podia deixar de fora.
+const DIA_SUPERIORES = { count: 7, compostoCount: 3, garantir: [/^(puxada|pulldown|barra fixa)/i, /^desenvolvimento/i] };
+const OPCOES_POR_FOCO = { 'Superiores': DIA_SUPERIORES };
+
 const NIVEL_ORDER = ['iniciante', 'intermediario', 'avancado'];
 
 // Níveis de exercise_library.nivel_minimo que um usuário do `nivel` dado pode
@@ -83,7 +89,7 @@ function toExerciseShape(row) {
 //   3. completa o total alternando entre os grupos, isolados antes de compostos.
 // Nunca repete exercício e nunca retorna menos do que `candidates` permite.
 // Sem `grupos`, usa a ordem em que os grupos aparecem em `candidates`.
-export function pickExercisesForFoco(candidates, { count = TARGET_COUNT, compostoCount = COMPOSTO_COUNT, grupos } = {}) {
+export function pickExercisesForFoco(candidates, { count = TARGET_COUNT, compostoCount = COMPOSTO_COUNT, grupos, garantir = [] } = {}) {
   const groupOf = c => c.grupo_muscular ?? '';
   const order = grupos ?? [...new Set(candidates.map(groupOf))];
 
@@ -123,6 +129,20 @@ export function pickExercisesForFoco(candidates, { count = TARGET_COUNT, compost
     }
   }
 
+  // `garantir`: um composto cujo nome case com cada expressão (o primeiro do sorteio,
+  // com os principais na frente), em qualquer grupo do dia; sem candidato, segue.
+  for (const re of garantir) {
+    if (picked.length >= Math.min(count, compostoCount)) break;
+    if (picked.some(p => re.test(p.nome))) continue;
+    for (const g of order) {
+      const list = compostos.get(g);
+      const i = list.findIndex(c => re.test(c.nome) && !pickedNames.has(c.nome));
+      if (i === -1) continue;
+      const [c] = list.splice(i, 1);
+      picked.push(c); pickedNames.add(c.nome); coveredGroups.add(g);
+      break;
+    }
+  }
   roundRobin(compostos, Math.min(count, compostoCount));
   for (const g of order) {
     if (picked.length >= count) break;
@@ -211,7 +231,7 @@ export async function withLibraryExercises(days, nivel, local, prefs = {}) {
     const candidates = rows.filter(r => grupos.includes(r.grupo_muscular));
     if (candidates.length < MIN_POOL_SIZE) return day;
     fromLibrary.add(i);
-    return { ...day, exercicios: pickExercisesForFoco(candidates, { grupos }) };
+    return { ...day, exercicios: pickExercisesForFoco(candidates, { grupos, ...OPCOES_POR_FOCO[day.foco] }) };
   });
   return fitDaysToLocal(picked, local, rows, prefs, fromLibrary);
 }

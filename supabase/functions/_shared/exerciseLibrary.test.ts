@@ -40,6 +40,32 @@ Deno.test('pickExercisesForFoco - cobre todos os grupos do dia sem repetir exerc
   }
 });
 
+Deno.test('pickExercisesForFoco - garantir traz puxada e desenvolvimento entre muitos candidatos', () => {
+  const candidates = [
+    ...Array.from({ length: 8 }, (_, i) => row(`Supino${i}`, 'composto', 'peito')),
+    ...Array.from({ length: 8 }, (_, i) => row(`Remada${i}`, 'composto', 'costas')),
+    row('Puxada Aberta', 'composto', 'costas'),
+    ...Array.from({ length: 8 }, (_, i) => row(`Rosca${i}`, 'isolado', 'biceps')),
+    ...Array.from({ length: 6 }, (_, i) => row(`Lateral${i}`, 'isolado', 'ombro')),
+    row('Desenvolvimento Barra', 'composto', 'ombro'),
+  ];
+  for (let run = 0; run < 30; run++) {
+    const picked = pickExercisesForFoco(candidates, {
+      count: 7, compostoCount: 3, grupos: ['peito', 'costas', 'ombro', 'biceps'],
+      garantir: [/^puxada/i, /^desenvolvimento/i],
+    }).map((p) => p.nome);
+    assert(picked.includes('Puxada Aberta'));
+    assert(picked.includes('Desenvolvimento Barra'));
+    assertEquals(picked.length, 7);
+    assertEquals(new Set(picked).size, 7);
+  }
+});
+
+Deno.test('pickExercisesForFoco - garantir sem candidato segue o sorteio normal', () => {
+  const candidates = [row('C1', 'composto'), row('C2', 'composto'), row('I1', 'isolado'), row('I2', 'isolado')];
+  assertEquals(pickExercisesForFoco(candidates, { count: 3, compostoCount: 2, garantir: [/^puxada/i] }).length, 3);
+});
+
 Deno.test('withLibraryExercises - uma consulta só, filtrada pelo nível, mantendo pos e dias sem mapeamento', async () => {
   const calls: Array<[string, unknown]> = [];
   const client = fakeClient([row('P1', 'composto'), row('P2', 'isolado'), row('T1', 'isolado', 'triceps')], calls);

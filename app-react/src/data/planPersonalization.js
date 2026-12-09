@@ -20,9 +20,12 @@ const REPS_NUMERICAS = /^\d+(\s*-\s*\d+)?(\s+cada.*)?$/;
 const PRINCIPAL = /^(supino (reto|inclinado)( com (barra|halteres)| no smith| na máquina)$|agachamento (livre|frontal|no smith)$|leg press 45°$|hack squat na máquina$|levantamento terra($| sumô$| com barra hexagonal$)|(romeno|stiff) com barra$|remada curvada com barra$|remada com barra t$|remada baixa na polia$|remada máquina articulada$|puxada aberta frente$|puxada alta na polia|desenvolvimento (com barra|com halteres|militar em pé|no smith|na máquina)$|elevação pélvica($| na máquina$| no smith$))/i;
 
 export function applyGoalToRow(row, meta, nivel) {
-    const principal = meta === 'forca' && PRINCIPAL.test(row.nome);
+    // Em massa os principais também vêm na frente do sorteio (agachamento, supino,
+    // remada, desenvolvimento), mas a prescrição segue a da biblioteca.
+    const principal = (meta === 'forca' || meta === 'massa') && PRINCIPAL.test(row.nome);
     const pesado = row.tipo === 'composto' && (meta !== 'forca' || principal);
     const p = PRESCRICAO[meta]?.[pesado ? 'composto' : 'isolado'];
+    if (meta === 'massa') return { ...row, principal };
     if (!p || !REPS_NUMERICAS.test(row.reps)) return row;
     if (meta === 'forca' && SEM_CARGA_PESADA.includes(row.equipamento)) return row;
     const [series, reps, descanso] = p;
@@ -122,4 +125,15 @@ export function applyDaysPerWeek(days, dias, meta) {
         if (novo.has(d.dia)) return novo.get(d.dia);
         return isRest(d) ? d : descanso(d.dia);
     });
+}
+
+// Bloco pós-treino: abdômen/core primeiro, cardio (🏃) por último. Mantém a
+// ordem relativa dentro de cada grupo.
+export function cardioPorUltimo(pos) {
+    const cardio = p => String(p.nome).startsWith('🏃');
+    return [...pos.filter(p => !cardio(p)), ...pos.filter(cardio)];
+}
+
+export function applyCardioLast(days) {
+    return days.map(d => (d.pos && d.pos.length > 1 ? { ...d, pos: cardioPorUltimo(d.pos) } : d));
 }

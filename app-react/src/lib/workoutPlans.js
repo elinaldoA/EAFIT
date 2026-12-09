@@ -6,6 +6,7 @@ import { generatePlan, NIVEIS } from '../data/workoutTemplates';
 
 import { t } from './i18n';
 import { normalizeIntensity } from './intensity';
+import { cardioPorUltimo } from '../data/planPersonalization';
 // Ciclo positivo antecipa o próximo (mais 1 semana livre pra "subir de nível"
 // mais rápido); negativo estende (mais tempo pra consolidar antes de avançar).
 const DURATION_ADJUST_WEEKS = { positivo: -1, neutro: 0, negativo: 2 };
@@ -195,9 +196,9 @@ export async function fetchPlanDays(planId) {
         id: e.id, nome: e.nome, series: e.series, reps: e.reps, descanso: e.descanso, tecnica: e.tecnica,
         grupo: e.grupo ?? null, aquecimento: e.aquecimento ?? null, intensidade: normalizeIntensity(e.intensidade),
       })),
-    pos: exercises
+    pos: cardioPorUltimo(exercises
       .filter(e => e.plan_day_id === d.id && e.is_post_workout)
-      .map(e => ({ id: e.id, nome: e.nome, series: e.series, reps: e.reps, descanso: e.descanso, tecnica: e.tecnica })),
+      .map(e => ({ id: e.id, nome: e.nome, series: e.series, reps: e.reps, descanso: e.descanso, tecnica: e.tecnica }))),
   }));
 }
 

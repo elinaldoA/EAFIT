@@ -2,7 +2,7 @@ import { db } from '../lib/supabase';
 import { treinoData } from './treinoData';
 import { computeImcBracket, applyImcAdjustment, applyLevelAdjustment, NIVEIS, getSaferAlternative } from './workoutAdjustments';
 import { withLibraryExercises } from './exerciseLibrary';
-import { applyDaysPerWeek, applyAgeAdjustment } from './planPersonalization';
+import { applyDaysPerWeek, applyAgeAdjustment, applyCardioLast } from './planPersonalization';
 
 export { computeImcBracket, applyImcAdjustment, applyLevelAdjustment, NIVEIS, getSaferAlternative };
 
@@ -236,5 +236,5 @@ export async function generatePlan({ peso, altura, meta, nivel, local, idade, di
     const withLibrary = await withLibraryExercises(base, nivel, local, { meta, idade, limitacoes });
     const leveled = applyLevelAdjustment(withLibrary, nivel, local, limitacoes, idade);
     const bracket = computeImcBracket(peso, altura);
-    return applyAgeAdjustment(applyImcAdjustment(leveled, bracket, nivel), idade);
+    return applyCardioLast(applyAgeAdjustment(applyImcAdjustment(leveled, bracket, nivel), idade));
 }
