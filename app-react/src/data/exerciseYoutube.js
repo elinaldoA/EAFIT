@@ -526,7 +526,6 @@ export const EXERCISE_YOUTUBE = {
   'Caminhada Monstro com Mini Band': { id: 'snbNxUIUQPc', canal: 'MedStar Health' },
   'Coice com Elástico': { id: 'rONpWaNIhE8', canal: 'Kia Khadem' },
   'Coice com Halter em 4 Apoios': { id: 'a8SIoaboIts', canal: 'Fit Life YouTube' },
-  'Coice Diagonal na Polia': { id: 'fWWYpjqSd58', canal: 'Bowtai Fitness' },
   'Coice em Pé com Caneleira': { id: '9YZMkQwG5wo', canal: 'MAB FIT' },
   'Coice na Máquina (Glúteo)': { id: 'A555PryCZ3g', vertical: true, canal: 'Ricardo Cipolli' },
   'Coice no Smith': { id: 'mCywPlGfr-4', canal: 'Whitney Johns' },
