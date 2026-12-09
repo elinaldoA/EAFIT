@@ -166,6 +166,8 @@ export const EXERCISE_GIFS = {
   'Remada Baixa com Pegada Supinada': 'Remada Baixa com Pegada Supinada',
   'Remada com Peito Apoiado (Halteres)': 'Remada com Peito Apoiado (Halteres)',
   'Romeno na Polia': 'Romeno na Polia',
+  'Rosca Alternada com Halteres': 'Rosca Alternada com Halteres',
+  'Rosca Bayesian na Polia': 'Rosca Bayesian na Polia',
 };
 
 // Os GIFs mantêm o nome ao serem trocados; o ?v= faz o navegador buscar de novo.
