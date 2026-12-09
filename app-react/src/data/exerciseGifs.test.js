@@ -9,7 +9,7 @@ import { EXERCISE_YOUTUBE } from './exerciseYoutube';
 describe('EXERCISE_GIFS', () => {
   it('todo GIF mapeado existe em public/gifs com o nome exato', () => {
     const files = new Set(readdirSync('public/gifs').map(f => f.normalize('NFC')));
-    const missing = Object.values(EXERCISE_GIFS).filter(f => !files.has(`${f}.gif`.normalize('NFC')));
+    const missing = Object.values(EXERCISE_GIFS).filter(f => !files.has(`${f}.mp4`.normalize('NFC')));
     expect(missing).toEqual([]);
   });
 

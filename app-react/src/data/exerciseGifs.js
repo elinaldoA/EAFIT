@@ -1,4 +1,4 @@
-// GIFs próprios da EAFIT (public/gifs/<arquivo>.gif) por nome de exercício.
+// Demonstrações próprias da EAFIT (public/gifs/<arquivo>.mp4, vídeo curto em loop; a pasta ainda se chama gifs) por nome de exercício.
 // Têm prioridade sobre vídeo, YouTube e os 2 quadros do Free Exercise DB
 // (ver getExerciseMedia em exerciseMedia.js); só a mídia enviada pelo admin
 // ganha deles. Não entram no precache do service worker.
@@ -182,9 +182,9 @@ export const EXERCISE_GIFS = {
 
 // Os GIFs mantêm o nome ao serem trocados; o ?v= faz o navegador buscar de novo.
 // Subir o número sempre que um GIF for substituído por outro com o mesmo nome.
-export const GIFS_VERSION = 14;
+export const GIFS_VERSION = 15;
 
-export const gifUrl = (file, base) => `${base}gifs/${encodeURIComponent(file)}.gif?v=${GIFS_VERSION}`;
+export const gifUrl = (file, base) => `${base}gifs/${encodeURIComponent(file)}.mp4?v=${GIFS_VERSION}`;
 
 // Mesmo exercício com GIF diferente conforme a técnica anotada na ficha
 // (ex.: o 2º Crucifixo Máquina do dia, "Foco no encurtamento, pico de contração").

@@ -252,7 +252,7 @@ export function getExerciseMedia(nome, base = import.meta.env.BASE_URL, custom =
   const own = custom?.[key];
   if (own) return { custom: true, type: own.type, url: own.url };
   const gif = gifFileFor(key, tecnica);
-  if (gif) return { custom: true, type: 'imagem', url: gifUrl(gif, base) };
+  if (gif) return { custom: true, type: 'video', url: gifUrl(gif, base) };
   const video = EXERCISE_VIDEOS[key];
   if (video) return { stock: true, type: 'video', url: `${base}videos/${video}.mp4`, credit: videoCredit(video) };
   const id = EXERCISE_MEDIA[key];
