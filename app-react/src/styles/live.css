@@ -58,7 +58,7 @@
   color: var(--primary-text);
   line-height: 1.1;
 }
-.live__clock--paused { color: var(--warning); animation: blink 1.4s ease infinite; }
+.live__clock--paused { color: var(--warning-text); animation: blink 1.4s ease infinite; }
 
 .live__progress { height: 4px; background: var(--surface-3); }
 .live__progress-fill {
@@ -160,7 +160,7 @@
 
 .live__done-note {
   font-size: var(--fs-sm);
-  color: var(--success);
+  color: var(--success-text);
   background: rgba(74, 222, 128, .1);
   border: 1px solid rgba(74, 222, 128, .3);
   border-radius: var(--r-md);
@@ -241,7 +241,7 @@
   background: rgba(251, 191, 36, .08);
   font-size: var(--fs-sm);
   font-weight: 700;
-  color: var(--warning);
+  color: var(--warning-text);
 }
 
 /* Lembrete de hidratação (a cada 15 min de treino) */
@@ -332,12 +332,12 @@ body.live-open .toast.show { transform: translateX(-50%) translateY(0); }
 .demo-btn--link {
   background: none;
   padding: 3px 0 0;
-  color: var(--water);
+  color: var(--water-text);
   font-size: var(--fs-xs);
 }
 .demo-btn--chip {
   background: rgba(56, 189, 248, .14);
-  color: var(--water);
+  color: var(--water-text);
   border-radius: var(--r-full);
   padding: var(--sp-1) 10px;
   font-size: var(--fs-xs);
@@ -382,7 +382,7 @@ body.live-open .toast.show { transform: translateX(-50%) translateY(0); }
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.6px;
-  color: var(--water);
+  color: var(--water-text);
 }
 .demo-modal__title { font-size: var(--fs-lg); font-weight: 800; line-height: 1.25; }
 

@@ -27,6 +27,7 @@
   --primary-h:    #fb923c;
   --primary-glow: rgba(249, 115, 22, .18);
   --primary-ink:  #fb923c;   /* laranja pra TEXTO (contraste) */
+  --success-ink:  var(--success);
   --on-primary:   #0e0e12;
   --success:      #4ade80;
   --water:        #38bdf8;
@@ -51,6 +52,7 @@
     --text-dim:     #676c79;
     --primary-glow: rgba(249, 115, 22, .14);
     --primary-ink:  #c2410c;
+    --success-ink:  #15803d;
     --success:      #16a34a;
     --water:        #0284c7;
     --error:        #dc2626;
@@ -72,6 +74,7 @@
   --text-dim:     #676c79;
   --primary-glow: rgba(249, 115, 22, .14);
   --primary-ink:  #c2410c;
+  --success-ink:  #15803d;
   --success:      #16a34a;
   --water:        #0284c7;
   --error:        #dc2626;
@@ -184,7 +187,7 @@ h1 {
 .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 28px; }
 .hero-proof { display: flex; flex-wrap: wrap; gap: 8px 20px; list-style: none; padding: 0; margin: 0; color: var(--text-muted); font-size: 14px; font-weight: 600; }
 .hero-proof li { display: flex; align-items: center; gap: 7px; }
-.hero-proof svg { color: var(--success); }
+.hero-proof svg { color: var(--success-ink); }
 
 /* ---------- celular com telas do app (HTML, não screenshot) ---------- */
 .hero-visual { position: relative; display: flex; flex-direction: column; align-items: center; gap: 18px; }
@@ -201,7 +204,7 @@ h1 {
 .phone__screen {
   --bg: #fafafa; --bg-2: #f4f4f5; --surface: #ffffff; --surface-2: #f4f4f5; --surface-3: #e4e4e7;
   --border: #e4e4e7; --border-2: #d4d4d8; --text: #18181b; --text-muted: #52525b; --text-dim: #71717a;
-  --primary-glow: rgba(249, 115, 22, .14); --primary-ink: #c2410c; --success: #16a34a; --water: #0284c7; --error: #dc2626;
+  --primary-glow: rgba(249, 115, 22, .14); --primary-ink: #c2410c; --success-ink: #15803d; --success: #16a34a; --water: #0284c7; --error: #dc2626;
   color: var(--text); color-scheme: light;
   position: relative; width: 100%; height: 100%; overflow: hidden;
   border-radius: 36px; background: var(--bg);
@@ -360,7 +363,7 @@ h1 {
 .m-session div:last-child { display: flex; flex-direction: column; }
 .m-session b { font-size: 11px; }
 .m-session span { font-size: 9px; color: var(--text-muted); }
-.m-up { color: var(--success); font-weight: 700; }
+.m-up { color: var(--success-ink); font-weight: 700; }
 
 /* ---------- faixa de destaques ---------- */
 .highlights {
@@ -663,7 +666,7 @@ footer { border-top: 1px solid var(--border); padding: 36px 0 calc(36px + env(sa
 .recap-demo b { font-size: 20px; }
 .measure-demo { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 13.5px; }
 .measure-demo li { display: flex; justify-content: space-between; gap: 8px; color: var(--text-muted); }
-.measure-demo b { color: var(--success); }
+.measure-demo b { color: var(--success-ink); }
 .measure-demo b.up { color: var(--primary-ink); }
 .voice-demo { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 13.5px; line-height: 1.4; }
 .voice-demo li { align-self: flex-start; max-width: 92%; padding: 9px 12px; border-radius: 14px 14px 14px 4px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); }
@@ -718,7 +721,7 @@ footer { border-top: 1px solid var(--border); padding: 36px 0 calc(36px + env(sa
 .m-crow b { font-size: 11.5px; }
 .m-crow small { font-size: 8.5px; color: var(--text-muted); }
 .m-tb { font-size: 8px; font-weight: 800; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--border); white-space: nowrap; }
-.m-tb--ok { color: var(--success); border-color: var(--success); }
+.m-tb--ok { color: var(--success-ink); border-color: var(--success); }
 .m-tb--atencao { color: #fbbf24; border-color: #fbbf24; }
 .m-tb--risco { color: var(--error); border-color: var(--error); }
 .m-sum--4 { grid-template-columns: repeat(4, 1fr); margin-top: 6px; }
@@ -844,7 +847,7 @@ textarea.input { resize: vertical; min-height: 120px; }
 .form-note a { color: var(--text-muted); }
 .form-status { margin: 0; padding: 12px 14px; border-radius: 10px; font-size: 14.5px; font-weight: 600; border: 1px solid var(--border-2); }
 .form-status[hidden] { display: none; }
-.form-status.ok { border-color: var(--success); color: var(--success); }
+.form-status.ok { border-color: var(--success); color: var(--success-ink); }
 .form-status.err { border-color: var(--error); color: var(--error); }
 .contact-side { display: flex; flex-direction: column; gap: 14px; }
 .contact-side .card { display: flex; flex-direction: column; gap: 6px; padding: 20px; }

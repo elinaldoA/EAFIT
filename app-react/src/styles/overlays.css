@@ -146,7 +146,7 @@ body.modal-open { overflow: hidden; }
 }
 
 .rest-modal__progress--done {
-  stroke: var(--success, #22c55e);
+  stroke: var(--success);
 }
 
 .rest-modal__clock {

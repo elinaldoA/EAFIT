@@ -45,10 +45,10 @@
   font-size: 1.7rem;
   font-weight: 900;
   line-height: 1;
-  color: var(--water);
+  color: var(--water-text);
   font-variant-numeric: tabular-nums;
 }
-.water-hero--done .water-hero__value { color: var(--success); }
+.water-hero--done .water-hero__value { color: var(--success-text); }
 .water-hero__value small { font-size: var(--fs-md); margin-left: 1px; }
 .water-hero__goal { font-size: var(--fs-xs); color: var(--text-dim); margin-top: 3px; }
 
@@ -58,9 +58,9 @@
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.7px;
-  color: var(--water);
+  color: var(--water-text);
 }
-.water-hero--done .water-hero__kicker { color: var(--success); }
+.water-hero--done .water-hero__kicker { color: var(--success-text); }
 .water-hero__status { font-size: var(--fs-xl); font-weight: 900; line-height: 1.2; }
 .water-hero__hint { font-size: var(--fs-xs); color: var(--text-muted); }
 
@@ -87,7 +87,7 @@
 @media (hover: hover) and (pointer: fine) { .water-quick__btn:hover { border-color: rgba(56, 189, 248, .6); } }
 .water-quick__btn:active { transform: scale(0.95); background: rgba(56, 189, 248, .1); }
 .water-quick__icon { font-size: 1.4rem; line-height: 1.2; }
-.water-quick__ml { font-size: var(--fs-sm); font-weight: 800; color: var(--water); }
+.water-quick__ml { font-size: var(--fs-sm); font-weight: 800; color: var(--water-text); }
 .water-quick__label { font-size: var(--fs-xs); color: var(--text-dim); }
 
 .water-actions {
@@ -100,7 +100,7 @@
 .water-actions__reset:disabled, .water-actions .btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
 .water-stats { grid-template-columns: repeat(3, 1fr); }
-.water-stats .stat-card__value { color: var(--water); }
+.water-stats .stat-card__value { color: var(--water-text); }
 
 /* Barras diárias */
 .water-bars { display: flex; flex-direction: column; gap: 6px; }
@@ -127,7 +127,7 @@
   top: -15px;
   font-size: var(--fs-xs);
   font-weight: 700;
-  color: var(--water);
+  color: var(--water-text);
   text-transform: uppercase;
 }
 
@@ -149,7 +149,7 @@
   font-weight: 600;
   color: var(--text-dim);
 }
-.water-bars__labels .water-bars__label--today { color: var(--water); font-weight: 800; }
+.water-bars__labels .water-bars__label--today { color: var(--water-text); font-weight: 800; }
 
 @media (max-width: 380px) {
   .water-hero { gap: var(--sp-3); padding: 14px; }
@@ -185,7 +185,7 @@
 
 /* Calorias e macros do dia (aba Nutrição) */
 .quick-foods { grid-template-columns: repeat(4, 1fr); }
-.quick-foods .water-quick__ml { color: var(--success); }
+.quick-foods .water-quick__ml { color: var(--success-text); }
 .quick-foods .water-quick__label { font-size: var(--fs-xs); }
 .quick-foods .quick-foods__kcal { font-size: var(--fs-xs); color: var(--text-dim); }
 
@@ -224,7 +224,7 @@
 .nutri-day__fill--fat { background: var(--macro-fat); }
 .nutri-day__row--done .nutri-day__fill { background: var(--success); }
 .nutri-day__row--over .nutri-day__fill, .nutri-day__track--over .nutri-day__fill { background: var(--warning); }
-.nutri-day__row--over strong { color: var(--warning); }
+.nutri-day__row--over strong { color: var(--warning-text); }
 .nutri-day__note { margin: 0; font-size: var(--fs-xs); color: var(--text-dim); }
 
 .custom-food { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--sp-2); margin-top: 10px; }
@@ -325,7 +325,7 @@
 .goal-meals__macros { margin: 0; font-size: var(--fs-xs); color: var(--text-muted); }
 .goal-meals__why { margin: 0; font-size: var(--fs-sm); line-height: 1.4; }
 .goal-meals__actions { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); flex-wrap: wrap; }
-.goal-meals__done { display: inline-flex; align-items: center; gap: var(--sp-3); font-size: var(--fs-sm); font-weight: 700; color: var(--success); }
+.goal-meals__done { display: inline-flex; align-items: center; gap: var(--sp-3); font-size: var(--fs-sm); font-weight: 700; color: var(--success-text); }
 .goal-meals__how { align-self: flex-start; }
 .goal-meals__how-body { display: flex; flex-direction: column; gap: var(--sp-2); font-size: var(--fs-sm); line-height: 1.4; }
 .goal-meals__how-body p { margin: 0; }

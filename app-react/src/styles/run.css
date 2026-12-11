@@ -38,7 +38,7 @@
 }
 .run-live__clock--paused { color: var(--text-dim); }
 .run-live__clock--small { font-size: clamp(3rem, 14vw, 3.75rem); margin: 0; }
-.run-live__paused { text-align: center; color: var(--warning); font-weight: 700; text-transform: uppercase; font-size: var(--fs-sm); }
+.run-live__paused { text-align: center; color: var(--warning-text); font-weight: 700; text-transform: uppercase; font-size: var(--fs-sm); }
 .run-live__paused--auto { text-transform: none; }
 .run-live__toggles { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--sp-1); }
 .run-live__text { margin: 0; color: var(--text-muted); }
@@ -120,7 +120,7 @@
 }
 .run-chip--on { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
 
-.run-today__done { margin: 0; color: var(--success); font-weight: 700; }
+.run-today__done { margin: 0; color: var(--success-text); font-weight: 700; }
 .run-record__gps { margin: 0; font-size: var(--fs-sm); color: var(--text-muted); text-align: center; }
 .run-record__gps--tracking { color: var(--success, var(--text)); }
 .run-today__gps { display: flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-sm); color: var(--text-muted); min-height: var(--tap-min); }
@@ -140,7 +140,7 @@
 .run-week__day--today { border-color: var(--primary); }
 .run-week__name { font-weight: 700; color: var(--text-muted); }
 .run-week__day--today .run-week__name { color: var(--primary-text); }
-.run-week__mark { color: var(--success); font-weight: 800; text-align: center; }
+.run-week__mark { color: var(--success-text); font-weight: 800; text-align: center; }
 
 /* ---- Aba Corridas ---- */
 .run-records { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--sp-2); }
@@ -335,7 +335,7 @@
 .run-community .run-challenge__icon { padding-top: 2px; }
 .run-community__desc { margin: 0; font-size: var(--fs-base); color: var(--text-muted); }
 .run-community__people { font-size: var(--fs-sm); color: var(--text-muted); }
-.run-community__done { font-weight: 800; color: var(--success); }
+.run-community__done { font-weight: 800; color: var(--success-text); }
 .run-community__actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 .run-community .profile-field__hint { font-size: var(--fs-sm); }
 
@@ -443,7 +443,7 @@
 .run-shoe--warn .run-shoe__bar span { background: var(--warning); }
 .run-shoe--over .run-shoe__bar span { background: var(--error); }
 .run-shoe--retired { opacity: .6; }
-.run-shoe__warn { margin: 0; font-size: var(--fs-base); color: var(--warning); }
+.run-shoe__warn { margin: 0; font-size: var(--fs-base); color: var(--warning-text); }
 .run-shoe--over .run-shoe__warn { color: var(--error); }
 .run-shoe__actions { display: flex; gap: var(--sp-2); }
 
@@ -464,16 +464,16 @@
 .run-live__step .btn { grid-column: 2; grid-row: 1 / span 3; }
 .run-live__step--work { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 14%, var(--surface)); }
 .run-live__step--work .run-live__step-label { color: var(--primary-text); }
-.run-live__step--rest .run-live__step-label { color: var(--success); }
+.run-live__step--rest .run-live__step-label { color: var(--success-text); }
 .run-live__step--warmup .run-live__step-label,
 .run-live__step--cooldown .run-live__step-label { color: var(--text-muted); }
-.run-live__step--done { display: block; text-align: center; font-weight: 700; color: var(--success); }
+.run-live__step--done { display: block; text-align: center; font-weight: 700; color: var(--success-text); }
 
 .run-live__pace { display: flex; justify-content: center; align-items: baseline; gap: var(--sp-3); font-size: var(--fs-sm); color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .run-live__pace strong { font-size: 1.4rem; color: var(--text); }
-.run-live__pace--ok strong { color: var(--success); }
+.run-live__pace--ok strong { color: var(--success-text); }
 .run-live__pace--slow strong,
-.run-live__pace--fast strong { color: var(--warning); }
+.run-live__pace--fast strong { color: var(--warning-text); }
 
 .run-guided__amount { display: grid; grid-template-columns: 7rem 1fr; gap: var(--sp-2); align-items: center; }
 .run-guided__summary { margin: 0; font-weight: 700; color: var(--primary-text); }
@@ -494,7 +494,7 @@
 .run-summary__label { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .04em; color: var(--primary-text); font-weight: 800; }
 .run-summary strong { font-size: 1.15rem; }
 .run-summary__meta { color: var(--text-muted); font-size: var(--fs-sm); }
-.run-summary__up { color: var(--success); }
+.run-summary__up { color: var(--success-text); }
 .run-summary__down { color: var(--text-muted); }
 
 /* Medalhas (aba Desafios) */
@@ -606,7 +606,7 @@
   justify-content: center;
   gap: var(--sp-6);
 }
-.run-countdown__n { font-size: 9rem; font-weight: 800; line-height: 1; color: var(--primary); }
+.run-countdown__n { font-size: 9rem; font-weight: 800; line-height: 1; color: var(--primary-text); }
 .run-countdown__actions { display: flex; gap: var(--sp-3); }
 
 /* Ranking de km da semana entre amigos */
@@ -643,7 +643,7 @@
 /* Clima antes de começar */
 .run-record__weather { display: flex; flex-direction: column; gap: 2px; align-items: center; text-align: center; }
 .run-record__weather p { margin: 0; font-size: var(--fs-md); font-variant-numeric: tabular-nums; }
-.run-record__advice { color: var(--warning); font-weight: 700; }
+.run-record__advice { color: var(--warning-text); font-weight: 700; }
 
 .run-item__wx { white-space: nowrap; }
 
@@ -715,7 +715,7 @@
   line-height: 1.1;
 }
 .run-event__date strong { font-size: var(--fs-xl); font-variant-numeric: tabular-nums; }
-.run-event__date span { font-size: var(--fs-xs); font-weight: 700; letter-spacing: .5px; color: var(--primary); }
+.run-event__date span { font-size: var(--fs-xs); font-weight: 700; letter-spacing: .5px; color: var(--primary-text); }
 .run-event__body { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
 .run-event__name { font-size: var(--fs-base); line-height: 1.25; overflow-wrap: anywhere; }
 .run-event__body .profile-field__hint { margin: 0; }
@@ -740,7 +740,7 @@
 .run-compare__bars { display: flex; flex-direction: column; gap: 2px; }
 .run-compare__bar { display: block; height: 6px; border-radius: 3px; background: rgba(128,128,128,.45); }
 .run-compare__bar--b { background: rgba(128,128,128,.25); }
-.run-compare__bar--win { background: var(--accent, #22c55e); }
+.run-compare__bar--win { background: var(--success); }
 .run-compare__times small { color: var(--text-dim); }
 
 /* Acompanhar ao vivo (LiveShareCard) */

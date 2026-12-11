@@ -54,7 +54,7 @@
 }
 
 .progress-card__volume { font-size: var(--fs-xs); color: var(--text-muted); font-variant-numeric: tabular-nums; }
-.progress-card__delta--up { color: var(--success); }
+.progress-card__delta--up { color: var(--success-text); }
 .progress-card__delta--down { color: var(--text-dim); }
 
 .progress-card__cycle {
@@ -303,7 +303,7 @@
 }
 
 .ex-block__suggestion--plateau {
-  color: var(--warning);
+  color: var(--warning-text);
 }
 
 .ex-block__mark-all {
@@ -472,7 +472,7 @@
   align-self: flex-start;
   border: 1px solid var(--warning);
   background: none;
-  color: var(--warning);
+  color: var(--warning-text);
   border-radius: var(--r-full);
   padding: 5px 10px;
   font-size: var(--fs-xs);
@@ -523,7 +523,7 @@
 .post-title {
   font-size: var(--fs-xs);
   font-weight: 700;
-  color: var(--warning);
+  color: var(--warning-text);
   text-transform: uppercase;
   letter-spacing: 0.5px;
   margin-bottom: 10px;
@@ -916,7 +916,7 @@
   font-weight: 700;
   color: var(--text-2);
 }
-.set-row__timer-clock--hit { color: var(--success); }
+.set-row__timer-clock--hit { color: var(--success-text); }
 
 /* Corre/caminha: fase atual do cronômetro */
 .cardio-row__cue {
@@ -929,7 +929,7 @@
 }
 .cardio-row__cue--run { border-color: var(--primary-h); }
 .cardio-row__cue--walk { color: var(--text-2); }
-.cardio-row__cue--done { border-color: var(--success); color: var(--success); }
+.cardio-row__cue--done { border-color: var(--success); color: var(--success-text); }
 .cardio-row__cue-round { font-size: var(--fs-sm); color: var(--text-2); }
 
 /* Regra de progressão e cadência do exercício, nota e histórico */
@@ -940,7 +940,7 @@
 .ex-note__text { flex-basis: 100%; margin: 0; font-size: var(--fs-sm); color: var(--text-2); white-space: pre-wrap; }
 .ex-note__btn { border: none; background: none; padding: 0; color: var(--primary-text); font-size: var(--fs-xs); font-weight: 700; cursor: pointer; }
 .ex-note__btn:disabled { opacity: .5; cursor: default; }
-.ex-note__err { font-size: var(--fs-xs); color: var(--warning); }
+.ex-note__err { font-size: var(--fs-xs); color: var(--warning-text); }
 .ex-note__input { width: 100%; font: inherit; font-size: var(--fs-sm); padding: var(--sp-2); border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); color: var(--text); resize: vertical; }
 .ex-history__panel { margin-top: var(--sp-1); }
 .ex-history__list { list-style: none; margin: 0 0 var(--sp-2); padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
@@ -950,7 +950,7 @@
 .progress-card__muscles { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 4px 0 0; font-size: var(--fs-xs); color: var(--text-muted); }
 .progress-card__chip { border: 1px solid var(--border); border-radius: var(--r-full); padding: 1px 8px; font-variant-numeric: tabular-nums; }
 
-.plan-ex-row__warn { margin: 0; font-size: var(--fs-xs); color: var(--warning); font-weight: 600; }
+.plan-ex-row__warn { margin: 0; font-size: var(--fs-xs); color: var(--warning-text); font-weight: 600; }
 
 /* Seletor de músculo: compacto, do tamanho dos links ao lado (não a largura toda) */
 .ex-muscle__select {

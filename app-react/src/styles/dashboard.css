@@ -473,7 +473,7 @@
   flex-shrink: 0;
   font-size: var(--fs-xs);
   font-weight: 700;
-  color: var(--warning);
+  color: var(--warning-text);
 }
 .discomfort-history__severity--forte,
 .discomfort-history__severity--lesao {
@@ -616,7 +616,7 @@
    em tudo virava "Kg" e "Dia(S)" nos outros valores. */
 .recap__value::first-letter { text-transform: uppercase; }
 .recap__label { font-size: var(--fs-xs); color: var(--text-muted); }
-.recap__delta { margin: 10px 0; font-size: var(--fs-sm); font-weight: 700; color: var(--success); }
+.recap__delta { margin: 10px 0; font-size: var(--fs-sm); font-weight: 700; color: var(--success-text); }
 .recap__delta--down { color: var(--error); }
 .recap .btn { margin-top: 6px; }
 
@@ -625,8 +625,8 @@
 .measure-form__field { display: flex; flex-direction: column; gap: var(--sp-1); font-size: var(--fs-sm); color: var(--text-muted); }
 .measure-deltas { list-style: none; margin: var(--sp-3) 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: var(--fs-md); }
 .measure-deltas li { display: flex; justify-content: space-between; gap: var(--sp-2); }
-.measure-deltas__down { color: var(--success); }
-.measure-deltas__up { color: var(--warning); }
+.measure-deltas__down { color: var(--success-text); }
+.measure-deltas__up { color: var(--warning-text); }
 .measure-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: var(--sp-3) 0 var(--sp-1); }
 
 /* ── Desafios com amigos ── */

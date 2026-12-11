@@ -138,7 +138,7 @@ button.history-cal__cell:not(:disabled) { cursor: pointer; }
   font-size: var(--fs-xs);
   font-weight: 800;
   text-transform: uppercase;
-  color: var(--warning);
+  color: var(--warning-text);
   border: 1px solid var(--warning);
   border-radius: var(--r-full);
   padding: 0 6px;
@@ -166,10 +166,10 @@ button.history-cal__cell:not(:disabled) { cursor: pointer; }
   padding: 2px var(--sp-2);
   white-space: nowrap;
 }
-.trend--up { color: var(--success); background: rgba(74, 222, 128, .12); }
+.trend--up { color: var(--success-text); background: rgba(74, 222, 128, .12); }
 .trend--down { color: var(--error); background: rgba(239, 68, 68, .12); }
 .trend--same { color: var(--text-muted); background: var(--surface-3); }
-.trend--new { color: var(--water); background: rgba(56, 189, 248, .12); }
+.trend--new { color: var(--water-text); background: rgba(56, 189, 248, .12); }
 .trend--loading { color: var(--text-dim); }
 
 @media (max-width: 380px) {

@@ -37,7 +37,7 @@
 a.dash-alert:hover { background: var(--surface-2); }
 .dash-alert__tone { font-size: 12px; font-weight: 600; color: var(--text-dim); }
 .dash-alert--danger .dash-alert__tone { color: var(--danger-text); }
-.dash-alert--warning .dash-alert__tone { color: var(--warning); }
+.dash-alert--warning .dash-alert__tone { color: var(--warning-text); }
 [data-theme="light"] .dash-alert--warning .dash-alert__tone { color: #854d0e; }
 .dash-alert--good .dash-alert__tone { color: var(--ok-text); }
 div.dash-alert { display: block; padding: 11px 14px; color: var(--text-muted); }

@@ -290,7 +290,7 @@ h1, h2, h3, h4 { overflow-wrap: anywhere; text-wrap: balance; }
   border-radius: 26px;
   padding: 20px;
   color: var(--hero-ink);
-  background: radial-gradient(120% 120% at 100% 0%, #ff9a3d 0%, #ff5a00 48%, #c43e00 100%);
+  background: radial-gradient(120% 120% at 100% 0%, #ff9a3d 0%, #ff5a00 48%, #e04a00 100%);
   box-shadow: 0 18px 40px -22px rgba(255, 90, 0, .75);
 }
 .today-card::after {
@@ -304,7 +304,7 @@ h1, h2, h3, h4 { overflow-wrap: anywhere; text-wrap: balance; }
 }
 .today-card > * { position: relative; z-index: 1; }
 .today-card--done { background: radial-gradient(120% 120% at 100% 0%, #6ee7b7 0%, #10b981 55%, #047857 100%); box-shadow: 0 18px 40px -22px rgba(16, 185, 129, .7); }
-.today-card__kicker { color: rgba(26, 10, 0, .62); }
+.today-card__kicker { color: var(--hero-ink); }
 .today-card--done .today-card__kicker { color: rgba(26, 10, 0, .85); }
 .today-card__title {
   color: var(--hero-ink);
@@ -314,7 +314,7 @@ h1, h2, h3, h4 { overflow-wrap: anywhere; text-wrap: balance; }
   letter-spacing: -.035em;
   margin: 6px 0 8px;
 }
-.today-card__meta { color: rgba(26, 10, 0, .78); font-weight: 600; font-size: var(--fs-sm); }
+.today-card__meta { color: rgba(26, 10, 0, .9); font-weight: 600; font-size: var(--fs-sm); }
 .today-card__quick { color: var(--hero-ink); }
 .today-card__top { align-items: flex-start; }
 .today-card__ring,
@@ -336,7 +336,7 @@ h1, h2, h3, h4 { overflow-wrap: anywhere; text-wrap: balance; }
 }
 @media (hover: hover) and (pointer: fine) { .today-card .btn--primary.btn--full:hover:not(:disabled) { background: #fff7f0; box-shadow: 0 12px 26px -12px rgba(0, 0, 0, .55); } }
 .today-card .btn--outline.btn--full { border-color: rgba(26, 10, 0, .4); color: var(--hero-ink); background: rgba(255, 255, 255, .18); }
-.today-card__link { color: rgba(26, 10, 0, .78); }
+.today-card__link { color: var(--hero-ink); }
 .today-card .train-coach {
   background: rgba(255, 255, 255, .24);
   border-radius: 16px;
@@ -530,7 +530,7 @@ h1, h2, h3, h4 { overflow-wrap: anywhere; text-wrap: balance; }
 .profile-hero__name { font-size: 1.25rem; font-weight: 700; letter-spacing: -.02em; max-width: 100%; overflow-wrap: anywhere; }
 .profile-hero .stats-grid { padding-top: 16px; border-top: 1px solid var(--border); gap: 0; }
 .profile-hero .stat-card, .profile-hero .stat-card--streak { background: none; border: 0; box-shadow: none; padding: 0 4px; }
-.profile-hero .stat-card--streak .stat-card__value { color: var(--warning); }
+.profile-hero .stat-card--streak .stat-card__value { color: var(--warning-text); }
 
 #page-perfil .shortcut-card { border-radius: 0; box-shadow: none; border-width: 0 1px 0 1px; }
 #page-perfil .section-group__label + .shortcut-card { border-radius: 20px 20px 0 0; border-top-width: 1px; }
@@ -570,7 +570,7 @@ h1, h2, h3, h4 { overflow-wrap: anywhere; text-wrap: balance; }
 /* no meio do texto acompanha a fonte; alertas mantêm a cor que o emoji dava */
 .ui-icon--inline { width: 1.15em; height: 1.15em; vertical-align: -.2em; flex-shrink: 0; }
 .ui-icon--danger { color: var(--error); }
-.ui-icon--warning { color: var(--warning); }
+.ui-icon--warning { color: var(--warning-text); }
 .quick .ui-icon { width: 22px; height: 22px; color: var(--primary-text); }
 .quick span { display: inline-flex; }
 .collapse__icon { color: var(--text); }
@@ -628,10 +628,10 @@ h1, h2, h3, h4 { overflow-wrap: anywhere; text-wrap: balance; }
 }
 .dash-kpi__value { order: 1; font-size: 1.375rem; font-weight: 800; letter-spacing: -.03em; color: var(--text); }
 .dash-kpi__label { order: 2; text-transform: none; letter-spacing: 0; font-size: var(--fs-xs); font-weight: 550; color: var(--text-muted); }
-.dash-kpi__delta { order: 3; font-size: var(--fs-xs); font-weight: 600; color: var(--success); }
+.dash-kpi__delta { order: 3; font-size: var(--fs-xs); font-weight: 600; color: var(--success-text); }
 /* "a mais que antes" não cabe na coluna: fica só para o leitor de tela. */
 .dash-kpi__delta-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.dash-kpi__delta--down { color: var(--warning); }
+.dash-kpi__delta--down { color: var(--warning-text); }
 .weekly-card__title { font-size: var(--fs-base); font-weight: 650; margin: 0; }
 .weekly-card__sub { font-size: var(--fs-sm); color: var(--text-muted); margin: -6px 0 0; }
 .weekly-bars { display: flex; align-items: flex-end; gap: 9px; height: 130px; }
@@ -715,14 +715,14 @@ h1, h2, h3, h4 { overflow-wrap: anywhere; text-wrap: balance; }
 .water-hero__inner { background: #0ea5e9; }
 .water-hero--done .water-hero__inner { background: #10b981; }
 .water-hero__value, .water-hero--done .water-hero__value { color: #04202e; font-weight: 800; letter-spacing: -.04em; }
-.water-hero__goal { color: rgba(4, 32, 46, .7); font-weight: 600; }
-.water-hero__kicker, .water-hero--done .water-hero__kicker { color: rgba(4, 32, 46, .65); font-weight: 700; letter-spacing: .1em; font-size: 0.75rem; }
+.water-hero__goal { color: rgba(4, 32, 46, .88); font-weight: 600; }
+.water-hero__kicker, .water-hero--done .water-hero__kicker { color: rgba(4, 32, 46, .86); font-weight: 700; letter-spacing: .1em; font-size: 0.75rem; }
 .water-hero__status { color: #04202e; font-weight: 800; font-size: 1.375rem; letter-spacing: -.03em; }
-.water-hero__hint { color: rgba(4, 32, 46, .75); font-weight: 600; }
+.water-hero__hint { color: #021520; font-weight: 600; }
 
 .water-quick__btn { border-radius: 18px; box-shadow: var(--card-shadow); }
-.water-quick__ml { color: var(--water); font-weight: 700; }
-.water-stats .stat-card__value { color: var(--water); }
+.water-quick__ml { color: var(--water-text); font-weight: 700; }
+.water-stats .stat-card__value { color: var(--water-text); }
 .water-bars { padding-top: 2px; }
 
 /* ---------- Nutrição: resumo do dia ---------- */
@@ -796,7 +796,7 @@ h1, h2, h3, h4 { overflow-wrap: anywhere; text-wrap: balance; }
   box-shadow: 0 0 0 10px rgba(255, 255, 255, .28), 0 16px 36px -10px rgba(0, 0, 0, .45);
 }
 .run-record__play { color: color-mix(in srgb, var(--primary) 85%, #000); }
-.run-record__hint { color: rgba(26, 10, 0, .78); font-weight: 600; }
+.run-record__hint { color: rgba(26, 10, 0, .9); font-weight: 600; }
 .run-today__gps {
   align-self: stretch;
   display: flex; align-items: center; gap: 10px;
