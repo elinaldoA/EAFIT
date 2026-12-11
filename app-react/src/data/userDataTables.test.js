@@ -125,6 +125,7 @@ describe('backup cobre as tabelas do usuário', () => {
     appointment_reminder_log: 'controle interno de lembretes enviados',
     trainer_charge_reminder_log: 'controle interno de lembretes de cobranca enviados',
     trainer_alert_log: 'controle interno de alertas do personal',
+    incomplete_signup_emails: 'controle interno de e-mails de cadastro incompleto enviados',
     trainer_clients: 'o vínculo com o personal vai em trainer',
     trainer_invite_signups: 'registro interno de atribuição (por qual link de personal a conta foi criada)',
     trainer_appointments: 'as aulas do aluno vão em appointments',
