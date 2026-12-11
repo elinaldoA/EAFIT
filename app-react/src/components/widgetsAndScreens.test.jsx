@@ -650,6 +650,14 @@ describe('ReminderScheduler', () => {
     expect(h.notif.sendNotification).toHaveBeenCalledWith('😴 Hora de descansar', expect.objectContaining({ tag: 'sleep-2026-10-07' }));
   });
 
+  it('registro do sono: primeiro aviso do dia, na hora de acordar da conta', async () => {
+    h.auth.user = { id: 'u1', user_metadata: { sleepWakeAt: '06:30' } };
+    vi.setSystemTime(at(6, 30));
+    render(<ReminderScheduler />);
+    await advance(0);
+    expect(h.notif.sendNotification).toHaveBeenCalledWith('🌅 Bom dia! Como foi a sua noite?', expect.objectContaining({ tag: 'sleep-log-2026-10-07' }));
+  });
+
   it('descanso e respiração: com push ativo ficam com o servidor', async () => {
     h.auth.user = { id: 'u1', user_metadata: { breathAt: '21:00' } };
     h.push.supported = true;

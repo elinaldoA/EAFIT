@@ -11,7 +11,7 @@ import { listPtVoices } from '../lib/voice';
 import { t } from '../lib/i18n';
 import { friendlyError } from '../lib/friendlyError';
 import { readQuiet } from '../lib/quietHours';
-import { readSleepPrefs, saveSleepPrefs, windDownTime, bedAtOf } from '../lib/sleep';
+import { readSleepPrefs, saveSleepPrefs, windDownTime, bedAtOf, wakeAtOf } from '../lib/sleep';
 import { readPrefs as readBreathPrefs, savePrefs as saveBreathPrefs, breathAtOf } from '../lib/breathing';
 // Chaves individuais antigas (um checkbox por aviso). A central de notificações
 // substituiu os checkboxes: ao escolher um nível, elas são apagadas da conta.
@@ -84,11 +84,17 @@ function TimeField({ id, label, value, hint, onSave }) {
 // fechado) e para o aparelho (lembrete local de quem não tem push).
 function WellbeingReminders({ user, updateProfile, toast }) {
   const bedAt = bedAtOf(user.user_metadata);
+  const wakeAt = wakeAtOf(user.user_metadata);
   const breathAt = breathAtOf(user.user_metadata);
   async function saveBed(v) {
     saveSleepPrefs({ ...readSleepPrefs(), bedAt: v });
     const { error } = await updateProfile({ sleepBedAt: v });
     toast(error ? `❌ ${friendlyError(error)}` : t('😴 Hora de dormir salva'));
+  }
+  async function saveWake(v) {
+    saveSleepPrefs({ ...readSleepPrefs(), wakeAt: v });
+    const { error } = await updateProfile({ sleepWakeAt: v });
+    toast(error ? `❌ ${friendlyError(error)}` : t('☀️ Hora de acordar salva'));
   }
   async function saveBreath(v) {
     saveBreathPrefs({ ...readBreathPrefs(), remindAt: v });
@@ -101,6 +107,11 @@ function WellbeingReminders({ user, updateProfile, toast }) {
         id="sleepBedAt" label={t('😴 Hora de dormir')} value={bedAt}
         hint={t('O lembrete para descansar chega às {time}, 30 min antes.', { time: windDownTime(bedAt) })}
         onSave={saveBed}
+      />
+      <TimeField
+        id="sleepWakeAt" label={t('☀️ Hora de acordar')} value={wakeAt}
+        hint={t('O primeiro aviso do dia chega às {time}, para registrar como foi a noite (não avisa se você já registrou).', { time: wakeAt })}
+        onSave={saveWake}
       />
       <TimeField
         id="breathRemindAt" label={t('🧘 Lembrete de respiração')} value={breathAt}

@@ -165,6 +165,29 @@ export async function scheduleNativeSleepReminder(time) {
   });
 }
 
+// Registro do sono: primeiro aviso do dia, na hora de acordar (id próprio).
+const SLEEP_LOG_ID = 9851;
+
+export async function cancelNativeSleepLogReminder() {
+  try { await LocalNotifications.cancel({ notifications: [{ id: SLEEP_LOG_ID }] }); } catch { /* sem o plugin */ }
+}
+
+export async function scheduleNativeSleepLogReminder(time) {
+  await cancelNativeSleepLogReminder();
+  const [hour, minute] = String(time).split(':').map(Number);
+  if (!Number.isInteger(hour) || !Number.isInteger(minute)) return;
+  await LocalNotifications.schedule({
+    notifications: [{
+      id: SLEEP_LOG_ID,
+      title: t('🌅 Bom dia! Como foi a sua noite?'),
+      body: t('Registre quanto você dormiu em 10 segundos: isso ajusta a dica de recuperação de hoje.'),
+      isExactNotification: false,
+      extra: { tag: 'sleep-log' }, // o toque abre Dashboard → Corpo
+      schedule: { on: { hour, minute }, allowWhileIdle: true },
+    }],
+  });
+}
+
 // Aviso único de "meta do jejum batida", no horário em que a meta termina.
 const FASTING_ID = 9900;
 

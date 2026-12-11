@@ -4,13 +4,13 @@ import { useAuth } from '../context/useAuth';
 import { sendNotification, isNotifyEnabled } from '../lib/notifications';
 import { isPushSupported } from '../lib/pushSubscriptions';
 import { isNative } from '../lib/native';
-import { scheduleNativeWaterReminders, cancelNativeWaterReminders, scheduleNativeSupplementReminders, cancelNativeSupplementReminders, scheduleNativeFastingReminder, cancelNativeFastingReminder, scheduleNativeBreathingReminder, cancelNativeBreathingReminder, scheduleNativeInjectionReminder, cancelNativeInjectionReminder, scheduleNativeSleepReminder, cancelNativeSleepReminder } from '../lib/nativeReminders';
+import { scheduleNativeWaterReminders, cancelNativeWaterReminders, scheduleNativeSupplementReminders, cancelNativeSupplementReminders, scheduleNativeFastingReminder, cancelNativeFastingReminder, scheduleNativeBreathingReminder, cancelNativeBreathingReminder, scheduleNativeInjectionReminder, cancelNativeInjectionReminder, scheduleNativeSleepReminder, cancelNativeSleepReminder, scheduleNativeSleepLogReminder, cancelNativeSleepLogReminder } from '../lib/nativeReminders';
 import { readCachedFast } from '../lib/fasting';
 import { readCachedInjection } from '../lib/injections';
 import { addDays } from '../lib/pause';
 import { practicedOn, breathAtOf } from '../lib/breathing';
 import { readCachedSupplements, fetchSupplementLogs, takenSet } from '../lib/supplements';
-import { bedAtOf, windDownTime } from '../lib/sleep';
+import { bedAtOf, wakeAtOf, windDownTime, fetchSleep } from '../lib/sleep';
 import { registerNativePush, getStoredFcmToken } from '../lib/nativePush';
 
 import { t } from '../lib/i18n';
@@ -233,6 +233,7 @@ export default function ReminderScheduler() {
   }, [userId, meta, updateProfile]);
   const breathAt = isNotifyEnabled(meta, 'notifyBreathing') ? breathAtOf(meta) : null;
   const windDownAt = isNotifyEnabled(meta, 'notifySleep') ? windDownTime(bedAtOf(meta)) : null;
+  const sleepLogAt = isNotifyEnabled(meta, 'notifySleep') ? wakeAtOf(meta) : null;
 
   useEffect(() => {
     if (!isNative() || !userId) return;
@@ -243,8 +244,10 @@ export default function ReminderScheduler() {
       else await scheduleNativeBreathingReminder(breathAt);
       if (!remindersOn || fcm || !windDownAt) await cancelNativeSleepReminder();
       else await scheduleNativeSleepReminder(windDownAt);
+      if (!remindersOn || fcm || !sleepLogAt) await cancelNativeSleepLogReminder();
+      else await scheduleNativeSleepLogReminder(sleepLogAt);
     })().catch(err => console.error('lembretes de sono e respiração:', err));
-  }, [userId, breathAt, windDownAt, remindersOn, remindersTick]);
+  }, [userId, breathAt, windDownAt, sleepLogAt, remindersOn, remindersTick]);
 
   // Injetável semanal: lembrete no dia da semana e horário combinados. Android: agendado
   // semanalmente no aparelho; navegador: dispara com o app aberto, uma vez no dia, e só se
@@ -303,6 +306,29 @@ export default function ReminderScheduler() {
     const id = setInterval(check, 30000);
     return () => clearInterval(id);
   }, [userId, windDownAt, remindersOn, webPush]);
+
+  // Registro do sono (navegador sem push): primeiro aviso do dia, só se a noite ainda não foi registrada.
+  const sleepLogNotifiedRef = useRef('');
+  useEffect(() => {
+    if (isNative() || !userId || !sleepLogAt || !remindersOn || webPush) return undefined;
+    async function check() {
+      const now = new Date();
+      const current = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      const today = todayDate();
+      if (current !== sleepLogAt || sleepLogNotifiedRef.current === today) return;
+      sleepLogNotifiedRef.current = today;
+      const rows = await fetchSleep(userId, today).catch(() => []);
+      if (rows.some(r => r.sleep_date === today)) return;
+      await sendNotification(t('🌅 Bom dia! Como foi a sua noite?'), {
+        body: t('Registre quanto você dormiu em 10 segundos: isso ajusta a dica de recuperação de hoje.'),
+        tag: `sleep-log-${today}`,
+      });
+    }
+    const run = () => check().catch(err => console.error('sendNotification:', err));
+    run();
+    const id = setInterval(run, 30000);
+    return () => clearInterval(id);
+  }, [userId, sleepLogAt, remindersOn, webPush]);
 
   const breathNotifiedRef = useRef('');
   useEffect(() => {

@@ -7,6 +7,7 @@ import type { Lang } from './lang.ts';
 
 export const DEFAULT_BED_AT = '23:00';
 export const DEFAULT_BREATH_AT = '21:30';
+export const DEFAULT_WAKE_AT = '07:00';
 export const WIND_DOWN_LEAD_MIN = 30;
 
 type Text = { title: string; body: string };
@@ -29,6 +30,17 @@ export function windDownTime(bedAt: unknown, lead = WIND_DOWN_LEAD_MIN): string 
 
 export function sleepReminderAt(meta: Record<string, unknown> | null | undefined): string {
   return windDownTime(normalizeTime(meta?.sleepBedAt) || DEFAULT_BED_AT) as string;
+}
+
+// Registro do sono: o primeiro aviso do dia, na hora de acordar (user_metadata.sleepWakeAt).
+export function sleepLogReminderAt(meta: Record<string, unknown> | null | undefined): string {
+  return normalizeTime(meta?.sleepWakeAt) || DEFAULT_WAKE_AT;
+}
+
+export function sleepLogText(lang: Lang): Text {
+  return lang === 'en'
+    ? { title: '🌅 Good morning! How did you sleep?', body: 'Log last night in 10 seconds: it tunes today\'s recovery tip.' }
+    : { title: '🌅 Bom dia! Como foi a sua noite?', body: 'Registre quanto você dormiu em 10 segundos: isso ajusta a dica de recuperação de hoje.' };
 }
 
 export function breathReminderAt(meta: Record<string, unknown> | null | undefined): string {

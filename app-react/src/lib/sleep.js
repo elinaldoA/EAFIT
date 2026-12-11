@@ -62,6 +62,12 @@ export function bedAtOf(meta) {
   return normalizeTime(meta?.sleepBedAt) || readSleepPrefs().bedAt;
 }
 
+// Hora de acordar: quando chega o aviso para registrar a noite (user_metadata.sleepWakeAt,
+// que o servidor também usa) ou, sem ela, a deste aparelho (07:00 por padrão).
+export function wakeAtOf(meta) {
+  return normalizeTime(meta?.sleepWakeAt) || readSleepPrefs().wakeAt;
+}
+
 export function saveSleepPrefs(prefs) {
   try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch { /* sem storage: só não lembra */ }
   try { window.dispatchEvent(new Event('sleep-changed')); } catch { /* sem window */ }

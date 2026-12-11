@@ -27,7 +27,7 @@ import {
   DIARY_LOOKBACK_DAYS, MEAL_REMINDERS, NUTRITION_SUMMARY_TIME, PROTEIN_GAP_TIME,
   mealText, nutritionSummaryText, shouldRemindMeal, proteinGap, proteinGapText, proteinGoal, summarizeWeek,
 } from '../_shared/nutritionReminders.ts';
-import { breathReminderAt, breathText, sleepReminderAt, sleepText } from '../_shared/wellbeingReminders.ts';
+import { breathReminderAt, breathText, sleepLogReminderAt, sleepLogText, sleepReminderAt, sleepText } from '../_shared/wellbeingReminders.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -273,6 +273,19 @@ Deno.serve(async (req) => {
     for (const s of sessions || []) breathedToday.add(s.user_id);
   }
 
+  // Registro do sono: quem tem o aviso agora e já registrou a noite hoje não recebe.
+  const sleepLogDueIds = userIds.filter((id) => sleepLogReminderAt(metaById.get(id)) === time);
+  const sleptLogged = new Set();
+  if (sleepLogDueIds.length) {
+    const { data: nights, error: sleepErr } = await supabase
+      .from('sleep_logs')
+      .select('user_id')
+      .in('user_id', sleepLogDueIds)
+      .eq('sleep_date', date);
+    if (sleepErr) console.error('sleep_logs:', sleepErr.message);
+    for (const n of nights || []) sleptLogged.add(n.user_id);
+  }
+
   for (const userId of userIds) {
     const meta = metaById.get(userId) || {};
     // Quem está no módulo de corrida não tem água, nutrição nem treino no app:
@@ -313,6 +326,10 @@ Deno.serve(async (req) => {
     // saem mesmo no horário silencioso e no modo pausa. O app só agenda no aparelho
     // quem não tem push (ver app-react/src/components/ReminderScheduler.jsx).
     const wellbeing = [];
+    // Primeiro aviso do dia: registrar a noite de sono (sai antes dos demais do mesmo minuto).
+    if (time === sleepLogReminderAt(meta) && isNotifyEnabled(meta, 'notifySleep') && !sleptLogged.has(userId)) {
+      wellbeing.push({ ...sleepLogText(lang), tag: `sleep-log-${date}` });
+    }
     if (time === sleepReminderAt(meta) && isNotifyEnabled(meta, 'notifySleep')) {
       wellbeing.push({ ...sleepText(lang), tag: `sleep-${date}` });
     }
