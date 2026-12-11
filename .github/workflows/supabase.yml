@@ -68,6 +68,7 @@ jobs:
           supabase/functions/send-push/index.ts
           supabase/functions/send-welcome/index.ts
           supabase/functions/send-weekly-emails/index.ts
+          supabase/functions/send-incomplete-signup-emails/index.ts
           supabase/functions/email-unsubscribe/index.ts
           supabase/functions/inactivity-reason/index.ts
           supabase/functions/resolve-geo/index.ts
@@ -130,6 +131,7 @@ jobs:
           deploy marketing-oauth --no-verify-jwt
           # Chamadas pelo pg_cron (x-cron-secret), como as de cima.
           deploy send-activation-emails --no-verify-jwt
+          deploy send-incomplete-signup-emails --no-verify-jwt
           deploy send-admin-digest --no-verify-jwt
           deploy send-ambassador-alerts --no-verify-jwt
           deploy send-charge-reminders --no-verify-jwt

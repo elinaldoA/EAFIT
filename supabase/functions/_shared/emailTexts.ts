@@ -328,6 +328,80 @@ export function activationEmail(lang: Lang, step: 1 | 2, name?: string): EmailCo
     });
 }
 
+// Cadastro incompleto (incompleteSignup.ts): 'confirm' = não confirmou o
+// e-mail; 'profile' = confirmou, mas não terminou o onboarding. Três passos,
+// do convite simples ao último aviso. O botão abre o app: quem não confirmou
+// cai na tela de login, que oferece "Reenviar link de confirmação" (o link do
+// primeiro e-mail expira); quem confirmou cai direto no onboarding.
+export function incompleteSignupEmail(lang: Lang, kind: 'confirm' | 'profile', step: 1 | 2 | 3, name?: string): EmailContent {
+  const en = lang === 'en';
+  const i = step - 1;
+  if (kind === 'confirm') {
+    const subject = en
+      ? ['Confirm your email to start with EAFIT', 'Your EAFIT account is still waiting', 'Last reminder: confirm your EAFIT account']
+      : ['Confirme seu e-mail para começar no EAFIT', 'Sua conta no EAFIT ainda está esperando', 'Último lembrete: confirme sua conta no EAFIT'];
+    const heading = en
+      ? ['Just one step left to get in', 'Your account is almost ready', 'Your account is still one tap away']
+      : ['Falta só um passo para entrar', 'Sua conta está quase pronta', 'Sua conta está a um toque de distância'];
+    return greet(lang, name, en
+      ? {
+        subject: subject[i],
+        preheader: 'Confirm your email and start your training.',
+        eyebrow: 'Finish signing up',
+        heading: heading[i],
+        paragraphs: [
+          'You created your EAFIT account, but your email has not been confirmed yet, and without that you cannot log in.',
+          'Open the app and tap “Resend confirmation link” to get a fresh one (the first link may have expired). If it does not show up, check your spam folder.',
+          ...(step === 3 ? ['This is our last reminder. Whenever you are ready, your account will be here.'] : []),
+        ],
+        cta: { label: 'Confirm my account', url: APP_URL },
+      }
+      : {
+        subject: subject[i],
+        preheader: 'Confirme seu e-mail e comece a treinar.',
+        eyebrow: 'Conclua seu cadastro',
+        heading: heading[i],
+        paragraphs: [
+          'Você criou sua conta no EAFIT, mas o seu e-mail ainda não foi confirmado, e sem isso não dá para entrar.',
+          'Abra o app e toque em “Reenviar link de confirmação” para receber um link novo (o primeiro pode ter expirado). Se não chegar, olhe a caixa de spam.',
+          ...(step === 3 ? ['Este é o nosso último lembrete. Quando você quiser, sua conta vai estar aqui.'] : []),
+        ],
+        cta: { label: 'Confirmar minha conta', url: APP_URL },
+      });
+  }
+  const subject = en
+    ? ['Finish your EAFIT profile in 1 minute', 'Your EAFIT plan is waiting for you', 'Last reminder: finish your EAFIT profile']
+    : ['Conclua seu perfil no EAFIT em 1 minuto', 'Seu plano no EAFIT está esperando por você', 'Último lembrete: conclua seu perfil no EAFIT'];
+  const heading = en
+    ? ['Your account is ready, just tell us about you', 'Your plan is one minute away', 'Your plan is still waiting']
+    : ['Sua conta está pronta, falta só se apresentar', 'Seu plano está a um minuto de distância', 'Seu plano continua esperando'];
+  return greet(lang, name, en
+    ? {
+      subject: subject[i],
+      preheader: 'A few answers and your plan is built.',
+      eyebrow: 'Finish signing up',
+      heading: heading[i],
+      paragraphs: [
+        'Your email is confirmed, but you have not finished your profile yet. It takes about a minute: you tell us a bit about you and the app builds your personalized plan.',
+        'Open the app, answer the quick questions and you are ready for your first workout.',
+        ...(step === 3 ? ['This is our last reminder. Your account stays here whenever you want to come back.'] : []),
+      ],
+      cta: { label: 'Finish my profile', url: APP_URL },
+    }
+    : {
+      subject: subject[i],
+      preheader: 'Poucas respostas e o seu plano fica pronto.',
+      eyebrow: 'Conclua seu cadastro',
+      heading: heading[i],
+      paragraphs: [
+        'Seu e-mail está confirmado, mas você ainda não terminou o seu perfil. Leva cerca de 1 minuto: você conta um pouco sobre você e o app monta o seu plano personalizado.',
+        'Abra o app, responda às perguntas rápidas e pronto, você já pode fazer o primeiro treino.',
+        ...(step === 3 ? ['Este é o nosso último lembrete. Sua conta continua aqui para quando você quiser voltar.'] : []),
+      ],
+      cta: { label: 'Concluir meu perfil', url: APP_URL },
+    });
+}
+
 // Pesquisa de inatividade: passou das 4 semanas do convite pra voltar, então
 // pergunta o motivo. Cada opção é um link que já registra a resposta
 // (`linkFor`, ver inactivity.ts). 'absent' = sumiu do app; 'idle' = continua

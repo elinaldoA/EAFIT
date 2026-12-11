@@ -1,7 +1,7 @@
 import { assert, assertEquals, assertStringIncludes } from 'jsr:@std/assert@1';
 import { renderEmail } from './emailLayout.ts';
 import {
-  accountDeletedEmail, activationEmail, broadcastEmail, comebackEmail, feedbackReplyEmail, firstNameOf, inactivityEmail, runWeeklySummaryEmail, shouldSendWelcome, weeklyExtrasLine,
+  accountDeletedEmail, activationEmail, broadcastEmail, comebackEmail, feedbackReplyEmail, firstNameOf, inactivityEmail, incompleteSignupEmail, runWeeklySummaryEmail, shouldSendWelcome, weeklyExtrasLine,
   weeklySummaryEmail, welcomeEmail,
 } from './emailTexts.ts';
 
@@ -164,4 +164,15 @@ Deno.test('activationEmail: passo 1 (plano pronto) e passo 2 (15 minutos), pt e 
   assertEquals(activationEmail('en', 2).subject, 'Just 15 minutes is enough to start');
   assertEquals(activationEmail('pt', 1).cta?.url, 'https://eafit.com.br/app/#treino');
   assertStringIncludes(activationEmail('pt', 2, 'Maria').paragraphs[0], 'Oi, Maria!');
+});
+
+Deno.test('incompleteSignupEmail: confirmar e-mail e concluir perfil, 3 passos, pt e en, botão pro app', () => {
+  assertEquals(incompleteSignupEmail('pt', 'confirm', 1).subject, 'Confirme seu e-mail para começar no EAFIT');
+  assertEquals(incompleteSignupEmail('en', 'confirm', 1).subject, 'Confirm your email to start with EAFIT');
+  assertEquals(incompleteSignupEmail('pt', 'profile', 2).subject, 'Seu plano no EAFIT está esperando por você');
+  assertEquals(incompleteSignupEmail('en', 'profile', 3).subject, 'Last reminder: finish your EAFIT profile');
+  assertEquals(incompleteSignupEmail('pt', 'confirm', 1).cta?.url, 'https://eafit.com.br/app/');
+  assertEquals(incompleteSignupEmail('pt', 'profile', 1, 'Maria').paragraphs[0], 'Oi, Maria!');
+  assertEquals(incompleteSignupEmail('pt', 'confirm', 1).paragraphs.length, 2);
+  assertEquals(incompleteSignupEmail('pt', 'confirm', 3).paragraphs.length, 3);
 });
