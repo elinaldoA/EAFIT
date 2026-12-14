@@ -194,7 +194,6 @@ export const EXERCISE_YOUTUBE = {
   'Supino Unilateral na Máquina': { id: 'b8_hggYXiu8', canal: 'ONE Life Health & Fitness' },
   'Supino Unilateral na Polia': { id: 'w6Ar00OUUkg', canal: 'OPEX Fitness' },
   'Svend Press com Anilha': { id: 'cIoUZOnypS8', canal: 'Bodybuilding.com' },
-  'Extensão de Tríceps na Fita de Suspensão': { id: 'u9FPqSe5cZs', canal: 'Fantastical Mr Fox' },
   'Extensão de Tríceps no Banco (Peso Corporal)': { id: 'MYw-v1WQgEk', canal: 'FITASTIC' },
   'Flexão Diamante com Joelhos Apoiados': { id: 'mH8WhysYsaU', canal: 'Live Lean TV Daily Exercises' },
   'Flexão Esfinge': { id: 'wJfn8qOjdJ0', canal: 'wearecult' },

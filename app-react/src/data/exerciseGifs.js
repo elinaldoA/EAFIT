@@ -199,6 +199,7 @@ export const EXERCISE_GIFS = {
   'Elevação Pélvica na Máquina': 'Elevação Pélvica na Máquina',
   'Encolhimento com Barra por Trás': 'Encolhimento com Barra por Trás',
   'Encolhimento na Máquina': 'Encolhimento na Máquina',
+  'Extensão de Tríceps na Fita de Suspensão': 'Extensão de Tríceps na Fita de Suspensão',
 };
 
 // Os GIFs mantêm o nome ao serem trocados; o ?v= faz o navegador buscar de novo.
