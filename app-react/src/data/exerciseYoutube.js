@@ -252,7 +252,6 @@ export const EXERCISE_YOUTUBE = {
   'Encolhimento com Elástico': { id: '100d4HrxQ2k', canal: 'Fitho Wellness' },
   'Encolhimento com Kettlebells': { id: 'tX_iesFrotU', canal: 'Bodybuilding For Dads' },
   'Encolhimento Inclinado com Halteres': { id: '35wAsOWCyVM', canal: 'FITASTIC' },
-  'Encolhimento na Máquina': { id: 'g00nZdE6_Ro', canal: 'Live Lean TV Daily Exercises' },
   'Extensão Lombar na Bola Suíça': { id: 'WUH5DpfhtJU', canal: '3v' },
   'Extensão Lombar na Máquina': { id: 'HAS0dQ8O3-U', canal: 'Marshall Recreation Center' },
   'Front Lever Grupado': { id: 'ud_YVzkIF4Y', canal: 'Live Lean TV Daily Exercises' },
