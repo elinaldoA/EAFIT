@@ -191,6 +191,7 @@ export const EXERCISE_GIFS = {
   'Agachamento Sumô sem Peso': 'Agachamento Sumô sem Peso',
   'Coice no Smith': 'Coice no Smith',
   'Agachamento Sumô com Déficit': 'Agachamento Sumô com Déficit',
+  'Cross Over Alto (Peito Inferior)': 'Cross Over Alto (Peito Inferior)',
 };
 
 // Os GIFs mantêm o nome ao serem trocados; o ?v= faz o navegador buscar de novo.

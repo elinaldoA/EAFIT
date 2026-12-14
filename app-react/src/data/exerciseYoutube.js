@@ -18,7 +18,6 @@ export const EXERCISE_YOUTUBE = {
   'Crucifixo Inclinado com Halteres': { id: 'hV21YJFt6MI', vertical: true, canal: 'Ricardo Cipolli' },
   'Crucifixo Declinado com Halteres': { id: 'TpjZGBnbVt8', vertical: true, canal: 'Ricardo Cipolli' },
   'Crucifixo na Polia (Cross Over)': { id: 'VFCZT6jjYZM', vertical: true, canal: 'Ricardo Cipolli' },
-  'Cross Over Alto (Peito Inferior)': { id: '55nyV_aosNk', vertical: true, canal: 'Ricardo Cipolli' },
   'Crossover Baixo (Peito Superior)': { id: 'Od9914tc8sg', vertical: true, canal: 'Ricardo Cipolli' },
   'Crucifixo Unilateral na Polia': { id: '6svKUFLUEYM', canal: 'OPEX Fitness' },
   'Voador Inclinado na Polia': { id: 'LGDCjwO-hFg', start: 18, end: 33, canal: 'Tiger Fitness' },
