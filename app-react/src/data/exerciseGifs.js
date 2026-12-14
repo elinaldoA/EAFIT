@@ -184,6 +184,7 @@ export const EXERCISE_GIFS = {
   'Agachamento Hack Invertido': 'Agachamento Hack Invertido',
   'Crucifixo Reto com Halteres': 'Crucifixo Reto com Halteres',
   'Elevação em Y na Polia': 'Elevação em Y na Polia',
+  'Remada Baixa na Polia': 'Remada Baixa na Polia',
 };
 
 // Os GIFs mantêm o nome ao serem trocados; o ?v= faz o navegador buscar de novo.

@@ -888,7 +888,6 @@ export const EXERCISE_YOUTUBE = {
   'Aperto com Hand Grip': { id: 'qe5PeMi7g7c', vertical: true, canal: 'Ricardo Cipolli' },
   'Supino Inclinado com Barra': { id: 'XSiWdufUFQ8', vertical: true, canal: 'Ricardo Cipolli' },
   'Paralelas (Peito)': { id: 'SaYGLH-fU7k', vertical: true, canal: 'Ricardo Cipolli' },
-  'Remada Baixa na Polia': { id: '7lc8Ow4vIwA', vertical: true, canal: 'Ricardo Cipolli' },
   'Encolhimento com Barra': { id: 'fMTwe00HYWg', vertical: true, canal: 'Ricardo Cipolli' },
   'Barra Fixa com Pegada Aberta': { id: 'w1URM1Fv4gc', vertical: true, canal: 'Ricardo Cipolli' },
   'Levantamento Terra': { id: 'DjsLHZ4jxTU', vertical: true, canal: 'Ricardo Cipolli' },
