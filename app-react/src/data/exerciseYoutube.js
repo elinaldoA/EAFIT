@@ -57,7 +57,6 @@ export const EXERCISE_YOUTUBE = {
   'Flexão Diamante': { id: 'XtU2VQVuLYs', canal: 'Marcus Filly' },
   'Tríceps Pulley Barra Reta': { id: 'M88Bt4MMpkI', vertical: true, canal: 'Ricardo Cipolli' },
   'Tríceps Pulley Pegada Invertida': { id: 'pf-8s8jC_10', vertical: true, canal: 'Ricardo Cipolli' },
-  'Tríceps no Banco Declinado': { id: '25aRaLE2CkI', canal: 'Troy Brown' },
   'Agachamento Sumô com Kettlebell': { id: 'WepILpVDm4Y', canal: 'OPEX Fitness' },
   'Leg Press 45° (unilateral)': { id: 'BsOg0iBKs6A', canal: 'josh cowan' },
   'Leg Press Unilateral': { id: 'qH7FKCEhBeQ', vertical: true, canal: 'Ricardo Cipolli' },

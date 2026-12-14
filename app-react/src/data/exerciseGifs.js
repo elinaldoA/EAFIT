@@ -180,6 +180,7 @@ export const EXERCISE_GIFS = {
   'Thruster com Halteres': 'Thruster com Halteres',
   'Tríceps Pulley Barra V': 'Tríceps Pulley Barra V',
   'Tríceps na Máquina': 'Tríceps na Máquina',
+  'Tríceps no Banco Declinado': 'Tríceps no Banco Declinado',
 };
 
 // Os GIFs mantêm o nome ao serem trocados; o ?v= faz o navegador buscar de novo.
