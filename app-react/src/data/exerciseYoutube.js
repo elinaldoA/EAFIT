@@ -13,7 +13,6 @@ export const EXERCISE_YOUTUBE = {
   'Supino Inclinado na Máquina': { id: 'KK5ZSj22h7s', vertical: true, canal: 'Ricardo Cipolli' },
   'Supino Inclinado no Smith': { id: 'r39cVRTjFU8', vertical: true, canal: 'Ricardo Cipolli' },
   'Supino Declinado com Barra': { id: 'v79c-eDjBv8', vertical: true, canal: 'Ricardo Cipolli' },
-  'Flexão de Braço Inclinada (Mãos no Banco)': { id: 'yAbg3_pJKvw', canal: 'PureGym' },
   'Flexão Declinada (Pés no Banco)': { id: 'QBlYp-EwHlo', canal: 'PureGym' },
   'Crucifixo Inclinado com Halteres': { id: 'hV21YJFt6MI', vertical: true, canal: 'Ricardo Cipolli' },
   'Crucifixo Declinado com Halteres': { id: 'TpjZGBnbVt8', vertical: true, canal: 'Ricardo Cipolli' },
