@@ -142,7 +142,6 @@ export const EXERCISE_YOUTUBE = {
   'Crucifixo com Halteres na Bola Suíça': { id: '9nOJx8xmq8I', canal: 'InsideOutStudio' },
   'Crucifixo Declinado na Polia (Banco)': { id: 'qpdVHvGiqF0', vertical: true, canal: 'Ricardo Cipolli' },
   'Crucifixo na Fita de Suspensão': { id: 'yr50uKEQXM0', canal: 'FITASTIC' },
-  'Crucifixo no Solo com Halteres': { id: 'RMdVmgSyULY', vertical: true, canal: 'Ricardo Cipolli' },
   'Crucifixo Reto na Polia (Banco)': { id: 'gV2QSjD3Cs0', canal: 'Live Lean TV Daily Exercises' },
   'Crucifixo Unilateral com Halter': { id: '07K2vAqFMfE', canal: 'PureGym' },
   'Crucifixo Unilateral na Máquina': { id: 'HDLLzxfFih4', vertical: true, canal: 'Ricardo Cipolli' },
