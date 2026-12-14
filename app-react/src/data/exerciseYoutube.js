@@ -15,7 +15,6 @@ export const EXERCISE_YOUTUBE = {
   'Supino Declinado com Barra': { id: 'v79c-eDjBv8', vertical: true, canal: 'Ricardo Cipolli' },
   'Flexão de Braço Inclinada (Mãos no Banco)': { id: 'yAbg3_pJKvw', canal: 'PureGym' },
   'Flexão Declinada (Pés no Banco)': { id: 'QBlYp-EwHlo', canal: 'PureGym' },
-  'Crucifixo Reto com Halteres': { id: 'NzefUogE_Bs', vertical: true, canal: 'Ricardo Cipolli' },
   'Crucifixo Inclinado com Halteres': { id: 'hV21YJFt6MI', vertical: true, canal: 'Ricardo Cipolli' },
   'Crucifixo Declinado com Halteres': { id: 'TpjZGBnbVt8', vertical: true, canal: 'Ricardo Cipolli' },
   'Crucifixo na Polia (Cross Over)': { id: 'VFCZT6jjYZM', vertical: true, canal: 'Ricardo Cipolli' },
