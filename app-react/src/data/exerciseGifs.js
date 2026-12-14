@@ -197,6 +197,7 @@ export const EXERCISE_GIFS = {
   'Elevação Lateral Deitado de Lado': 'Elevação Lateral Deitado de Lado',
   'Elevação Lateral Inclinada (Apoiado)': 'Elevação Lateral Inclinada (Apoiado)',
   'Elevação Pélvica na Máquina': 'Elevação Pélvica na Máquina',
+  'Encolhimento com Barra por Trás': 'Encolhimento com Barra por Trás',
 };
 
 // Os GIFs mantêm o nome ao serem trocados; o ?v= faz o navegador buscar de novo.

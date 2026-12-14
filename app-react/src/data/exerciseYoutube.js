@@ -249,7 +249,6 @@ export const EXERCISE_YOUTUBE = {
   'Clean com Halteres': { id: 'F6-7W1WaT4k', canal: 'OPEX Fitness' },
   'Depressão Escapular na Polia': { id: '1OR2B07MwOw', canal: 'Yonah Duniam' },
   'Encolhimento com Barra Hexagonal': { id: 'IJiEOqZgTz0', canal: 'Live Lean TV Daily Exercises' },
-  'Encolhimento com Barra por Trás': { id: 'M1ycdDMXJAc', vertical: true, canal: 'Ricardo Cipolli' },
   'Encolhimento com Elástico': { id: '100d4HrxQ2k', canal: 'Fitho Wellness' },
   'Encolhimento com Kettlebells': { id: 'tX_iesFrotU', canal: 'Bodybuilding For Dads' },
   'Encolhimento Inclinado com Halteres': { id: '35wAsOWCyVM', canal: 'FITASTIC' },
