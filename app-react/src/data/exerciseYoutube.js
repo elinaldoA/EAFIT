@@ -506,7 +506,6 @@ export const EXERCISE_YOUTUBE = {
   'Coice com Halter em 4 Apoios': { id: 'a8SIoaboIts', canal: 'Fit Life YouTube' },
   'Coice em Pé com Caneleira': { id: '9YZMkQwG5wo', canal: 'MAB FIT' },
   'Coice na Máquina (Glúteo)': { id: 'A555PryCZ3g', vertical: true, canal: 'Ricardo Cipolli' },
-  'Coice no Smith': { id: 'mCywPlGfr-4', canal: 'Whitney Johns' },
   'Elevação de Quadril Deitado de Lado': { id: 'LD-EqTC6NVU', canal: 'Glute Lab' },
   'Elevação Lateral de Perna Deitado': { id: 'jgh6sGwtTwk', canal: '3v' },
   'Elevação Pélvica com Abdução': { id: 'ylx2Gq-3r6Y', canal: 'Country Strong Fitness' },
