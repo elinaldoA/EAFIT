@@ -201,6 +201,7 @@ export const EXERCISE_GIFS = {
   'Encolhimento na Máquina': 'Encolhimento na Máquina',
   'Extensão de Tríceps na Fita de Suspensão': 'Extensão de Tríceps na Fita de Suspensão',
   'Extensão de Tríceps Unilateral na Polia': 'Extensão de Tríceps Unilateral na Polia',
+  'Flexão com Déficit (Mãos em Halteres)': 'Flexão com Déficit (Mãos em Halteres)',
 };
 
 // Os GIFs mantêm o nome ao serem trocados; o ?v= faz o navegador buscar de novo.
