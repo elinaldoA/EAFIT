@@ -617,7 +617,6 @@ export const EXERCISE_YOUTUBE = {
   'Agachamento com Salto': { id: 'BRfxI2Es2lE', canal: 'PureGym' },
   'Agachamento Cossaco': { id: 'iPZNB5GsOnM', canal: 'The Active Life' },
   'Agachamento Frontal com Halteres': { id: 'OtOayZUX370', canal: 'Atomic Athlete' },
-  'Agachamento Frontal no Smith': { id: '84ZWHQZrrKE', canal: 'Courtneyofitness' },
   'Agachamento Goblet com Halter': { id: '3gpXflqRiEc', canal: 'Men\'s Health' },
   'Agachamento Hack com Barra': { id: 'IC9E6R8E5e0', canal: 'Live Lean TV Daily Exercises' },
   'Agachamento Hack Unilateral': { id: 'DEcYaWee-D8', canal: 'Legacy Health and Performance' },
