@@ -45,7 +45,6 @@ export const EXERCISE_YOUTUBE = {
   'Rotação Externa na Polia': { id: '8lt6L0RDTLE', start: 7, end: 16, canal: 'WeightTrainingCom' },
   'Rosca 21': { id: '8YzaAwkjrM4', canal: 'Tracy Steen' },
   'Rosca Cross Body (Halteres)': { id: 'QltplrVDy4Y', canal: 'Functional Bodybuilding' },
-  'Rosca Concentrada com Halter': { id: 'c0vYYI_mbXU', vertical: true, canal: 'Ricardo Cipolli' },
   'Rosca Inclinada com Halteres': { id: '8-JexLgkWPk', vertical: true, canal: 'Ricardo Cipolli' },
   'Rosca Spider': { id: '9Dd8iiEUs_Q', canal: 'PureGym' },
   'Rosca Zottman': { id: '8pL8PoVxE-Y', vertical: true, canal: 'Ricardo Cipolli' },

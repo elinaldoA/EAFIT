@@ -185,6 +185,7 @@ export const EXERCISE_GIFS = {
   'Crucifixo Reto com Halteres': 'Crucifixo Reto com Halteres',
   'Elevação em Y na Polia': 'Elevação em Y na Polia',
   'Remada Baixa na Polia': 'Remada Baixa na Polia',
+  'Rosca Concentrada com Halter': 'Rosca Concentrada com Halter',
 };
 
 // Os GIFs mantêm o nome ao serem trocados; o ?v= faz o navegador buscar de novo.
