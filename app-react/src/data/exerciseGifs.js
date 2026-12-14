@@ -196,6 +196,7 @@ export const EXERCISE_GIFS = {
   'Desenvolvimento Cubano': 'Desenvolvimento Cubano',
   'Elevação Lateral Deitado de Lado': 'Elevação Lateral Deitado de Lado',
   'Elevação Lateral Inclinada (Apoiado)': 'Elevação Lateral Inclinada (Apoiado)',
+  'Elevação Pélvica na Máquina': 'Elevação Pélvica na Máquina',
 };
 
 // Os GIFs mantêm o nome ao serem trocados; o ?v= faz o navegador buscar de novo.

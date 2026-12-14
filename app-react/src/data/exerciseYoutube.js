@@ -509,7 +509,6 @@ export const EXERCISE_YOUTUBE = {
   'Elevação Pélvica com Kettlebell': { id: 'J7L0749hx_w', canal: 'Functional Bodybuilding' },
   'Elevação Pélvica com Pés Elevados': { id: 'GUhrqEoaiuQ', canal: 'Glute Lab' },
   'Elevação Pélvica na Bola Suíça': { id: 'tloejbj1EyM', canal: 'M-Power Fitness' },
-  'Elevação Pélvica na Máquina': { id: 'cOvGedlKlD4', vertical: true, canal: 'Ricardo Cipolli' },
   'Elevação Pélvica no Smith': { id: '4Gmvk_jVa_g', vertical: true, canal: 'Ricardo Cipolli' },
   'Elevação Pélvica Unilateral com Halter': { id: 'VNUgUwNhcjw', canal: 'Anne Craig' },
   'Extensão de Quadril Ajoelhado com Elástico': { id: '9I4x6clFcgU', canal: 'OPEX Fitness' },
