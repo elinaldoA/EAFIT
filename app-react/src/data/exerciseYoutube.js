@@ -317,7 +317,6 @@ export const EXERCISE_YOUTUBE = {
   'Desenvolvimento com Elástico': { id: '8dYBb_oYxig', canal: 'Third Space London' },
   'Desenvolvimento com Halteres em Pé': { id: 'k1Gi-EG_j7o', canal: 'Lift With Michelle - Exercise Form Tutorials' },
   'Desenvolvimento com Pegada Neutra (Halteres)': { id: 'Is_q4X7nByo', canal: 'My PT Hub' },
-  'Desenvolvimento Cubano': { id: 'oQJoK0a3h44', canal: 'Men\'s Health' },
   'Desenvolvimento Javelin': { id: 'FPFziICO-bU', canal: 'Testosterone Nation' },
   'Desenvolvimento Meio Ajoelhado com Halter': { id: 'GJrydyrwHaA', canal: 'W10 Personal Training Gym' },
   'Desenvolvimento na Bola Suíça': { id: 'nmiIm6mFBLk', canal: 'Stronghorn Fitness' },
