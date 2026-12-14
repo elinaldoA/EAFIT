@@ -183,6 +183,7 @@ export const EXERCISE_GIFS = {
   'Tríceps no Banco Declinado': 'Tríceps no Banco Declinado',
   'Agachamento Hack Invertido': 'Agachamento Hack Invertido',
   'Crucifixo Reto com Halteres': 'Crucifixo Reto com Halteres',
+  'Elevação em Y na Polia': 'Elevação em Y na Polia',
 };
 
 // Os GIFs mantêm o nome ao serem trocados; o ?v= faz o navegador buscar de novo.
