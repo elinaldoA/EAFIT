@@ -598,7 +598,6 @@ export const EXERCISE_YOUTUBE = {
   'Swing com Halter': { id: 'cfYt7Q21w_0', canal: 'Joanna Soh' },
   'Afundo Búlgaro com Barra': { id: 'vLo49m8GUo4', canal: 'Sports Rehab Consulting' },
   'Afundo Caminhando com Halteres Acima da Cabeça': { id: 'RAL7xJz2snE', canal: 'Live Lean TV Daily Exercises' },
-  'Afundo com Pé da Frente Elevado': { id: '-1p7J51pLc0', canal: 'OPEX Fitness' },
   'Afundo com Rotação de Tronco': { id: 'EhzspHrR2co', canal: 'Fight Fitness' },
   'Afundo com Salto': { id: 'iJMsF7fzrOM', canal: 'Atomic Athlete' },
   'Afundo Frontal Alternado': { id: 'fu_y_h3X7xE', vertical: true, canal: 'Ricardo Cipolli' },

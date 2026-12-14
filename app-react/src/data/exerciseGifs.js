@@ -186,6 +186,7 @@ export const EXERCISE_GIFS = {
   'Elevação em Y na Polia': 'Elevação em Y na Polia',
   'Remada Baixa na Polia': 'Remada Baixa na Polia',
   'Rosca Concentrada com Halter': 'Rosca Concentrada com Halter',
+  'Afundo com Pé da Frente Elevado': 'Afundo com Pé da Frente Elevado',
 };
 
 // Os GIFs mantêm o nome ao serem trocados; o ?v= faz o navegador buscar de novo.
