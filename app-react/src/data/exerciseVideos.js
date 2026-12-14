@@ -14,7 +14,6 @@ export const EXERCISE_VIDEOS = {
   'Barra Fixa Assistida': 'barra-fixa-assistida',
   'Crucifixo Invertido com Halteres': 'crucifixo-invertido-halteres',
   'Elevação Lateral na Polia': 'elevacao-lateral-polia',
-  'Extensão de Tríceps Unilateral na Polia': 'triceps-unilateral-polia',
   'Hack Squat na Máquina': 'hack-squat',
   'Afundo Estático com Barra': 'afundo-estatico-barra',
   'Afundo Caminhando': 'afundo-caminhando',
@@ -54,7 +53,6 @@ export const EXERCISE_VIDEOS = {
   // Pixabay (Pixabay Content License)
   'Kettlebell Swing Unilateral': 'kettlebell-swing-unilateral',
   'Corda Naval (Battle Rope)': 'corda-naval',
-  'Flexão com Déficit (Mãos em Halteres)': 'flexao-deficit-halteres',
   'Prancha Sobe e Desce': 'prancha-sobe-desce',
   'Prancha Lateral com Rotação': 'prancha-lateral-rotacao',
   'Remada Máquina Articulada': 'remada-maquina-articulada',
@@ -117,7 +115,6 @@ const VIDEO_CREDITS = {
   superman: 'Vídeo: Minus Life (Sim Eu-ddeum) · Wikimedia Commons · CC BY 3.0',
   'kettlebell-swing-unilateral': 'Vídeo: tacofleur · Pixabay',
   'corda-naval': 'Vídeo: MULTIPLECONTENTHERE · Pixabay',
-  'flexao-deficit-halteres': 'Vídeo: u_mv4esujzr4 · Pixabay',
   'prancha-sobe-desce': 'Vídeo: tixonov_valentin · Pixabay',
   'prancha-lateral-rotacao': 'Vídeo: tixonov_valentin · Pixabay',
   'roda-abdominal': 'Vídeo: tixonov_valentin · Pixabay',
