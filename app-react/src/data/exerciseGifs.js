@@ -195,6 +195,7 @@ export const EXERCISE_GIFS = {
   'Crucifixo no Solo com Halteres': 'Crucifixo no Solo com Halteres',
   'Desenvolvimento Cubano': 'Desenvolvimento Cubano',
   'Elevação Lateral Deitado de Lado': 'Elevação Lateral Deitado de Lado',
+  'Elevação Lateral Inclinada (Apoiado)': 'Elevação Lateral Inclinada (Apoiado)',
 };
 
 // Os GIFs mantêm o nome ao serem trocados; o ?v= faz o navegador buscar de novo.

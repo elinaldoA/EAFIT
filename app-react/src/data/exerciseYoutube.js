@@ -335,7 +335,6 @@ export const EXERCISE_YOUTUBE = {
   'Elevação Frontal no Banco Inclinado': { id: 'T9iF3w4jpdA', vertical: true, canal: 'Ricardo Cipolli' },
   'Elevação Lateral com Cotovelos Flexionados': { id: '21NdvM9pY9g', canal: 'National Academy of Sports Medicine (NASM)' },
   'Elevação Lateral com Elástico': { id: 'yfNg5sFndbw', canal: 'Men\'s Health' },
-  'Elevação Lateral Inclinada (Apoiado)': { id: 'Qc3v4fAdv9c', canal: 'Functional AF' },
   'Elevação Lateral na Máquina': { id: '-vzaGAaUDjg', vertical: true, canal: 'Ricardo Cipolli' },
   'Elevação Lateral na Polia por Trás': { id: 'ihG4lDlTJ-g', canal: 'FITASTIC' },
   'Elevação Lateral no Banco Inclinado': { id: 'yq8qjToLKGU', canal: 'Asphodel Fitness, Strength & Conditioning' },
