@@ -498,7 +498,6 @@ export const EXERCISE_YOUTUBE = {
   'Afundo Lateral com Deslizamento': { id: 'tyZNU8V5bJY', canal: 'Champion Physical Therapy and Performance' },
   'Agachamento Ajoelhado': { id: 'SbTegdZvIgA', canal: 'Testosterone Nation' },
   'Agachamento com Mini Band': { id: 'XjW00-M98Bs', canal: 'Theory of Motion Exercise Library' },
-  'Agachamento Sumô com Déficit': { id: '0XtCtWGKeQ4', canal: 'OPEX Fitness' },
   'Arco-Íris em 4 Apoios': { id: '9qrqiVgUIqU', canal: 'Change by Challenge' },
   'Avião de Quadril': { id: '2hIL15iGuNA', canal: 'The Active Life' },
   'Caminhada Monstro com Mini Band': { id: 'snbNxUIUQPc', canal: 'MedStar Health' },
