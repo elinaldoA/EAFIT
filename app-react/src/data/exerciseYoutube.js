@@ -227,7 +227,6 @@ export const EXERCISE_YOUTUBE = {
   'Tríceps Francês Unilateral com Halter': { id: 'EUcaGLnFaTU', vertical: true, canal: 'Ricardo Cipolli' },
   'Tríceps Francês Unilateral na Polia': { id: 'quV8trBtDJI', canal: 'Elliott Upton' },
   'Tríceps na Máquina': { id: 'j-hCzDEhriY', vertical: true, canal: 'Ricardo Cipolli' },
-  'Tríceps Pulley Barra V': { id: '8ZJ2EfAr1Eo', vertical: true, canal: 'Ricardo Cipolli' },
   'Tríceps Pulley com Elástico': { id: 'rdEIMo7EKyA', canal: 'OPEX Fitness' },
   'Tríceps Pulley Unilateral Invertido': { id: 'Aq5PZXXZnyM', vertical: true, canal: 'Ricardo Cipolli' },
   'Tríceps Rolling com Halteres': { id: 'pPQx2EKdKrA', canal: 'OPEX Fitness' },

@@ -178,6 +178,7 @@ export const EXERCISE_GIFS = {
   'Supino no Solo com Halteres (Floor Press)': 'Supino no Solo com Halteres (Floor Press)',
   'Supino Reto com Pegada Neutra (Halteres)': 'Supino Reto com Pegada Neutra (Halteres)',
   'Thruster com Halteres': 'Thruster com Halteres',
+  'Tríceps Pulley Barra V': 'Tríceps Pulley Barra V',
 };
 
 // Os GIFs mantêm o nome ao serem trocados; o ?v= faz o navegador buscar de novo.
