@@ -624,7 +624,6 @@ export const EXERCISE_YOUTUBE = {
   'Agachamento Frontal no Smith': { id: '84ZWHQZrrKE', canal: 'Courtneyofitness' },
   'Agachamento Goblet com Halter': { id: '3gpXflqRiEc', canal: 'Men\'s Health' },
   'Agachamento Hack com Barra': { id: 'IC9E6R8E5e0', canal: 'Live Lean TV Daily Exercises' },
-  'Agachamento Hack Invertido': { id: 'jlVpRED1c5w', canal: 'Inspire US' },
   'Agachamento Hack Unilateral': { id: 'DEcYaWee-D8', canal: 'Legacy Health and Performance' },
   'Agachamento Hindu': { id: 'DXvIzLtN-qY', canal: 'Hockey Training Exercise Demonstrations' },
   'Agachamento Landmine': { id: 'YxaXaZxVcDU', canal: 'PureGym' },
