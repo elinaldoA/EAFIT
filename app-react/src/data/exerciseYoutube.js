@@ -631,7 +631,6 @@ export const EXERCISE_YOUTUBE = {
   'Agachamento Skater': { id: 'gj-QWNeCIng', canal: 'Champion Physical Therapy and Performance' },
   'Agachamento Sumô com Barra': { id: '9BT28p1IBjI', vertical: true, canal: 'Ricardo Cipolli' },
   'Agachamento Sumô no Smith': { id: 'lBWLeiZoNvU', vertical: true, canal: 'Ricardo Cipolli' },
-  'Agachamento Sumô sem Peso': { id: 'rb57Lt3ROSs', canal: 'Strong \'N\' Sexy Fitness' },
   'Agachamento Unilateral no Banco': { id: '__V4UEzKSBg', canal: 'The Active Life' },
   'Agachamento Zercher': { id: 'eDf49a4Vx5k', canal: 'The Barbell Physio' },
   'Andar de Pato': { id: 'qM3GNLKI9rg', canal: 'Atomic Athlete' },
