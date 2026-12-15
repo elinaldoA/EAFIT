@@ -179,7 +179,7 @@ async function fetchMyRuns(userId) {
 // Caminhadas do EAFIT Walk (modules/caminhada/walks.js).
 async function fetchMyWalks(userId) {
   const { data, error } = await db.from('walks')
-    .select('walk_date, duration_s, distance_m, steps, notes, created_at')
+    .select('walk_date, duration_s, distance_m, steps, notes, route, created_at')
     .eq('user_id', userId)
     .order('walk_date');
   if (error) throw error;

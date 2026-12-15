@@ -78,3 +78,8 @@
 @media (forced-colors: active) {
   [data-module="caminhada"] .nav-item[data-tab="caminhar"] .nav-item__icon { border: 2px solid currentColor; }
 }
+
+/* Rotas: lista de percursos na aba Caminhar */
+.walk-route { padding: var(--sp-2); }
+.walk-route .run-route__map { align-self: flex-start; }
+.walk-route .run-map__credit { font-size: 6px; padding: 0 2px; right: 2px; bottom: 1px; white-space: nowrap; } /* miniatura: crédito do mapa em letra miúda */

@@ -1,5 +1,6 @@
 import { db } from '../../lib/supabase';
 import { t, decimal } from '../../lib/i18n';
+import { cleanRoute } from '../corrida/route';
 
 // Caminhadas do EAFIT Walk (tabela public.walks): salvar, listar, apagar e as
 // contas de meta, sequência e evolução. O registro é manual ou vem da
@@ -12,7 +13,7 @@ export const DAY_MIN_GOAL = 30; // 30 min caminhando também fecha o dia
 export const STEP_GOAL_KEY = 'eafit_walk_step_goal';
 const STRIDE_M = 0.75; // passada média: estima passos quando só a distância foi informada
 
-const COLUMNS = 'id, client_id, walk_date, duration_s, distance_m, steps, notes, source, visibility, created_at';
+const COLUMNS = 'id, client_id, walk_date, duration_s, distance_m, steps, notes, source, visibility, created_at, route';
 
 // ---- formatação ------------------------------------------------------------
 
@@ -197,7 +198,7 @@ export async function saveWalk(userId, walk) {
     .single();
   if (error) throw error;
   window.dispatchEvent(new Event(WALK_SAVED_EVENT));
-  return data;
+  return { ...data, route: cleanRoute(data.route) };
 }
 
 export async function fetchWalks(userId, limit = 400) {
@@ -209,7 +210,7 @@ export async function fetchWalks(userId, limit = 400) {
     .order('created_at', { ascending: false })
     .limit(limit);
   if (error) throw error;
-  return data || [];
+  return (data || []).map(w => ({ ...w, route: cleanRoute(w.route) }));
 }
 
 export async function deleteWalk(userId, id) {

@@ -1,14 +1,16 @@
 import { useSyncExternalStore } from 'react';
-import { startRun, pauseRun, resumeRun, setDistance, addSteps, elapsedMs, isPaused } from '../corrida/liveRun';
+import { startRun, pauseRun, resumeRun, setDistance, addSteps, addRoutePoint, elapsedMs, isPaused } from '../corrida/liveRun';
+import { privateRoute } from '../corrida/route';
 import { toDay, walkSteps } from './walks';
 
 // Caminhada ao vivo do EAFIT Walk. Usa as mesmas contas puras da corrida
 // (cronômetro com pausa, distância somada do GPS, passos do acelerômetro) e uma
 // loja própria no aparelho, para sobreviver a recarregar a página e para não
-// misturar com a corrida em andamento. Nenhuma coordenada é guardada: só o tempo,
-// a distância e os passos.
+// misturar com a corrida em andamento. Além do tempo, da distância e dos passos, guarda
+// o percurso no aparelho; ao salvar, ele sai sem os 200 m das pontas e sem as zonas de
+// privacidade (corrida/route.js).
 
-export { elapsedMs, isPaused, pauseRun, resumeRun, setDistance, addSteps };
+export { elapsedMs, isPaused, pauseRun, resumeRun, setDistance, addSteps, addRoutePoint };
 
 const KEY = 'eafit_live_walk';
 // Caminhada sem sinal há mais tempo que isso é resto de um app fechado no meio.
@@ -67,7 +69,7 @@ export const liveSteps = w => walkSteps({ steps: w.steps > 0 ? w.steps : null, d
 
 // Linha para salvar (walks.js). `meters` e `steps` permitem corrigir no fim
 // (GPS que falhou, contador sem sensor). Passos sem leitura ficam nulos e o app estima pela distância.
-export function finishWalk(s, { now = Date.now(), meters, steps, notes = '', visibility = 'amigos' } = {}) {
+export function finishWalk(s, { now = Date.now(), meters, steps, notes = '', visibility = 'amigos', zones = [] } = {}) {
   const durationS = Math.max(1, Math.min(86400, Math.round(elapsedMs(s, now) / 1000)));
   const distance = Math.max(0, Math.min(200000, Math.round(meters != null ? meters : s.meters)));
   const counted = Number.isFinite(steps) ? steps : (s.steps || 0);
@@ -79,6 +81,7 @@ export function finishWalk(s, { now = Date.now(), meters, steps, notes = '', vis
     steps: counted > 0 ? Math.min(200000, Math.round(counted)) : null,
     notes: String(notes || '').trim().slice(0, 500) || null,
     source: 'ao_vivo',
+    route: privateRoute(s.route, zones),
     visibility: visibility === 'privado' ? 'privado' : 'amigos',
   };
 }

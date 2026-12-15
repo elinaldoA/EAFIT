@@ -89,5 +89,10 @@ export default {
   'Caminhe com o EAFIT Walk': 'Walk with EAFIT Walk',
   'Caminhei {km} km em {tempo} no EAFIT Walk 🚶 Venha caminhar comigo: {link}': 'I walked {km} km in {tempo} with EAFIT Walk 🚶 Come walk with me: {link}',
   'Minha caminhada': 'My walk',
+  'Suas rotas aparecem aqui depois da primeira caminhada com GPS (a partir de 1 km).': 'Your routes show up here after your first GPS walk (from 1 km).',
+  '1 vez · em {v1}': '1 time · on {v1}',
+  '{v1} vezes · última em {v2}': '{v1} times · last on {v2}',
+  '👑 Mais rápida: {v1}': '👑 Fastest: {v1}',
+  'Os 200 m do começo e do fim ficam de fora, para não mostrar onde você mora.': 'The first and last 200 m are left out, so your home is never shown.',
   'Caminhada ao vivo com GPS e passos, meta diária, sequência e desafios com amigos': 'Live walks with GPS and steps, daily goal, streak and challenges with friends',
 };

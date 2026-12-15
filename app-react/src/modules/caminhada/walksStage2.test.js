@@ -87,3 +87,17 @@ describe('EAFIT Walk · caminhada ao vivo', () => {
     expect(row).toMatchObject({ distance_m: 3000, steps: 4000, visibility: 'privado' });
   });
 });
+
+describe('percurso (etapa 3)', () => {
+  const pts = Array.from({ length: 60 }, (_, i) => [-2355000 + i * 40, -4663000]);
+  it('finishWalk grava o percurso sem os 200 m das pontas', () => {
+    const s = { ...startWalk({}, Date.now()), route: [pts], meters: 2400 };
+    const row = finishWalk(s, { now: Date.now() + 60000 });
+    const n = row.route.flat().length;
+    expect(n).toBeGreaterThan(0);
+    expect(n).toBeLessThan(pts.length);
+  });
+  it('sem percurso grava lista vazia', () => {
+    expect(finishWalk(startWalk({}, Date.now()), { now: Date.now() + 1000 }).route).toEqual([]);
+  });
+});

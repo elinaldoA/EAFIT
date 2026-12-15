@@ -5,6 +5,8 @@ import { t } from '../../lib/i18n';
 import { elapsedMs, finishWalk, setLiveWalk, liveSteps } from './liveWalk';
 import { saveWalk, formatKm, formatSteps, formatDuration, walkSteps } from './walks';
 import { renderWalkCard, shareWalkCard } from './walkShareCard';
+import RouteDrawing from '../corrida/RouteDrawing';
+import { privateRoute } from '../corrida/route';
 
 // Resumo depois de salvar (a caminhada em andamento já acabou): confirma e oferece compartilhar.
 export function WalkSaved({ record, onClose }) {
@@ -36,6 +38,7 @@ export function WalkSaved({ record, onClose }) {
       <h2 className="run-live__title">{t('✅ Caminhada salva')}</h2>
       <div className="run-live__clock run-live__clock--small">{t('{n} passos', { n: formatSteps(walkSteps(record)) })}</div>
       <p className="run-live__extra">{t('{km} km · {tempo}', { km: formatKm(record.distance_m), tempo: formatDuration(record.duration_s) })}</p>
+      {record.route?.length > 0 && <div className="run-live__route-preview"><RouteDrawing route={record.route} width={320} height={150} /></div>}
       <div className="run-live__actions">
         <button type="button" className="btn btn--primary run-live__btn" disabled={sharing} onClick={share}>{sharing ? t('Gerando…') : t('📤 Compartilhar')}</button>
         <button type="button" className="btn btn--ghost run-live__btn" onClick={onClose}>{t('Concluir')}</button>
@@ -59,6 +62,7 @@ export default function WalkFinish({ walk, now, onBack, onSaved }) {
   const [error, setError] = useState('');
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const totalS = Math.floor(elapsedMs(walk, now) / 1000);
+  const zones = user?.user_metadata?.runZones;
 
   async function save() {
     const kmNum = Number(String(km).replace(',', '.'));
@@ -66,7 +70,7 @@ export default function WalkFinish({ walk, now, onBack, onSaved }) {
     if (kmEdited && !(kmNum >= 0 && kmNum <= 200)) return setError(t('Distância inválida (0 a 200 km).'));
     if (stepsEdited && !(stepsNum >= 0 && stepsNum <= 200000)) return setError(t('Passos inválidos.'));
     const row = finishWalk(walk, {
-      now, notes, visibility,
+      now, notes, visibility, zones,
       meters: kmEdited ? kmNum * 1000 : undefined,
       steps: stepsEdited ? stepsNum : undefined,
     });
@@ -88,6 +92,12 @@ export default function WalkFinish({ walk, now, onBack, onSaved }) {
       <div className="run-live__top"><span className="run-live__brand">EAFIT · Walk</span></div>
       <h2 className="run-live__title">{t('Fim da caminhada')}</h2>
       <p className="run-live__extra">{t('Tempo: {tempo}', { tempo: formatDuration(totalS) })}</p>
+      {walk.route?.length > 0 && (
+        <div className="run-live__route-preview">
+          <RouteDrawing route={privateRoute(walk.route, zones)} width={320} height={150} />
+          <span className="walk-card__hint">{t('Os 200 m do começo e do fim ficam de fora, para não mostrar onde você mora.')}</span>
+        </div>
+      )}
       <div className="walk-form">
         <div className="profile-field">
           <label className="profile-field__label" htmlFor="wfKm">{t('Distância em km')}</label>

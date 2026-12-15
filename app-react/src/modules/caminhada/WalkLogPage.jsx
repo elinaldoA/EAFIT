@@ -7,6 +7,8 @@ import { t } from '../../lib/i18n';
 import { manualWalk, saveWalk, addDays } from './walks';
 import { setLiveWalk, startWalk } from './liveWalk';
 import { geoSupported } from '../corrida/useGeoTracker';
+import { useWalks } from './useWalks';
+import WalkRoutes from './WalkRoutes';
 
 const DURATIONS = [15, 30, 45, 60];
 
@@ -30,6 +32,7 @@ function Chips({ label, id, options, value, onChange }) {
 // registra à mão uma que já aconteceu.
 export default function WalkLogPage() {
   const { user } = useAuth();
+  const { walks } = useWalks();
   const toast = useToast();
   const [when, setWhen] = useState('hoje');
   const [otherDate, setOtherDate] = useState('');
@@ -70,6 +73,7 @@ export default function WalkLogPage() {
         <span className="walk-card__hint">{geoSupported() ? t('O GPS mede a distância e o sensor do aparelho conta os passos. Mantenha o app aberto.') : t('Este aparelho não tem GPS no navegador: o tempo conta e você informa a distância no fim.')}</span>
         <button type="button" className="btn btn--primary btn--block" onClick={() => setLiveWalk(startWalk())}>{t('Iniciar caminhada')}</button>
       </div>
+      <WalkRoutes walks={walks} />
       <h2 className="walk-title">{t('Registrar caminhada')}</h2>
       <form className="walk-form" onSubmit={submit} noValidate>
         <Chips

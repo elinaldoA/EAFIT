@@ -3,10 +3,11 @@ import { myRefCode } from '../../lib/myRef';
 import { trackFeature } from '../../lib/tracking';
 import { t } from '../../lib/i18n';
 import { formatDuration, formatKm, formatSteps, walkSteps } from './walks';
+import { projectRoute } from '../corrida/route';
 
 // Card 9:16 de uma caminhada para os stories e o status: passos em destaque,
-// distância e tempo, com a marca EAFIT · Walk e o rodapé de sempre. Não leva
-// mapa: o Walk não guarda coordenadas.
+// distância e tempo, com a marca EAFIT · Walk e o rodapé de sempre. Com percurso
+// gravado, leva o desenho dele (sem mapa de fundo) abaixo dos números.
 const {
   CARD_WIDTH, CARD_HEIGHT, PAD_X, CONTENT_W, FONT, ORANGE_LIGHT, MUTED,
   drawBackground, drawPanel, drawStatBox, drawFooter, drawLogo, setTracking, fitFont,
@@ -66,6 +67,26 @@ export async function renderWalkCard(walk, refCode = myRefCode()) {
     [`${formatKm(walk.distance_m)} km`, t('distância')],
     [formatDuration(walk.duration_s), t('tempo')],
   ].forEach(([value, label], i) => drawStatBox(ctx, PAD_X + i * (boxW + gap), boxY, boxW, 220, value, label, undefined, { maxSize: 84, padX: 30, labelSize: 27 }));
+
+  const shape = walk.route?.length ? projectRoute(walk.route, CONTENT_W - 80, 360, 20) : null;
+  if (shape) {
+    const top = boxY + 220 + 34;
+    drawPanel(ctx, PAD_X, top, CONTENT_W, 400, 36);
+    ctx.save();
+    ctx.translate(PAD_X + 40, top + 20);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    shape.paths.forEach(d => {
+      const path = new Path2D(d);
+      ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.lineWidth = 14; ctx.stroke(path);
+      ctx.strokeStyle = ORANGE_LIGHT; ctx.lineWidth = 8; ctx.stroke(path);
+    });
+    ctx.fillStyle = '#22c55e';
+    ctx.beginPath(); ctx.arc(shape.start[0], shape.start[1], 11, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ef4444';
+    ctx.beginPath(); ctx.arc(shape.end[0], shape.end[1], 11, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
 
   await drawFooter(ctx, CARD_HEIGHT - 214, t('Caminhe com o EAFIT Walk'), refCode ? cardUrl(refCode) : '');
   return new Promise(resolve => canvas.toBlob(resolve, 'image/png'));

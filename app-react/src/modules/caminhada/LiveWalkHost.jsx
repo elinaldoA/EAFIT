@@ -11,7 +11,7 @@ import { formatClock, formatPace, paceSeconds } from '../corrida/runs';
 import { t } from '../../lib/i18n';
 import { useNow } from '../corrida/useLiveRun';
 import {
-  useLiveWalk, updateLiveWalk, elapsedMs, isPaused, pauseRun, resumeRun, setDistance, addSteps, liveSteps,
+  useLiveWalk, updateLiveWalk, elapsedMs, isPaused, pauseRun, resumeRun, setDistance, addSteps, addRoutePoint, liveSteps,
 } from './liveWalk';
 import { formatKm, formatSteps } from './walks';
 import WalkFinish, { WalkSaved } from './WalkFinish';
@@ -63,6 +63,7 @@ export default function LiveWalkHost() {
     active: running && geoSupported(),
     baseMeters: walk?.meters || 0,
     onMeters: (meters, at) => updateLiveWalk(s => setDistance(s, meters, at)),
+    onFix: ({ lat, lon, jump, at }) => updateLiveWalk(s => addRoutePoint(s, lat, lon, { jump, now: at })),
   });
   const spm = useStepCounter(running, (steps, ms) => updateLiveWalk(s => addSteps(s, steps, ms)));
 
