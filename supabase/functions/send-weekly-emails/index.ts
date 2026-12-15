@@ -20,7 +20,7 @@ import { type BulkEmailItem, bulkEmailItem, loadEmailUsers } from '../_shared/em
 import { comebackEmail, inactivityEmail, runWeeklySummaryEmail, weeklySummaryEmail } from '../_shared/emailTexts.ts';
 import { inboxFromEmail, type InboxItem, saveInbox } from '../_shared/inbox.ts';
 import { langOf } from '../_shared/lang.ts';
-import { isRunner, weeklyKmGoal } from '../_shared/sport.ts';
+import { isRunner, usesGym, weeklyKmGoal } from '../_shared/sport.ts';
 import { nowInSaoPaulo } from '../_shared/engagement.ts';
 import { surveyLink, surveyToken } from '../_shared/inactivity.ts';
 import {
@@ -232,6 +232,8 @@ Deno.serve(async (req) => {
       runSummaries++;
       continue;
     }
+    // Caminhada também não treina musculação: sem "volte a treinar" (ainda não há e-mail semanal do Walk).
+    if (!usesGym(u.meta)) continue;
     const count = weekCount.get(u.id) || 0;
     const st = state?.get(u.id);
     const pick = weeklyEmailFor({

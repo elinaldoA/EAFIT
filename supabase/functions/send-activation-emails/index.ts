@@ -15,7 +15,7 @@ import { type BulkEmailItem, bulkEmailItem, loadEmailUsers } from '../_shared/em
 import { activationEmail } from '../_shared/emailTexts.ts';
 import { inboxFromEmail, type InboxItem, saveInbox } from '../_shared/inbox.ts';
 import { langOf } from '../_shared/lang.ts';
-import { isRunner } from '../_shared/sport.ts';
+import { usesGym } from '../_shared/sport.ts';
 import { nowInSaoPaulo } from '../_shared/engagement.ts';
 import { type ActivationStep, activationStepFor } from '../_shared/activation.ts';
 import { canReceiveBulkEmail, isPaused, MAX_BULK_EMAILS } from '../_shared/weeklyEmails.ts';
@@ -54,7 +54,7 @@ Deno.serve(async (req) => {
 
   const picked = new Map<string, ActivationStep>();
   const users = (await loadEmailUsers(supabase)).filter((u) => {
-    if (adminIds.has(u.id) || !canReceiveBulkEmail(u) || isPaused(u.meta, today) || isRunner(u.meta)) return false;
+    if (adminIds.has(u.id) || !canReceiveBulkEmail(u) || isPaused(u.meta, today) || !usesGym(u.meta)) return false;
     const step = activationStepFor(nowInSaoPaulo(new Date(u.createdAt)).date, today);
     if (step) picked.set(u.id, step);
     return !!step;

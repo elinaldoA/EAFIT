@@ -65,15 +65,18 @@ export default function ModuleUsage() {
     { label: 'Contas (sem admins)', value: summary.total, filter: '', hint: 'base analisada' },
     { label: 'Só musculação', value: summary.onlyStrength, filter: 'musculacao', hint: `${pct(summary.onlyStrength)}% da base` },
     { label: 'Só Run', value: summary.onlyRun, filter: 'corrida', hint: `${pct(summary.onlyRun)}% da base` },
-    { label: 'Usam os dois', value: summary.both, filter: 'ambos', hint: `${pct(summary.both)}% da base` },
+    { label: 'Só Walk', value: summary.onlyWalk, filter: 'caminhada', hint: `${pct(summary.onlyWalk)}% da base` },
+    { label: 'Usam mais de um', value: summary.both, filter: 'ambos', hint: `${pct(summary.both)}% da base` },
     { label: 'Ainda não usaram', value: summary.none, filter: 'nenhum', hint: `${pct(summary.none)}% da base` },
     { label: 'Liberados no teste do Run', value: summary.beta, filter: 'beta', hint: 'teste fechado' },
+    { label: 'Liberados no teste do Walk', value: summary.betaWalk, filter: 'beta_walk', hint: 'teste fechado' },
     { label: 'Na lista de espera do Run', value: summary.waitlist, filter: 'waitlist', hint: 'pré-cadastro' },
   ];
   const segments = summary && [
     { key: 'musculacao', label: 'Só musculação', value: summary.onlyStrength },
-    { key: 'ambos', label: 'Os dois', value: summary.both },
+    { key: 'ambos', label: 'Mais de um', value: summary.both },
     { key: 'corrida', label: 'Só Run', value: summary.onlyRun },
+    { key: 'caminhada', label: 'Só Walk', value: summary.onlyWalk },
     { key: 'nenhum', label: 'Sem uso', value: summary.none },
   ];
 
@@ -83,7 +86,7 @@ export default function ModuleUsage() {
         <div>
           <h1 className="page-title">Uso por módulo</h1>
           <p className="page-subtitle">
-            Quem usa musculação, quem usa só o Run e quem usa os dois. O uso vem do que a pessoa registrou (treinos e corridas), não só do esporte escolhido no perfil.
+            Quem usa musculação, só o Run, só o Walk ou mais de um. O uso vem do que a pessoa registrou (treinos, corridas e caminhadas), não só do esporte escolhido no perfil.
           </p>
         </div>
         <button type="button" className="btn btn--small" onClick={handleExport}>Exportar CSV</button>
@@ -164,7 +167,9 @@ export default function ModuleUsage() {
                     <th scope="col">Uso</th>
                     <th scope="col" className="mu-num">Treinos (30d)</th>
                     <th scope="col" className="mu-num">Corridas (30d)</th>
+                    <th scope="col" className="mu-num">Caminhadas (30d)</th>
                     <th scope="col">Run</th>
+                    <th scope="col">Walk</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -188,10 +193,17 @@ export default function ModuleUsage() {
                         <strong>{u.mu_runs_30d}</strong>
                         <div className="user-detail__meta">última: {formatDay(u.mu_last_run)}</div>
                       </td>
+                      <td data-label="Caminhadas (30d)" className="mu-num">
+                        <strong>{u.mu_walks_30d ?? 0}</strong>
+                        <div className="user-detail__meta">última: {formatDay(u.mu_last_walk)}</div>
+                      </td>
                       <td data-label="Run">
                         {u.mu_beta && <span className="badge badge--admin" style={{ marginLeft: 0 }}>teste</span>}
                         {u.mu_waitlist && <span className="badge badge--warning">na lista</span>}
                         {!u.mu_beta && !u.mu_waitlist && '—'}
+                      </td>
+                      <td data-label="Walk">
+                        {u.mu_beta_walk ? <span className="badge badge--admin" style={{ marginLeft: 0 }}>teste</span> : '—'}
                       </td>
                     </tr>
                   ))}

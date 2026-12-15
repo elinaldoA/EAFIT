@@ -203,7 +203,7 @@ describe('AppSettings', () => {
     await openGroup('Módulos e recursos');
     await screen.findByText('Recursos do app');
     expect(screen.getAllByText('Desligado').length).toBe(1); // a flag
-    expect(screen.getByText(/Desligado para todos/)).toBeTruthy(); // o módulo de corrida
+    expect(screen.getAllByText(/Desligado para todos/)).toHaveLength(2); // os módulos de corrida e de caminhada
     const flagBoxes = screen.getAllByRole('checkbox'); // só o grupo aberto
     fireEvent.click(flagBoxes[0]);
     await waitFor(() => expect(st.saveSetting).toHaveBeenCalledWith('flags', { feedback: false, fotos_progresso: false }, 'adm1'));
@@ -227,18 +227,18 @@ describe('AppSettings → corrida só para algumas contas', () => {
   it('lista quem tem acesso e tira o acesso de uma conta', async () => {
     render(<AppSettings />);
     await openGroup('Módulos e recursos');
-    expect(await screen.findByText('1 conta(s) com acesso liberado')).toBeTruthy();
-    expect(screen.getByText('ana@x.com')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Tirar acesso' }));
+    expect((await screen.findAllByText('1 conta(s) com acesso liberado'))[0]).toBeTruthy(); // um bloco por módulo (corrida primeiro)
+    expect(screen.getAllByText('ana@x.com')[0]).toBeTruthy();
+    fireEvent.click(screen.getAllByRole('button', { name: 'Tirar acesso' })[0]);
     await waitFor(() => expect(st.setModuleBeta).toHaveBeenCalledWith('u9', 'corrida', false));
   });
 
   it('busca uma conta e libera o módulo só para ela', async () => {
     render(<AppSettings />);
     await openGroup('Módulos e recursos');
-    await screen.findByText('1 conta(s) com acesso liberado');
-    fireEvent.change(screen.getByLabelText('Buscar conta para liberar o módulo'), { target: { value: 'bia' } });
-    fireEvent.click(await screen.findByRole('button', { name: 'Liberar' }));
+    await screen.findAllByText('1 conta(s) com acesso liberado');
+    fireEvent.change(screen.getAllByLabelText('Buscar conta para liberar o módulo')[0], { target: { value: 'bia' } });
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Liberar' }))[0]);
     await waitFor(() => expect(st.setModuleBeta).toHaveBeenCalledWith('u7', 'corrida', true));
     expect(st.saveSetting).not.toHaveBeenCalled();
   });
@@ -262,7 +262,7 @@ describe('AppSettings → ligar para todos', () => {
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
     render(<AppSettings />);
     await openGroup('Módulos e recursos');
-    fireEvent.click(await screen.findByRole('button', { name: 'Ligar para todos' }));
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Ligar para todos' }))[0]);
     expect(confirm).toHaveBeenCalled();
     expect(st.saveSetting).not.toHaveBeenCalled();
     confirm.mockRestore();
@@ -293,7 +293,7 @@ describe('AppSettings → módulos de esporte', () => {
     await screen.findByText('Módulos de esporte');
     expect(await screen.findByText(/4 contas no módulo · 3 com programa/)).toBeTruthy();
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
-    fireEvent.click(screen.getByRole('button', { name: 'Ligar para todos' }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Ligar para todos' })[0]);
     expect(confirm).toHaveBeenCalled();
     await waitFor(() => expect(st.saveSetting).toHaveBeenCalledWith('modules', { enabled: ['corrida'] }, 'adm1'));
     confirm.mockRestore();

@@ -1,18 +1,21 @@
 // Esporte da conta (user_metadata.esporte), como o app (app-react/src/lib/
-// sportModule.js) e o banco (public.user_sport) enxergam. Só 'corrida' é outro
-// esporte por enquanto; qualquer outro valor, ou nenhum, é musculação.
+// sportModule.js) e o banco (public.user_sport) enxergam: 'corrida', 'caminhada' ou
+// musculação (qualquer outro valor, ou nenhum).
 //
-// Quem está no módulo de corrida não tem as telas de treino, água e nutrição:
-// os lembretes e e-mails de musculação não são para essa pessoa (o banco faz o
-// mesmo filtro nas regras de engajamento: engagement_rules.sport).
-export type Sport = 'musculacao' | 'corrida';
+// Quem está no módulo de corrida ou de caminhada não tem as telas de treino, água e
+// nutrição: os lembretes e e-mails de musculação não são para essa pessoa (usesGym;
+// o banco faz o mesmo filtro nas regras de engajamento: engagement_rules.sport).
+export type Sport = 'musculacao' | 'corrida' | 'caminhada';
 
 export function sportOf(meta: unknown): Sport {
   const value = (meta as { esporte?: unknown } | null | undefined)?.esporte;
-  return value === 'corrida' ? 'corrida' : 'musculacao';
+  return value === 'corrida' ? 'corrida' : value === 'caminhada' ? 'caminhada' : 'musculacao';
 }
 
 export const isRunner = (meta: unknown): boolean => sportOf(meta) === 'corrida';
+
+// Só quem está na musculação recebe lembretes e e-mails de treino, água e nutrição.
+export const usesGym = (meta: unknown): boolean => sportOf(meta) === 'musculacao';
 
 // Meta de km por semana do perfil (user_metadata.runWeeklyKm): número de 1 a 300
 // (o campo é livre para o usuário, então qualquer outro valor vira "sem meta").

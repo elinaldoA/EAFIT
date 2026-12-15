@@ -1,5 +1,5 @@
 import { assertEquals } from 'jsr:@std/assert@1';
-import { isRunner, sportOf, weeklyKmGoal } from './sport.ts';
+import { isRunner, sportOf, usesGym, weeklyKmGoal } from './sport.ts';
 
 Deno.test('sportOf: só corrida é outro esporte; o resto é musculação', () => {
   assertEquals(sportOf({ esporte: 'corrida' }), 'corrida');
@@ -27,4 +27,13 @@ Deno.test('weeklyKmGoal: número de 1 a 300, o resto é sem meta', () => {
   assertEquals(weeklyKmGoal({ runWeeklyKm: null }), null);
   assertEquals(weeklyKmGoal({}), null);
   assertEquals(weeklyKmGoal(undefined), null);
+});
+
+Deno.test('caminhada é um esporte próprio e não usa a musculação', () => {
+  assertEquals(sportOf({ esporte: 'caminhada' }), 'caminhada');
+  assertEquals(isRunner({ esporte: 'caminhada' }), false);
+  assertEquals(usesGym({ esporte: 'caminhada' }), false);
+  assertEquals(usesGym({ esporte: 'corrida' }), false);
+  assertEquals(usesGym({ esporte: 'musculacao' }), true);
+  assertEquals(usesGym({}), true);
 });

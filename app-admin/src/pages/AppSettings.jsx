@@ -282,6 +282,11 @@ function ModulesCard({ saved, adminId, onSaved }) {
             <div>
               <strong>{m.label}</strong>
               <div className="user-detail__meta">{m.hint}</div>
+              {m.key === 'caminhada' && stats && (
+                <div className="user-detail__meta">
+                  {s?.users || 0} contas no módulo · {s?.runners30 || 0} caminharam em 30 dias · {s?.runs30 || 0} caminhadas · {(s?.km30 || 0).toLocaleString('pt-BR')} km
+                </div>
+              )}
               {m.key === 'corrida' && stats && (
                 <div className="user-detail__meta">
                   {s?.users || 0} contas no módulo · {s?.program || 0} com programa ·

@@ -128,6 +128,7 @@ div.dash-alert { display: block; padding: 11px 14px; color: var(--text-muted); }
 .mu-bar__seg--musculacao { background: var(--ok); }
 .mu-bar__seg--ambos { background: var(--warning); }
 .mu-bar__seg--corrida { background: var(--primary); }
+.mu-bar__seg--caminhada { background: var(--series-3); }
 .mu-bar__seg--nenhum { background: var(--border-2); }
 .mu-legend { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 14px 0 0; padding: 0; list-style: none; font-size: 13px; color: var(--text-muted); }
 .mu-legend li { display: inline-flex; align-items: center; gap: 6px; }

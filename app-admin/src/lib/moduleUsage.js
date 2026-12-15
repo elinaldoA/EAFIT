@@ -3,28 +3,31 @@ import { db } from './supabase';
 // Uso real de cada módulo por pessoa (admin_module_usage_summary e
 // admin_module_users, ver supabase/migrations/20270304030000_admin_module_usage.sql).
 // "Declarado" é o esporte que a conta escolheu; "uso" é o que ela registrou de
-// fato (treinos e/ou corridas).
+// fato (treinos, corridas e/ou caminhadas).
 
 export const PAGE_SIZE = 50;
 
 export const USAGE_LABELS = {
   musculacao: 'Só musculação',
   corrida: 'Só Run',
-  ambos: 'Usa os dois',
+  caminhada: 'Só Walk',
+  ambos: 'Usa mais de um',
   nenhum: 'Ainda não usou',
 };
-export const USAGE_BADGE = { musculacao: 'badge--ok', corrida: 'badge--admin', ambos: 'badge--warning', nenhum: '' };
+export const USAGE_BADGE = { musculacao: 'badge--ok', corrida: 'badge--admin', caminhada: 'badge--admin', ambos: 'badge--warning', nenhum: '' };
 
-export const DECLARED_LABELS = { musculacao: 'Musculação', corrida: 'Run' };
+export const DECLARED_LABELS = { musculacao: 'Musculação', corrida: 'Run', caminhada: 'Walk' };
 
 // Filtros da tela: chave = parâmetro p_filter da função no banco.
 export const FILTERS = [
   { value: '', label: 'Todos' },
   { value: 'musculacao', label: 'Só musculação' },
   { value: 'corrida', label: 'Só Run' },
-  { value: 'ambos', label: 'Usam os dois' },
+  { value: 'caminhada', label: 'Só Walk' },
+  { value: 'ambos', label: 'Usam mais de um' },
   { value: 'nenhum', label: 'Ainda não usaram' },
   { value: 'beta', label: 'Liberados no teste do Run' },
+  { value: 'beta_walk', label: 'Liberados no teste do Walk' },
   { value: 'waitlist', label: 'Na lista de espera do Run' },
 ];
 
@@ -41,6 +44,9 @@ export async function fetchUsageSummary() {
     declaredRun: Number(r.mu_declared_run || 0),
     beta: Number(r.mu_beta || 0),
     waitlist: Number(r.mu_waitlist || 0),
+    onlyWalk: Number(r.mu_only_walk || 0),
+    declaredWalk: Number(r.mu_declared_walk || 0),
+    betaWalk: Number(r.mu_beta_walk || 0),
   };
 }
 
@@ -76,7 +82,10 @@ export const CSV_COLUMNS = [
   { key: 'mu_last_train', label: 'UltimoTreino' },
   { key: 'mu_runs_30d', label: 'Corridas30d' },
   { key: 'mu_last_run', label: 'UltimaCorrida' },
+  { key: 'mu_walks_30d', label: 'Caminhadas30d' },
+  { key: 'mu_last_walk', label: 'UltimaCaminhada' },
   { key: 'mu_beta', label: 'TesteDoRun' },
+  { key: 'mu_beta_walk', label: 'TesteDoWalk' },
   { key: 'mu_waitlist', label: 'ListaDeEspera' },
   { key: 'mu_created_at', label: 'CriadoEm' },
 ];

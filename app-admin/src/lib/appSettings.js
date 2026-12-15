@@ -29,6 +29,7 @@ export const KNOWN_FLAGS = [
 // escolher o esporte no cadastro e no Perfil do app.
 export const SPORT_MODULES = [
   { key: 'corrida', label: '🏃 EAFIT Run (corrida)', hint: 'Abas Início (feed de corridas dos amigos com aplausos), Gravar (corrida ao vivo com GPS e voz, programa 5K/10K/meia opcional), Desafios (do mês e km da semana entre amigos) e Você (totais e recordes). Sem aba de musculação. Liberar mostra "Seu esporte" no cadastro e "Meu esporte" no Perfil.' },
+  { key: 'caminhada', label: '🚶 EAFIT Walk (caminhada)', hint: 'Abas Início (passos de hoje, trilha da semana e sequência), Desafios (do mês e passos da semana entre amigos), Caminhar (caminhada ao vivo com GPS e passos, rotas e planejador), Você (evolução e histórico). Sem aba de musculação. Liberar mostra "Seu esporte" no cadastro e "Meu esporte" no Perfil.' },
 ];
 
 export const BANNER_LEVELS = [

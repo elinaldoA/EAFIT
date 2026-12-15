@@ -29,7 +29,19 @@ function greet(lang: Lang, name: string | undefined, content: EmailContent): Ema
 
 export function welcomeEmail(lang: Lang, name?: string, sport: Sport = 'musculacao'): EmailContent {
   const base = welcomeBase(lang, name);
-  if (sport !== 'corrida') return greet(lang, name, base);
+  if (sport === 'musculacao') return greet(lang, name, base);
+  if (sport === 'caminhada') {
+    const walkEn = lang === 'en';
+    return greet(lang, name, {
+      ...base,
+      paragraphs: [
+        walkEn
+          ? 'So glad you are here! With EAFIT you record your walks with GPS and steps, hit your daily goal, keep your streak going and take on challenges with friends.'
+          : 'Que bom ter você por aqui! No EAFIT você registra suas caminhadas com GPS e passos, bate a meta do dia, mantém a sequência e entra em desafios com os amigos.',
+        ...base.paragraphs.slice(1),
+      ],
+    });
+  }
   const en = lang === 'en';
   return greet(lang, name, {
     ...base,
