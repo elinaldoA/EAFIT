@@ -78,7 +78,12 @@
       .boot .logo-mark { position: relative; display: inline-flex; }
       .boot .logo-mark img { display: block; }
       [data-boot-natal] .boot .logo-mark::after { content: ''; position: absolute; z-index: 1; left: -36.5%; top: -46.4%; width: 143.9%; aspect-ratio: 1; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .35)); background: url('santa-hat.webp') center / contain no-repeat; }
+      /* Run: a splash abre com o brilho laranja da identidade (styles/run-identity.css). */
+      html[data-spinner="corrida"] .boot { background: radial-gradient(70% 45% at 50% 44%, rgba(249, 115, 22, .24), transparent 72%), #0e0e12; }
+      html[data-spinner="corrida"] .boot .logo-mark img { box-shadow: 0 0 0 1px rgba(249, 115, 22, .45), 0 14px 44px rgba(249, 115, 22, .38); }
+      html[data-spinner="corrida"] .boot .boot__runner { color: #fed7aa; }
       @media (prefers-color-scheme: light) { .boot { background: #f4f4f5; color: #18181b; } }
+      @media (prefers-color-scheme: light) { html[data-spinner="corrida"] .boot { background: radial-gradient(70% 45% at 50% 44%, rgba(249, 115, 22, .2), transparent 72%), #f4f4f5; } html[data-spinner="corrida"] .boot .boot__runner { color: #9a3412; } }
       @media (prefers-reduced-motion: reduce) { .boot .dumbbell svg, .boot .boot__runner .r-frame { animation: none !important; } .boot .boot__runner .r-frame1 { visibility: visible; } }
     </style>
   </head>
