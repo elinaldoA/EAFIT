@@ -80,7 +80,7 @@ export const MODULES = Object.freeze([
     label: t('Caminhada'),
     icon: '🚶',
     blurb: t('Caminhada ao vivo com GPS e passos, meta diária, sequência e desafios com amigos'),
-    tabs: Object.freeze(['inicio', 'caminhar', 'desafios', 'voce', 'perfil']),
+    tabs: Object.freeze(['inicio', 'desafios', 'caminhar', 'voce', 'perfil']),
     defaultTab: 'inicio',
     released: false,
     navItems: WALK_NAV_ITEMS,

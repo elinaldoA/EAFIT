@@ -59,3 +59,22 @@
 .walk-live-start { display: flex; flex-direction: column; gap: var(--sp-2); }
 .walk-live-start strong { font-size: var(--fs-lg); }
 .walk-empty .btn + .btn { margin-top: var(--sp-2); }
+
+/* ---- Barra inferior: Caminhar em destaque no meio (como o Gravar do Run) ---- */
+[data-module="caminhada"] .nav-item[data-tab="caminhar"] { overflow: visible; }
+[data-module="caminhada"] .nav-item[data-tab="caminhar"] .nav-item__icon {
+  width: 54px; height: 54px; margin-top: -22px;
+  background: var(--primary); color: var(--on-primary);
+  box-shadow: 0 0 0 5px var(--bg), 0 6px 18px var(--primary-glow), 0 0 0 6px var(--primary-glow);
+  transition: transform .16s var(--ease-out), box-shadow .16s var(--ease-out);
+}
+[data-module="caminhada"] .nav-item[data-tab="caminhar"] .nav-item__icon svg { width: 26px; height: 26px; stroke-width: 2.2; }
+[data-module="caminhada"] .nav-item[data-tab="caminhar"].active .nav-item__icon { background: var(--primary-h); }
+[data-module="caminhada"] .nav-item[data-tab="caminhar"]:active .nav-item__icon { transform: scale(.93); }
+[data-module="caminhada"] .nav-item[data-tab="caminhar"] > span:last-of-type { margin-top: -2px; }
+@media (max-width: 360px) {
+  [data-module="caminhada"] .nav-item[data-tab="caminhar"] .nav-item__icon { width: 48px; height: 48px; margin-top: -18px; }
+}
+@media (forced-colors: active) {
+  [data-module="caminhada"] .nav-item[data-tab="caminhar"] .nav-item__icon { border: 2px solid currentColor; }
+}
