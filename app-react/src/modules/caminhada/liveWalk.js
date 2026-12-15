@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { startRun, pauseRun, resumeRun, setDistance, addSteps, addRoutePoint, elapsedMs, isPaused } from '../corrida/liveRun';
+import { startRun, pauseRun, resumeRun, setDistance, addSteps, addRoutePoint, elapsedMs, isPaused, autoPauseRun, autoResumeRun } from '../corrida/liveRun';
 import { privateRoute } from '../corrida/route';
 import { toDay, walkSteps } from './walks';
 
@@ -10,7 +10,7 @@ import { toDay, walkSteps } from './walks';
 // o percurso no aparelho; ao salvar, ele sai sem os 200 m das pontas e sem as zonas de
 // privacidade (corrida/route.js).
 
-export { elapsedMs, isPaused, pauseRun, resumeRun, setDistance, addSteps, addRoutePoint };
+export { elapsedMs, isPaused, pauseRun, resumeRun, setDistance, addSteps, addRoutePoint, autoPauseRun, autoResumeRun };
 
 const KEY = 'eafit_live_walk';
 // Caminhada sem sinal há mais tempo que isso é resto de um app fechado no meio.

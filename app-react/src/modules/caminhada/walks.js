@@ -1,6 +1,6 @@
 import { db } from '../../lib/supabase';
 import { t, decimal } from '../../lib/i18n';
-import { cleanRoute } from '../corrida/route';
+import { cleanRoute, applyZones } from '../corrida/route';
 
 // Caminhadas do EAFIT Walk (tabela public.walks): salvar, listar, apagar e as
 // contas de meta, sequência e evolução. O registro é manual ou vem da
@@ -211,6 +211,24 @@ export async function fetchWalks(userId, limit = 400) {
     .limit(limit);
   if (error) throw error;
   return (data || []).map(w => ({ ...w, route: cleanRoute(w.route) }));
+}
+
+// Zona de privacidade nova: tira a zona também das caminhadas já salvas.
+// Devolve quantas mudaram.
+export async function applyZonesToWalks(userId, zones) {
+  const { data, error } = await db.from('walks').select('id, route').eq('user_id', userId);
+  if (error) throw error;
+  let changed = 0;
+  for (const row of data || []) {
+    const before = cleanRoute(row.route);
+    if (!before.length) continue;
+    const after = applyZones(before, zones);
+    if (JSON.stringify(after) === JSON.stringify(before)) continue;
+    const { error: upErr } = await db.from('walks').update({ route: after }).eq('id', row.id).eq('user_id', userId);
+    if (upErr) throw upErr;
+    changed++;
+  }
+  return changed;
 }
 
 export async function deleteWalk(userId, id) {

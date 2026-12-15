@@ -6,10 +6,11 @@ import { fmtDate } from '../../lib/utils';
 import { useDeferredRemoval } from '../../lib/useDeferredRemoval';
 import { t } from '../../lib/i18n';
 import { pausedDaySet } from '../../lib/pause';
+import PrivacyZones from '../corrida/PrivacyZones';
 import ProfilePauseSection from '../../components/ProfilePauseSection';
 import { useWalks } from './useWalks';
 import {
-  deleteWalk, evolution, bestStreak, readStepGoal, writeStepGoal, formatSteps, formatKm, formatDuration, DEFAULT_STEP_GOAL,
+  deleteWalk, applyZonesToWalks, WALK_SAVED_EVENT, evolution, bestStreak, readStepGoal, writeStepGoal, formatSteps, formatKm, formatDuration, DEFAULT_STEP_GOAL,
 } from './walks';
 
 const WEEKDAYS = () => [t('segunda'), t('terça'), t('quarta'), t('quinta'), t('sexta'), t('sábado'), t('domingo')];
@@ -99,6 +100,10 @@ export default function WalkHistoryPage() {
         <span className="walk-card__label">{t('Pausar a sequência')}</span>
         <ProfilePauseSection user={user} updateProfile={updateProfile} toast={toast} />
       </div>
+      <PrivacyZones
+        apply={applyZonesToWalks} savedEvent={WALK_SAVED_EVENT} noun="caminhadas"
+        hint={t('O percurso nunca aparece no mapa perto destes lugares, além dos 200 m do começo e do fim de toda caminhada. Vale também para as caminhadas já salvas.')}
+      />
       {walks.length > 0 && (
         <div className="walk-card">
           <span className="walk-card__label">{t('Últimas caminhadas')}</span>

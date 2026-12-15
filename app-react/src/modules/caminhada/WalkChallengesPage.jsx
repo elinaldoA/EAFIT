@@ -4,6 +4,8 @@ import { todayDate } from '../../data/treinoData';
 import { t, locale } from '../../lib/i18n';
 import { RunFriends } from '../corrida/RunChallengesPage';
 import { WALK_SAVED_EVENT, fetchWalks, fetchFriendsWeek, formatSteps, readStepGoal } from './walks';
+import WalkMedals from './WalkMedals';
+import WalkCommunityChallenges from './WalkCommunityChallenges';
 import { monthlyWalkChallenges, walkChallengeProgress } from './walkChallenges';
 
 const MEDAL = { 1: '🥇', 2: '🥈', 3: '🥉' };
@@ -78,8 +80,10 @@ export default function WalkChallengesPage() {
 
   return (
     <section id="page-desafios" className="page active">
+      <WalkCommunityChallenges />
       <MonthChallenges walks={walks} today={today} />
       <WeekRanking rows={ranking} />
+      <WalkMedals walks={walks} stepGoal={readStepGoal()} />
       <RunFriends
         onChange={load}
         emptyText={t('Passe seu código para quem caminha com você (ou digite o dele): vocês veem as caminhadas um do outro e disputam os passos da semana.')}

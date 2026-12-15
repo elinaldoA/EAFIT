@@ -21,7 +21,7 @@ function currentPosition() {
 // percurso nunca aparece no mapa, além dos 200 m das pontas. Ficam na conta
 // (user_metadata.runZones), valem para as próximas corridas e são aplicadas
 // na hora às já salvas.
-export default function PrivacyZones() {
+export default function PrivacyZones({ apply = applyZonesToRuns, savedEvent = RUN_SAVED_EVENT, hint, noun = 'corridas' } = {}) {
   const { user, updateProfile } = useAuth();
   const toast = useToast();
   const zones = cleanZones(user?.user_metadata?.runZones);
@@ -37,9 +37,11 @@ export default function PrivacyZones() {
       return false;
     }
     let changed = 0;
-    try { changed = await applyZonesToRuns(user.id, next); } catch (err) { console.error('applyZonesToRuns:', err); }
-    if (changed) window.dispatchEvent(new CustomEvent(RUN_SAVED_EVENT));
-    toast(!changed ? message : changed === 1 ? t('{v1} — 1 corrida atualizada', { v1: message }) : t('{v1} — {v2} corridas atualizadas', { v1: message, v2: changed }));
+    try { changed = await apply(user.id, next); } catch (err) { console.error('applyZonesToRuns:', err); }
+    if (changed) window.dispatchEvent(new CustomEvent(savedEvent));
+    toast(!changed ? message : noun === 'caminhadas'
+      ? (changed === 1 ? t('{v1} — 1 caminhada atualizada', { v1: message }) : t('{v1} — {v2} caminhadas atualizadas', { v1: message, v2: changed }))
+      : (changed === 1 ? t('{v1} — 1 corrida atualizada', { v1: message }) : t('{v1} — {v2} corridas atualizadas', { v1: message, v2: changed })));
     return true;
   }
 
@@ -76,7 +78,7 @@ export default function PrivacyZones() {
       <div className="section-group__label">{t('Zonas de privacidade')}</div>
       <div className="dash-card run-zones">
         <p className="profile-field__hint">
-          {t('O percurso nunca aparece no mapa perto destes lugares, além dos 200 m do começo e do fim de toda corrida. Vale também para as corridas já salvas.')}
+          {hint || t('O percurso nunca aparece no mapa perto destes lugares, além dos 200 m do começo e do fim de toda corrida. Vale também para as corridas já salvas.')}
         </p>
         {zones.length > 0 && (
           <ul className="run-zones__list">

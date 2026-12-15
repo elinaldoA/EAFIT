@@ -234,6 +234,41 @@ export function runWeeklySummaryEmail(
     });
 }
 
+// Resumo semanal de quem está no módulo de caminhada: passos e caminhadas da
+// semana passada, com a comparação com a semana anterior.
+export function walkWeeklySummaryEmail(
+  lang: Lang, steps: number, walks: number, prevSteps: number, name?: string,
+): EmailContent {
+  const en = lang === 'en';
+  const fmt = (n: number) => Math.round(n).toLocaleString(en ? 'en-US' : 'pt-BR');
+  const change = prevSteps > 0 ? Math.round(((steps - prevSteps) / prevSteps) * 100) : null;
+  const compare = change === null ? null
+    : change > 0 ? (en ? `That is ${change}% more than the week before.` : `Foram ${change}% a mais que na semana anterior.`)
+    : change < 0 ? (en ? `That is ${-change}% less than the week before. No stress, every week is a fresh start.` : `Foram ${-change}% a menos que na semana anterior. Sem pressão, toda semana é um recomeço.`)
+    : (en ? 'Same as the week before: nice consistency.' : 'O mesmo da semana anterior: boa constância.');
+  const lines = en
+    ? [`Last week you took ${fmt(steps)} steps in ${walks} ${walks === 1 ? 'walk' : 'walks'}.`, compare, 'How about planning your next walk?']
+    : [`Na semana passada você deu ${fmt(steps)} passos em ${walks} ${walks === 1 ? 'caminhada' : 'caminhadas'}.`, compare, 'Que tal marcar a sua próxima caminhada?'];
+
+  return greet(lang, name, en
+    ? {
+      subject: 'Your walking week on EAFIT',
+      preheader: `${fmt(steps)} steps in ${walks} ${walks === 1 ? 'walk' : 'walks'} last week.`,
+      eyebrow: 'Weekly summary',
+      heading: 'Your walking week',
+      paragraphs: lines.filter((l): l is string => !!l),
+      cta: { label: 'See my week', url: `${APP_URL}#inicio` },
+    }
+    : {
+      subject: 'Sua semana de caminhada no EAFIT',
+      preheader: `${fmt(steps)} passos em ${walks} ${walks === 1 ? 'caminhada' : 'caminhadas'} na semana passada.`,
+      eyebrow: 'Resumo semanal',
+      heading: 'Sua semana de caminhada',
+      paragraphs: lines.filter((l): l is string => !!l),
+      cta: { label: 'Ver minha semana', url: `${APP_URL}#inicio` },
+    });
+}
+
 // Convite pra voltar: quem parou há 1 a 4 semanas, ou criou a conta e ainda
 // não fez o primeiro treino.
 export function comebackEmail(lang: Lang, days: number, neverTrained: boolean, name?: string): EmailContent {

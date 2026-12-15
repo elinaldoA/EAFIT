@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useToast } from '../../context/useToast';
 import { useBackToClose } from '../../hooks/useBackToClose';
 import { useWakeLock } from '../../hooks/useWakeLock';
@@ -7,11 +7,16 @@ import { useStepCounter } from '../corrida/useStepCounter';
 import { useKeepAliveAudio } from '../corrida/useKeepAliveAudio';
 import { gpsStatusText } from '../corrida/gpsStatus';
 import { buzz } from '../corrida/haptics';
+import { emptyMotion, motionStep } from '../corrida/autoPause';
+import { readPref, writePref } from '../corrida/runPrefs';
+
+const AUTOPAUSE_KEY = 'eafit_walk_autopause';
 import { formatClock, formatPace, paceSeconds } from '../corrida/runs';
 import { t } from '../../lib/i18n';
 import { useNow } from '../corrida/useLiveRun';
 import {
-  useLiveWalk, updateLiveWalk, elapsedMs, isPaused, pauseRun, resumeRun, setDistance, addSteps, addRoutePoint, liveSteps,
+  useLiveWalk, updateLiveWalk, getLiveWalk, elapsedMs, isPaused, pauseRun, resumeRun, setDistance, addSteps, addRoutePoint, liveSteps,
+  autoPauseRun, autoResumeRun,
 } from './liveWalk';
 import { formatKm, formatSteps } from './walks';
 import WalkFinish, { WalkSaved } from './WalkFinish';
@@ -35,6 +40,11 @@ export default function LiveWalkHost() {
   const [saved, setSaved] = useState(null); // a caminhada que acabou de ser salva (WalkSaved)
   const [guardKey, setGuardKey] = useState(0);
   const running = !!walk && !isPaused(walk);
+  const autoPaused = !!walk?.autoPaused;
+  const [autoPauseOn, setAutoPauseOn] = useState(() => readPref(AUTOPAUSE_KEY));
+  const motion = useRef(emptyMotion());
+  const autoOn = useRef(autoPauseOn);
+  autoOn.current = autoPauseOn;
 
   useWakeLock(!!walk);
   useKeepAliveAudio(running);
@@ -59,12 +69,35 @@ export default function LiveWalkHost() {
     return () => window.removeEventListener('beforeunload', warn);
   }, [walk]);
 
+  // Pausa automática (corrida/autoPause.js): parado por alguns segundos, o cronômetro
+  // para; ao andar de novo, volta sozinho. O GPS segue ligado para notar a volta.
+  function handleSample(sample) {
+    const cur = getLiveWalk();
+    if (!cur?.gps || (isPaused(cur) && !cur.autoPaused)) return;
+    const step = motionStep(motion.current, sample, !!cur.autoPaused, cur.segmentStart ?? 0);
+    motion.current = step.motion;
+    if (step.action?.type === 'pause' && autoOn.current) {
+      updateLiveWalk(s => autoPauseRun(s, step.action.at));
+      buzz('pause');
+    } else if (step.action?.type === 'resume') {
+      updateLiveWalk(s => autoResumeRun(s));
+      buzz('resume');
+    }
+  }
+
   const geo = useGeoTracker({
-    active: running && geoSupported(),
+    active: (running || autoPaused) && geoSupported(),
+    paused: autoPaused,
     baseMeters: walk?.meters || 0,
     onMeters: (meters, at) => updateLiveWalk(s => setDistance(s, meters, at)),
     onFix: ({ lat, lon, jump, at }) => updateLiveWalk(s => addRoutePoint(s, lat, lon, { jump, now: at })),
+    onSample: handleSample,
   });
+  const toggleAutoPause = () => {
+    const next = !autoPauseOn;
+    setAutoPauseOn(next);
+    writePref(AUTOPAUSE_KEY, next);
+  };
   const spm = useStepCounter(running, (steps, ms) => updateLiveWalk(s => addSteps(s, steps, ms)));
 
   // Caminhada salva: a em andamento já acabou, mas o resumo (com o compartilhar) segue aberto.
@@ -83,6 +116,11 @@ export default function LiveWalkHost() {
       <BackGuard key={guardKey} onBlocked={() => { toast(t('🚶 Caminhada em andamento — finalize para sair')); setGuardKey(k => k + 1); }} />
       <div className="run-live__top">
         <span className="run-live__brand">EAFIT · Walk</span>
+        <div className="run-live__toggles">
+          <button type="button" className="btn btn--ghost btn--sm" onClick={toggleAutoPause} aria-pressed={autoPauseOn}>
+            {autoPauseOn ? t('Pausa auto ligada') : t('Pausa auto desligada')}
+          </button>
+        </div>
       </div>
 
       <div className={`run-live__clock${paused ? ' run-live__clock--paused' : ''}`} aria-live="off">{formatClock(totalS)}</div>
@@ -106,7 +144,7 @@ export default function LiveWalkHost() {
       {spm ? <div className="run-live__extra"><span>{t('👣 {v1} passos/min', { v1: spm })}</span></div> : null}
 
       <div className="run-live__gps">
-        {paused ? t('Pausada: o GPS está desligado') : gpsStatusText(geo.status, geo.accuracy)}
+        {autoPaused ? t('Pausa automática: ande para continuar') : paused ? t('Pausada: o GPS está desligado') : gpsStatusText(geo.status, geo.accuracy)}
       </div>
 
       <div className="run-live__actions">

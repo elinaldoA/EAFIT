@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 
 vi.mock('./supabase', () => ({ db: {} }));
 
-import { validateChallenge, toDraft, challengeSituation, goalText, valueText, friendlyChallengeError, EMPTY_CHALLENGE } from './runChallenges';
+import { SPORTS, validateChallenge, toDraft, challengeSituation, goalText, valueText, friendlyChallengeError, EMPTY_CHALLENGE } from './runChallenges';
 
 const ok = { title: 'Desafio de dezembro', description: '', metric: 'km', goal: '100', start_date: '2026-12-01', end_date: '2026-12-31' };
 
@@ -67,5 +67,34 @@ describe('helpers', () => {
     expect(friendlyChallengeError({ message: 'new row violates row-level security policy' })).toMatch(/papel/);
     expect(friendlyChallengeError({ message: 'forbidden' })).toMatch(/papel/);
     expect(friendlyChallengeError({ message: 'outro' })).toBe('outro');
+  });
+});
+
+describe('desafios do Walk', () => {
+  const base = { title: 'Dezembro: 200 mil passos', description: '', metric: 'steps', goal: '200000', start_date: '2027-01-01', end_date: '2027-01-31' };
+
+  it('aceita passos, km e caminhadas', () => {
+    expect(validateChallenge(base, 'walk').ok).toBe(true);
+    expect(validateChallenge({ ...base, metric: 'km', goal: '50,5' }, 'walk').ok).toBe(true);
+    expect(validateChallenge({ ...base, metric: 'walks', goal: '20' }, 'walk').ok).toBe(true);
+  });
+
+  it('passos e caminhadas precisam de número inteiro; horas não existem no Walk', () => {
+    expect(validateChallenge({ ...base, goal: '1000,5' }, 'walk').errors.goal).toBeTruthy();
+    expect(validateChallenge({ ...base, metric: 'hours', goal: '10' }, 'walk').errors.metric).toBeTruthy();
+    expect(validateChallenge({ ...base, metric: 'steps' }, 'run').errors.metric).toBeTruthy();
+  });
+
+  it('meta de passos vai além do teto do Run', () => {
+    expect(validateChallenge({ ...base, goal: '5000000' }, 'walk').ok).toBe(true);
+    expect(validateChallenge({ ...base, goal: '20000000' }, 'walk').errors.goal).toBeTruthy();
+  });
+
+  it('textos na unidade do Walk', () => {
+    expect(goalText({ metric: 'steps', goal: 200000 }, 'walk')).toBe('200.000 passos');
+    expect(valueText('steps', 1234.4, 'walk')).toBe('1.234');
+    expect(valueText('km', 12.34, 'walk')).toBe('12,3 km');
+    expect(SPORTS.walk.table).toBe('walk_challenges');
+    expect(friendlyChallengeError({ code: '42P01' }, 'walk')).toContain('20270407010000');
   });
 });

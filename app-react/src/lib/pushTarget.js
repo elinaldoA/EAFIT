@@ -36,6 +36,8 @@ export const NAV_TARGETS = {
   corrida: { mode: 'aluno', tab: 'inicio' },
   // Avisos que convidam a correr (primeira corrida, sequência, volta): aba Gravar.
   gravar: { mode: 'aluno', tab: 'gravar' },
+  // Avisos que convidam a caminhar (EAFIT Walk): aba Caminhar.
+  caminhar: { mode: 'aluno', tab: 'caminhar' },
   // Desafios da comunidade do EAFIT Run (novo desafio, alguém passou você): aba Desafios.
   desafios: { mode: 'aluno', tab: 'desafios' },
   feedback: { mode: 'aluno', tab: 'perfil', profileCard: 'feedback' },
@@ -59,7 +61,8 @@ export function kindTargetKey(kind) {
   if (kind === 'invite_friends') return 'amigos';
   if (kind === 'weekly_summary') return 'semana'; // cópia no app do e-mail semanal
   if (kind === 'protein_today') return 'nutricao';
-  if (kind === 'run_week' || kind === 'run_goal') return 'corrida';
+  if (kind === 'run_week' || kind === 'run_goal' || kind === 'walk_week') return 'corrida';
+  if (kind === 'walk_today' || kind === 'walk_first' || kind === 'walk_comeback') return 'caminhar';
   if (kind === 'run_challenge') return 'desafios';
   if (kind === 'run_first' || kind === 'run_streak' || kind === 'run_comeback' || kind === 'run_today') return 'gravar';
   if (kind === 'progress_photo') return 'peso'; // fotos moram em Evolução → Corpo

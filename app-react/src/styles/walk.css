@@ -83,3 +83,12 @@
 .walk-route { padding: var(--sp-2); }
 .walk-route .run-route__map { align-self: flex-start; }
 .walk-route .run-map__credit { font-size: 6px; padding: 0 2px; right: 2px; bottom: 1px; white-space: nowrap; } /* miniatura: crédito do mapa em letra miúda */
+
+/* Botão de compartilhar dentro da medalha conquistada: mesmo tamanho do texto de estado */
+.walk-medal-share { background: none; border: 0; padding: 0; font-family: inherit; font-size: 0.7813rem; font-weight: 600; text-align: left; cursor: pointer; text-decoration: underline; min-height: 24px; color: var(--primary-text); justify-self: start; }
+.walk-medal-share:disabled { opacity: .6; cursor: default; }
+
+/* Zonas de privacidade (componente do Run): o botão Remover não esmaga o nome da zona */
+[data-module="caminhada"] .run-zones__list li { display: flex; }
+[data-module="caminhada"] .run-zones__list li > span { flex: 1; min-width: 0; }
+[data-module="caminhada"] .run-zones__list li .btn { width: auto; flex: none; }

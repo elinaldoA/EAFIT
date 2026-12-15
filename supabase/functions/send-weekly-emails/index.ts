@@ -17,10 +17,10 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { isAuthorizedCronRequest } from '../_shared/cronAuth.ts';
 import { sendEmailBatch } from '../_shared/email.ts';
 import { type BulkEmailItem, bulkEmailItem, loadEmailUsers } from '../_shared/emailRecipients.ts';
-import { comebackEmail, inactivityEmail, runWeeklySummaryEmail, weeklySummaryEmail } from '../_shared/emailTexts.ts';
+import { comebackEmail, inactivityEmail, runWeeklySummaryEmail, walkWeeklySummaryEmail, weeklySummaryEmail } from '../_shared/emailTexts.ts';
 import { inboxFromEmail, type InboxItem, saveInbox } from '../_shared/inbox.ts';
 import { langOf } from '../_shared/lang.ts';
-import { isRunner, usesGym, weeklyKmGoal } from '../_shared/sport.ts';
+import { isRunner, sportOf, usesGym, weeklyKmGoal } from '../_shared/sport.ts';
 import { nowInSaoPaulo } from '../_shared/engagement.ts';
 import { surveyLink, surveyToken } from '../_shared/inactivity.ts';
 import {
@@ -50,6 +50,26 @@ type Workout = { id: string; user_id: string; workout_date: string };
 type SetRow = { workout_id: string; carga: string | number | null };
 type StateRow = { st_user: string; st_last_workout: string | null; st_last_seen: string | null; st_last_asked: string | null };
 type State = ActivityState & { lastWorkoutDate: string | null };
+
+type WalkWeekRow = { ww_user: string; ww_steps: number | string; ww_walks: number | string; ww_prev_steps: number | string };
+
+// Passos e caminhadas da semana passada (e passos da anterior) de cada conta que
+// caminhou: base do e-mail de quem está no módulo de caminhada.
+async function loadWalkWeeks(): Promise<Map<string, { steps: number; walks: number; prev: number }>> {
+  const out = new Map<string, { steps: number; walks: number; prev: number }>();
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await supabase.rpc('email_walk_week').range(from, from + PAGE - 1);
+    if (error) {
+      console.error('email_walk_week error:', error.message);
+      break;
+    }
+    for (const r of (data || []) as WalkWeekRow[]) {
+      out.set(r.ww_user, { steps: Number(r.ww_steps) || 0, walks: Number(r.ww_walks) || 0, prev: Number(r.ww_prev_steps) || 0 });
+    }
+    if (!data || data.length < PAGE) break;
+  }
+  return out;
+}
 
 type RunWeekRow = { rw_user: string; rw_meters: number | string; rw_runs: number | string; rw_prev_meters: number | string };
 
@@ -208,6 +228,7 @@ Deno.serve(async (req) => {
 
   const state = await loadInactivityState();
   const runWeeks = await loadRunWeeks();
+  const walkWeeks = await loadWalkWeeks();
 
   const env = { supabaseUrl: SUPABASE_URL, secret: SERVICE_ROLE_KEY };
   const summaries: BulkEmailItem[] = [];
@@ -232,7 +253,15 @@ Deno.serve(async (req) => {
       runSummaries++;
       continue;
     }
-    // Caminhada também não treina musculação: sem "volte a treinar" (ainda não há e-mail semanal do Walk).
+    // Caminhada também não treina musculação: sem "volte a treinar". Recebe o
+    // resumo da semana de caminhada, se caminhou.
+    if (sportOf(u.meta) === 'caminhada') {
+      const ww = walkWeeks.get(u.id);
+      if (!ww) continue;
+      summaries.push(await bulkEmailItem(u, (lang, name) => walkWeeklySummaryEmail(lang, ww.steps, ww.walks, ww.prev, name), env, 'resumo'));
+      summaryInbox.push({ userId: u.id, item: inboxFromEmail('walk_week', walkWeeklySummaryEmail(langOf(u.meta), ww.steps, ww.walks, ww.prev)) });
+      continue;
+    }
     if (!usesGym(u.meta)) continue;
     const count = weekCount.get(u.id) || 0;
     const st = state?.get(u.id);

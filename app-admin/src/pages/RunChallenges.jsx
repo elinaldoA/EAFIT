@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  METRIC_LABEL, METRIC_UNIT, TITLE_MAX, DESC_MAX, EMPTY_CHALLENGE, toDraft, validateChallenge, challengeSituation, goalText, valueText,
+  SPORTS, defaultMetric, TITLE_MAX, DESC_MAX, EMPTY_CHALLENGE, toDraft, validateChallenge, challengeSituation, goalText, valueText,
   friendlyChallengeError, fetchRunChallengesAdmin, saveRunChallenge, setRunChallengeActive, deleteRunChallenge,
   fetchRunChallengeReport, removeRunChallengeMember,
 } from '../lib/runChallenges';
@@ -11,8 +11,9 @@ import EmptyState from '../components/EmptyState';
 import { useConfirm } from '../context/confirmContext';
 import LoadError from '../components/LoadError';
 
-function ChallengeForm({ editing, onCancel, onSaved }) {
-  const [draft, setDraft] = useState(editing ? toDraft(editing) : { ...EMPTY_CHALLENGE, start_date: todayStr() });
+function ChallengeForm({ editing, sport, onCancel, onSaved }) {
+  const s = SPORTS[sport];
+  const [draft, setDraft] = useState(editing ? toDraft(editing) : { ...EMPTY_CHALLENGE, metric: defaultMetric(sport), start_date: todayStr() });
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
@@ -21,16 +22,16 @@ function ChallengeForm({ editing, onCancel, onSaved }) {
 
   async function handleSubmit(e) {
     e.preventDefault();
-    const { ok, errors: errs, value } = validateChallenge(draft);
+    const { ok, errors: errs, value } = validateChallenge(draft, sport);
     setErrors(errs);
     if (!ok) return;
     setBusy(true);
     setMsg('');
     try {
-      await saveRunChallenge(editing?.id, value);
+      await saveRunChallenge(editing?.id, value, sport);
       await onSaved();
     } catch (error) {
-      setMsg(`Erro: ${friendlyChallengeError(error)}`);
+      setMsg(`Erro: ${friendlyChallengeError(error, sport)}`);
     } finally {
       setBusy(false);
     }
@@ -38,28 +39,28 @@ function ChallengeForm({ editing, onCancel, onSaved }) {
 
   return (
     <form className="card stack" style={{ gap: 14 }} onSubmit={handleSubmit}>
-      <h2 className="section-title" style={{ margin: 0 }}>{editing ? `Editar: ${editing.title}` : 'Novo desafio do Run'}</h2>
+      <h2 className="section-title" style={{ margin: 0 }}>{editing ? `Editar: ${editing.title}` : `Novo desafio do ${s.name}`}</h2>
       <div className="form-grid">
         <label className="field" style={{ gridColumn: '1 / -1' }}>
           <span className="field__label">Nome</span>
-          <input className="input" value={draft.title} maxLength={TITLE_MAX} placeholder="Desafio de dezembro: 100 km" onChange={e => set('title', e.target.value)} />
+          <input className="input" value={draft.title} maxLength={TITLE_MAX} placeholder={sport === 'walk' ? 'Desafio de dezembro: 200 mil passos' : 'Desafio de dezembro: 100 km'} onChange={e => set('title', e.target.value)} />
           {err('title')}
         </label>
         <label className="field" style={{ gridColumn: '1 / -1' }}>
           <span className="field__label">Descrição (opcional)</span>
-          <textarea className="input" rows={2} value={draft.description} maxLength={DESC_MAX} placeholder="Na rua ou na esteira: conta toda corrida que você registrar no app." onChange={e => set('description', e.target.value)} />
+          <textarea className="input" rows={2} value={draft.description} maxLength={DESC_MAX} placeholder={sport === 'walk' ? 'Conta toda caminhada que você registrar no app, ao vivo ou à mão.' : 'Na rua ou na esteira: conta toda corrida que você registrar no app.'} onChange={e => set('description', e.target.value)} />
           {err('description')}
         </label>
         <label className="field">
           <span className="field__label">Tipo da meta</span>
           <select className="input" value={draft.metric} onChange={e => set('metric', e.target.value)}>
-            {Object.entries(METRIC_LABEL).map(([k, label]) => <option key={k} value={k}>{label}</option>)}
+            {Object.entries(s.labels).map(([k, label]) => <option key={k} value={k}>{label}</option>)}
           </select>
           {err('metric')}
         </label>
         <label className="field">
-          <span className="field__label">Meta ({METRIC_UNIT[draft.metric]})</span>
-          <input className="input" inputMode="decimal" value={draft.goal} placeholder={draft.metric === 'km' ? '100' : draft.metric === 'hours' ? '10' : '12'} onChange={e => set('goal', e.target.value)} />
+          <span className="field__label">Meta ({s.units[draft.metric]})</span>
+          <input className="input" inputMode="decimal" value={draft.goal} placeholder={s.placeholder[draft.metric]} onChange={e => set('goal', e.target.value)} />
           {err('goal')}
         </label>
         <label className="field">
@@ -74,8 +75,7 @@ function ChallengeForm({ editing, onCancel, onSaved }) {
         </label>
       </div>
       <p className="card-note">
-        O app mostra o desafio assim que ele é criado (mesmo antes do início). Conta toda corrida registrada no período, inclusive as de
-        esteira e as lançadas à mão — por isso confira o ranking de vez em quando. Para avisar a base, use{' '}
+        O app mostra o desafio assim que ele é criado (mesmo antes do início). Conta {sport === 'walk' ? 'toda caminhada registrada no período, inclusive as lançadas à mão' : 'toda corrida registrada no período, inclusive as de esteira e as lançadas à mão'} — por isso confira o ranking de vez em quando. Para avisar a base, use{' '}
         <Link to="/notificacoes">Enviar notificação</Link>.
       </p>
       {msg && <p className="form-msg form-msg--error" role="alert">{msg}</p>}
@@ -87,28 +87,28 @@ function ChallengeForm({ editing, onCancel, onSaved }) {
   );
 }
 
-function Report({ challenge }) {
+function Report({ challenge, sport }) {
   const ask = useConfirm();
   const [rows, setRows] = useState(null);
   const [error, setError] = useState('');
 
   const load = useCallback(async () => {
     try {
-      setRows(await fetchRunChallengeReport(challenge.id));
+      setRows(await fetchRunChallengeReport(challenge.id, sport));
       setError('');
     } catch (err) {
-      setError(friendlyChallengeError(err));
+      setError(friendlyChallengeError(err, sport));
     }
-  }, [challenge.id]);
+  }, [challenge.id, sport]);
   useEffect(() => { load(); }, [load]);
 
   async function remove(r) {
     if (!await ask({ title: 'Tirar do desafio', message: `Tirar ${r.name} (${r.email}) do desafio? Ela some do ranking, mas pode entrar de novo pelo app.`, confirmLabel: 'Tirar do desafio', danger: true })) return;
     try {
-      await removeRunChallengeMember(challenge.id, r.userId);
+      await removeRunChallengeMember(challenge.id, r.userId, sport);
       await load();
     } catch (err) {
-      setError(friendlyChallengeError(err));
+      setError(friendlyChallengeError(err, sport));
     }
   }
 
@@ -127,7 +127,7 @@ function Report({ challenge }) {
               <div className="user-detail__meta">{r.email}</div>
             </td>
             <td data-label="Total">
-              {valueText(challenge.metric, r.value)}
+              {valueText(challenge.metric, r.value, sport)}
               {r.value >= challenge.goal && <span className="badge badge--ok">meta batida</span>}
             </td>
             <td><button className="btn btn--ghost btn--small" onClick={() => remove(r)}>Tirar</button></td>
@@ -138,7 +138,8 @@ function Report({ challenge }) {
   );
 }
 
-export default function RunChallenges() {
+export default function RunChallenges({ sport = 'run' }) {
+  const s = SPORTS[sport];
   const ask = useConfirm();
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -149,24 +150,24 @@ export default function RunChallenges() {
 
   const load = useCallback(async () => {
     try {
-      setRows(await fetchRunChallengesAdmin());
+      setRows(await fetchRunChallengesAdmin(sport));
       setError('');
     } catch (err) {
-      setError(friendlyChallengeError(err));
+      setError(friendlyChallengeError(err, sport));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [sport]);
   useEffect(() => { load(); }, [load]);
 
   async function toggleActive(c) {
     setMsg('');
     try {
-      await setRunChallengeActive(c.id, !c.active);
+      await setRunChallengeActive(c.id, !c.active, sport);
       setMsg(c.active ? `"${c.title}" escondido do app.` : `"${c.title}" voltou para o app.`);
       await load();
     } catch (err) {
-      setMsg(`Erro: ${friendlyChallengeError(err)}`);
+      setMsg(`Erro: ${friendlyChallengeError(err, sport)}`);
     }
   }
 
@@ -174,11 +175,11 @@ export default function RunChallenges() {
     if (!await ask({ title: 'Apagar desafio', message: `Apagar "${c.title}"? Ele some do app de todos os ${c.members} participante(s). Não dá para desfazer. Para só tirar do ar, use "Esconder".`, confirmLabel: 'Apagar desafio', danger: true, reauth: true })) return;
     setMsg('');
     try {
-      await deleteRunChallenge(c.id);
+      await deleteRunChallenge(c.id, sport);
       setMsg('Desafio apagado.');
       await load();
     } catch (err) {
-      setMsg(`Erro: ${friendlyChallengeError(err)}`);
+      setMsg(`Erro: ${friendlyChallengeError(err, sport)}`);
     }
   }
 
@@ -203,15 +204,17 @@ export default function RunChallenges() {
     <div className="stack">
       <div className="page-header">
         <div>
-          <h1 className="page-title">Desafios do Run</h1>
+          <h1 className="page-title">Desafios do {s.name}</h1>
           <p className="page-subtitle">
-            Desafios de km, horas ou número de corridas para a comunidade do EAFIT Run. Quem usa o app entra com um toque e o progresso sai das próprias corridas.
+            {sport === 'walk'
+              ? 'Desafios de passos, km ou número de caminhadas para a comunidade do EAFIT Walk. Quem usa o app entra com um toque e o progresso sai das próprias caminhadas.'
+              : 'Desafios de km, horas ou número de corridas para a comunidade do EAFIT Run. Quem usa o app entra com um toque e o progresso sai das próprias corridas.'}
           </p>
         </div>
         <button className="btn btn--primary btn--small" onClick={() => { setForm({ editing: null }); setMsg(''); }}>Novo desafio</button>
       </div>
 
-      {form && <ChallengeForm key={form.editing?.id || 'new'} editing={form.editing} onCancel={() => setForm(null)} onSaved={handleSaved} />}
+      {form && <ChallengeForm key={form.editing?.id || 'new'} sport={sport} editing={form.editing} onCancel={() => setForm(null)} onSaved={handleSaved} />}
 
       {msg && <p className={`form-msg ${msg.startsWith('Erro') ? 'form-msg--error' : 'form-msg--ok'}`} role={msg.startsWith('Erro') ? 'alert' : 'status'}>{msg}</p>}
 
@@ -229,7 +232,7 @@ export default function RunChallenges() {
           <EmptyState icon="🏆" label="Nenhum desafio criado ainda." />
         ) : (
           <div className="table-wrap">
-            <table className="resp-table" aria-label="Desafios do Run">
+            <table className="resp-table" aria-label={`Desafios do ${s.name}`}>
               <thead>
                 <tr><th scope="col">Desafio</th><th scope="col">Meta</th><th scope="col">Período</th><th scope="col">Situação</th><th scope="col">Participantes</th><th scope="col"></th></tr>
               </thead>
@@ -242,9 +245,9 @@ export default function RunChallenges() {
                         <strong>{c.title}</strong>
                         {!c.active && <span className="badge">escondido</span>}
                         {c.description && <div className="user-detail__meta">{c.description}</div>}
-                        {open === c.id && <Report challenge={c} />}
+                        {open === c.id && <Report challenge={c} sport={sport} />}
                       </td>
-                      <td data-label="Meta">{goalText(c)}<div className="user-detail__meta">{METRIC_LABEL[c.metric]}</div></td>
+                      <td data-label="Meta">{goalText(c, sport)}<div className="user-detail__meta">{s.labels[c.metric]}</div></td>
                       <td data-label="Período">{formatDay(c.start_date)} a {formatDay(c.end_date)}</td>
                       <td data-label="Situação"><span className={`badge ${STATUS_BADGE[status]}`}>{STATUS_LABEL[status]}</span></td>
                       <td data-label="Participantes">{c.members}</td>

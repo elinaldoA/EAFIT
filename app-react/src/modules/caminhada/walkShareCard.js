@@ -99,3 +99,50 @@ export async function shareWalkCard(walk, prepared) {
   const text = t('Caminhei {km} km em {tempo} no EAFIT Walk 🚶 Venha caminhar comigo: {link}', { km: formatKm(walk.distance_m), tempo: formatDuration(walk.duration_s), link: cardUrl(refCode) });
   return shareImageBlob(blob, 'minha-caminhada.png', t('Minha caminhada'), text);
 }
+
+// Card 9:16 de uma medalha conquistada: o ícone grande, o nome e o rodapé de sempre.
+export async function renderMedalCard(medal, refCode = myRefCode()) {
+  const canvas = document.createElement('canvas');
+  canvas.width = CARD_WIDTH;
+  canvas.height = CARD_HEIGHT;
+  const ctx = canvas.getContext('2d');
+  drawBackground(ctx, CARD_WIDTH, CARD_HEIGHT);
+
+  const size = 84;
+  const y = 70;
+  const hasLogo = await drawLogo(ctx, PAD_X, y, size);
+  const tx = PAD_X + (hasLogo ? size + 22 : 0);
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#ffffff';
+  ctx.font = `900 46px ${FONT}`;
+  setTracking(ctx, 2);
+  ctx.fillText('EAFIT', tx, y + 40);
+  const brandW = ctx.measureText('EAFIT').width;
+  ctx.fillStyle = ORANGE_LIGHT;
+  ctx.fillText(' · Walk', tx + brandW, y + 40);
+  setTracking(ctx, 0);
+
+  drawPanel(ctx, PAD_X, 330, CONTENT_W, 900, 36);
+  ctx.textAlign = 'center';
+  ctx.font = `400 340px ${FONT}`;
+  ctx.fillText(medal.icon, CARD_WIDTH / 2, 330 + 400);
+  ctx.font = `800 40px ${FONT}`;
+  ctx.fillStyle = ORANGE_LIGHT;
+  setTracking(ctx, 4);
+  ctx.fillText(t('MEDALHA CONQUISTADA'), CARD_WIDTH / 2, 330 + 520);
+  setTracking(ctx, 0);
+  ctx.fillStyle = '#ffffff';
+  fitFont(ctx, medal.title, CONTENT_W - 100, 90, 900, 40);
+  ctx.fillText(medal.title, CARD_WIDTH / 2, 330 + 660);
+
+  await drawFooter(ctx, CARD_HEIGHT - 214, t('Caminhe com o EAFIT Walk'), refCode ? cardUrl(refCode) : '');
+  return new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+}
+
+export async function shareMedalCard(medal) {
+  trackFeature('share_walk_medal');
+  const refCode = myRefCode();
+  const blob = await renderMedalCard(medal, refCode);
+  const text = t('Conquistei a medalha "{v1}" no EAFIT Walk 🏅 Venha caminhar comigo: {link}', { v1: medal.title, link: cardUrl(refCode) });
+  return shareImageBlob(blob, 'minha-medalha.png', t('Medalha conquistada'), text);
+}

@@ -1,7 +1,7 @@
 import { assert, assertEquals, assertStringIncludes } from 'jsr:@std/assert@1';
 import { renderEmail } from './emailLayout.ts';
 import {
-  accountDeletedEmail, activationEmail, broadcastEmail, comebackEmail, feedbackReplyEmail, firstNameOf, inactivityEmail, incompleteSignupEmail, runWeeklySummaryEmail, shouldSendWelcome, weeklyExtrasLine,
+  accountDeletedEmail, activationEmail, broadcastEmail, comebackEmail, feedbackReplyEmail, firstNameOf, inactivityEmail, incompleteSignupEmail, runWeeklySummaryEmail, shouldSendWelcome, walkWeeklySummaryEmail, weeklyExtrasLine,
   weeklySummaryEmail, welcomeEmail,
 } from './emailTexts.ts';
 
@@ -42,6 +42,16 @@ Deno.test('welcomeEmail: quem é da corrida recebe só texto de corrida', () => 
   const pt = welcomeEmail('pt', 'Ana', 'corrida');
   assertStringIncludes(pt.paragraphs.join(' '), 'corridas com GPS');
   assertEquals(/muscula|carga|água|treino/i.test(pt.paragraphs.join(' ') + (pt.footnote ?? '')), false);
+});
+
+Deno.test('walkWeeklySummaryEmail: passos, caminhadas e comparação', () => {
+  const up = walkWeeklySummaryEmail('pt', 42000, 5, 30000);
+  assertStringIncludes(up.paragraphs.join(' '), '5 caminhadas');
+  assertStringIncludes(up.paragraphs.join(' '), '40%');
+  assertEquals(up.heading, 'Sua semana de caminhada');
+  const first = walkWeeklySummaryEmail('en', 8000, 1, 0);
+  assertStringIncludes(first.paragraphs.join(' '), '1 walk.');
+  assertEquals(first.paragraphs.some(p => p.includes('%')), false);
 });
 
 Deno.test('runWeeklySummaryEmail: km, corridas, comparação e meta', () => {

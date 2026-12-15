@@ -8,6 +8,25 @@ import { addDaysStr } from './community';
 
 export const METRIC_LABEL = { km: 'Quilômetros', hours: 'Horas de corrida', runs: 'Número de corridas' };
 export const METRIC_UNIT = { km: 'km', hours: 'h', runs: 'corridas' };
+
+// O EAFIT Walk usa o mesmo desenho, em tabelas próprias
+// (supabase/migrations/20270407010000_walk_community_challenges.sql).
+// Cada função abaixo recebe o esporte ('run' ou 'walk'); sem ele, vale o Run.
+export const SPORTS = {
+  run: {
+    name: 'Run', table: 'run_challenges', members: 'run_challenge_members', report: 'admin_run_challenge_report',
+    labels: METRIC_LABEL, units: METRIC_UNIT, whole: ['runs'], max: 100000, migration: '20270301010000',
+    placeholder: { km: '100', hours: '10', runs: '12' },
+  },
+  walk: {
+    name: 'Walk', table: 'walk_challenges', members: 'walk_challenge_members', report: 'admin_walk_challenge_report',
+    labels: { steps: 'Passos', km: 'Quilômetros', walks: 'Número de caminhadas' },
+    units: { steps: 'passos', km: 'km', walks: 'caminhadas' }, whole: ['steps', 'walks'], max: 10000000, migration: '20270407010000',
+    placeholder: { steps: '200000', km: '100', walks: '20' },
+  },
+};
+const cfg = sport => SPORTS[sport] || SPORTS.run;
+export const defaultMetric = sport => Object.keys(cfg(sport).labels)[0];
 export const TITLE_MAX = 60;
 export const DESC_MAX = 300;
 export const MAX_DAYS = 92;
@@ -27,16 +46,17 @@ export function toDraft(row) {
 }
 
 // { ok, errors, value } com os campos no formato da tabela.
-export function validateChallenge(draft) {
+export function validateChallenge(draft, sport = 'run') {
+  const s = cfg(sport);
   const errors = {};
   const title = String(draft.title || '').trim();
   if (title.length < 3 || title.length > TITLE_MAX) errors.title = `Nome de 3 a ${TITLE_MAX} caracteres.`;
   const description = String(draft.description || '').trim();
   if (description.length > DESC_MAX) errors.description = `Até ${DESC_MAX} caracteres.`;
-  if (!METRIC_LABEL[draft.metric]) errors.metric = 'Escolha o tipo da meta.';
+  if (!s.labels[draft.metric]) errors.metric = 'Escolha o tipo da meta.';
   const goal = num(draft.goal);
-  if (!Number.isFinite(goal) || goal <= 0 || goal > 100000) errors.goal = 'Informe uma meta maior que zero.';
-  else if (draft.metric === 'runs' && !Number.isInteger(goal)) errors.goal = 'O número de corridas precisa ser inteiro.';
+  if (!Number.isFinite(goal) || goal <= 0 || goal > s.max) errors.goal = 'Informe uma meta maior que zero.';
+  else if (s.whole.includes(draft.metric) && !Number.isInteger(goal)) errors.goal = `${s.labels[draft.metric]} precisa ser um número inteiro.`;
   const start = draft.start_date;
   const end = draft.end_date;
   const isDate = d => /^\d{4}-\d{2}-\d{2}$/.test(d || '');
@@ -61,60 +81,65 @@ export function challengeSituation(c, today) {
 }
 
 // "100 km", "10 h" ou "12 corridas".
-export function goalText(c) {
-  const g = String(Number(c.goal)).replace('.', ',');
-  return `${g} ${METRIC_UNIT[c.metric] || ''}`.trim();
+export function goalText(c, sport = 'run') {
+  const g = Number(c.goal).toLocaleString('pt-BR');
+  return `${g} ${cfg(sport).units[c.metric] || ''}`.trim();
 }
 
 // Total de uma linha do relatório na unidade do desafio.
-export function valueText(metric, value) {
+export function valueText(metric, value, sport = 'run') {
   const v = Number(value) || 0;
-  if (metric === 'runs') return String(Math.round(v));
-  return `${(Math.round(v * 10) / 10).toString().replace('.', ',')} ${METRIC_UNIT[metric]}`;
+  const s = cfg(sport);
+  if (s.whole.includes(metric)) return Math.round(v).toLocaleString('pt-BR');
+  return `${(Math.round(v * 10) / 10).toString().replace('.', ',')} ${s.units[metric]}`;
 }
 
-export function friendlyChallengeError(err) {
-  if (err?.code === '42P01' || err?.code === 'PGRST202') return 'O desafio ainda não existe no banco (aplique a migration 20270301010000).';
+export function friendlyChallengeError(err, sport = 'run') {
+  if (err?.code === '42P01' || err?.code === 'PGRST202') return `O desafio ainda não existe no banco (aplique a migration ${cfg(sport).migration}).`;
   if (String(err?.message || '').includes('row-level security') || String(err?.message || '').includes('forbidden')) return 'Seu papel não permite gerenciar os desafios.';
   return err?.message || 'Erro desconhecido.';
 }
 
-export async function fetchRunChallengesAdmin() {
+export async function fetchRunChallengesAdmin(sport = 'run') {
+  const s = cfg(sport);
   const { data, error } = await db
-    .from('run_challenges')
-    .select('id, title, description, metric, goal, start_date, end_date, active, created_at, run_challenge_members(count)')
+    .from(s.table)
+    .select(`id, title, description, metric, goal, start_date, end_date, active, created_at, ${s.members}(count)`)
     .order('start_date', { ascending: false })
     .limit(200);
   if (error) throw error;
-  return (data || []).map(r => ({ ...r, goal: Number(r.goal), members: r.run_challenge_members?.[0]?.count || 0 }));
+  return (data || []).map(r => ({ ...r, goal: Number(r.goal), members: r[s.members]?.[0]?.count || 0 }));
 }
 
-export async function saveRunChallenge(id, value) {
-  const query = id ? db.from('run_challenges').update(value).eq('id', id) : db.from('run_challenges').insert(value);
+export async function saveRunChallenge(id, value, sport = 'run') {
+  const t = cfg(sport).table;
+  const query = id ? db.from(t).update(value).eq('id', id) : db.from(t).insert(value);
   const { error } = await query;
   if (error) throw error;
 }
 
-export async function setRunChallengeActive(id, active) {
-  const { error } = await db.from('run_challenges').update({ active }).eq('id', id);
+export async function setRunChallengeActive(id, active, sport = 'run') {
+  const { error } = await db.from(cfg(sport).table).update({ active }).eq('id', id);
   if (error) throw error;
 }
 
-export async function deleteRunChallenge(id) {
-  const { error } = await db.from('run_challenges').delete().eq('id', id);
+export async function deleteRunChallenge(id, sport = 'run') {
+  const { error } = await db.from(cfg(sport).table).delete().eq('id', id);
   if (error) throw error;
 }
 
 // [{ userId, name, email, value, rank, joinedAt }]
-export async function fetchRunChallengeReport(id) {
-  const { data, error } = await db.rpc('admin_run_challenge_report', { p_id: id });
+export async function fetchRunChallengeReport(id, sport = 'run') {
+  const { data, error } = await db.rpc(cfg(sport).report, { p_id: id });
   if (error) throw error;
+  // Colunas do relatório: arc_* (Run) e awc_* (Walk).
+  const p = sport === 'walk' ? 'awc_' : 'arc_';
   return (data || []).map(r => ({
-    userId: r.arc_user, name: r.arc_name, email: r.arc_email, value: Number(r.arc_value) || 0, rank: Number(r.arc_rank) || 0, joinedAt: r.arc_joined,
+    userId: r[`${p}user`], name: r[`${p}name`], email: r[`${p}email`], value: Number(r[`${p}value`]) || 0, rank: Number(r[`${p}rank`]) || 0, joinedAt: r[`${p}joined`],
   }));
 }
 
-export async function removeRunChallengeMember(challengeId, userId) {
-  const { error } = await db.from('run_challenge_members').delete().eq('challenge_id', challengeId).eq('user_id', userId);
+export async function removeRunChallengeMember(challengeId, userId, sport = 'run') {
+  const { error } = await db.from(cfg(sport).members).delete().eq('challenge_id', challengeId).eq('user_id', userId);
   if (error) throw error;
 }
