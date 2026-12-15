@@ -39,3 +39,26 @@ export function paceTrend(now, avg) {
   const r = now / avg;
   return r < 0.92 ? 'fast' : r > 1.08 ? 'slow' : 'even';
 }
+
+// Previsão da meta da sessão (km ou minutos) no ritmo médio até agora.
+// { kind: 'km', leftM, etaS } (quanto falta e em que tempo de corrida termina),
+// { kind: 'min', leftS, extraM } (quanto falta e quantos metros a mais até o fim),
+// { done: true } com a meta batida, ou null sem meta ou sem dado para prever.
+const MIN_PROJECT_M = 300;
+const MIN_PROJECT_S = 60;
+export function goalProjection(session, meters, elapsedS) {
+  if (!session || !(elapsedS > 0)) return null;
+  if (session.km > 0) {
+    const leftM = session.km * 1000 - meters;
+    if (leftM <= 0) return { done: true };
+    if (meters < MIN_PROJECT_M || elapsedS < MIN_PROJECT_S) return null;
+    return { kind: 'km', leftM, etaS: Math.round(elapsedS + (leftM / meters) * elapsedS) };
+  }
+  if (session.minutes > 0) {
+    const leftS = session.minutes * 60 - elapsedS;
+    if (leftS <= 0) return { done: true };
+    if (meters < MIN_PROJECT_M || elapsedS < MIN_PROJECT_S) return null;
+    return { kind: 'min', leftS: Math.ceil(leftS), extraM: Math.round((meters / elapsedS) * leftS) };
+  }
+  return null;
+}

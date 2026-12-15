@@ -15,7 +15,7 @@ import { useStartWeather } from './useStartWeather';
 import { batteryState, batteryMessage, nudgeMessage } from './battery';
 import { t, nMinutos, nSegundos, nQuilometros } from '../../lib/i18n';
 import LiveShareCard from './LiveShareCard';
-import { currentPace, paceTrend } from './livePace';
+import { currentPace, paceTrend, goalProjection } from './livePace';
 
 // Segurar o cadeado por este tempo destrava a tela (como no Strava/Garmin: no bolso, nada pausa sem querer).
 const UNLOCK_HOLD_MS = 900;
@@ -97,6 +97,7 @@ export default function LiveRunScreen({ run, now, geo, phase, voiceOn, onToggleV
   const weather = useStartWeather(firstPos);
   const gain = run.gps ? elevationGain(run.elev) : null;
   const s = run.session;
+  const projection = goalProjection(s, run.meters, totalS);
   const target = s?.minutes ? { done: el / 60000, total: s.minutes, label: t('{v1} de {v2} min', { v1: Math.floor(el / 60000), v2: s.minutes }) }
     : s?.km ? { done: run.meters / 1000, total: s.km, label: t('{v1} de {v2} km', { v1: formatKm(run.meters, 1), v2: decimal(s.km) }) }
       : null;
@@ -250,6 +251,13 @@ export default function LiveRunScreen({ run, now, geo, phase, voiceOn, onToggleV
         <div className="run-live__target">
           <div className="run-live__bar"><span style={{ width: `${Math.min(100, Math.round((target.done / target.total) * 100))}%` }} /></div>
           <span>{target.label}</span>
+          {projection && (
+            <span className="run-live__projection" role="status">
+              {projection.done ? t('🎯 Meta batida: finalize quando quiser')
+                : projection.kind === 'km' ? t('Faltam {v1} km · chega em {v2}', { v1: formatKm(projection.leftM, 1), v2: formatClock(projection.etaS) })
+                  : t('Faltam {v1} · mais {v2} km no ritmo atual', { v1: formatClock(projection.leftS), v2: formatKm(projection.extraM, 1) })}
+            </span>
+          )}
         </div>
       )}
 
