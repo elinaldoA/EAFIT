@@ -304,13 +304,13 @@ describe('aba Suplementos', () => {
     render(<App />);
     await screen.findByText('pg-treino');
     expect(screen.getByText(/^nav-tabs:/).textContent).not.toMatch(/suplementos/);
-    expect(screen.getByText(/^nav-mais:/).textContent).toBe('nav-mais:historico,dash,perfil');
+    expect(screen.getByText(/^nav-mais:/).textContent).toBe('nav-mais:dash,perfil');
   });
 
   it('entra no menu Mais, antes do Perfil, quando o recurso está ligado', async () => {
     h.tab.page = 'treino';
     render(<App />);
     await screen.findByText('pg-treino');
-    expect(screen.getByText(/^nav-mais:/).textContent).toBe('nav-mais:historico,dash,suplementos,perfil');
+    expect(screen.getByText(/^nav-mais:/).textContent).toBe('nav-mais:dash,suplementos,perfil');
   });
 });

@@ -68,5 +68,5 @@ export default function BottomNav({ active, onChange, badges = {}, tabs = BASE_T
     .map(key => all.find(item => item.key === key))
     .filter(Boolean)
     .map(item => ({ ...item, icon: item.icon || ICONS[item.key], badge: badges[item.key] }));
-  return <NavBar items={items} more={moreTabs} active={active} onChange={onChange} label={t('Navegação principal')} />;
+  return <NavBar items={items} more={moreTabs} active={active} onChange={onChange} label={t('Navegação principal')} highlight={tabs.includes('treino') && tabs.length > 4 ? 'treino' : undefined} />;
 }

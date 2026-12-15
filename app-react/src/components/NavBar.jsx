@@ -13,7 +13,7 @@ const MORE_ICON = (
 // embaixador e influenciador). `items`: [{ key, label, icon, badge }] na ordem;
 // `more`: chaves que saem da barra e ficam no menu "Mais" (o botão só aparece
 // se houver alguma). A bolinha de não lidas do item vai também ao botão Mais.
-export default function NavBar({ items, more = [], active, onChange, label }) {
+export default function NavBar({ items, more = [], active, onChange, label, highlight }) {
   const { theme } = useSeason();
   const [moreOpen, setMoreOpen] = useState(false);
   const navRef = useRef(null);
@@ -44,7 +44,7 @@ export default function NavBar({ items, more = [], active, onChange, label }) {
           key={item.key}
           type="button"
           data-tab={item.key}
-          className={`nav-item${active === item.key ? ' active' : ''}`}
+          className={`nav-item${active === item.key ? ' active' : ''}${highlight === item.key ? ' nav-item--hero' : ''}`}
           aria-current={active === item.key ? 'page' : undefined}
           onClick={() => onChange(item.key)}
         >
