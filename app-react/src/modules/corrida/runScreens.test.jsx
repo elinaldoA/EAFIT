@@ -90,7 +90,7 @@ describe('LiveRunHost', () => {
     render(<LiveRunHost />);
     expect(screen.getByRole('dialog', { name: 'Corrida em andamento' })).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('button', { name: /Finalizar/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Parar/ }));
     expect(screen.getByLabelText('Distância (km)').value).toBe('1,23');
     fireEvent.click(screen.getByRole('button', { name: '7' }));
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Salvar corrida' })); });
@@ -105,7 +105,7 @@ describe('LiveRunHost', () => {
     h.shoes = [{ id: 's1', name: 'Azul', initial_m: 0, limit_m: 700000, retired: false }, { id: 's2', name: 'Velho', initial_m: 0, limit_m: 700000, retired: true }];
     act(() => { setLiveRun(startRun({ gps: false }, Date.now() - 60_000)); });
     render(<LiveRunHost />);
-    fireEvent.click(screen.getByRole('button', { name: /Finalizar/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Parar/ }));
     const azul = await screen.findByRole('button', { name: /Azul/ });
     await waitFor(() => expect(azul.getAttribute('aria-pressed')).toBe('true'));
     expect(screen.queryByRole('button', { name: /Velho/ })).toBeNull();
@@ -118,7 +118,7 @@ describe('LiveRunHost', () => {
   it('distância digitada vale, sem tempo por km', async () => {
     act(() => { setLiveRun(startRun({ gps: false }, Date.now() - 60_000)); });
     render(<LiveRunHost />);
-    fireEvent.click(screen.getByRole('button', { name: /Finalizar/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Parar/ }));
     fireEvent.change(screen.getByLabelText('Distância (km)'), { target: { value: '5,2' } });
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Salvar corrida' })); });
     await waitFor(() => expect(h.saveRun).toHaveBeenCalled());
@@ -128,7 +128,7 @@ describe('LiveRunHost', () => {
   it('descartar pede um segundo toque', () => {
     act(() => { setLiveRun(startRun({}, Date.now())); });
     render(<LiveRunHost />);
-    fireEvent.click(screen.getByRole('button', { name: /Finalizar/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Parar/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Descartar corrida' }));
     expect(getLiveRun()).not.toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Toque de novo para descartar' }));
@@ -140,47 +140,18 @@ describe('LiveRunHost: finalizar segurando o botão', () => {
   afterEach(() => { vi.useRealTimers(); });
   const live = () => { act(() => { setLiveRun(startRun({ gps: false, session: null }, Date.now() - 60_000)); }); };
 
-  it('segurar por 700 ms abre o fim da corrida', () => {
+  it('um toque em Parar abre o fim da corrida, sem precisar segurar', () => {
     live();
-    vi.useFakeTimers();
     render(<LiveRunHost />);
-    const btn = screen.getByRole('button', { name: /Finalizar/ });
-    fireEvent.pointerDown(btn);
-    act(() => { vi.advanceTimersByTime(600); });
-    expect(screen.queryByRole('dialog', { name: 'Finalizar corrida' })).toBeNull(); // ainda não
-    act(() => { vi.advanceTimersByTime(150); });
+    expect(screen.queryByRole('dialog', { name: 'Finalizar corrida' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Parar/ }));
     expect(screen.getByRole('dialog', { name: 'Finalizar corrida' })).toBeTruthy();
   });
 
-  it('um toque rápido (soltar antes) não finaliza', () => {
-    live();
-    vi.useFakeTimers();
-    render(<LiveRunHost />);
-    const btn = screen.getByRole('button', { name: /Finalizar/ });
-    fireEvent.pointerDown(btn);
-    act(() => { vi.advanceTimersByTime(200); });
-    fireEvent.pointerUp(btn);
-    fireEvent.click(btn); // o clique que o navegador manda depois do toque com o dedo
-    act(() => { vi.advanceTimersByTime(2000); });
-    expect(screen.queryByRole('dialog', { name: 'Finalizar corrida' })).toBeNull();
-  });
-
-  it('arrastar o dedo para fora cancela', () => {
-    live();
-    vi.useFakeTimers();
-    render(<LiveRunHost />);
-    const btn = screen.getByRole('button', { name: /Finalizar/ });
-    fireEvent.pointerDown(btn);
-    act(() => { vi.advanceTimersByTime(300); });
-    fireEvent.pointerLeave(btn);
-    act(() => { vi.advanceTimersByTime(2000); });
-    expect(screen.queryByRole('dialog', { name: 'Finalizar corrida' })).toBeNull();
-  });
-
-  it('teclado e leitor de tela (clique sem pressionar antes) finalizam direto', () => {
+  it('o clique no teclado também finaliza', () => {
     live();
     render(<LiveRunHost />);
-    fireEvent.click(screen.getByRole('button', { name: /Finalizar/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Parar/ }));
     expect(screen.getByRole('dialog', { name: 'Finalizar corrida' })).toBeTruthy();
   });
 });
@@ -327,7 +298,7 @@ describe('LiveRunHost: clima', () => {
     act(() => { setLiveRun(addRoutePoint(startRun({ gps: true, session: null }), -23.5, -46.6)); });
     render(<LiveRunHost />);
     await screen.findByText('🌧️ 19°C'); // tela ao vivo
-    fireEvent.click(screen.getByRole('button', { name: /Finalizar/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Parar/ }));
     expect(screen.getByRole('dialog', { name: 'Finalizar corrida' })).toBeTruthy();
     expect(await screen.findByText('🌧️ 19°C')).toBeTruthy();
     expect(screen.getByText('vento 8 km/h · umidade 85%')).toBeTruthy();
@@ -338,7 +309,7 @@ describe('LiveRunHost: clima', () => {
     act(() => { setLiveRun(addRoutePoint(startRun({ gps: true, session: null }), -23.5, -46.6)); });
     render(<LiveRunHost />);
     await screen.findByText('🌧️ 19°C');
-    fireEvent.click(screen.getByRole('button', { name: /Finalizar/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Parar/ }));
     // Antes de salvar não há botão de compartilhar.
     expect(screen.queryByRole('button', { name: /Compartilhar/ })).toBeNull();
     fireEvent.change(screen.getByLabelText('Título'), { target: { value: 'Treino do parque' } });
@@ -368,7 +339,7 @@ describe('LiveRunHost: clima', () => {
     act(() => { setLiveRun(addRoutePoint(startRun({ gps: true, session: null }), -23.5, -46.6)); });
     render(<LiveRunHost />);
     await screen.findByText('☀️ 22°C');
-    fireEvent.click(screen.getByRole('button', { name: /Finalizar/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Parar/ }));
     await screen.findByText('☀️ 22°C');
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Salvar corrida' })); });
     await waitFor(() => expect(h.saveRun).toHaveBeenCalled());
@@ -380,7 +351,7 @@ describe('LiveRunHost: clima', () => {
   it('descartar a corrida não abre a tela "Corrida salva"', async () => {
     act(() => { setLiveRun(startRun({ gps: false, session: null })); });
     render(<LiveRunHost />);
-    fireEvent.click(screen.getByRole('button', { name: /Finalizar/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Parar/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Descartar corrida' }));
     fireEvent.click(screen.getByRole('button', { name: 'Toque de novo para descartar' }));
     expect(getLiveRun()).toBeNull();
