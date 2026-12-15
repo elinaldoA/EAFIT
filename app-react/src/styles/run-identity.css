@@ -433,3 +433,13 @@
 .run-ready__title { font-size: var(--fs-lg); font-weight: 800; }
 .run-ready__text, .run-ready__swap { margin: 0; color: var(--text-muted); }
 .run-ready__swap { color: var(--text); font-weight: 700; }
+
+/* ---- Alternar entre números e mapa na corrida ao vivo ---- */
+.run-live__views { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: var(--r-xl); background: var(--surface-2); }
+.run-live__view {
+  min-height: 44px; border: 0; border-radius: calc(var(--r-xl) - 4px);
+  background: transparent; color: var(--text-muted); font: inherit; font-weight: 700; cursor: pointer;
+}
+.run-live__view--on { background: var(--primary); color: var(--on-primary); }
+.run-live__view:focus-visible { outline: 3px solid var(--focus-outline); outline-offset: 2px; }
+.run-route--big { width: 100%; max-height: 48vh; }

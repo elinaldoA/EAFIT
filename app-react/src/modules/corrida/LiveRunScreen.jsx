@@ -61,6 +61,9 @@ export default function LiveRunScreen({ run, now, geo, phase, voiceOn, onToggleV
   const splits = splitsOf(run.kmMarks);
   const lastSplit = splits.length ? splits[splits.length - 1] : null;
   const [dark, setDark] = useState(false);
+  // 'numeros' (padrão) ou 'mapa': o mapa grande no lugar dos extras, como no Strava/Garmin.
+  const [view, setView] = useState('numeros');
+  const mapView = run.gps && view === 'mapa';
   const [locked, setLocked] = useState(false);
   const [unlocking, setUnlocking] = useState(false);
   const holdTimer = useRef(null);
@@ -165,7 +168,7 @@ export default function LiveRunScreen({ run, now, geo, phase, voiceOn, onToggleV
           </span>
         </div>
       )}
-      {weather && (
+      {weather && !mapView && (
         <div className="run-live__weather" aria-label={t('Clima')}>
           <span>{weatherShort(weather)}</span>
           {weatherDetail(weather) && <span>{weatherDetail(weather)}</span>}
@@ -200,6 +203,14 @@ export default function LiveRunScreen({ run, now, geo, phase, voiceOn, onToggleV
         </div>
       </div>
 
+      {run.gps && (
+        <div className="run-live__views" role="group" aria-label={t('Tipo de tela')}>
+          {[['numeros', t('🔢 Números')], ['mapa', t('🗺️ Mapa')]].map(([v, label]) => (
+            <button key={v} type="button" aria-pressed={view === v} className={`run-live__view${view === v ? ' run-live__view--on' : ''}`} onClick={() => setView(v)}>{label}</button>
+          ))}
+        </div>
+      )}
+
       {guided?.steps && <WorkoutStep guided={guided} />}
 
       {guided?.target && (
@@ -211,7 +222,9 @@ export default function LiveRunScreen({ run, now, geo, phase, voiceOn, onToggleV
 
       {run.ghost && <GhostBar ghost={run.ghost} elapsedS={totalS} meters={run.meters} />}
 
-      {hrSupported() && (
+      {mapView && <RouteDrawing route={run.route} width={320} height={400} className="run-route--live run-route--big" label={t('Mapa da corrida')} />}
+
+      {hrSupported() && !mapView && (
         <div className="run-live__extra">
           {heart.status === 'on' ? (
             <>
@@ -226,21 +239,21 @@ export default function LiveRunScreen({ run, now, geo, phase, voiceOn, onToggleV
         </div>
       )}
 
-      {(gain !== null || spm) && (
+      {(gain !== null || spm) && !mapView && (
         <div className="run-live__extra">
           {gain !== null && <span>{t('↗ {v1} m de subida', { v1: gain })}</span>}
           {spm && <span>{t('👣 {v1} passos/min', { v1: spm })}</span>}
         </div>
       )}
 
-      {target && !guided?.steps && (
+      {target && !guided?.steps && !mapView && (
         <div className="run-live__target">
           <div className="run-live__bar"><span style={{ width: `${Math.min(100, Math.round((target.done / target.total) * 100))}%` }} /></div>
           <span>{target.label}</span>
         </div>
       )}
 
-      <RouteDrawing route={run.route} width={320} height={130} className="run-route--live" />
+      {!mapView && <RouteDrawing route={run.route} width={320} height={130} className="run-route--live" />}
 
       {isPersistFailing() && (
         <div className="run-live__gps" role="alert">
@@ -254,7 +267,7 @@ export default function LiveRunScreen({ run, now, geo, phase, voiceOn, onToggleV
             : gpsStatusText(geo.status, geo.accuracy)}
       </div>
 
-      {splits.length > 0 && (
+      {splits.length > 0 && !mapView && (
         <ol className="run-live__splits" aria-label={t('Tempo por km')}>
           {splits.slice(-3).map((sec, i) => (
             <li key={splits.length - 3 + i}>{t('Km {v1}', { v1: Math.max(1, splits.length - 2) + i })}: {formatPace(sec)}</li>
@@ -262,7 +275,7 @@ export default function LiveRunScreen({ run, now, geo, phase, voiceOn, onToggleV
         </ol>
       )}
 
-      {laps.length > 0 && (
+      {laps.length > 0 && !mapView && (
         <ol className="run-live__splits run-live__laps" aria-label={t('Parciais marcadas')}>
           {laps.slice(-3).map(l => (
             <li key={l.n}>{t('Parcial {v1}', { v1: l.n })}: {formatClock(l.seconds)} · {t('{v1} km', { v1: formatKm(l.meters) })}</li>
