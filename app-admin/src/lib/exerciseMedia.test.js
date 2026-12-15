@@ -48,7 +48,7 @@ describe('defaultDemoFor', () => {
     expect(defaultDemoFor('Afundo Estático')).toBe('gif');
     expect(defaultDemoFor('Barra Fixa Assistida')).toBe('video');
     expect(defaultDemoFor('🔷 Burpee')).toBe('video');
-    expect(defaultDemoFor('Crucifixo Reto com Halteres')).toBe('youtube');
+    expect(defaultDemoFor('Crucifixo Reto com Halteres')).toBe('gif');
     expect(defaultDemoFor('Esteira — Caminhada Inclinada')).toBe('youtube');
     expect(defaultDemoFor('Exercício que não existe')).toBeNull();
   });
@@ -62,7 +62,7 @@ describe('buildRows', () => {
     );
     expect(rows.map(r => [r.nome, r.grupo, r.media?.storage_path ?? null, r.padrao])).toEqual([
       ['Afundo Búlgaro (foco glúteo)', null, 'a.gif', 'gif'],
-      ['Crucifixo Reto com Halteres', 'peito', null, 'youtube'],
+      ['Crucifixo Reto com Halteres', 'peito', null, 'gif'],
       ['Supino Reto com Barra', 'peito', 's.mp4', 'gif'],
     ]);
   });
