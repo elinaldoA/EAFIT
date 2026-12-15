@@ -1,0 +1,126 @@
+import { useEffect, useRef, useState } from 'react';
+import { useAuth } from '../../context/useAuth';
+import { useToast } from '../../context/useToast';
+import { t } from '../../lib/i18n';
+import { elapsedMs, finishWalk, setLiveWalk, liveSteps } from './liveWalk';
+import { saveWalk, formatKm, formatSteps, formatDuration, walkSteps } from './walks';
+import { renderWalkCard, shareWalkCard } from './walkShareCard';
+
+// Resumo depois de salvar (a caminhada em andamento já acabou): confirma e oferece compartilhar.
+export function WalkSaved({ record, onClose }) {
+  const toast = useToast();
+  const [sharing, setSharing] = useState(false);
+  const prepared = useRef(null);
+
+  // O cartão é desenhado ao abrir o resumo: no toque em Compartilhar ele já está pronto
+  // e o share nativo não perde o gesto.
+  useEffect(() => {
+    if (!prepared.current) prepared.current = renderWalkCard(record).catch(() => null);
+  }, [record]);
+
+  async function share() {
+    setSharing(true);
+    try {
+      const result = await shareWalkCard(record, prepared.current);
+      if (result === 'downloaded') toast(t('Imagem salva no aparelho'));
+    } catch (err) {
+      if (err?.name !== 'AbortError') toast(t('Não foi possível compartilhar.'));
+    } finally {
+      setSharing(false);
+    }
+  }
+
+  return (
+    <div className="run-live run-live--finish walk-live" role="dialog" aria-modal="true" aria-label={t('Caminhada salva')}>
+      <div className="run-live__top"><span className="run-live__brand">EAFIT · Walk</span></div>
+      <h2 className="run-live__title">{t('✅ Caminhada salva')}</h2>
+      <div className="run-live__clock run-live__clock--small">{t('{n} passos', { n: formatSteps(walkSteps(record)) })}</div>
+      <p className="run-live__extra">{t('{km} km · {tempo}', { km: formatKm(record.distance_m), tempo: formatDuration(record.duration_s) })}</p>
+      <div className="run-live__actions">
+        <button type="button" className="btn btn--primary run-live__btn" disabled={sharing} onClick={share}>{sharing ? t('Gerando…') : t('📤 Compartilhar')}</button>
+        <button type="button" className="btn btn--ghost run-live__btn" onClick={onClose}>{t('Concluir')}</button>
+      </div>
+    </div>
+  );
+}
+
+// Fim da caminhada: confere distância e passos, notas e quem vê. Distância e passos
+// corrigidos à mão valem quando o GPS falhou ou o aparelho não tem contador; sem
+// mexer nos campos, ficam os valores medidos.
+export default function WalkFinish({ walk, now, onBack, onSaved }) {
+  const { user } = useAuth();
+  const [km, setKm] = useState(() => formatKm(walk.meters));
+  const [steps, setSteps] = useState(() => String(liveSteps(walk)));
+  const [kmEdited, setKmEdited] = useState(false);
+  const [stepsEdited, setStepsEdited] = useState(false);
+  const [notes, setNotes] = useState('');
+  const [visibility, setVisibility] = useState('amigos');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const totalS = Math.floor(elapsedMs(walk, now) / 1000);
+
+  async function save() {
+    const kmNum = Number(String(km).replace(',', '.'));
+    const stepsNum = Math.round(Number(steps));
+    if (kmEdited && !(kmNum >= 0 && kmNum <= 200)) return setError(t('Distância inválida (0 a 200 km).'));
+    if (stepsEdited && !(stepsNum >= 0 && stepsNum <= 200000)) return setError(t('Passos inválidos.'));
+    const row = finishWalk(walk, {
+      now, notes, visibility,
+      meters: kmEdited ? kmNum * 1000 : undefined,
+      steps: stepsEdited ? stepsNum : undefined,
+    });
+    setError('');
+    setBusy(true);
+    try {
+      const record = await saveWalk(user.id, row);
+      setLiveWalk(null);
+      onSaved({ ...row, ...record });
+    } catch (err) {
+      console.error('saveWalk live:', err);
+      setError(t('Não foi possível salvar. Verifique a conexão e tente de novo: a caminhada continua guardada no aparelho.'));
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="run-live run-live--finish walk-live" role="dialog" aria-modal="true" aria-label={t('Finalizar caminhada')}>
+      <div className="run-live__top"><span className="run-live__brand">EAFIT · Walk</span></div>
+      <h2 className="run-live__title">{t('Fim da caminhada')}</h2>
+      <p className="run-live__extra">{t('Tempo: {tempo}', { tempo: formatDuration(totalS) })}</p>
+      <div className="walk-form">
+        <div className="profile-field">
+          <label className="profile-field__label" htmlFor="wfKm">{t('Distância em km')}</label>
+          <input id="wfKm" className="input" inputMode="decimal" value={km} onChange={e => { setKm(e.target.value); setKmEdited(true); }} />
+        </div>
+        <div className="profile-field">
+          <label className="profile-field__label" htmlFor="wfSteps">{t('Passos')}</label>
+          <input id="wfSteps" className="input" inputMode="numeric" value={steps} onChange={e => { setSteps(e.target.value); setStepsEdited(true); }} />
+          <span className="profile-field__hint">{walk.steps > 0 ? t('Contados pelo sensor do aparelho.') : t('Sem sensor de passos: calculamos pela distância.')}</span>
+        </div>
+        <div className="profile-field">
+          <label className="profile-field__label" htmlFor="wfNotes">{t('Notas')}</label>
+          <input id="wfNotes" className="input" maxLength={500} value={notes} onChange={e => setNotes(e.target.value)} />
+        </div>
+        <label className="friends__privacy">
+          <input type="checkbox" checked={visibility === 'amigos'} onChange={e => setVisibility(e.target.checked ? 'amigos' : 'privado')} />
+          {t('Contar no ranking dos meus amigos')}
+        </label>
+        {error && <p className="walk-error" role="alert">{error}</p>}
+      </div>
+      <div className="run-live__actions">
+        <button type="button" className="btn btn--primary run-live__btn" disabled={busy} onClick={save}>{busy ? t('Salvando…') : t('Salvar caminhada')}</button>
+        <button type="button" className="btn btn--ghost run-live__btn" onClick={onBack}>{t('Voltar')}</button>
+      </div>
+      {confirmDiscard ? (
+        <div className="run-live__extra">
+          <span>{t('Descartar esta caminhada?')}</span>
+          <button type="button" className="btn btn--outline btn--sm" onClick={() => setLiveWalk(null)}>{t('Descartar')}</button>
+          <button type="button" className="btn btn--ghost btn--sm" onClick={() => setConfirmDiscard(false)}>{t('Cancelar')}</button>
+        </div>
+      ) : (
+        <button type="button" className="btn btn--ghost btn--sm" onClick={() => setConfirmDiscard(true)}>{t('Descartar caminhada')}</button>
+      )}
+    </div>
+  );
+}

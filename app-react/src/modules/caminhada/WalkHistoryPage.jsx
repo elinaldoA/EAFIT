@@ -5,6 +5,8 @@ import { todayDate } from '../../data/treinoData';
 import { fmtDate } from '../../lib/utils';
 import { useDeferredRemoval } from '../../lib/useDeferredRemoval';
 import { t } from '../../lib/i18n';
+import { pausedDaySet } from '../../lib/pause';
+import ProfilePauseSection from '../../components/ProfilePauseSection';
 import { useWalks } from './useWalks';
 import {
   deleteWalk, evolution, bestStreak, readStepGoal, writeStepGoal, formatSteps, formatKm, formatDuration, DEFAULT_STEP_GOAL,
@@ -37,15 +39,15 @@ function GoalEditor() {
 // Aba Você: evolução das últimas 4 semanas, meta diária e histórico, com
 // opção de apagar (some na hora e dá 6 s para desfazer).
 export default function WalkHistoryPage() {
-  const { user } = useAuth();
+  const { user, updateProfile } = useAuth();
   const toast = useToast();
   const { walks: all, error } = useWalks();
   const removal = useDeferredRemoval();
   const today = todayDate();
   const walks = useMemo(() => (all ? all.filter(w => !removal.hidden.has(w.id)) : all), [all, removal.hidden]);
   const stats = useMemo(() => (walks ? {
-    ev: evolution(walks, today), best: bestStreak(walks, readStepGoal()),
-  } : null), [walks, today]);
+    ev: evolution(walks, today), best: bestStreak(walks, readStepGoal(), pausedDaySet(user?.user_metadata?.pauses)),
+  } : null), [walks, today, user]);
 
   function remove(w) {
     removal.schedule(w.id, async () => {
@@ -93,6 +95,10 @@ export default function WalkHistoryPage() {
         </>
       )}
       <GoalEditor />
+      <div className="walk-card">
+        <span className="walk-card__label">{t('Pausar a sequência')}</span>
+        <ProfilePauseSection user={user} updateProfile={updateProfile} toast={toast} />
+      </div>
       {walks.length > 0 && (
         <div className="walk-card">
           <span className="walk-card__label">{t('Últimas caminhadas')}</span>

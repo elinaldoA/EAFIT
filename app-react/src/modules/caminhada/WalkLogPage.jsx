@@ -5,6 +5,8 @@ import { todayDate } from '../../data/treinoData';
 import { goTo } from '../../lib/appNav';
 import { t } from '../../lib/i18n';
 import { manualWalk, saveWalk, addDays } from './walks';
+import { setLiveWalk, startWalk } from './liveWalk';
+import { geoSupported } from '../corrida/useGeoTracker';
 
 const DURATIONS = [15, 30, 45, 60];
 
@@ -24,8 +26,8 @@ function Chips({ label, id, options, value, onChange }) {
   );
 }
 
-// Aba Caminhar (etapa 1): registro manual de uma caminhada. A caminhada ao
-// vivo, com GPS e passos, entra na próxima etapa.
+// Aba Caminhar: começa uma caminhada ao vivo (GPS e passos, LiveWalkHost.jsx) ou
+// registra à mão uma que já aconteceu.
 export default function WalkLogPage() {
   const { user } = useAuth();
   const toast = useToast();
@@ -63,6 +65,11 @@ export default function WalkLogPage() {
 
   return (
     <section id="page-caminhar" className="page active walk-page">
+      <div className="walk-card walk-live-start">
+        <strong>{t('Caminhar agora')}</strong>
+        <span className="walk-card__hint">{geoSupported() ? t('O GPS mede a distância e o sensor do aparelho conta os passos. Mantenha o app aberto.') : t('Este aparelho não tem GPS no navegador: o tempo conta e você informa a distância no fim.')}</span>
+        <button type="button" className="btn btn--primary btn--block" onClick={() => setLiveWalk(startWalk())}>{t('Iniciar caminhada')}</button>
+      </div>
       <h2 className="walk-title">{t('Registrar caminhada')}</h2>
       <form className="walk-form" onSubmit={submit} noValidate>
         <Chips

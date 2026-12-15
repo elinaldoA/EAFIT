@@ -2,8 +2,8 @@ import { db } from '../../lib/supabase';
 import { t, decimal } from '../../lib/i18n';
 
 // Caminhadas do EAFIT Walk (tabela public.walks): salvar, listar, apagar e as
-// contas de meta, sequência e evolução. Etapa 1: o registro é manual; GPS,
-// caminhada ao vivo e passos o dia todo entram nas próximas etapas.
+// contas de meta, sequência e evolução. O registro é manual ou vem da
+// caminhada ao vivo (liveWalk.js); passos o dia todo entram na próxima etapa.
 
 export const WALK_SAVED_EVENT = 'eafit:walk-saved';
 export const WEEKLY_GOAL_MIN = 150; // meta semanal padrão (recomendação da OMS: 150 min)
@@ -12,7 +12,7 @@ export const DAY_MIN_GOAL = 30; // 30 min caminhando também fecha o dia
 export const STEP_GOAL_KEY = 'eafit_walk_step_goal';
 const STRIDE_M = 0.75; // passada média: estima passos quando só a distância foi informada
 
-const COLUMNS = 'id, client_id, walk_date, duration_s, distance_m, steps, notes, created_at';
+const COLUMNS = 'id, client_id, walk_date, duration_s, distance_m, steps, notes, source, visibility, created_at';
 
 // ---- formatação ------------------------------------------------------------
 
@@ -82,21 +82,31 @@ export function dayTotals(walks) {
 export const dayMet = (tot, stepGoal = DEFAULT_STEP_GOAL) => !!tot && (tot.steps >= stepGoal || tot.min >= DAY_MIN_GOAL);
 
 // Dias seguidos batendo a meta. Hoje ainda em aberto não quebra a sequência:
-// a contagem começa em ontem até a pessoa fechar o dia.
-export function walkStreak(walks, today, stepGoal = DEFAULT_STEP_GOAL) {
+// a contagem começa em ontem até a pessoa fechar o dia. Dia coberto pelo modo
+// pausa (`paused`, um Set de datas, lib/pause.js) não conta nem quebra.
+export function walkStreak(walks, today, stepGoal = DEFAULT_STEP_GOAL, paused = new Set()) {
   const totals = dayTotals(walks);
   let day = dayMet(totals.get(today), stepGoal) ? today : addDays(today, -1);
   let streak = 0;
-  while (dayMet(totals.get(day), stepGoal)) { streak += 1; day = addDays(day, -1); }
+  for (;;) {
+    if (dayMet(totals.get(day), stepGoal)) streak += 1;
+    else if (!paused.has(day)) break;
+    day = addDays(day, -1);
+  }
   return streak;
 }
 
-export function bestStreak(walks, stepGoal = DEFAULT_STEP_GOAL) {
+export function bestStreak(walks, stepGoal = DEFAULT_STEP_GOAL, paused = new Set()) {
   const totals = dayTotals(walks);
   const days = [...totals.keys()].filter(d => dayMet(totals.get(d), stepGoal)).sort();
+  // Só pausas entre dois dias batidos emendam a sequência.
+  const bridged = (from, to) => {
+    for (let d = addDays(from, 1); d < to; d = addDays(d, 1)) if (!paused.has(d)) return false;
+    return true;
+  };
   let best = 0, run = 0, prev = null;
   for (const d of days) {
-    run = prev && addDays(prev, 1) === d ? run + 1 : 1;
+    run = prev && bridged(prev, d) ? run + 1 : 1;
     best = Math.max(best, run);
     prev = d;
   }
@@ -104,15 +114,15 @@ export function bestStreak(walks, stepGoal = DEFAULT_STEP_GOAL) {
 }
 
 // Os 7 dias da semana de `today` (segunda → domingo) para a trilha do Início.
-// state: 'done' (meta batida) | 'missed' | 'today' | 'future'.
-export function weekTrail(walks, today, stepGoal = DEFAULT_STEP_GOAL) {
+// state: 'done' (meta batida) | 'missed' | 'paused' (modo pausa) | 'today' | 'future'.
+export function weekTrail(walks, today, stepGoal = DEFAULT_STEP_GOAL, paused = new Set()) {
   const totals = dayTotals(walks);
   const monday = mondayOf(today);
   return Array.from({ length: 7 }, (_, i) => {
     const date = addDays(monday, i);
     const tot = totals.get(date);
     const met = dayMet(tot, stepGoal);
-    const state = date === today ? 'today' : date > today ? 'future' : met ? 'done' : 'missed';
+    const state = date === today ? 'today' : date > today ? 'future' : met ? 'done' : paused.has(date) ? 'paused' : 'missed';
     return { date, state, met, steps: tot?.steps || 0 };
   });
 }
@@ -171,6 +181,8 @@ export function manualWalk({ date, minutes, km = '', steps = '', notes = '' }, r
       distance_m: Math.round(kmNum * 1000),
       steps: stepsNum,
       notes: notes.trim().slice(0, 500) || null,
+      source: 'manual',
+      visibility: 'amigos',
     },
   };
 }
@@ -204,4 +216,18 @@ export async function deleteWalk(userId, id) {
   const { error } = await db.from('walks').delete().eq('id', id).eq('user_id', userId);
   if (error) throw error;
   window.dispatchEvent(new Event(WALK_SAVED_EVENT));
+}
+
+// Ranking de passos da semana entre mim e os amigos que compartilham atividade
+// (função walk_friends_week). Empate divide a posição.
+export async function fetchFriendsWeek() {
+  const { data, error } = await db.rpc('walk_friends_week');
+  if (error) throw error;
+  let rank = 0;
+  let last = null;
+  return (data || []).map((r, i) => {
+    const steps = Number(r.ww_steps) || 0;
+    if (steps !== last) { rank = i + 1; last = steps; }
+    return { name: r.ww_name, isMe: !!r.ww_is_me, steps, minutes: Number(r.ww_minutes) || 0, rank };
+  });
 }

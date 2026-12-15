@@ -108,7 +108,7 @@ function WeekRanking({ rows }) {
 }
 
 // Amigos do EAFIT Run: são os mesmos amigos da conta (lib/friends.js).
-function RunFriends({ onChange }) {
+export function RunFriends({ onChange, emptyText, shareLabel }) {
   const toast = useToast();
   const [profile, setProfile] = useState(null);
   const [friends, setFriends] = useState(null);
@@ -220,7 +220,7 @@ function RunFriends({ onChange }) {
         </div>
       )}
       {accepted.length === 0 && incoming.length === 0 && outgoing.length === 0 && (
-        <p className="dash-empty">{t('Passe seu código para quem corre com você (ou digite o dele): vocês veem as corridas um do outro e disputam os km da semana.')}</p>
+        <p className="dash-empty">{emptyText || t('Passe seu código para quem corre com você (ou digite o dele): vocês veem as corridas um do outro e disputam os km da semana.')}</p>
       )}
       {accepted.length > 0 && (
         <details className="friends__manage">
@@ -239,7 +239,7 @@ function RunFriends({ onChange }) {
       {profile && (
         <label className="friends__privacy">
           <input type="checkbox" checked={profile.share} onChange={() => act(() => setShareActivity(!profile.share), profile.share ? t('🙈 Sua atividade ficou oculta') : t('👀 Seus amigos voltam a ver sua atividade'))} />
-          {t('Compartilhar minhas corridas com os amigos')}
+          {shareLabel || t('Compartilhar minhas corridas com os amigos')}
         </label>
       )}
     </div>

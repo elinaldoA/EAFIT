@@ -55,3 +55,7 @@
 .walk-list span { font-size: var(--fs-sm); color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .walk-page .btn--block, .walk-form .btn--block { width: 100%; }
+.walk-trail__dot--paused { fill: none; stroke: var(--text-muted); stroke-width: 1.5; stroke-dasharray: 2 2; }
+.walk-live-start { display: flex; flex-direction: column; gap: var(--sp-2); }
+.walk-live-start strong { font-size: var(--fs-lg); }
+.walk-empty .btn + .btn { margin-top: var(--sp-2); }

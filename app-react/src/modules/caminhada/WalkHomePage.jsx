@@ -1,16 +1,20 @@
 import { useEffect, useMemo, useState } from 'react';
 import { todayDate } from '../../data/treinoData';
+import { useAuth } from '../../context/useAuth';
 import { goTo } from '../../lib/appNav';
+import { activePause, pausedDaySet, formatDayBR } from '../../lib/pause';
 import { t } from '../../lib/i18n';
 import { useWalks } from './useWalks';
 import {
   dayTotals, walkStreak, weekTrail, weekSummary, readStepGoal, formatSteps, formatKm, WEEKLY_GOAL_MIN, dayMet,
 } from './walks';
 import WalkTrail from './WalkTrail';
+import { setLiveWalk, startWalk } from './liveWalk';
 
 // Aba Início do EAFIT Walk: passos de hoje contra a meta, a semana em trilha,
 // a sequência de dias e os minutos da semana.
 export default function WalkHomePage() {
+  const { user } = useAuth();
   const { walks, error } = useWalks();
   const [today, setToday] = useState(todayDate);
   const goal = readStepGoal();
@@ -24,17 +28,20 @@ export default function WalkHomePage() {
   const view = useMemo(() => {
     if (!walks) return null;
     const tot = dayTotals(walks).get(today);
+    const paused = pausedDaySet(user?.user_metadata?.pauses);
     return {
       steps: tot?.steps || 0,
       met: dayMet(tot, goal),
-      trail: weekTrail(walks, today, goal),
+      trail: weekTrail(walks, today, goal, paused),
       week: weekSummary(walks, today),
-      streak: walkStreak(walks, today, goal),
+      streak: walkStreak(walks, today, goal, paused),
       first: walks.length === 0,
     };
-  }, [walks, today, goal]);
+  }, [walks, today, goal, user]);
 
+  const pause = activePause(user?.user_metadata, today);
   const record = () => goTo({ tab: 'caminhar' });
+  const start = () => setLiveWalk(startWalk());
 
   if (error && !walks) {
     return <section id="page-inicio" className="page active"><p className="walk-note" role="alert">{t('Não foi possível carregar suas caminhadas. Tente de novo em instantes.')}</p></section>;
@@ -56,15 +63,16 @@ export default function WalkHomePage() {
       {view.first ? (
         <div className="walk-card walk-empty">
           <strong>{t('Sua primeira caminhada')}</strong>
-          <p>{t('Registre quanto tempo você caminhou e acompanhe a meta da semana.')}</p>
-          <button type="button" className="btn btn--primary" onClick={record}>{t('Registrar caminhada')}</button>
+          <p>{t('Caminhe com o GPS ligado ou registre à mão quanto tempo você caminhou, e acompanhe a meta da semana.')}</p>
+          <button type="button" className="btn btn--primary" onClick={start}>{t('Iniciar caminhada')}</button>
+          <button type="button" className="btn btn--ghost" onClick={record}>{t('Registrar à mão')}</button>
         </div>
       ) : (
         <>
           <div className="walk-card walk-streak">
             <div>
               <strong className="walk-streak__n">{view.streak === 1 ? t('1 dia') : t('{n} dias', { n: view.streak })}</strong>
-              <span className="walk-card__hint">{t('de sequência batendo a meta')}</span>
+              <span className="walk-card__hint">{pause ? t('de sequência · em pausa até {d}', { d: formatDayBR(pause.to) }) : t('de sequência batendo a meta')}</span>
             </div>
           </div>
           <div className="walk-card">
@@ -77,7 +85,8 @@ export default function WalkHomePage() {
               {view.week.pct >= 100 ? t('Meta da semana batida') : t('{n} caminhadas · {km} km', { n: view.week.count, km: formatKm(view.week.meters) })}
             </span>
           </div>
-          <button type="button" className="btn btn--primary btn--block" onClick={record}>{t('Registrar caminhada')}</button>
+          <button type="button" className="btn btn--primary btn--block" onClick={start}>{t('Iniciar caminhada')}</button>
+          <button type="button" className="btn btn--ghost btn--block" onClick={record}>{t('Registrar à mão')}</button>
         </>
       )}
     </section>
