@@ -16,7 +16,7 @@ import SplitBars from './SplitBars';
 import { ShoePicker } from './Shoes';
 import { newMedals } from './challenges';
 import { todayDate } from '../../data/treinoData';
-import { RUN_SAVED_EVENT, defaultRunTitle, saveRun, fetchRuns, newRecords, describeRecord, formatClock, formatKm, fetchShoes, cachedShoes, defaultShoeId, rememberShoe, shoeUsage, shoeWearNotice } from './runs';
+import { RUN_SAVED_EVENT, defaultRunTitle, saveRun, fetchRuns, newRecords, describeRecord, formatClock, formatKm, formatPace, paceSeconds, fetchShoes, cachedShoes, defaultShoeId, rememberShoe, shoeUsage, shoeWearNotice } from './runs';
 import { privateRoute } from './route';
 import RouteDrawing from './RouteDrawing';
 import { t } from '../../lib/i18n';
@@ -24,6 +24,16 @@ import { t } from '../../lib/i18n';
 // Tela de fechar a corrida: distância, esforço, notas, tênis e salvar (LiveRunHost.jsx).
 
 const EFFORTS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+
+// Escala de percepção de esforço (RPE) em palavras, como o "Como foi?" dos apps de corrida.
+function effortWord(n) {
+  if (!n) return t('Toque para dizer como foi');
+  if (n <= 2) return t('😌 Muito leve: dava para conversar');
+  if (n <= 4) return t('🙂 Leve: confortável');
+  if (n <= 6) return t('😤 Moderado: respiração firme');
+  if (n <= 8) return t('🥵 Forte: difícil de conversar');
+  return t('🔥 Máximo: tudo o que tinha');
+}
 
 export default function FinishRun({ run, now, onBack, onDone }) {
   const { user } = useAuth();
@@ -52,6 +62,9 @@ export default function FinishRun({ run, now, onBack, onDone }) {
     });
     return () => { alive = false; };
   }, [user.id]);
+  // Distância do resumo acompanha a correção digitada no campo abaixo.
+  const typedKm = Number(String(km).replace(',', '.'));
+  const heroMeters = edited && Number.isFinite(typedKm) && typedKm >= 0 ? typedKm * 1000 : run.meters;
   const gain = run.gps ? elevationGain(run.elev) : null;
   const cadence = averageCadence(run.steps, run.stepMs);
   // Clima de onde a corrida começou, já na tela de resumo (ao salvar, o mesmo clima vai com a corrida).
@@ -107,7 +120,11 @@ export default function FinishRun({ run, now, onBack, onDone }) {
         <span className="run-live__brand">EAFIT · Run</span>
       </div>
       <h2 className="run-live__title">{t('Fim da corrida')}</h2>
-      <div className="run-live__clock run-live__clock--small">{formatClock(totalS)}</div>
+      <div className="run-finish__hero" aria-label={t('Resumo da corrida')}>
+        <div><strong>{formatKm(heroMeters)}</strong><span>{t('km')}</span></div>
+        <div><strong>{formatClock(totalS)}</strong><span>{t('tempo')}</span></div>
+        <div><strong>{formatPace(paceSeconds(totalS, heroMeters))}</strong><span>{t('ritmo /km')}</span></div>
+      </div>
       {weather && (
         <div className="run-live__weather" aria-label={t('Clima')}>
           <span>{weatherShort(weather)}</span>
@@ -169,6 +186,7 @@ export default function FinishRun({ run, now, onBack, onDone }) {
             >{n}</button>
           ))}
         </div>
+        <span className="profile-field__hint" role="status">{effortWord(effort)}</span>
       </div>
 
       <div className="profile-field">

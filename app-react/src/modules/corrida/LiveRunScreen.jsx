@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { gpsStatusText } from './gpsStatus';
 import { elapsedMs, isPaused, pauseRun, resumeRun, splitsOf, updateLiveRun, isPersistFailing, addLap, lapsOf } from './liveRun';
 import { elevationGain } from './elevation';
@@ -15,6 +15,10 @@ import { useStartWeather } from './useStartWeather';
 import { batteryState, batteryMessage, nudgeMessage } from './battery';
 import { t, nMinutos, nSegundos, nQuilometros } from '../../lib/i18n';
 import LiveShareCard from './LiveShareCard';
+import { currentPace, paceTrend } from './livePace';
+
+// Segurar o cadeado por este tempo destrava a tela (como no Strava/Garmin: no bolso, nada pausa sem querer).
+const UNLOCK_HOLD_MS = 900;
 
 // Tela da corrida em andamento: tempo, distância, ritmo, GPS, treino guiado e os botões (LiveRunHost.jsx).
 
@@ -57,6 +61,22 @@ export default function LiveRunScreen({ run, now, geo, phase, voiceOn, onToggleV
   const splits = splitsOf(run.kmMarks);
   const lastSplit = splits.length ? splits[splits.length - 1] : null;
   const [dark, setDark] = useState(false);
+  const [locked, setLocked] = useState(false);
+  const [unlocking, setUnlocking] = useState(false);
+  const holdTimer = useRef(null);
+  useEffect(() => () => clearTimeout(holdTimer.current), []);
+  function startUnlock() {
+    setUnlocking(true);
+    clearTimeout(holdTimer.current);
+    holdTimer.current = setTimeout(() => { setUnlocking(false); setLocked(false); buzz('resume'); }, UNLOCK_HOLD_MS);
+  }
+  function cancelUnlock() {
+    clearTimeout(holdTimer.current);
+    setUnlocking(false);
+  }
+  // Ritmo "agora" (últimos 30 s) contra o médio: a cor diz se está acelerando ou cedendo.
+  const nowPace = !paused && run.gps ? currentPace(run.route) : null;
+  const trend = paceTrend(nowPace, avgPace);
   const laps = lapsOf(run);
   // Marca uma volta agora: vibra e, com a voz ligada, diz o tempo e a distância da volta.
   function markLap() {
@@ -87,9 +107,24 @@ export default function LiveRunScreen({ run, now, geo, phase, voiceOn, onToggleV
           <span className="run-live__dark-hint">{t('Toque para voltar')}</span>
         </button>
       )}
+      {locked && (
+        <div className="run-live__lock" role="dialog" aria-modal="true" aria-label={t('Tela bloqueada')}>
+          <span className="run-live__lock-clock">{formatClock(totalS)}</span>
+          <span className="run-live__lock-km">{formatKm(run.meters)} {t('km')}</span>
+          <button
+            type="button" className={`run-live__lock-btn${unlocking ? ' run-live__lock-btn--hold' : ''}`}
+            onPointerDown={startUnlock} onPointerUp={cancelUnlock} onPointerLeave={cancelUnlock} onPointerCancel={cancelUnlock}
+            onKeyDown={e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); startUnlock(); } }}
+            onKeyUp={cancelUnlock} onContextMenu={e => e.preventDefault()}
+          >
+            <span aria-hidden="true">🔒</span> {t('Segure para destravar')}
+          </button>
+        </div>
+      )}
       <div className="run-live__top">
         <span className="run-live__brand">EAFIT · Run</span>
         <div className="run-live__toggles">
+          <button type="button" className="btn btn--ghost btn--sm" onClick={() => setLocked(true)}>{t('🔒 Bloquear')}</button>
           {run.gps && (
             <button type="button" className="btn btn--ghost btn--sm" onClick={onToggleAutoPause} aria-pressed={autoPauseOn}>
               {autoPauseOn ? t('Pausa auto ligada') : t('Pausa auto desligada')}
@@ -155,13 +190,13 @@ export default function LiveRunScreen({ run, now, geo, phase, voiceOn, onToggleV
           <span className="run-live__value">{formatKm(run.meters)}</span>
           <span className="run-live__label">{t('km')}</span>
         </div>
+        <div className={`run-live__stat run-live__stat--now run-live__stat--${trend}`}>
+          <span className="run-live__value">{run.gps ? formatPace(nowPace) : formatPace(lastSplit)}</span>
+          <span className="run-live__label">{run.gps ? t('ritmo agora') : t('último km')}</span>
+        </div>
         <div className="run-live__stat">
           <span className="run-live__value">{formatPace(avgPace)}</span>
           <span className="run-live__label">{t('ritmo médio')}</span>
-        </div>
-        <div className="run-live__stat">
-          <span className="run-live__value">{formatPace(lastSplit)}</span>
-          <span className="run-live__label">{t('último km')}</span>
         </div>
       </div>
 

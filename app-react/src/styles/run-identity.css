@@ -375,3 +375,51 @@
 [data-module="corrida"] .run-why summary::before { content: "ⓘ"; margin-right: var(--sp-1); color: var(--primary-text); }
 [data-module="corrida"] .run-why[open] summary { color: var(--text); }
 [data-module="corrida"] .run-why p { margin: var(--sp-1) 0 0; color: var(--text-muted); font-size: var(--fs-sm); line-height: 1.5; }
+
+/* ---- Evolução das telas: ritmo agora, bloqueio de tela e resumo do fim ---- */
+[data-module="corrida"] .run-live__stat--now::before { height: 4px; }
+[data-module="corrida"] .run-live__stat--now .run-live__value { transition: color .3s; }
+[data-module="corrida"] .run-live__stat--fast .run-live__value { color: var(--run-z2); }
+[data-module="corrida"] .run-live__stat--slow .run-live__value { color: var(--run-z3); }
+[data-module="corrida"] .run-live__stat--fast .run-live__label::after { content: " ▲"; }
+[data-module="corrida"] .run-live__stat--slow .run-live__label::after { content: " ▼"; }
+
+/* Tela bloqueada: só relógio e distância; destravar exige segurar o botão. */
+.run-live__lock {
+  position: fixed; inset: 0; z-index: 11;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-3);
+  padding: var(--sp-5); background: rgba(0, 0, 0, .94); color: #f2f2f2;
+  touch-action: none; user-select: none; -webkit-user-select: none;
+}
+.run-live__lock-clock { font-size: clamp(4rem, 20vw, 6rem); font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
+.run-live__lock-km { font-size: clamp(2rem, 9vw, 2.75rem); font-weight: 700; font-variant-numeric: tabular-nums; color: #bdbdbd; }
+.run-live__lock-btn {
+  position: relative; overflow: hidden; margin-top: var(--sp-5);
+  min-height: 60px; padding: 0 var(--sp-6); border-radius: var(--r-xl);
+  border: 1.5px solid #5a5a5a; background: #1a1a1a; color: #f2f2f2;
+  font: inherit; font-weight: 800; cursor: pointer; touch-action: none;
+  -webkit-touch-callout: none;
+}
+.run-live__lock-btn::before {
+  content: ""; position: absolute; inset: 0; background: var(--primary);
+  transform: scaleX(0); transform-origin: left; opacity: .55;
+  transition: transform .15s ease-out;
+}
+.run-live__lock-btn--hold::before { transform: scaleX(1); transition: transform .9s linear; }
+.run-live__lock-btn > * , .run-live__lock-btn { z-index: 0; }
+.run-live__lock-btn:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+
+/* Resumo no topo do fim da corrida. */
+.run-finish__hero { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-2); text-align: center; }
+.run-finish__hero div {
+  display: flex; flex-direction: column; gap: 2px; padding: var(--sp-3) var(--sp-1);
+  border-radius: var(--r-xl); background: linear-gradient(180deg, var(--surface-2), var(--surface));
+}
+.run-finish__hero strong {
+  font-size: clamp(1.5rem, 7vw, 2rem); font-weight: 800; letter-spacing: -.03em;
+  font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+}
+.run-finish__hero span { font-size: var(--fs-xs); font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--text-muted); }
+@media (prefers-reduced-motion: reduce) {
+  .run-live__lock-btn--hold::before { transition: none; transform: scaleX(1); }
+}
