@@ -155,7 +155,7 @@ export default function RunEvents({ today }) {
       )}
       {locError && <p className="profile-field__hint text-error" role="alert">{locError}</p>}
 
-      {!uf && !locError && <span className="profile-field__hint">{t('Usamos sua localização só para descobrir o estado; ela não é guardada.')}</span>}
+      {!uf && !locError && <span className="profile-field__hint">{t('Só para achar o seu estado.')}</span>}
 
       {uf && (
       <div className="run-chips" role="group" aria-label={t('Distância')}>

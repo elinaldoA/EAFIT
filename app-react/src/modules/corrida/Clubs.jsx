@@ -226,7 +226,7 @@ export default function RunClubs() {
       <div className="section-group__label">{t('Clubes de corrida')}</div>
       <div className="dash-card">
         {shown.length === 0 && mode === null && (
-          <p className="dash-empty">{t('Crie um clube para correr com o seu grupo, ou entre em um com o código: todos veem o ranking de km da semana e do mês.')}</p>
+          <p className="dash-empty">{t('Corra com o seu grupo: crie um clube ou entre com o código.')}</p>
         )}
         {shown.map(c => <ClubCard key={c.id} club={c} onLeave={handleLeave} onClose={handleCloseClub} />)}
 
@@ -263,7 +263,7 @@ export default function RunClubs() {
           </div>
         )}
         {error && <p className="profile-field__hint text-error" role="alert">{error}</p>}
-        <p className="profile-field__hint">{t('Quem está no clube vê seu nome e seus km (corridas “só eu” não contam).')}</p>
+        <p className="profile-field__hint">{t('O clube vê seu nome e seus km.')}</p>
       </div>
     </div>
   );

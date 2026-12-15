@@ -156,6 +156,11 @@ export const RACES = [
 ];
 
 const RIEGEL = 1.06;
+// Acima da meia maratona o corpo perde mais rendimento por km (glicogênio, desgaste):
+// o expoente de Riegel de 1,06 deixa a maratona rápida demais para quem só fez 5K ou 10K.
+// Curva contínua: 1,06 até a meia e 1,10 dali em diante.
+const RIEGEL_LONG = 1.10;
+const costOf = m => (m <= HALF_M ? m ** RIEGEL : HALF_M ** RIEGEL * (m / HALF_M) ** RIEGEL_LONG);
 const BASIS_DAYS = 90;
 const MIN_BASIS_M = 3000;
 
@@ -184,7 +189,7 @@ export function racePredictions(runs, today) {
     let best = null;
     for (const e of efforts) {
       if (e.m < race.meters * 0.4) continue;
-      const seconds = e.s * (race.meters / e.m) ** RIEGEL;
+      const seconds = e.s * (costOf(race.meters) / costOf(e.m));
       if (best === null || seconds < best) best = seconds;
     }
     return { ...race, seconds: best === null ? null : Math.round(best) };

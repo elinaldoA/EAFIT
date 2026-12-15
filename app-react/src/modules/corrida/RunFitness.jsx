@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { loadSeries, trainingStatus, STATUS_TEXT } from './runLoad';
 import { t } from '../../lib/i18n';
+import RunWhy from './RunWhy';
 
 const W = 320;
 const H = 120;
@@ -38,7 +39,7 @@ export default function RunFitness({ runs, today }) {
           <div><strong>{status.form > 0 ? `+${Math.round(status.form)}` : Math.round(status.form)}</strong><small>{t('frescor')}</small></div>
         </div>
         <p className="run-load__msg">{STATUS_TEXT[status.key]()}</p>
-        <p className="profile-field__hint">{t('Linha cheia: forma (42 dias). Tracejada: fadiga (7 dias). Frescor = forma − fadiga. Calculado pelo esforço relativo de cada corrida.')}</p>
+        <RunWhy>{t('Linha cheia: forma (42 dias). Tracejada: fadiga (7 dias). Frescor = forma − fadiga. Calculado pelo esforço relativo de cada corrida.')}</RunWhy>
       </div>
     </div>
   );

@@ -39,9 +39,9 @@ import { t } from '../../lib/i18n';
 const WEEKDAYS = [t('Seg'), t('Ter'), t('Qua'), t('Qui'), t('Sex'), t('Sáb'), t('Dom')];
 const LEVEL_LABEL = { iniciante: t('Iniciante'), intermediario: t('Intermediário'), avancado: t('Avançado') };
 const LEVEL_HINT = {
-  iniciante: t('Nunca correu, ou parou há muito tempo? Comece aqui: você alterna corrida e caminhada, 3 vezes por semana (na 1ª semana, 1 minuto correndo e 2 caminhando) e aumenta aos poucos até correr direto.'),
-  intermediario: t('Já corre uns 20 minutos sem parar e quer um objetivo ou mais ritmo.'),
-  avancado: t('Corre com frequência, 3 vezes por semana ou mais, e aguenta treino de intervalado e ritmo.'),
+  iniciante: t('Nunca correu ou parou há tempo: alterna corrida e caminhada, 3 vezes por semana.'),
+  intermediario: t('Já corre 20 minutos sem parar.'),
+  avancado: t('Corre 3 vezes por semana ou mais.'),
 };
 
 // Datas (YYYY-MM-DD) de segunda a domingo da semana de `today`.
@@ -61,7 +61,6 @@ export function ProgramSetup({ initialNivel, onSave, onCancel, busy }) {
   return (
     <div className="dash-card run-setup">
       <h2 className="run-setup__title">{t('Monte seu programa de corrida')}</h2>
-      <p className="run-setup__text">{t('Escolha o objetivo e o app monta as semanas, com corrida, descanso e força para corredor.')}</p>
       <div className="profile-field">
         <span className="profile-field__label" id="runGoalLabel">{t('Objetivo')}</span>
         <div className="run-chips" role="group" aria-labelledby="runGoalLabel">
@@ -79,7 +78,7 @@ export function ProgramSetup({ initialNivel, onSave, onCancel, busy }) {
       </div>
       {nivel === 'iniciante' && (
         <p className="profile-field__hint">
-          {t('Antes de começar: se você está muito tempo parado, tem problema de coração, pressão ou articulações, ou sente dor ao se exercitar, converse com um médico. O programa não substitui orientação profissional.')}
+          {t('Parado há muito tempo ou com problema de saúde? Fale com um médico antes.')}
         </p>
       )}
       <p className="profile-field__hint">
@@ -155,7 +154,6 @@ export function ManualRunForm({ userId, onClose }) {
   return (
     <form className="dash-card run-setup" onSubmit={handleSave} aria-label={t('Lançar corrida')}>
       <h2 className="run-setup__title">{t('Lançar corrida')}</h2>
-      <p className="run-setup__text">{t('Para a corrida que você não gravou pelo app: esteira, relógio ou celular em casa.')}</p>
       <div className="run-chips" role="group" aria-label={t('Onde')}>
         {[[true, t('Esteira')], [false, t('Rua')]].map(([v, label]) => (
           <button key={label} type="button" aria-pressed={form.treadmill === v} className={`run-chip${form.treadmill === v ? ' run-chip--on' : ''}`} onClick={() => set('treadmill', v)}>{label}</button>
@@ -330,13 +328,6 @@ export default function RunHomePage() {
         {planned && (
           <button type="button" className="btn btn--ghost btn--sm" onClick={() => begin(false)}>{t('Fazer corrida livre')}</button>
         )}
-        {!live && (
-          <MobilityButton
-            kind="pre" routine={buildRunRoutine('pre', 5)} doneKey="run_pre"
-            label={t('🔥 Aquecimento e educativos')}
-            doneLead={t('Corpo aquecido — boa corrida!')}
-          />
-        )}
         <label className="run-today__gps">
           <input type="checkbox" checked={gps} disabled={!geoSupported()} onChange={e => setGps(e.target.checked)} />
           {geoSupported() ? t('Medir distância e percurso pelo GPS') : t('GPS indisponível neste aparelho')}
@@ -350,39 +341,46 @@ export default function RunHomePage() {
             {weatherAdvice(weather) && <p className="run-record__advice">{weatherAdvice(weather)}</p>}
           </div>
         )}
-        {batteryTip && !live && (
+        {!live && (batteryTip ? (
           <div className="run-record__tip" role="note">
-            <span>{t('🔋 Confira a bateria antes de sair: o GPS gasta bastante e a corrida não continua com o celular desligado.')}</span>
+            <span>{t('🔋 Confira a bateria: o GPS gasta bastante.')}</span>
             <button type="button" className="btn btn--ghost btn--sm" onClick={() => { writePref(BATTERY_TIP_KEY, false); setBatteryTip(false); }}>{t('Entendi')}</button>
           </div>
-        )}
-        {gps && geoSupported() && !live && (
-          <div className="run-record__tip" role="note">
-            <span>{t('📍 Não bloqueie a tela durante a corrida: com a tela apagada o celular para o GPS e a distância deixa de contar. Para poupar bateria, use a 🌙 Tela escura.')}</span>
-          </div>
-        )}
-        {!gpxOpen && !live && (
-          <button type="button" className="btn btn--ghost btn--sm" onClick={() => { setGpxOpen(true); setManualOpen(false); setGuidedOpen(false); }}>
-            {t('📥 Importar corrida de outro app ou relógio (GPX/FIT)')}
-          </button>
-        )}
-        {!plannerOpen && !live && (
-          <button type="button" className="btn btn--ghost btn--sm" onClick={() => setPlannerOpen(true)}>
-            {t('🗺️ Planejar uma rota')}
-          </button>
-        )}
+        ) : gps && geoSupported() && warm.status === 'idle' && (
+          <p className="run-record__tip run-record__tip--quiet" role="note">{t('📍 Não bloqueie a tela: o GPS pausa. Use a 🌙 Tela escura.')}</p>
+        ))}
         {doneToday && <p className="run-today__done">{t('✅ Corrida de hoje registrada')}</p>}
-        {!guidedOpen && !live && (
-          <button type="button" className="btn btn--ghost btn--sm" onClick={() => { setGuidedOpen(true); setManualOpen(false); setGpxOpen(false); }}>
-            {t('🎯 Treino guiado: intervalado ou ritmo alvo')}
-          </button>
-        )}
-        {!manualOpen && !live && (
-          <button type="button" className="btn btn--ghost btn--sm" onClick={() => { setManualOpen(true); setGuidedOpen(false); setGpxOpen(false); }}>
-            {t('＋ Lançar corrida feita sem o app (esteira, relógio)')}
-          </button>
-        )}
       </div>
+
+      {!live && (
+        <div className="run-tools" role="group" aria-label={t('Mais opções')}>
+          <MobilityButton
+            kind="pre" routine={buildRunRoutine('pre', 5)} doneKey="run_pre" className="run-tool"
+            label={t('🔥 Aquecimento')}
+            doneLead={t('Corpo aquecido — boa corrida!')}
+          />
+          {!guidedOpen && (
+            <button type="button" className="run-tool" onClick={() => { setGuidedOpen(true); setManualOpen(false); setGpxOpen(false); }}>
+              {t('🎯 Treino guiado')}
+            </button>
+          )}
+          {!plannerOpen && (
+            <button type="button" className="run-tool" onClick={() => setPlannerOpen(true)}>
+              {t('🗺️ Planejar rota')}
+            </button>
+          )}
+          {!gpxOpen && (
+            <button type="button" className="run-tool" onClick={() => { setGpxOpen(true); setManualOpen(false); setGuidedOpen(false); }}>
+              {t('📥 Importar corrida')}
+            </button>
+          )}
+          {!manualOpen && (
+            <button type="button" className="run-tool" onClick={() => { setManualOpen(true); setGuidedOpen(false); setGpxOpen(false); }}>
+              {t('＋ Lançar corrida')}
+            </button>
+          )}
+        </div>
+      )}
 
       {gpxOpen && <GpxImport onClose={() => setGpxOpen(false)} />}
       {plannerOpen && <RoutePlanner onClose={() => setPlannerOpen(false)} />}

@@ -47,7 +47,7 @@ export function RunGoalSection({ meta, updateProfile, toast }) {
           min="1" max="300" step="0.5" value={value} onChange={e => setValue(e.target.value)}
           aria-describedby="runWeeklyKmHint"
         />
-        <p className="profile-field__hint" id="runWeeklyKmHint">{t('Deixe em branco para correr sem meta. O progresso aparece no topo do Perfil.')}</p>
+        <p className="profile-field__hint" id="runWeeklyKmHint">{t('Em branco, sem meta.')}</p>
       </div>
       <div className="profile-field">
         <label className="profile-field__label" htmlFor="runMonthlyKm">{t('Quilômetros por mês')}</label>
@@ -62,7 +62,6 @@ export function RunGoalSection({ meta, updateProfile, toast }) {
           type="number" id="runYearlyKm" inputMode="numeric" className="input input--sm run-num" placeholder="1000"
           min="1" max={MAX_YEARLY_KM} step="1" value={year} onChange={e => setYear(e.target.value)}
         />
-        <p className="profile-field__hint">{t('O progresso das metas de mês e ano aparece na aba Você.')}</p>
       </div>
       <div className="profile-field">
         <label className="profile-field__label" htmlFor="runWeeklyMin">{t('Minutos correndo por semana')}</label>
@@ -77,7 +76,6 @@ export function RunGoalSection({ meta, updateProfile, toast }) {
           type="number" id="runWeeklyRuns" inputMode="numeric" className="input input--sm run-num" placeholder="3"
           min="1" max={MAX_WEEKLY_RUNS} step="1" value={runsGoal} onChange={e => setRunsGoal(e.target.value)}
         />
-        <p className="profile-field__hint">{t('Boas para quem corre por saúde: o progresso aparece na aba Você.')}</p>
       </div>
       <div className="profile-field">
         <label className="profile-field__label" htmlFor="runHrMax">{t('Frequência cardíaca máxima (bpm)')}</label>
@@ -85,7 +83,7 @@ export function RunGoalSection({ meta, updateProfile, toast }) {
           type="number" id="runHrMax" inputMode="numeric" className="input input--sm run-num" placeholder={String(maxHeartRate({ idade: meta?.idade }) ?? 190)}
           min="120" max="230" step="1" value={hrMax} onChange={e => setHrMax(e.target.value)}
         />
-        <p className="profile-field__hint">{t('Usada nas zonas de esforço com a cinta cardíaca. Em branco, o app usa 220 menos a sua idade.')}</p>
+        <p className="profile-field__hint">{t('Em branco, usamos 220 menos a idade.')}</p>
       </div>
       <button type="button" className="btn btn--primary btn--full" onClick={handleSave}>{t('Salvar metas')}</button>
     </>
@@ -113,7 +111,7 @@ export function RunPrefsSection() {
           />
         </div>
       ))}
-      <span className="profile-field__hint">{t('Valem só neste aparelho. Na corrida dá para mudar a voz e a pausa automática a qualquer momento.')}</span>
+      <span className="profile-field__hint">{t('Valem só neste aparelho.')}</span>
     </>
   );
 }

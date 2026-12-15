@@ -144,13 +144,13 @@ export default function FinishRun({ run, now, onBack, onDone }) {
       <div className="profile-field">
         <label className="profile-field__label" htmlFor="runKm">{t('Distância (km)')}</label>
         <input id="runKm" className="input" inputMode="decimal" value={km} onChange={e => { setKm(e.target.value); setEdited(true); }} />
-        {run.gps && run.meters > 0 && <span className="profile-field__hint">{t('Medida pelo GPS. Corrigir a distância apaga o tempo por km desta corrida.')}</span>}
+        {run.gps && run.meters > 0 && <span className="profile-field__hint">{t('Medida pelo GPS. Corrigir apaga o tempo por km.')}</span>}
       </div>
 
       {run.gps && (
         <div className="run-live__route-preview">
           <RouteDrawing route={privateRoute(run.route, zones)} splits={splitsOf(run.kmMarks)} detail width={320} height={150} />
-          <span className="profile-field__hint">{t('🔒 Por privacidade, os primeiros e os últimos 200 m do percurso não são salvos.')}</span>
+          <span className="profile-field__hint">{t('🔒 Os primeiros e últimos 200 m não são salvos.')}</span>
         </div>
       )}
 

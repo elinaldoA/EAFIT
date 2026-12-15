@@ -6,7 +6,9 @@ import { kmGoals, weekGoals } from './runProfileStats';
 import { weatherBands } from './weatherInsights';
 import { monthRuns } from './runSummary';
 import { tempText } from './weather';
+import { intensityMix, INTENSITY_TEXT, EASY_TARGET } from './runIntensity';
 import RunFitness from './RunFitness';
+import RunWhy from './RunWhy';
 import MonthlyBadges from './MonthlyBadges';
 import RunHeatmap from './RunHeatmap';
 import RunSegments from './RunSegments';
@@ -72,9 +74,9 @@ function WeekLoad({ runs, today }) {
       <div className="section-group__label">{t('Carga da semana')}</div>
       <div className={`dash-card run-load ${tone}`}>
         <div className="run-load__numbers">
-          <div><strong>{formatKm(load.thisWeek, 1)}</strong><small>{t('km esta semana')}</small></div>
-          <div><strong>{formatKm(load.lastWeek, 1)}</strong><small>{t('km na semana passada')}</small></div>
-          <div><strong>{formatKm(load.avg4, 1)}</strong><small>{t('média das 4 últimas')}</small></div>
+          <div><strong>{formatKm(load.thisWeek, 1)}<span className="run-load__unit"> km</span></strong><small>{t('esta semana')}</small></div>
+          <div><strong>{formatKm(load.lastWeek, 1)}<span className="run-load__unit"> km</span></strong><small>{t('semana passada')}</small></div>
+          <div><strong>{formatKm(load.avg4, 1)}<span className="run-load__unit"> km</span></strong><small>{t('média de 4 semanas')}</small></div>
         </div>
         <p className="run-load__msg">
           {load.level === 'alto'
@@ -82,6 +84,25 @@ function WeekLoad({ runs, today }) {
             : t('✅ Dá para correr mais {v1} km sem passar de 10% sobre a semana passada.', { v1: formatKm(load.roomM, 1) })}
         </p>
         {effort !== null && <p className="profile-field__hint">{t('Esforço médio das corridas da semana: {v1}/10', { v1: effort })}</p>}
+      </div>
+    </div>
+  );
+}
+
+function IntensityMix({ runs, today }) {
+  const mix = intensityMix(runs, today);
+  if (!mix) return null;
+  return (
+    <div className="section-group">
+      <div className="section-group__label">{t('Leve x forte')}</div>
+      <div className="dash-card run-goals">
+        <div className="run-load__numbers">
+          <div><strong>{mix.easyPct}%</strong><small>{t('leve')}</small></div>
+          <div><strong>{mix.hardPct}%</strong><small>{t('forte')}</small></div>
+          <div><strong>{EASY_TARGET}%</strong><small>{t('meta leve')}</small></div>
+        </div>
+        <p className="run-load__msg">{INTENSITY_TEXT[mix.level]()}</p>
+        <RunWhy>{t('Últimas 4 semanas, {v1} corridas e {v2} min. Leve = zonas 1 e 2 de frequência cardíaca, esforço até 4 ou ritmo bem mais lento que o seu 5K.', { v1: mix.runs, v2: mix.minutes })}</RunWhy>
       </div>
     </div>
   );
@@ -104,7 +125,7 @@ function Predictions({ runs, today }) {
           </div>
         ))}
       </div>
-      <p className="profile-field__hint">{t('Estimativa pelas suas corridas dos últimos 90 dias. Quanto mais longa a corrida, mais confiável para as provas longas.')}</p>
+      <RunWhy>{t('Estimativa pelas suas corridas dos últimos 90 dias. Quanto mais longa a corrida, mais confiável para as provas longas.')}</RunWhy>
       {paces.length > 0 && (
         <>
           <div className="section-group__label">{t('Seus ritmos de treino')}</div>
@@ -113,7 +134,7 @@ function Predictions({ runs, today }) {
               <li key={p.key}><span>{p.label}</span><strong>{formatPace(p.from)}–{formatPace(p.to)} /km</strong></li>
             ))}
           </ul>
-          <p className="profile-field__hint">{t('Faixas calculadas a partir do seu 5K previsto. São uma referência: no dia, o corpo manda.')}</p>
+          <RunWhy>{t('Faixas calculadas a partir do seu 5K previsto. São uma referência: no dia, o corpo manda.')}</RunWhy>
         </>
       )}
       {trend && Math.abs(trend.delta) >= 1 && (
@@ -206,7 +227,7 @@ function WeatherPace({ runs, today }) {
         </ul>
         {w.fastest
           ? <p className="profile-field__hint">{t('Você corre mais rápido na faixa destacada.')}</p>
-          : <p className="profile-field__hint">{t('Com mais corridas em faixas diferentes, aparece em qual temperatura você corre mais rápido.')}</p>}
+          : <p className="profile-field__hint">{t('Corra em climas diferentes para ver sua faixa ideal.')}</p>}
       </div>
     </div>
   );
@@ -252,6 +273,7 @@ export default function RunInsights({ runs, meta, section }) {
     <>
       <WeekLoad runs={runs} today={today} />
       <RunFitness runs={runs} today={today} />
+      <IntensityMix runs={runs} today={today} />
       <Predictions runs={runs} today={today} />
       <EffortHistory runs={runs} today={today} />
       <WeatherPace runs={runs} today={today} />

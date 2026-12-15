@@ -43,6 +43,7 @@ export default function NavBar({ items, more = [], active, onChange, label }) {
         <button
           key={item.key}
           type="button"
+          data-tab={item.key}
           className={`nav-item${active === item.key ? ' active' : ''}`}
           aria-current={active === item.key ? 'page' : undefined}
           onClick={() => onChange(item.key)}

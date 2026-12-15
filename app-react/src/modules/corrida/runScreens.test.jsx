@@ -421,7 +421,7 @@ describe('LiveRunHost: app fechado no meio da corrida', () => {
 describe('Treino guiado', () => {
   it('monta um intervalado na aba Gravar e começa a corrida com ele', () => {
     render(<RunHomePage />);
-    fireEvent.click(screen.getByRole('button', { name: /Treino guiado: intervalado/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Treino guiado/ }));
     fireEvent.change(screen.getByLabelText('Repetições'), { target: { value: '8' } });
     fireEvent.change(screen.getByLabelText('Ritmo dos tiros (opcional)'), { target: { value: '4:45' } });
     expect(screen.getByText('8x 400 m forte / 200 m trote · alvo 4:45/km')).toBeTruthy();
@@ -432,7 +432,7 @@ describe('Treino guiado', () => {
 
   it('ritmo alvo inválido não começa', () => {
     render(<RunHomePage />);
-    fireEvent.click(screen.getByRole('button', { name: /Treino guiado: intervalado/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Treino guiado/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Ritmo alvo' }));
     fireEvent.change(screen.getByLabelText('Ritmo alvo (min/km)'), { target: { value: '99' } });
     fireEvent.click(screen.getByRole('button', { name: /Começar treino/ }));
@@ -556,7 +556,7 @@ describe('correr de novo (fantasma)', () => {
     expect(screen.getByText('1 corrida com clima neste mês · 24°C')).toBeTruthy();
     expect(document.querySelectorAll('.run-wx__row')).toHaveLength(1);
     expect(document.querySelector('.run-wx__row--best')).toBeNull();
-    expect(screen.getByText(/Com mais corridas em faixas diferentes/)).toBeTruthy();
+    expect(screen.getByText(/Corra em climas diferentes/)).toBeTruthy();
   });
 
   it('apagar corrida some na hora, dá para desfazer e só vai ao servidor depois de 6 s', async () => {
@@ -658,7 +658,7 @@ describe('correr de novo (fantasma)', () => {
 describe('RunHomePage (aba Gravar)', () => {
   it('lança uma corrida de esteira sem gravar', async () => {
     render(<RunHomePage />);
-    fireEvent.click(screen.getByRole('button', { name: /Lançar corrida feita sem o app/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Lançar corrida/ }));
     fireEvent.change(screen.getByLabelText('Distância (km)'), { target: { value: '4,5' } });
     fireEvent.change(screen.getByLabelText('min'), { target: { value: '30' } });
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Salvar corrida' })); });
@@ -698,19 +698,19 @@ describe('RunHomePage (aba Gravar)', () => {
 
   it('sem leitura de bateria (iPhone) lembra de conferir a bateria e some com "Entendi" para sempre', () => {
     const first = render(<RunHomePage />);
-    expect(screen.getByText(/Confira a bateria antes de sair/)).toBeTruthy();
+    expect(screen.getByText(/Confira a bateria/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Entendi' }));
-    expect(screen.queryByText(/Confira a bateria antes de sair/)).toBeNull();
+    expect(screen.queryByText(/Confira a bateria/)).toBeNull();
     first.unmount();
     render(<RunHomePage />); // próxima visita
-    expect(screen.queryByText(/Confira a bateria antes de sair/)).toBeNull();
+    expect(screen.queryByText(/Confira a bateria/)).toBeNull();
   });
 
   it('onde o navegador lê a bateria (Chrome no Android) não mostra a dica, pois o aviso é real', () => {
     navigator.getBattery = vi.fn().mockResolvedValue({ level: 1, charging: false, addEventListener: () => {}, removeEventListener: () => {} });
     try {
       render(<RunHomePage />);
-      expect(screen.queryByText(/Confira a bateria antes de sair/)).toBeNull();
+      expect(screen.queryByText(/Confira a bateria/)).toBeNull();
     } finally { delete navigator.getBattery; }
   });
 
@@ -728,11 +728,11 @@ describe('RunHomePage (aba Gravar)', () => {
     render(<RunHomePage />);
     fireEvent.click(screen.getByRole('button', { name: /Quer um plano/ }));
     expect(screen.getByRole('button', { name: '5K' })).toBeTruthy();
-    expect(screen.getByText(/Nunca correu, ou parou há muito tempo/)).toBeTruthy();
-    expect(screen.getByText(/converse com um médico/)).toBeTruthy();
+    expect(screen.getByText(/Nunca correu ou parou há tempo/)).toBeTruthy();
+    expect(screen.getByText(/Fale com um médico/)).toBeTruthy();
     fireEvent.change(screen.getByLabelText('Seu nível na corrida'), { target: { value: 'intermediario' } });
     expect(screen.getByRole('button', { name: '5K' })).toBeTruthy();
-    expect(screen.queryByText(/converse com um médico/)).toBeNull();
+    expect(screen.queryByText(/Fale com um médico/)).toBeNull();
   });
 
   it('com programa mostra a semana e permite encerrar', async () => {

@@ -57,8 +57,8 @@ export const MODULES = Object.freeze([
     label: t('Corrida'),
     icon: '🏃',
     blurb: t('GPS, voz a cada km, programa 5K/10K e desafios com amigos'),
-    tabs: Object.freeze(['inicio', 'gravar', 'desafios', 'voce', 'perfil']),
-    moreTabs: Object.freeze(['voce', 'perfil']),
+    // Gravar fica no meio da barra; sem menu "Mais".
+    tabs: Object.freeze(['inicio', 'desafios', 'gravar', 'voce', 'perfil']),
     defaultTab: 'inicio',
     released: false,
     navItems: RUN_NAV_ITEMS,

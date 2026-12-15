@@ -137,7 +137,7 @@ export default function RunRace({ runs, today, onProgram }) {
       {advice && !onTrack && stage !== 'week' && (
         <div className="run-race__advice">
           {advice.late
-            ? <p className="profile-field__hint">{t('Já não dá tempo de fazer as {v1} semanas inteiras do programa {goal}. Dá para começar agora e chegar com o que der: o foco são as corridas longas.', { v1: advice.weeks, goal: GOAL_LABEL[goal] })}</p>
+            ? <p className="profile-field__hint">{t('Não dá tempo das {v1} semanas do programa {goal}. Comece agora e foque nas corridas longas.', { v1: advice.weeks, goal: GOAL_LABEL[goal] })}</p>
             : <p className="profile-field__hint">{t('O programa {goal} dura {v1} semanas: para a semana da prova ser a última, comece em {date}.', { goal: GOAL_LABEL[goal], v1: advice.weeks, date: dateText(advice.start) })}</p>}
           <button type="button" className="btn btn--outline btn--sm" disabled={busy} onClick={() => onProgram({ goal, nivel, start: advice.start })}>
             {advice.late ? t('Começar o programa agora') : t('Agendar o programa')}
@@ -145,7 +145,7 @@ export default function RunRace({ runs, today, onProgram }) {
         </div>
       )}
       {onTrack && <p className="profile-field__hint">{t('✅ Seu programa já termina na semana da prova.')}</p>}
-      {!goal && <p className="profile-field__hint">{t('Para essa distância o app não tem programa pronto: use os desafios e as corridas longas da semana.')}</p>}
+      {!goal && <p className="profile-field__hint">{t('Sem programa pronto para essa distância.')}</p>}
 
       <div className="run-setup__actions">
         <button type="button" className="btn btn--ghost btn--sm" onClick={() => save(null)} disabled={busy}>{t('Remover prova')}</button>

@@ -174,7 +174,7 @@ export default function LiveRunScreen({ run, now, geo, phase, voiceOn, onToggleV
         </div>
         <div className="run-live__stat">
           <span className="run-live__value">{formatPace(avgPace)}</span>
-          <span className="run-live__label">{t('ritmo médio /km')}</span>
+          <span className="run-live__label">{t('ritmo médio')}</span>
         </div>
         <div className="run-live__stat">
           <span className="run-live__value">{formatPace(lastSplit)}</span>

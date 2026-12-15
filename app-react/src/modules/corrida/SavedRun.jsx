@@ -8,6 +8,8 @@ import RunPhotoShare from './RunPhotoShare';
 import MobilityButton from '../../components/MobilityButton';
 import { buildRunRoutine } from '../../lib/mobility';
 import { badgesFor } from './runCardData';
+import { relativeEffort } from './runLoad';
+import { recoveryHours, recoveryText } from './runIntensity';
 import { t } from '../../lib/i18n';
 import { useAuth } from '../../context/useAuth';
 import { runCalories, weightFromMeta } from '../../lib/calories';
@@ -58,6 +60,7 @@ export default function SavedRun({ record, onClose }) {
   }
 
   const wx = weatherText(record.weather);
+  const recovery = recoveryHours(relativeEffort(record).points);
   return (
     <div className="run-live run-live--finish" role="dialog" aria-modal="true" aria-label={t('Corrida salva')}>
       <div className="run-live__top">
@@ -69,6 +72,7 @@ export default function SavedRun({ record, onClose }) {
       {kcal && <p className="run-live__extra">{t('🔥 ~{v1} kcal queimadas', { v1: kcal })}</p>}
       {!weight && <p className="run-live__extra">{t('Informe seu peso no Perfil para ver as calorias queimadas.')}</p>}
       {wx && <p className="run-live__extra">{wx}</p>}
+      {recovery > 0 && <p className="run-live__extra">{recoveryText(recovery)}</p>}
       {badges.length > 0 && (
         <ul className="run-live__extra" aria-label={t('Recordes e conquistas')}>
           {badges.map(b => <li key={b.text}>{b.icon} {b.text}</li>)}

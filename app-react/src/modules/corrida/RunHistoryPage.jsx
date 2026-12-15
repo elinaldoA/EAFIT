@@ -308,7 +308,7 @@ export default function RunHistoryPage() {
     return (
       <section id="page-voce" className="page active">
         <div className="empty-state">
-          <p>{t('🏃 Nenhuma corrida ainda. Comece pela aba Gravar: cada corrida aparece aqui com tempo, ritmo e recordes.')}</p>
+          <p>{t('🏃 Nenhuma corrida ainda. Comece pela aba Gravar.')}</p>
         </div>
       </section>
     );
@@ -383,7 +383,7 @@ export default function RunHistoryPage() {
                 </div>
               ))}
             </div>
-            <p className="profile-field__hint">{t('Melhor tempo em cada distância, medido pelo GPS dentro de qualquer corrida.')}</p>
+            <p className="profile-field__hint">{t('Seu melhor tempo em cada distância.')}</p>
           </div>
 
           <RunInsights runs={runs} meta={user.user_metadata} section="resumo" />
