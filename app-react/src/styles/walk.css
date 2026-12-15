@@ -1,0 +1,57 @@
+/* ============================================================
+   EAFIT WALK — telas do módulo de caminhada (modules/caminhada).
+   Sem paleta própria: usa os tokens oficiais (laranja da marca, superfícies e
+   texto de tokens.css), nos temas escuro e claro.
+============================================================ */
+.walk-page { display: flex; flex-direction: column; gap: var(--sp-3); }
+.walk-title { margin: 0; font-size: var(--fs-xl); }
+.walk-note, .walk-error { margin: 0; color: var(--text-muted); }
+.walk-error { color: var(--danger-text, #f87171); font-size: var(--fs-sm); }
+
+.walk-hero, .walk-card {
+  display: flex; flex-direction: column; gap: var(--sp-1);
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: var(--sp-4);
+}
+.walk-hero__label, .walk-card__label, .walk-card__hint, .walk-hero__hint { font-size: var(--fs-sm); color: var(--text-muted); }
+.walk-hero__value { font-size: 3.25rem; line-height: 1; font-weight: 800; letter-spacing: -.02em; color: var(--primary-text); font-variant-numeric: tabular-nums; }
+.walk-card__value { font-size: var(--fs-lg); font-weight: 700; }
+.walk-card__hint--up { color: var(--success-text, #4ade80); }
+
+.walk-trail { width: 100%; margin-top: var(--sp-3); overflow: visible; }
+.walk-trail__rest { fill: none; stroke: var(--surface-3); stroke-width: 3; stroke-dasharray: 2 7; stroke-linecap: round; }
+.walk-trail__done { fill: none; stroke: var(--primary); stroke-width: 3.5; stroke-linecap: round; }
+.walk-trail__dot--done { fill: var(--primary); }
+.walk-trail__dot--missed { fill: var(--surface-3); }
+.walk-trail__dot--future { fill: var(--surface-3); opacity: .6; }
+.walk-trail__today { fill: var(--surface); stroke: var(--primary-h); stroke-width: 3; }
+.walk-trail__today--met { fill: var(--primary); }
+.walk-trail__day { font-size: 10px; fill: var(--text-muted); }
+.walk-trail__day--today { fill: var(--primary-text); font-weight: 700; }
+
+.walk-streak__n { font-size: var(--fs-xl); font-weight: 800; display: block; }
+.walk-bar { height: 8px; border-radius: 999px; background: var(--surface-3); margin: var(--sp-2) 0 var(--sp-1); overflow: hidden; }
+.walk-bar i { display: block; height: 100%; border-radius: inherit; background: var(--primary); }
+
+.walk-empty { text-align: center; align-items: center; gap: var(--sp-2); }
+.walk-empty p { margin: 0; color: var(--text-muted); }
+
+.walk-form { display: flex; flex-direction: column; gap: var(--sp-3); }
+.walk-goal { display: flex; gap: var(--sp-2); }
+.walk-goal .input { flex: 1; }
+
+.walk-weeks { display: flex; align-items: flex-end; gap: var(--sp-3); height: 88px; margin-top: var(--sp-2); }
+.walk-weeks div { flex: 1; text-align: center; font-size: var(--fs-xs); color: var(--text-muted); }
+.walk-weeks i { display: block; background: var(--primary); border-radius: 5px 5px 0 0; margin-bottom: 4px; }
+
+.walk-pair { flex-direction: row; text-align: center; }
+.walk-pair > div { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.walk-pair strong { font-size: var(--fs-lg); }
+.walk-pair span { font-size: var(--fs-sm); color: var(--text-muted); }
+
+.walk-list { list-style: none; margin: var(--sp-2) 0 0; padding: 0; }
+.walk-list li { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-2) 0; border-bottom: 1px solid var(--border); }
+.walk-list li:last-child { border-bottom: 0; }
+.walk-list div { display: flex; flex-direction: column; min-width: 0; }
+.walk-list span { font-size: var(--fs-sm); color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.walk-page .btn--block, .walk-form .btn--block { width: 100%; }

@@ -2,6 +2,7 @@ import { lazy } from 'react';
 import { t } from '../lib/i18n';
 import { importPage } from '../lib/chunkReload';
 import { RUN_NAV_ITEMS } from './corrida/nav';
+import { WALK_NAV_ITEMS } from './caminhada/nav';
 import { subscribeLiveRun, isRunActive } from './corrida/liveRun';
 
 // Módulos de esporte: um app só, e cada esporte é uma versão dele com
@@ -71,5 +72,23 @@ export const MODULES = Object.freeze([
     Host: lazy(() => importPage(() => import('./corrida/LiveRunHost'))),
     workoutPlan: false,
     busy: { subscribe: subscribeLiveRun, get: isRunActive },
+  }),
+  Object.freeze({
+    id: 'caminhada',
+    name: 'Walk',
+    label: t('Caminhada'),
+    icon: '🚶',
+    blurb: t('Meta diária de passos, sequência de dias e histórico de caminhadas'),
+    // Etapa 1: registro manual. Desafios e caminhada ao vivo (GPS) entram depois.
+    tabs: Object.freeze(['inicio', 'caminhar', 'voce', 'perfil']),
+    defaultTab: 'inicio',
+    released: false,
+    navItems: WALK_NAV_ITEMS,
+    pages: {
+      inicio: lazy(() => importPage(() => import('./caminhada/WalkHomePage'))),
+      caminhar: lazy(() => importPage(() => import('./caminhada/WalkLogPage'))),
+      voce: lazy(() => importPage(() => import('./caminhada/WalkHistoryPage'))),
+    },
+    workoutPlan: false,
   }),
 ]);

@@ -1,0 +1,207 @@
+import { db } from '../../lib/supabase';
+import { t, decimal } from '../../lib/i18n';
+
+// Caminhadas do EAFIT Walk (tabela public.walks): salvar, listar, apagar e as
+// contas de meta, sequência e evolução. Etapa 1: o registro é manual; GPS,
+// caminhada ao vivo e passos o dia todo entram nas próximas etapas.
+
+export const WALK_SAVED_EVENT = 'eafit:walk-saved';
+export const WEEKLY_GOAL_MIN = 150; // meta semanal padrão (recomendação da OMS: 150 min)
+export const DEFAULT_STEP_GOAL = 8000;
+export const DAY_MIN_GOAL = 30; // 30 min caminhando também fecha o dia
+export const STEP_GOAL_KEY = 'eafit_walk_step_goal';
+const STRIDE_M = 0.75; // passada média: estima passos quando só a distância foi informada
+
+const COLUMNS = 'id, client_id, walk_date, duration_s, distance_m, steps, notes, created_at';
+
+// ---- formatação ------------------------------------------------------------
+
+export const formatKm = meters => decimal((Math.max(0, meters || 0) / 1000).toFixed(2));
+export const formatSteps = n => Math.max(0, Math.round(n || 0)).toLocaleString('pt-BR');
+
+export function formatDuration(totalSeconds) {
+  const s = Math.max(0, Math.round(totalSeconds || 0));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  return h ? `${h}h${String(m).padStart(2, '0')}` : `${m} min`;
+}
+
+// ---- meta diária (guardada no aparelho) -------------------------------------
+
+export function readStepGoal() {
+  try {
+    const n = Number(localStorage.getItem(STEP_GOAL_KEY));
+    return n >= 1000 && n <= 50000 ? Math.round(n) : DEFAULT_STEP_GOAL;
+  } catch { return DEFAULT_STEP_GOAL; }
+}
+
+export function writeStepGoal(n) {
+  const goal = Math.round(Number(n));
+  if (!(goal >= 1000 && goal <= 50000)) return false;
+  try { localStorage.setItem(STEP_GOAL_KEY, String(goal)); } catch { /* sem storage */ }
+  return true;
+}
+
+// ---- datas (YYYY-MM-DD, sempre ao meio-dia para fugir de fuso/horário de verão) ----
+
+const noon = dateStr => new Date(`${dateStr}T12:00:00`);
+export function toDay(d) {
+  return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
+}
+export function addDays(dateStr, n) {
+  const d = noon(dateStr);
+  d.setDate(d.getDate() + n);
+  return toDay(d);
+}
+// Segunda-feira da semana de uma data.
+export function mondayOf(dateStr) {
+  return addDays(dateStr, -((noon(dateStr).getDay() + 6) % 7));
+}
+// 0 = segunda … 6 = domingo.
+export const weekdayIndex = dateStr => (noon(dateStr).getDay() + 6) % 7;
+
+// ---- contas -----------------------------------------------------------------
+
+// Passos de uma caminhada; sem contador, estima pela distância.
+export const walkSteps = w => (w.steps ?? Math.round((w.distance_m || 0) / STRIDE_M));
+
+// Totais de cada dia: Map 'YYYY-MM-DD' -> { min, steps, meters, count }.
+export function dayTotals(walks) {
+  const map = new Map();
+  for (const w of walks || []) {
+    const cur = map.get(w.walk_date) || { min: 0, steps: 0, meters: 0, count: 0 };
+    cur.min += Math.round(w.duration_s / 60);
+    cur.steps += walkSteps(w);
+    cur.meters += w.distance_m || 0;
+    cur.count += 1;
+    map.set(w.walk_date, cur);
+  }
+  return map;
+}
+
+export const dayMet = (tot, stepGoal = DEFAULT_STEP_GOAL) => !!tot && (tot.steps >= stepGoal || tot.min >= DAY_MIN_GOAL);
+
+// Dias seguidos batendo a meta. Hoje ainda em aberto não quebra a sequência:
+// a contagem começa em ontem até a pessoa fechar o dia.
+export function walkStreak(walks, today, stepGoal = DEFAULT_STEP_GOAL) {
+  const totals = dayTotals(walks);
+  let day = dayMet(totals.get(today), stepGoal) ? today : addDays(today, -1);
+  let streak = 0;
+  while (dayMet(totals.get(day), stepGoal)) { streak += 1; day = addDays(day, -1); }
+  return streak;
+}
+
+export function bestStreak(walks, stepGoal = DEFAULT_STEP_GOAL) {
+  const totals = dayTotals(walks);
+  const days = [...totals.keys()].filter(d => dayMet(totals.get(d), stepGoal)).sort();
+  let best = 0, run = 0, prev = null;
+  for (const d of days) {
+    run = prev && addDays(prev, 1) === d ? run + 1 : 1;
+    best = Math.max(best, run);
+    prev = d;
+  }
+  return best;
+}
+
+// Os 7 dias da semana de `today` (segunda → domingo) para a trilha do Início.
+// state: 'done' (meta batida) | 'missed' | 'today' | 'future'.
+export function weekTrail(walks, today, stepGoal = DEFAULT_STEP_GOAL) {
+  const totals = dayTotals(walks);
+  const monday = mondayOf(today);
+  return Array.from({ length: 7 }, (_, i) => {
+    const date = addDays(monday, i);
+    const tot = totals.get(date);
+    const met = dayMet(tot, stepGoal);
+    const state = date === today ? 'today' : date > today ? 'future' : met ? 'done' : 'missed';
+    return { date, state, met, steps: tot?.steps || 0 };
+  });
+}
+
+// Totais da semana de `today`: minutos, distância, passos e % da meta semanal.
+export function weekSummary(walks, today, goalMin = WEEKLY_GOAL_MIN) {
+  const monday = mondayOf(today);
+  const days = Array(7).fill(0);
+  let seconds = 0, meters = 0, steps = 0, count = 0;
+  for (const w of walks || []) {
+    if (mondayOf(w.walk_date) !== monday) continue;
+    days[weekdayIndex(w.walk_date)] += Math.round(w.duration_s / 60);
+    seconds += w.duration_s;
+    meters += w.distance_m || 0;
+    steps += walkSteps(w);
+    count += 1;
+  }
+  const minutes = Math.round(seconds / 60);
+  return { count, minutes, meters, steps, days, goalMin, pct: Math.min(100, Math.round((minutes / goalMin) * 100)) };
+}
+
+// Evolução: média diária de passos nas últimas 4 semanas (28 dias, contando os
+// dias parados), a variação sobre as 4 anteriores, a média de cada semana e o
+// dia da semana mais forte. `bestWeekday` é null sem nenhuma caminhada.
+export function evolution(walks, today) {
+  const totals = dayTotals(walks);
+  const stepsOn = d => totals.get(d)?.steps || 0;
+  const sum = (from, n) => Array.from({ length: n }, (_, i) => stepsOn(addDays(from, i))).reduce((a, b) => a + b, 0);
+  const start = addDays(today, -27);
+  const weeks = [0, 1, 2, 3].map(i => Math.round(sum(addDays(start, i * 7), 7) / 7));
+  const avg = Math.round(sum(start, 28) / 28);
+  const prev = sum(addDays(start, -28), 28) / 28;
+  const deltaPct = prev > 0 ? Math.round(((avg - prev) / prev) * 100) : null;
+  const byWeekday = Array(7).fill(0);
+  for (const [d, tot] of totals) byWeekday[weekdayIndex(d)] += tot.steps;
+  const top = Math.max(...byWeekday);
+  return { avg, weeks, deltaPct, bestWeekday: top > 0 ? byWeekday.indexOf(top) : null };
+}
+
+// ---- formulário -------------------------------------------------------------
+
+// Valida o formulário e monta a linha; devolve { error } quando algo não fecha.
+export function manualWalk({ date, minutes, km = '', steps = '', notes = '' }, random = Math.random) {
+  const min = Math.round(Number(String(minutes).replace(',', '.')));
+  if (!date) return { error: t('Informe a data.') };
+  if (!(min >= 1 && min <= 1440)) return { error: t('Informe a duração em minutos (1 a 1440).') };
+  const kmNum = km === '' ? 0 : Number(String(km).replace(',', '.'));
+  if (!(kmNum >= 0 && kmNum <= 200)) return { error: t('Distância inválida (0 a 200 km).') };
+  const stepsNum = steps === '' ? null : Math.round(Number(steps));
+  if (stepsNum !== null && !(stepsNum >= 0 && stepsNum <= 200000)) return { error: t('Passos inválidos.') };
+  return {
+    walk: {
+      client_id: `w${Date.now().toString(36)}${random().toString(36).slice(2, 8)}`,
+      walk_date: date,
+      duration_s: min * 60,
+      distance_m: Math.round(kmNum * 1000),
+      steps: stepsNum,
+      notes: notes.trim().slice(0, 500) || null,
+    },
+  };
+}
+
+// ---- servidor ---------------------------------------------------------------
+
+export async function saveWalk(userId, walk) {
+  const { data, error } = await db
+    .from('walks')
+    .upsert({ ...walk, user_id: userId }, { onConflict: 'user_id,client_id' })
+    .select(COLUMNS)
+    .single();
+  if (error) throw error;
+  window.dispatchEvent(new Event(WALK_SAVED_EVENT));
+  return data;
+}
+
+export async function fetchWalks(userId, limit = 400) {
+  const { data, error } = await db
+    .from('walks')
+    .select(COLUMNS)
+    .eq('user_id', userId)
+    .order('walk_date', { ascending: false })
+    .order('created_at', { ascending: false })
+    .limit(limit);
+  if (error) throw error;
+  return data || [];
+}
+
+export async function deleteWalk(userId, id) {
+  const { error } = await db.from('walks').delete().eq('id', id).eq('user_id', userId);
+  if (error) throw error;
+  window.dispatchEvent(new Event(WALK_SAVED_EVENT));
+}
