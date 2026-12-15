@@ -10,6 +10,7 @@ import {
 } from './program';
 import { suggestedPace, trainingPaces } from './runReadings';
 import RunRace from './RunRace';
+import ReadinessCard from './ReadinessCard';
 import RunEvents from './RunEvents';
 import MyRoutes from './MyRoutes';
 import ProgramCalendar from './ProgramCalendar';
@@ -351,6 +352,8 @@ export default function RunHomePage() {
         ))}
         {doneToday && <p className="run-today__done">{t('✅ Corrida de hoje registrada')}</p>}
       </div>
+
+      {!live && runsLoaded && <ReadinessCard runs={runs} today={today} session={planned ? session : null} />}
 
       {!live && (
         <div className="run-tools" role="group" aria-label={t('Mais opções')}>

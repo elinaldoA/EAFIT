@@ -423,3 +423,13 @@
 @media (prefers-reduced-motion: reduce) {
   .run-live__lock-btn--hold::before { transition: none; transform: scaleX(1); }
 }
+
+/* ---- Cartão de prontidão da aba Gravar (ReadinessCard.jsx) ---- */
+.run-ready { display: flex; flex-direction: column; gap: var(--sp-2); border-inline-start: 4px solid var(--border-2); }
+.run-ready--forte { border-inline-start-color: var(--run-z2); }
+.run-ready--normal { border-inline-start-color: var(--primary); }
+.run-ready--leve { border-inline-start-color: var(--run-z3); }
+.run-ready--descanso { border-inline-start-color: var(--run-z5); }
+.run-ready__title { font-size: var(--fs-lg); font-weight: 800; }
+.run-ready__text, .run-ready__swap { margin: 0; color: var(--text-muted); }
+.run-ready__swap { color: var(--text); font-weight: 700; }
