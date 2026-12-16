@@ -203,6 +203,7 @@ export const EXERCISE_GIFS = {
   'Extensão de Tríceps Unilateral na Polia': 'Extensão de Tríceps Unilateral na Polia',
   'Flexão com Déficit (Mãos em Halteres)': 'Flexão com Déficit (Mãos em Halteres)',
   'Flexão de Braço Inclinada (Mãos no Banco)': 'Flexão de Braço Inclinada (Mãos no Banco)',
+  'Flexora com Elástico': 'Flexora com Elástico',
 };
 
 // Os GIFs mantêm o nome ao serem trocados; o ?v= faz o navegador buscar de novo.
