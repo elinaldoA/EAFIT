@@ -7,6 +7,7 @@ import { saveWalk, formatKm, formatSteps, formatDuration, walkSteps } from './wa
 import { renderWalkCard, shareWalkCard } from './walkShareCard';
 import WalkPhotoShare from './WalkPhotoShare';
 import RouteDrawing from '../corrida/RouteDrawing';
+import RunVideoShare, { canMakeVideo } from '../corrida/RunVideoShare';
 import { privateRoute } from '../corrida/route';
 
 // Resumo depois de salvar (a caminhada em andamento já acabou): confirma e oferece compartilhar.
@@ -14,6 +15,7 @@ export function WalkSaved({ record, onClose }) {
   const toast = useToast();
   const [sharing, setSharing] = useState(false);
   const [photoOpen, setPhotoOpen] = useState(false);
+  const [videoOpen, setVideoOpen] = useState(false);
   const hasRoute = record.route?.length > 0;
   const [style, setStyle] = useState('mapa');
   const prepared = useRef(null);
@@ -57,9 +59,13 @@ export function WalkSaved({ record, onClose }) {
       <div className="run-live__actions">
         <button type="button" className="btn btn--primary run-live__btn" disabled={sharing} onClick={share}>{sharing ? t('Gerando…') : t('📤 Compartilhar')}</button>
         <button type="button" className="btn btn--outline run-live__btn" onClick={() => setPhotoOpen(true)}>{t('📸 Compartilhar com foto')}</button>
+        {canMakeVideo(record) && (
+          <button type="button" className="btn btn--outline run-live__btn" onClick={() => setVideoOpen(true)}>{t('🎬 Criar vídeo')}</button>
+        )}
         <button type="button" className="btn btn--ghost run-live__btn" onClick={onClose}>{t('Concluir')}</button>
       </div>
       {photoOpen && <WalkPhotoShare walk={record} onClose={() => setPhotoOpen(false)} />}
+      {videoOpen && <RunVideoShare kind="walk" run={record} onClose={() => setVideoOpen(false)} />}
     </div>
   );
 }

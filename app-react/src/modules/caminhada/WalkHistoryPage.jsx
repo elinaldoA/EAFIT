@@ -7,6 +7,7 @@ import { useDeferredRemoval } from '../../lib/useDeferredRemoval';
 import { t } from '../../lib/i18n';
 import { pausedDaySet } from '../../lib/pause';
 import PrivacyZones from '../corrida/PrivacyZones';
+import RunVideoShare, { canMakeVideo } from '../corrida/RunVideoShare';
 import { useWalks } from './useWalks';
 import { useDeviceSteps } from './useDeviceSteps';
 import WalkEditForm from './WalkEditForm';
@@ -25,6 +26,7 @@ export default function WalkHistoryPage() {
   const removal = useDeferredRemoval();
   const { steps: device } = useDeviceSteps();
   const [editing, setEditing] = useState(null); // id da caminhada em edição
+  const [videoWalk, setVideoWalk] = useState(null);
   const today = todayDate();
   const walks = useMemo(() => (all ? all.filter(w => !removal.hidden.has(w.id)) : all), [all, removal.hidden]);
   const stats = useMemo(() => (walks ? {
@@ -94,6 +96,9 @@ export default function WalkHistoryPage() {
                   <span>{[formatDuration(w.duration_s), w.distance_m ? `${formatKm(w.distance_m)} km` : null, w.notes].filter(Boolean).join(' · ')}</span>
                 </div>
                 <div className="walk-list__actions">
+                  {canMakeVideo(w) && (
+                    <button type="button" className="btn btn--ghost btn--sm" onClick={() => setVideoWalk(w)} aria-label={t('Criar vídeo da caminhada de {d}', { d: fmtDate(w.walk_date) })}>{t('🎬 Vídeo')}</button>
+                  )}
                   <button type="button" className="btn btn--ghost btn--sm" onClick={() => setEditing(w.id)} aria-label={t('Editar caminhada de {d}', { d: fmtDate(w.walk_date) })}>{t('Editar')}</button>
                   <button type="button" className="btn btn--ghost btn--sm" onClick={() => remove(w)} aria-label={t('Apagar caminhada de {d}', { d: fmtDate(w.walk_date) })}>{t('Apagar')}</button>
                 </div>
@@ -103,6 +108,7 @@ export default function WalkHistoryPage() {
           </ul>
         </div>
       )}
+      {videoWalk && <RunVideoShare kind="walk" run={videoWalk} onClose={() => setVideoWalk(null)} />}
     </section>
   );
 }

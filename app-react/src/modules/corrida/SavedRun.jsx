@@ -5,6 +5,7 @@ import { weatherText } from './weather';
 import { renderRunCard, shareRunCard } from './runShareCard';
 import RunShareSheet from './RunShareSheet';
 import RunPhotoShare from './RunPhotoShare';
+import RunVideoShare, { canMakeVideo } from './RunVideoShare';
 import MobilityButton from '../../components/MobilityButton';
 import { buildRunRoutine } from '../../lib/mobility';
 import { badgesFor } from './runCardData';
@@ -28,6 +29,7 @@ export default function SavedRun({ record, onClose }) {
   const [badges, setBadges] = useState([]);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [photoOpen, setPhotoOpen] = useState(false);
+  const [videoOpen, setVideoOpen] = useState(false);
   // O cartão é desenhado ao abrir a tela: no toque em Compartilhar ele já está
   // pronto e o share nativo não perde o gesto (lib/shareCard.js). Antes de
   // desenhar busca as corridas anteriores, para os selos de recorde e conquista
@@ -83,6 +85,9 @@ export default function SavedRun({ record, onClose }) {
           {sharing ? t('Gerando imagem…') : t('📤 Compartilhar')}
         </button>
         <button type="button" className="btn btn--outline run-live__btn" onClick={() => setPhotoOpen(true)}>{t('📸 Compartilhar com foto')}</button>
+        {canMakeVideo(card) && (
+          <button type="button" className="btn btn--outline run-live__btn" onClick={() => setVideoOpen(true)}>{t('🎬 Criar vídeo')}</button>
+        )}
         <button type="button" className="btn btn--outline run-live__btn" onClick={() => setSheetOpen(true)}>{t('🎨 Personalizar cartão')}</button>
         <MobilityButton
           kind="pos" routine={buildRunRoutine('pos', 6)} doneKey="run_pos"
@@ -93,6 +98,7 @@ export default function SavedRun({ record, onClose }) {
       </div>
       {sheetOpen && <RunShareSheet run={withBadges} onClose={() => setSheetOpen(false)} onPhoto={() => { setSheetOpen(false); setPhotoOpen(true); }} />}
       {photoOpen && <RunPhotoShare run={withBadges} onClose={() => setPhotoOpen(false)} />}
+      {videoOpen && <RunVideoShare run={card} onClose={() => setVideoOpen(false)} />}
     </div>
   );
 }

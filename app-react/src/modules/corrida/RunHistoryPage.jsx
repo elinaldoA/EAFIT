@@ -18,6 +18,7 @@ import RouteDrawing from './RouteDrawing';
 import PrivacyZones from './PrivacyZones';
 import { renderRunCard, shareRunCard, renderRunSummaryCard, shareRunSummary } from './runShareCard';
 import RunPhotoShare from './RunPhotoShare';
+import RunVideoShare, { canMakeVideo } from './RunVideoShare';
 import RunShareSheet from './RunShareSheet';
 import CropRun from './CropRun';
 import { RunPhotos } from './RunPhotos';
@@ -57,6 +58,7 @@ function RunItem({ run, runs, shoe, onDelete }) {
   const [open, setOpen] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [photoOpen, setPhotoOpen] = useState(false);
+  const [videoOpen, setVideoOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [editing, setEditing] = useState(false);
   const [tool, setTool] = useState(null); // 'cortar' | 'juntar'
@@ -173,6 +175,9 @@ function RunItem({ run, runs, shoe, onDelete }) {
           <button type="button" className="btn btn--outline btn--sm" onClick={() => setPhotoOpen(true)}>
             {t('📸 Compartilhar com foto')}
           </button>
+          {canMakeVideo(run) && (
+            <button type="button" className="btn btn--outline btn--sm" onClick={() => setVideoOpen(true)}>{t('🎬 Criar vídeo')}</button>
+          )}
           <button type="button" className="btn btn--outline btn--sm" onClick={() => setEditing(true)}>{t('✏️ Editar corrida')}</button>
           {!run.pending && canCrop(run) && <button type="button" className="btn btn--outline btn--sm" onClick={() => setTool('cortar')}>{t('✂️ Cortar percurso')}</button>}
           {!run.pending && <button type="button" className="btn btn--outline btn--sm" onClick={() => setTool('juntar')}>{t('🔗 Juntar com outra')}</button>}
@@ -188,6 +193,7 @@ function RunItem({ run, runs, shoe, onDelete }) {
       )}
       {sheetOpen && <RunShareSheet run={card} onClose={() => setSheetOpen(false)} onPhoto={() => { setSheetOpen(false); setPhotoOpen(true); }} />}
       {photoOpen && <RunPhotoShare run={card} onClose={() => setPhotoOpen(false)} />}
+      {videoOpen && <RunVideoShare run={card} onClose={() => setVideoOpen(false)} />}
     </li>
   );
 }
