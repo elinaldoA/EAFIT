@@ -1,6 +1,11 @@
 import { db } from './supabase';
 import { fetchUsersPage } from './users';
 
+export const MODULE_LABELS = {
+  musculacao: 'Musculação', corrida: 'Run', caminhada: 'Walk',
+  uso_musculacao: 'Já treinou', uso_corrida: 'Já correu', uso_caminhada: 'Já caminhou',
+};
+
 export const STATUS_LABELS = {
   active: 'Ativos', admin: 'Admins', banned: 'Banidos', unconfirmed: 'Não confirmados',
   inactive: 'Inativos (14+ dias sem treinar)', never_trained: 'Nunca treinaram',
@@ -16,7 +21,7 @@ export const READY_SEGMENTS = [
 ];
 
 // Só guarda o que de fato filtra: filtro vazio não entra no segmento.
-export function cleanFilters({ search, status, nivel, meta, country, state, city } = {}) {
+export function cleanFilters({ search, status, nivel, meta, country, state, city, module } = {}) {
   const out = {};
   if (search?.trim()) out.search = search.trim();
   if (status) out.status = status;
@@ -25,6 +30,7 @@ export function cleanFilters({ search, status, nivel, meta, country, state, city
   if (country) out.country = country;
   if (state) out.state = state;
   if (city) out.city = city;
+  if (module) out.module = module;
   return out;
 }
 
@@ -37,6 +43,7 @@ export function describeFilters(filters) {
   const f = cleanFilters(filters);
   const parts = [];
   if (f.status) parts.push(STATUS_LABELS[f.status] || f.status);
+  if (f.module) parts.push(`módulo ${MODULE_LABELS[f.module] || f.module}`);
   if (f.nivel) parts.push(`nível ${f.nivel}`);
   if (f.meta) parts.push(`objetivo ${f.meta}`);
   if (f.country) parts.push(f.country === '__none' ? 'sem país' : `país ${f.country}`);

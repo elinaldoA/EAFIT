@@ -80,7 +80,7 @@ export function placeOptions(rows, key, { country = '', state = '' } = {}) {
     .sort((a, b) => a.value.localeCompare(b.value, 'pt-BR'));
 }
 
-export async function fetchUsersPage({ search = '', status = '', sort = '', nivel = '', meta = '', country = '', state = '', city = '', page = 0, pageSize = PAGE_SIZE } = {}) {
+export async function fetchUsersPage({ search = '', status = '', sort = '', nivel = '', meta = '', country = '', state = '', city = '', module = '', page = 0, pageSize = PAGE_SIZE } = {}) {
   const { data, error } = await db.rpc('admin_list_users_page', {
     search: search || null,
     status_filter: status || null,
@@ -92,6 +92,7 @@ export async function fetchUsersPage({ search = '', status = '', sort = '', nive
     ...(country ? { country_filter: country } : {}),
     ...(state ? { state_filter: state } : {}),
     ...(city ? { city_filter: city } : {}),
+    ...(module ? { module_filter: module } : {}),
   });
   if (error) throw error;
   const rows = data || [];

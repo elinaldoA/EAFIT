@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAdminAuth } from '../context/useAdminAuth';
 import { useAdminAccess } from '../context/useAdminAccess';
-import { fetchSegments, createSegment, hasFilters } from '../lib/segments';
+import { fetchSegments, createSegment, hasFilters, MODULE_LABELS } from '../lib/segments';
 import { fetchUsersPage, fetchDeactivatedIds, fetchProviders, fetchCountries, fetchCountrySummary, fetchPlaceSummary, placeOptions, PAGE_SIZE } from '../lib/users';
 import { countryName, flag } from '../lib/geo';
 import { exportCutNotice } from '../lib/listLimits';
@@ -116,6 +116,7 @@ export default function UsersList() {
   const [country, setCountry] = useState('');
   const [state, setState] = useState('');
   const [city, setCity] = useState('');
+  const [module, setModule] = useState('');
   const [places, setPlaces] = useState([]);
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(PAGE_SIZE);
@@ -157,6 +158,7 @@ export default function UsersList() {
     setCountry(f.country || '');
     setState(f.state || '');
     setCity(f.city || '');
+    setModule(f.module || '');
     setPage(0);
   }
 
@@ -170,7 +172,7 @@ export default function UsersList() {
   }, [segmentParam, segments, setSearchParams]);
 
   async function handleSaveSegment() {
-    const filters = { search, status, nivel, meta, country, state, city };
+    const filters = { search, status, nivel, meta, country, state, city, module };
     const name = await prompt({ title: 'Salvar segmento', label: 'Nome do segmento (ex.: Iniciantes inativos)' });
     if (!name?.trim()) return;
     setSegmentMsg('');
@@ -187,12 +189,12 @@ export default function UsersList() {
     let active = true;
     setLoading(true);
     setError('');
-    fetchPage({ search, status, sort, nivel, meta, country, state, city, page, pageSize })
+    fetchPage({ search, status, sort, nivel, meta, country, state, city, module, page, pageSize })
       .then(({ rows, total }) => { if (active) { rows.forEach(r => seenRows.current.set(r.id, r)); setUsers(rows); setTotal(total); } })
       .catch(err => { if (active) setError(err.message); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [search, status, sort, nivel, meta, country, state, city, page, pageSize]);
+  }, [search, status, sort, nivel, meta, country, state, city, module, page, pageSize]);
 
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
 
@@ -223,7 +225,7 @@ export default function UsersList() {
     // paginar N vezes.
     setExportMsg('');
     try {
-      const { rows, total: all } = await fetchPage({ search, status, sort, nivel, meta, country, state, city, page: 0, pageSize: 10000 });
+      const { rows, total: all } = await fetchPage({ search, status, sort, nivel, meta, country, state, city, module, page: 0, pageSize: 10000 });
       downloadCsv('usuarios.csv', toCsv(rows, CSV_COLUMNS));
       // O servidor pode cortar a resposta: avisa em vez de entregar um CSV incompleto sem dizer.
       setExportMsg(exportCutNotice(rows.length, all));
@@ -256,7 +258,7 @@ export default function UsersList() {
   const handleBulkBan = (action, verb, confirmText) => handleBulk(verb, confirmText, async () => {
     const res = await bulkAction(action, bannable);
     setSelected(new Set());
-    setUsers(await fetchPage({ search, status, sort, nivel, meta, country, state, city, page, pageSize }).then(r => r.rows));
+    setUsers(await fetchPage({ search, status, sort, nivel, meta, country, state, city, module, page, pageSize }).then(r => r.rows));
     return summarize(res, verb);
   });
 
@@ -291,7 +293,7 @@ export default function UsersList() {
           <RequireArea area="segments" quiet>
             <button
               className="btn btn--small" onClick={handleSaveSegment}
-              disabled={!hasFilters({ search, status, nivel, meta, country, state, city })}
+              disabled={!hasFilters({ search, status, nivel, meta, country, state, city, module })}
               title="Guarda os filtros atuais como um segmento reutilizável"
             >
               Salvar segmento
@@ -312,6 +314,15 @@ export default function UsersList() {
         <div className="users-filters__row">
           <select className="input" value={status} onChange={filterBy(setStatus)} aria-label="Status">
             {STATUS_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+          </select>
+          <select className="input" value={module} onChange={filterBy(setModule)} aria-label="Módulo">
+            <option value="">Todos os módulos</option>
+            <optgroup label="Módulo escolhido">
+              {['musculacao', 'corrida', 'caminhada'].map(m => <option key={m} value={m}>{MODULE_LABELS[m]}</option>)}
+            </optgroup>
+            <optgroup label="Já usou o módulo">
+              {['uso_musculacao', 'uso_corrida', 'uso_caminhada'].map(m => <option key={m} value={m}>{MODULE_LABELS[m]}</option>)}
+            </optgroup>
           </select>
           <select className="input" value={nivel} onChange={filterBy(setNivel)} aria-label="Nível">
             <option value="">Todos os níveis</option>
@@ -349,7 +360,7 @@ export default function UsersList() {
               {segments.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}
             </select>
           )}
-          {hasFilters({ search, status, nivel, meta, country, state, city }) && (
+          {hasFilters({ search, status, nivel, meta, country, state, city, module }) && (
             <button type="button" className="btn btn--ghost btn--small" onClick={() => applyFilters()}>Limpar filtros</button>
           )}
         </div>
