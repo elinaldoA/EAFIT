@@ -132,6 +132,7 @@
   box-shadow: 0 0 0 5px var(--bg), 0 6px 18px var(--primary-glow), 0 0 0 6px var(--primary-glow);
   transition: transform .16s var(--ease-out), box-shadow .16s var(--ease-out);
 }
+[data-module="corrida"] .nav-item[data-tab="gravar"] .run-nav-emoji { font-size: 28px; line-height: 1; }
 [data-module="corrida"] .nav-item[data-tab="gravar"] .nav-item__icon svg { width: 26px; height: 26px; stroke-width: 2.2; }
 [data-module="corrida"] .nav-item[data-tab="gravar"].active .nav-item__icon { background: var(--primary-h); }
 [data-module="corrida"] .nav-item[data-tab="gravar"]:active .nav-item__icon { transform: scale(.93); }

@@ -14,7 +14,7 @@ export const RUN_NAV_ITEMS = [
   {
     key: 'gravar',
     label: t('Gravar'),
-    icon: svg(<><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="4" fill="currentColor" /></>),
+    icon: <span className="run-nav-emoji">🏃</span>,
   },
   {
     key: 'desafios',

@@ -14,7 +14,7 @@ export const WALK_NAV_ITEMS = [
   {
     key: 'caminhar',
     label: t('Caminhar'),
-    icon: svg(<><circle cx="13" cy="4.5" r="2" /><path d="M9 21l2.5-6.5L9 12l2-4 3 2 3 1" /><path d="M12.5 14.5L15 21" /><path d="M9 12l-3 1.5" /></>),
+    icon: <span className="walk-nav-emoji">🚶‍♂️</span>,
   },
   {
     key: 'desafios',

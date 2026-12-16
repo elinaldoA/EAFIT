@@ -67,6 +67,7 @@
   transition: transform .16s var(--ease-out), box-shadow .16s var(--ease-out);
 }
 [data-module="caminhada"] .nav-item[data-tab="caminhar"] .nav-item__icon svg { width: 26px; height: 26px; stroke-width: 2.2; }
+[data-module="caminhada"] .nav-item[data-tab="caminhar"] .walk-nav-emoji { font-size: 28px; line-height: 1; }
 [data-module="caminhada"] .nav-item[data-tab="caminhar"].active .nav-item__icon { background: var(--primary-h); }
 [data-module="caminhada"] .nav-item[data-tab="caminhar"]:active .nav-item__icon { transform: scale(.93); }
 [data-module="caminhada"] .nav-item[data-tab="caminhar"] > span:last-of-type { margin-top: -2px; }
