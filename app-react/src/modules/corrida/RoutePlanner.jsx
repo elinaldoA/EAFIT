@@ -28,7 +28,7 @@ function startCenter(userId) {
 // Planejar um percurso: toque no mapa para marcar os pontos (arraste para mover o mapa),
 // veja a distância e o tempo no seu ritmo e baixe o GPX para o relógio. A linha liga os
 // pontos em reta: o app não traça pelas ruas, então marque pontos nas curvas.
-export default function RoutePlanner({ onClose }) {
+export default function RoutePlanner({ onClose, sessions = null, noun = 'corridas' }) {
   const { user } = useAuth();
   const [center, setCenter] = useState(() => startCenter(user?.id));
   const [zoom, setZoom] = useState(14);
@@ -39,7 +39,8 @@ export default function RoutePlanner({ onClose }) {
   const frame = useRef(null);
 
   const view = useMemo(() => planView(center, zoom, W, H), [center, zoom]);
-  const pace = useMemo(() => averagePace(cachedRuns(user?.id)), [user?.id]);
+  // Ritmo das corridas guardadas; o Walk passa as próprias caminhadas (`sessions`).
+  const pace = useMemo(() => averagePace(sessions ? sessions.map(w => ({ ...w, gps: w.source !== 'manual' })) : cachedRuns(user?.id)), [user?.id, sessions]);
   const distance = planDistanceM(points);
   const seconds = estimateSeconds(distance, pace);
   const hasMap = view.tiles.some(tile => !failed.has(tileSrc(tile)));
@@ -142,7 +143,7 @@ export default function RoutePlanner({ onClose }) {
         <div><strong>{formatKm(distance, 2)} km</strong><small>{t('distância')}</small></div>
         <div>
           <strong>{seconds === null ? '–' : formatClock(seconds)}</strong>
-          <small>{pace === null ? t('sem corridas para estimar') : t('no seu ritmo de {v1}/km', { v1: formatPace(pace) })}</small>
+          <small>{pace === null ? (noun === 'caminhadas' ? t('sem caminhadas para estimar') : t('sem corridas para estimar')) : t('no seu ritmo de {v1}/km', { v1: formatPace(pace) })}</small>
         </div>
       </div>
 

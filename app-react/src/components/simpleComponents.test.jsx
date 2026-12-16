@@ -102,6 +102,17 @@ describe('BootSplash, DumbbellSpinner, Skeleton', () => {
     expect(container.querySelector('.dumbbell--lg')).toBeTruthy();
   });
 
+  it('no módulo Walk o spinner também não é um halter e anda em ritmo de caminhada', () => {
+    document.documentElement.setAttribute('data-spinner', 'caminhada');
+    try {
+      const { container } = render(<DumbbellSpinner size="lg" />);
+      expect(container.querySelector('.dumbbell--runner.dumbbell--walker.dumbbell--lg')).toBeTruthy();
+      expect(container.querySelector('rect')).toBeNull();
+    } finally {
+      document.documentElement.removeAttribute('data-spinner');
+    }
+  });
+
   it('no módulo Run o spinner é um corredor, não um halter', () => {
     document.documentElement.setAttribute('data-spinner', 'corrida');
     try {

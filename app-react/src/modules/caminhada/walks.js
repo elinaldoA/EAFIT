@@ -11,6 +11,7 @@ export const WEEKLY_GOAL_MIN = 150; // meta semanal padrão (recomendação da O
 export const DEFAULT_STEP_GOAL = 8000;
 export const DAY_MIN_GOAL = 30; // 30 min caminhando também fecha o dia
 export const STEP_GOAL_KEY = 'eafit_walk_step_goal';
+export const WALK_AUTOPAUSE_KEY = 'eafit_walk_autopause';
 const STRIDE_M = 0.75; // passada média: estima passos quando só a distância foi informada
 
 const COLUMNS = 'id, client_id, walk_date, duration_s, distance_m, steps, notes, source, visibility, created_at, route';

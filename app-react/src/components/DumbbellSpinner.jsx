@@ -5,7 +5,10 @@ import { currentSeason } from '../lib/season';
 // desce); no Dia das Bruxas as anilhas viram abóboras. No módulo Run
 // (<html data-spinner="corrida">): um corredor em movimento.
 export const isRunModule = () =>
-  typeof document !== 'undefined' && document.documentElement.getAttribute('data-spinner') === 'corrida';
+  typeof document !== 'undefined' && ['corrida', 'caminhada'].includes(document.documentElement.getAttribute('data-spinner'));
+// No Walk o mesmo desenho anda: o ciclo de quadros roda em ritmo de caminhada.
+export const isWalkModule = () =>
+  typeof document !== 'undefined' && document.documentElement.getAttribute('data-spinner') === 'caminhada';
 
 // O spinner do módulo (<html data-spinner>, lib/sportModule.js) só é marcado
 // depois que a conta carrega (no login, por exemplo, o spinner já está na tela
@@ -71,7 +74,7 @@ export default function DumbbellSpinner({ size = 'md' }) {
   const running = useRunSpinner();
   if (running) {
     return (
-      <span className={`dumbbell dumbbell--runner dumbbell--${size}`} aria-hidden="true">
+      <span className={`dumbbell dumbbell--runner dumbbell--${size}${isWalkModule() ? ' dumbbell--walker' : ''}`} aria-hidden="true">
         <RunnerSvg />
       </span>
     );

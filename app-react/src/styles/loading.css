@@ -29,6 +29,11 @@
 .runner__frame--2 { animation-delay: -.45s; }
 .runner__frame--3 { animation-delay: -.3s; }
 .runner__frame--4 { animation-delay: -.15s; }
+/* Walk: mesmo ciclo em ritmo de caminhada (1,2 s por passada). */
+.dumbbell--walker .runner__frame { animation-duration: 1.2s; }
+.dumbbell--walker .runner__frame--2 { animation-delay: -.9s; }
+.dumbbell--walker .runner__frame--3 { animation-delay: -.6s; }
+.dumbbell--walker .runner__frame--4 { animation-delay: -.3s; }
 @keyframes runner-frame {
   0% { visibility: visible; }
   25% { visibility: hidden; }

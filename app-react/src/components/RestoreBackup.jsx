@@ -54,7 +54,7 @@ export default function RestoreBackup({ userId, updateProfile, toast }) {
               prof: s.profile ? t(' e as preferências do perfil') : '',
             })}
           </p>
-          <p className="profile-field__hint m-0">{t('Só entra o que ainda não existe na conta: dias que você já tem são mantidos. Planos de treino, fotos, corridas e amigos não são restaurados.')}</p>
+          <p className="profile-field__hint m-0">{t('Só entra o que ainda não existe na conta: dias que você já tem são mantidos. Planos de treino, fotos, corridas, caminhadas e amigos não são restaurados.')}</p>
           <div style={{ display: 'flex', gap: '8px' }}>
             <button type="button" className="btn btn--primary btn--sm" disabled={busy} onClick={handleConfirm}>{busy ? t('Restaurando…') : t('Restaurar agora')}</button>
             <button type="button" className="btn btn--outline btn--sm" disabled={busy} onClick={() => setPending(null)}>{t('Cancelar')}</button>

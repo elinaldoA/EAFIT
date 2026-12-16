@@ -53,7 +53,7 @@ export default {
   '♻️ Restaurar um backup (JSON)': '♻️ Restore a backup (JSON)',
   'Backup de {date}: {w} treinos, {wt} pesos, {wa} dias de água, {p} dias de proteína, {e} alimentos, {m} medidas e {c} check-ins{prof}.': 'Backup from {date}: {w} workouts, {wt} weigh-ins, {wa} days of water, {p} days of protein, {e} foods, {m} measurements and {c} check-ins{prof}.',
   ' e as preferências do perfil': ' and the profile preferences',
-  'Só entra o que ainda não existe na conta: dias que você já tem são mantidos. Planos de treino, fotos, corridas e amigos não são restaurados.': 'Only what is not in the account yet is added: days you already have are kept. Workout plans, photos, runs and friends are not restored.',
+  'Só entra o que ainda não existe na conta: dias que você já tem são mantidos. Planos de treino, fotos, corridas, caminhadas e amigos não são restaurados.': 'Only what is not in the account yet is added: days you already have are kept. Workout plans, photos, runs, walks and friends are not restored.',
   'Restaurando…': 'Restoring…',
   'Restaurar agora': 'Restore now',
 };

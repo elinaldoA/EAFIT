@@ -25,7 +25,7 @@ export function ShortcutCard({ icon, title, summary, onClick }) {
 // grupo só. Convite e feedback são ligados pelo painel admin (flags
 // convite_amigos e feedback); o tutorial só existe nos esportes que o têm.
 // `cardToOpen`: atalho vindo de uma notificação que abre o feedback.
-export function CommunityGroup({ user, toast, usesWorkouts, cardToOpen, showTutorial }) {
+export function CommunityGroup({ user, toast, usesWorkouts, cardToOpen, showTutorial, walking = false }) {
   const { config } = useAppConfig();
   const showInvite = isFlagOn(config.flags, 'convite_amigos');
   const showFeedback = isFlagOn(config.flags, 'feedback');
@@ -44,7 +44,7 @@ export function CommunityGroup({ user, toast, usesWorkouts, cardToOpen, showTuto
       {showInvite && (
         <ShortcutCard
           icon="🤝" title={t('Convidar amigos')} onClick={handleInvite}
-          summary={usesWorkouts ? t('Mande o link do EAFIT pra quem treina com você') : t('Mande o link do EAFIT pra quem corre com você')}
+          summary={usesWorkouts ? t('Mande o link do EAFIT pra quem treina com você') : walking ? t('Mande o link do EAFIT pra quem caminha com você') : t('Mande o link do EAFIT pra quem corre com você')}
         />
       )}
       {showFeedback && (

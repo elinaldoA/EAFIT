@@ -33,6 +33,20 @@ describe('RoutePlanner', () => {
     expect(screen.getByRole('button', { name: /Baixar GPX/ }).disabled).toBe(false);
   });
 
+  it('no Walk estima o tempo pelo ritmo das caminhadas, não das corridas', () => {
+    const walks = [{ distance_m: 5000, duration_s: 3000, source: 'gps' }];
+    render(<RoutePlanner onClose={() => {}} sessions={walks} noun="caminhadas" />);
+    tap(100, 100);
+    tap(240, 100);
+    expect(screen.getByText(/no seu ritmo de/)).toBeTruthy();
+    expect(screen.queryByText(/sem corridas/)).toBeNull();
+  });
+
+  it('no Walk sem caminhadas avisa que falta histórico de caminhadas', () => {
+    render(<RoutePlanner onClose={() => {}} sessions={[]} noun="caminhadas" />);
+    expect(screen.getByText('sem caminhadas para estimar')).toBeTruthy();
+  });
+
   it('arrastar move o mapa e não marca ponto', () => {
     render(<RoutePlanner onClose={() => {}} />);
     fireEvent.pointerDown(map(), { pointerId: 1, clientX: 100, clientY: 100 });

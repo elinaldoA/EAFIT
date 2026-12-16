@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useAuth } from '../../context/useAuth';
 import { useToast } from '../../context/useToast';
 import { todayDate } from '../../data/treinoData';
@@ -7,40 +7,17 @@ import { useDeferredRemoval } from '../../lib/useDeferredRemoval';
 import { t } from '../../lib/i18n';
 import { pausedDaySet } from '../../lib/pause';
 import PrivacyZones from '../corrida/PrivacyZones';
-import ProfilePauseSection from '../../components/ProfilePauseSection';
 import { useWalks } from './useWalks';
 import {
-  deleteWalk, applyZonesToWalks, WALK_SAVED_EVENT, evolution, bestStreak, readStepGoal, writeStepGoal, formatSteps, formatKm, formatDuration, DEFAULT_STEP_GOAL,
+  deleteWalk, applyZonesToWalks, WALK_SAVED_EVENT, evolution, bestStreak, readStepGoal, formatSteps, formatKm, formatDuration,
 } from './walks';
 
 const WEEKDAYS = () => [t('segunda'), t('terça'), t('quarta'), t('quinta'), t('sexta'), t('sábado'), t('domingo')];
 
-function GoalEditor() {
-  const [goal, setGoal] = useState(readStepGoal);
-  const [draft, setDraft] = useState(String(goal));
-  const [error, setError] = useState('');
-  function save(e) {
-    e.preventDefault();
-    if (!writeStepGoal(draft)) return setError(t('Use uma meta entre 1.000 e 50.000 passos.'));
-    setError('');
-    setGoal(readStepGoal());
-  }
-  return (
-    <form className="walk-card" onSubmit={save} noValidate>
-      <label className="walk-card__label" htmlFor="walkGoal">{t('Meta diária de passos')}</label>
-      <div className="walk-goal">
-        <input id="walkGoal" className="input" inputMode="numeric" value={draft} onChange={e => setDraft(e.target.value)} />
-        <button type="submit" className="btn btn--ghost" disabled={Number(draft) === goal}>{t('Salvar')}</button>
-      </div>
-      <span className="walk-card__hint">{error || t('Padrão: {n} passos. 30 minutos caminhando também fecham o dia.', { n: formatSteps(DEFAULT_STEP_GOAL) })}</span>
-    </form>
-  );
-}
-
-// Aba Você: evolução das últimas 4 semanas, meta diária e histórico, com
+// Aba Você: evolução das últimas 4 semanas e histórico, com
 // opção de apagar (some na hora e dá 6 s para desfazer).
 export default function WalkHistoryPage() {
-  const { user, updateProfile } = useAuth();
+  const { user } = useAuth();
   const toast = useToast();
   const { walks: all, error } = useWalks();
   const removal = useDeferredRemoval();
@@ -95,11 +72,6 @@ export default function WalkHistoryPage() {
           </div>
         </>
       )}
-      <GoalEditor />
-      <div className="walk-card">
-        <span className="walk-card__label">{t('Pausar a sequência')}</span>
-        <ProfilePauseSection user={user} updateProfile={updateProfile} toast={toast} />
-      </div>
       <PrivacyZones
         apply={applyZonesToWalks} savedEvent={WALK_SAVED_EVENT} noun="caminhadas"
         hint={t('O percurso nunca aparece no mapa perto destes lugares, além dos 200 m do começo e do fim de toda caminhada. Vale também para as caminhadas já salvas.')}

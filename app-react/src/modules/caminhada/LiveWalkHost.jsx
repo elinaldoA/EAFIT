@@ -10,7 +10,6 @@ import { buzz } from '../corrida/haptics';
 import { emptyMotion, motionStep } from '../corrida/autoPause';
 import { readPref, writePref } from '../corrida/runPrefs';
 
-const AUTOPAUSE_KEY = 'eafit_walk_autopause';
 import { formatClock, formatPace, paceSeconds } from '../corrida/runs';
 import { t } from '../../lib/i18n';
 import { useNow } from '../corrida/useLiveRun';
@@ -18,7 +17,7 @@ import {
   useLiveWalk, updateLiveWalk, getLiveWalk, elapsedMs, isPaused, pauseRun, resumeRun, setDistance, addSteps, addRoutePoint, liveSteps,
   autoPauseRun, autoResumeRun,
 } from './liveWalk';
-import { formatKm, formatSteps } from './walks';
+import { formatKm, formatSteps, WALK_AUTOPAUSE_KEY } from './walks';
 import WalkFinish, { WalkSaved } from './WalkFinish';
 
 // Caminhada parada por mais que isso (app fechado no meio) é cortada no último sinal.
@@ -41,7 +40,7 @@ export default function LiveWalkHost() {
   const [guardKey, setGuardKey] = useState(0);
   const running = !!walk && !isPaused(walk);
   const autoPaused = !!walk?.autoPaused;
-  const [autoPauseOn, setAutoPauseOn] = useState(() => readPref(AUTOPAUSE_KEY));
+  const [autoPauseOn, setAutoPauseOn] = useState(() => readPref(WALK_AUTOPAUSE_KEY));
   const motion = useRef(emptyMotion());
   const autoOn = useRef(autoPauseOn);
   autoOn.current = autoPauseOn;
@@ -86,6 +85,7 @@ export default function LiveWalkHost() {
   }
 
   const geo = useGeoTracker({
+    notifyTitle: t('Caminhada em andamento'),
     active: (running || autoPaused) && geoSupported(),
     paused: autoPaused,
     baseMeters: walk?.meters || 0,
@@ -96,7 +96,7 @@ export default function LiveWalkHost() {
   const toggleAutoPause = () => {
     const next = !autoPauseOn;
     setAutoPauseOn(next);
-    writePref(AUTOPAUSE_KEY, next);
+    writePref(WALK_AUTOPAUSE_KEY, next);
   };
   const spm = useStepCounter(running, (steps, ms) => updateLiveWalk(s => addSteps(s, steps, ms)));
 

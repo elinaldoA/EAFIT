@@ -34,7 +34,7 @@ export const geoSupported = () => isNative() || (typeof navigator !== 'undefined
 // status: 'idle' | 'searching' | 'slow' | 'approx' | 'tracking' | 'weak' | 'denied' | 'insecure' | 'unsupported' | 'error'
 // accuracy é a precisão (m) da última leitura, aceita ou não, para a tela
 // mostrar que o sinal está chegando mesmo antes de ficar bom.
-export function useGeoTracker({ active, paused = false, baseMeters, onMeters, onFix, onSample }) {
+export function useGeoTracker({ active, paused = false, baseMeters, onMeters, onFix, onSample, notifyTitle }) {
   const [status, setStatus] = useState('idle');
   const [accuracy, setAccuracy] = useState(null);
   const baseRef = useRef(baseMeters);
@@ -102,7 +102,7 @@ export function useGeoTracker({ active, paused = false, baseMeters, onMeters, on
     // No app nativo o GPS segue com a tela apagada (serviço em primeiro plano);
     // no navegador/PWA só funciona com o app aberto.
     const stopWatch = native
-      ? watchNativePosition(onPosition, onError)
+      ? watchNativePosition(onPosition, onError, notifyTitle ? { title: notifyTitle } : undefined)
       : (() => {
         const geolocation = navigator.geolocation;
         const id = geolocation.watchPosition(onPosition, onError,

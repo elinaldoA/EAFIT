@@ -35,7 +35,7 @@ export default function ProfileHeader({ stats, weeklyGoalNum, runStats = null, n
           <span className="stat-card__value">
             {runStats ? runStats.week : typeof stats.week === 'number' ? `${stats.week}/${weeklyGoalNum}` : stats.week}
           </span>
-          <span className="stat-card__label">{runStats ? t('km esta semana') : t('Esta semana')}</span>
+          <span className="stat-card__label">{runStats ? (runStats.weekLabel || t('km esta semana')) : t('Esta semana')}</span>
         </div>
         <div className="stat-card stat-card--streak">
           <span className="stat-card__value">{runStats ? runStats.streak : stats.streak}</span>
@@ -43,7 +43,7 @@ export default function ProfileHeader({ stats, weeklyGoalNum, runStats = null, n
         </div>
         <div className="stat-card">
           <span className="stat-card__value">{runStats ? runStats.total : stats.total}</span>
-          <span className="stat-card__label">{runStats ? t('km no total') : t('Total treinos')}</span>
+          <span className="stat-card__label">{runStats ? (runStats.totalLabel || t('km no total')) : t('Total treinos')}</span>
         </div>
       </div>
     </Wrap>

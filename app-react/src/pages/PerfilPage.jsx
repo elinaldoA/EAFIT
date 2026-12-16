@@ -33,6 +33,8 @@ import { takeProfileCardToOpen } from '../lib/appNav';
 import { useRunProfileStats } from '../modules/corrida/useRunProfileStats';
 import { RunGoalSection, RunPrefsSection, RunShortcuts } from '../modules/corrida/RunProfile';
 import { weeklyKmGoal } from '../modules/corrida/runProfileStats';
+import { useWalkProfileStats, WalkGoalSection, WalkPrefsSection, WalkShortcuts } from '../modules/caminhada/WalkProfile';
+import { readStepGoal, formatSteps } from '../modules/caminhada/walks';
 
 import { bodyErrors, BODY_FIELD_IDS, cleanName, validWeeklyGoal, validWaterGoal } from '../lib/profileValidation';
 import { getDisplayName } from '../lib/utils';
@@ -87,7 +89,10 @@ export default function PerfilPage({ active }) {
   // Módulo sem plano de musculação (corrida): o Perfil troca os cartões de
   // treino, nutrição e peso pelos do esporte.
   const usesWorkouts = sport.workoutPlan !== false;
-  const runStats = useRunProfileStats(active && !usesWorkouts, user);
+  const isWalk = sport.id === 'caminhada';
+  const [stepGoal, setStepGoal] = useState(readStepGoal);
+  const runStats = useRunProfileStats(active && !usesWorkouts && !isWalk, user);
+  const walkStats = useWalkProfileStats(active && isWalk, user, stepGoal);
 
   async function handleAvatarChange(e) {
     const file = e.target.files?.[0];
@@ -286,7 +291,7 @@ export default function PerfilPage({ active }) {
 
   return (
     <section id="page-perfil" className="page active">
-      <ProfileHeader stats={stats} weeklyGoalNum={weeklyGoalNum} runStats={usesWorkouts ? null : runStats} name={getDisplayName(user)} avatar={avatarData} subtitle={heroSubtitle} onAvatarChange={handleAvatarChange} uploadingAvatar={uploadingAvatar} />
+      <ProfileHeader stats={stats} weeklyGoalNum={weeklyGoalNum} runStats={usesWorkouts ? null : isWalk ? walkStats : runStats} name={getDisplayName(user)} avatar={avatarData} subtitle={heroSubtitle} onAvatarChange={handleAvatarChange} uploadingAvatar={uploadingAvatar} />
 
       <div className="section-group">
         <div className="section-group__label">{t('Meus dados')}</div>
@@ -346,6 +351,21 @@ export default function PerfilPage({ active }) {
               <ProfileNutritionSection goals={nutritionGoals} calc={calcGoals} user={user} updateProfile={updateProfile} toast={toast} />
             </CollapsibleCard>
           </>
+        ) : isWalk ? (
+          <>
+            <CollapsibleCard
+              icon="🎯" title={t('Meta diária')}
+              summary={t('{n} passos por dia', { n: formatSteps(stepGoal) })}
+            >
+              <WalkGoalSection goal={stepGoal} onSaved={next => { setStepGoal(next); toast(t('🎯 Meta salva!')); }} />
+            </CollapsibleCard>
+
+            <CollapsibleCard icon="🚶" title={t('Preferências de caminhada')} summary={t('Pausa automática quando você para')}>
+              <WalkPrefsSection />
+            </CollapsibleCard>
+
+            <WalkShortcuts />
+          </>
         ) : (
           <>
             <CollapsibleCard
@@ -366,9 +386,9 @@ export default function PerfilPage({ active }) {
 
       <ProfileAmbassadorSection />
 
-      <ProfilePreferencesGroup user={user} updateProfile={updateProfile} toast={toast} usesWorkouts={usesWorkouts} cardToOpen={cardToOpen} />
+      <ProfilePreferencesGroup user={user} updateProfile={updateProfile} toast={toast} usesWorkouts={usesWorkouts} walking={isWalk} cardToOpen={cardToOpen} />
 
-      <CommunityGroup user={user} toast={toast} usesWorkouts={usesWorkouts} cardToOpen={cardToOpen} showTutorial={!!sport.tutorial} />
+      <CommunityGroup user={user} toast={toast} usesWorkouts={usesWorkouts} walking={isWalk} cardToOpen={cardToOpen} showTutorial={!!sport.tutorial} />
 
       <ProfileAccountGroup user={user} toast={toast} />
     </section>

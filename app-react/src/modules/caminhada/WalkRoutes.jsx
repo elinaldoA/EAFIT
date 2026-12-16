@@ -45,7 +45,7 @@ export default function WalkRoutes({ walks }) {
         </button>
       )}
       <button type="button" className="btn btn--outline btn--block" onClick={() => setPlanning(true)}>{t('🗺️ Planejar uma rota')}</button>
-      {planning && <RoutePlanner onClose={() => setPlanning(false)} />}
+      {planning && <RoutePlanner onClose={() => setPlanning(false)} sessions={walks || []} noun="caminhadas" />}
     </div>
   );
 }

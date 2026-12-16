@@ -58,7 +58,7 @@ export default {
   "Treino na academia, plano pronto e evolução de carga": "Gym training, a ready-made plan and load progress",
   "GPS, voz a cada km, programa 5K/10K e desafios com amigos": "GPS, voice every km, 5K/10K program and challenges with friends",
   "Escolha o seu esporte para continuar.": "Pick your sport to continue.",
-  "Cada esporte tem sua versão do EAFIT, com treinos, telas e cores próprios. Seus treinos e corridas já registrados continuam salvos, e você pode voltar quando quiser.": "Each sport has its own version of EAFIT, with its own workouts, screens and colors. Your logged workouts and runs stay saved, and you can switch back anytime.",
+  "Cada esporte tem sua versão do EAFIT, com treinos, telas e cores próprios. Seus treinos, corridas e caminhadas já registrados continuam salvos, e você pode voltar quando quiser.": "Each sport has its own version of EAFIT, with its own workouts, screens and colors. Your logged workouts, runs and walks stay saved, and you can switch back anytime.",
   "Ano": "Year",
   "Aplaudir a corrida de {v1}": "Give kudos to {v1}'s run",
   "Começar": "Start",
