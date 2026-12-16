@@ -697,6 +697,103 @@
     }
   })();
 
+  // ---------- pré-cadastro do EAFIT Walk (/walk/ → public.walk_waitlist) ----------
+  // Só insere (RLS). E-mail repetido volta 409 (unique): vale como "já está na
+  // lista". A origem usa a mesma regra das visitas (detectSource); o app
+  // grava a mesma tabela pela função join_walk_waitlist.
+  (function () {
+    var form = document.getElementById('walk-waitlist-form');
+    var status = document.getElementById('walk-waitlist-status');
+    if (!form || !status) return;
+    function field(name) { return form.elements.namedItem(name); }
+    function val(name) { var f = field(name); return f ? String(f.value || '') : ''; }
+    function say(kind, text) {
+      status.className = 'form-status' + (kind ? ' ' + kind : '');
+      status.textContent = text;
+      status.hidden = false;
+    }
+    function origin() {
+      try {
+        var saved = JSON.parse(localStorage.getItem('eafit_utm') || 'null');
+        var fromUrl = detectSource();
+        if (fromUrl && fromUrl !== 'direto' && fromUrl !== 'landing') return fromUrl;
+        if (saved && saved.source) return String(saved.source);
+        return fromUrl === 'landing' ? 'site' : 'direto';
+      } catch { return 'direto'; }
+    }
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (val('website')) { form.reset(); return; } // campo isca preenchido: robô
+      var button = form.querySelector('button[type="submit"]');
+      button.disabled = true;
+      say('', 'Enviando…');
+      var row = {
+        email: val('email').trim().toLowerCase(),
+        source: origin(),
+        lang: window.LANDING_LANG === 'en' ? 'en' : 'pt',
+      };
+      var name = val('name').trim();
+      if (name.length >= 2) row.name = name;
+      fetch(SUPABASE_URL + '/rest/v1/walk_waitlist', {
+        method: 'POST',
+        headers: {
+          apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY,
+          'Content-Type': 'application/json', Prefer: 'return=minimal',
+        },
+        body: JSON.stringify(row),
+      })
+        .then(function (r) {
+          if (!r.ok && r.status !== 409) throw new Error(String(r.status));
+          form.reset();
+          say('ok', r.status === 409
+            ? 'Esse e-mail já está na lista. A gente avisa quando o EAFIT Walk abrir.'
+            : 'Pronto! Você está na lista e recebe um aviso quando o EAFIT Walk abrir.');
+        })
+        .catch(function () {
+          say('err', 'Não deu pra enviar agora. Tente de novo em instantes.');
+        })
+        .then(function () { button.disabled = false; });
+    });
+
+    // Quem já está logado no app (mesma origem: a sessão fica no localStorage)
+    // entra na lista com um toque, pela função join_walk_waitlist. Só inscreve:
+    // não muda esporte nem libera módulo. Sem sessão válida, fica só o formulário.
+    var box = document.getElementById('walk-waitlist-account');
+    if (box) {
+      try {
+        var raw = JSON.parse(localStorage.getItem('sb-btzdetvoneyhzthsmdrp-auth-token') || 'null');
+        var mail = raw && raw.user && raw.user.email;
+        if (raw && raw.access_token && mail && Number(raw.expires_at || 0) * 1000 > Date.now() + 60000) {
+          document.getElementById('walk-waitlist-account-email').textContent = mail;
+          box.hidden = false;
+          var btn = document.getElementById('walk-waitlist-account-btn');
+          btn.addEventListener('click', function () {
+            btn.disabled = true;
+            say('', 'Enviando…');
+            fetch(SUPABASE_URL + '/rest/v1/rpc/join_walk_waitlist', {
+              method: 'POST',
+              headers: {
+                apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + raw.access_token,
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({ p_source: origin() }),
+            })
+              .then(function (r) {
+                if (!r.ok) throw new Error(String(r.status));
+                box.hidden = true;
+                form.hidden = true;
+                say('ok', 'Pronto! Você está na lista e recebe um aviso quando o EAFIT Walk abrir.');
+              })
+              .catch(function () {
+                btn.disabled = false;
+                say('err', 'Não deu pra entrar agora. Use o formulário abaixo ou tente de novo.');
+              });
+          });
+        }
+      } catch (e) { /* sem sessão legível: só o formulário */ }
+    }
+  })();
+
   // ---------- contagem regressiva da abertura do EAFIT Run ----------
   // Alvo: data-launch (mesmo instante do job pg_cron "liberar-modulo-corrida":
   // 2026-12-01 10h de Brasília). Passou da hora, troca os números pelo aviso.

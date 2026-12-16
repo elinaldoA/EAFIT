@@ -149,4 +149,6 @@ export default {
   '{name} pausou a caminhada.': '{name} paused the walk.',
   '{name} está caminhando.': '{name} is walking.',
   'EAFIT Walk — ao vivo': 'EAFIT Walk — live',
+  '✅ Pronto! Avisamos você quando o EAFIT Walk abrir': '✅ Done! We will let you know when EAFIT Walk opens',
+  'Vem aí um jeito do EAFIT para quem caminha. É a mesma conta, sem novo cadastro.': 'An EAFIT made for people who walk is coming. Same account, no new sign-up.',
 };

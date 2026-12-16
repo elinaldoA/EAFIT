@@ -27,6 +27,7 @@ import ProfileNutritionSection from '../components/ProfileNutritionSection';
 import { computeNutritionGoals, effectiveNutritionGoals, readGoalOverride, DEFAULT_META, nutritionProfile } from '../lib/nutritionGoals';
 import ProfileSportSection from '../components/ProfileSportSection';
 import RunWaitlistCard from '../components/RunWaitlistCard';
+import WalkWaitlistCard from '../components/WalkWaitlistCard';
 import { useSportModule } from '../hooks/useSportModule';
 import { brandName } from '../lib/sportModule';
 import { takeProfileCardToOpen } from '../lib/appNav';
@@ -304,6 +305,7 @@ export default function PerfilPage({ active }) {
         </CollapsibleCard>
 
         {!sports.some(m => m.id === 'corrida') && <RunWaitlistCard toast={toast} />}
+        {!sports.some(m => m.id === 'caminhada') && <WalkWaitlistCard toast={toast} />}
 
         {canSwitch && sports.length > 1 && (
           <CollapsibleCard icon={sport.icon} title={t('Meu esporte')} summary={`${sport.label} · ${brandName(sport)}`}>

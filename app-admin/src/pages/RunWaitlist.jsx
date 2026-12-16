@@ -10,7 +10,13 @@ import { useConfirm } from '../context/confirmContext';
 import { todaySp } from '../lib/geo';
 import RequireArea from '../components/RequireArea';
 
-export default function RunWaitlist() {
+const LISTS = {
+  run_waitlist: { nome: 'Run', slug: 'run' },
+  walk_waitlist: { nome: 'Walk', slug: 'walk' },
+};
+
+export default function RunWaitlist({ table = 'run_waitlist' }) {
+  const list = LISTS[table];
   const ask = useConfirm();
   const [notified, setNotifiedFilter] = useState('');
   const [source, setSource] = useState('');
@@ -24,8 +30,8 @@ export default function RunWaitlist() {
   const load = useCallback(async () => {
     try {
       const [list, sum] = await Promise.all([
-        fetchWaitlist({ notified, source, page }),
-        fetchWaitlistSummary(),
+        fetchWaitlist({ table, notified, source, page }),
+        fetchWaitlistSummary(table),
       ]);
       setData(list);
       setSummary(sum);
@@ -35,7 +41,7 @@ export default function RunWaitlist() {
     } finally {
       setLoading(false);
     }
-  }, [notified, source, page]);
+  }, [table, notified, source, page]);
 
   useEffect(() => { setLoading(true); load(); }, [load]);
 
@@ -46,11 +52,11 @@ export default function RunWaitlist() {
 
   async function handleExport() {
     try {
-      const csv = await exportWaitlistCsv();
+      const csv = await exportWaitlistCsv(table);
       const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
       const a = document.createElement('a');
       a.href = url;
-      a.download = `eafit-run-pre-cadastro-${todaySp()}.csv`;
+      a.download = `eafit-${list.slug}-pre-cadastro-${todaySp()}.csv`;
       a.click();
       URL.revokeObjectURL(url);
     } catch (err) {
@@ -64,9 +70,9 @@ export default function RunWaitlist() {
     <div className="stack">
       <div className="page-header">
         <div>
-          <h1 className="page-title">Pré-cadastro do Run</h1>
+          <h1 className="page-title">Pré-cadastro do {list.nome}</h1>
           <p className="page-subtitle">
-            Quem pediu aviso do lançamento do EAFIT Run: pelo site, pelas redes sociais e pelo Perfil do app.
+            Quem pediu aviso do lançamento do EAFIT {list.nome}: pelo site, pelas redes sociais e pelo Perfil do app.
           </p>
         </div>
         <button type="button" className="btn btn--small" onClick={handleExport}>Exportar CSV</button>
@@ -133,7 +139,7 @@ export default function RunWaitlist() {
                   <RequireArea area="users" quiet>
                     <button
                       className="btn btn--small" disabled={busyId === item.id}
-                      onClick={() => run(item.id, () => setNotified(item.id, !item.notified_at))}
+                      onClick={() => run(item.id, () => setNotified(item.id, !item.notified_at, table))}
                     >
                       {item.notified_at ? 'Voltar para a avisar' : 'Marcar como avisado'}
                     </button>
@@ -141,7 +147,7 @@ export default function RunWaitlist() {
                       className="btn btn--ghost btn--small" disabled={busyId === item.id}
                       onClick={async () => {
                         if (!await ask('Remover esta pessoa da lista?')) return;
-                        run(item.id, () => deleteWaitlistEntry(item.id));
+                        run(item.id, () => deleteWaitlistEntry(item.id, table));
                       }}
                     >Remover</button>
                   </RequireArea>

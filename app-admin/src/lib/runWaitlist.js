@@ -23,9 +23,15 @@ export const NOTIFIED_OPTIONS = [
   { value: 'avisado', label: 'Avisados' },
 ];
 
-export async function fetchWaitlist({ notified = '', source = '', page = 0, pageSize = PAGE_SIZE } = {}) {
-  let query = db.from('run_waitlist')
-    .select('id, email, name, goal, level, source, lang, user_id, notified_at, created_at', { count: 'exact' })
+// Os pré-cadastros do Run e do Walk têm o mesmo formato; o do Walk não tem objetivo nem nível.
+const COLUMNS = {
+  run_waitlist: 'id, email, name, goal, level, source, lang, user_id, notified_at, created_at',
+  walk_waitlist: 'id, email, name, source, lang, user_id, notified_at, created_at',
+};
+
+export async function fetchWaitlist({ table = 'run_waitlist', notified = '', source = '', page = 0, pageSize = PAGE_SIZE } = {}) {
+  let query = db.from(table)
+    .select(COLUMNS[table], { count: 'exact' })
     .order('created_at', { ascending: false })
     .range(page * pageSize, page * pageSize + pageSize - 1);
   if (notified === 'pendente') query = query.is('notified_at', null);
@@ -38,8 +44,8 @@ export async function fetchWaitlist({ notified = '', source = '', page = 0, page
 
 // Total e quebra por origem (qual divulgação trouxe gente). Lê só
 // source/user_id/notified_at, até 10 mil linhas.
-export async function fetchWaitlistSummary() {
-  const { data, error } = await db.from('run_waitlist')
+export async function fetchWaitlistSummary(table = 'run_waitlist') {
+  const { data, error } = await db.from(table)
     .select('source, user_id, notified_at')
     .limit(10000);
   if (error) throw error;
@@ -54,22 +60,22 @@ export async function fetchWaitlistSummary() {
   };
 }
 
-export async function setNotified(id, notified) {
-  const { error } = await db.from('run_waitlist')
+export async function setNotified(id, notified, table = 'run_waitlist') {
+  const { error } = await db.from(table)
     .update({ notified_at: notified ? new Date().toISOString() : null })
     .eq('id', id);
   if (error) throw error;
 }
 
-export async function deleteWaitlistEntry(id) {
-  const { error } = await db.from('run_waitlist').delete().eq('id', id);
+export async function deleteWaitlistEntry(id, table = 'run_waitlist') {
+  const { error } = await db.from(table).delete().eq('id', id);
   if (error) throw error;
 }
 
 // CSV (com BOM, para o Excel abrir os acentos) de tudo que está na lista.
-export async function exportWaitlistCsv() {
-  const { data, error } = await db.from('run_waitlist')
-    .select('email, name, goal, source, lang, notified_at, created_at')
+export async function exportWaitlistCsv(table = 'run_waitlist') {
+  const { data, error } = await db.from(table)
+    .select(table === 'run_waitlist' ? 'email, name, goal, source, lang, notified_at, created_at' : 'email, name, source, lang, notified_at, created_at')
     .order('created_at', { ascending: true })
     .limit(10000);
   if (error) throw error;

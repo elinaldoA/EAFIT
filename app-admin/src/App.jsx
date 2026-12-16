@@ -99,7 +99,8 @@ function AppShell() {
             <Route path="/inatividade" element={<Inactivity />} />
             <Route path="/pesquisas" element={<Surveys />} />
             <Route path="/contato" element={<ContactMessages />} />
-            <Route path="/pre-cadastro-run" element={<RunWaitlist />} />
+            <Route path="/pre-cadastro-run" element={<RunWaitlist key="run" />} />
+            <Route path="/pre-cadastro-walk" element={<RunWaitlist key="walk" table="walk_waitlist" />} />
             <Route path="/engajamento" element={<Engagement />} />
             <Route path="/automacoes" element={<AutoNotifications />} />
             <Route path="/configuracoes" element={<RequireArea area="settings"><AppSettings /></RequireArea>} />

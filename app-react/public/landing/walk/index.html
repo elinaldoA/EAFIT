@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="pt-br" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>EAFIT Walk vem aí: entre na lista</title>
+  <meta name="description" content="Vem aí o EAFIT Walk, o EAFIT para quem caminha. Deixe seu e-mail e a gente avisa no dia em que abrir." />
+  <link rel="canonical" href="https://eafit.com.br/walk/" />
+  <meta property="og:title" content="EAFIT Walk vem aí: entre na lista" />
+  <meta property="og:description" content="Vem aí o EAFIT Walk, o EAFIT para quem caminha. Deixe seu e-mail e a gente avisa no dia em que abrir." />
+  <meta property="og:url" content="https://eafit.com.br/walk/" />
+  <meta name="twitter:title" content="EAFIT Walk vem aí: entre na lista" />
+  <meta name="twitter:description" content="Vem aí o EAFIT Walk, o EAFIT para quem caminha. Deixe seu e-mail e a gente avisa no dia em que abrir." />
+
+  <!-- site-head: igual em todas as páginas (conferido por scripts/build-site.test.js) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="pt_BR" />
+  <meta property="og:site_name" content="EAFIT" />
+  <meta property="og:image" content="https://eafit.com.br/app/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Logo do EAFIT com o slogan Seu treino, sempre com você" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://eafit.com.br/app/og-image.png" />
+  <link rel="manifest" href="/app/manifest.webmanifest" />
+  <link rel="icon" href="/app/favicon.svg?v=2" type="image/svg+xml" />
+  <link rel="alternate icon" href="/app/favicon.ico?v=2" />
+  <link rel="apple-touch-icon" href="/app/apple-touch-icon.png" />
+  <meta name="theme-color" content="#fafafa" />
+  <meta name="color-scheme" content="light" />
+  <script>
+    // Antes do CSS: marca que há JS (animações de entrada) e aplica o tema
+    // escolhido (mesma chave "theme" do app), pra página não piscar.
+    (function (root) {
+      root.classList.add('js');
+      // Faixa de temporada: reserva o espaço dela (altura medida na visita
+      // anterior) para a página não pular quando ela entrar.
+      try {
+        var sb = JSON.parse(localStorage.getItem('eafit_season_bar') || 'null');
+        var d = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
+        if (sb && sb.h > 0 && sb.until >= d && localStorage.getItem('eafit_season_banner_site') !== sb.id) {
+          root.style.setProperty('--season-h', sb.h + 'px');
+          root.classList.add('season-wait');
+        }
+      } catch (e) { /* sem reserva */ }
+    })(document.documentElement);
+  </script>
+  <link rel="preconnect" href="https://btzdetvoneyhzthsmdrp.supabase.co" crossorigin />
+  <link rel="stylesheet" href="/assets/site.css" />
+  <script src="/i18n-en.js" defer></script>
+  <script src="/assets/site.js" defer></script>
+  <!-- /site-head -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "EAFIT", "item": "https://eafit.com.br/" },
+      { "@type": "ListItem", "position": 2, "name": "EAFIT Walk", "item": "https://eafit.com.br/walk/" }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <!-- site-header: igual em todas as páginas; o link da página atual é marcado por assets/site.js -->
+  <a class="skip-link" href="#top">Pular para o conteúdo</a>
+
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="logo" translate="no" href="/" aria-label="EAFIT — início">
+        <img src="/app/icon.svg" alt="" width="30" height="30" />
+        EAFIT
+      </a>
+      <nav id="site-nav" aria-label="Principal">
+        <ul class="nav-links">
+          <li><a href="/recursos/">Recursos</a></li>
+          <li><a href="/como-funciona/">Como funciona</a></li>
+          <li><a href="/personal/">Para personais</a></li>
+          <li><a href="/exercicios/">Exercícios</a></li>
+          <li><a href="/corrida/" translate="no">EAFIT Run</a></li>
+          <li><a href="/ajuda/">Ajuda</a></li>
+          <li><a href="/sobre/">Sobre</a></li>
+        </ul>
+        <div class="nav-tools">
+          <button type="button" class="lang-btn" id="lang-toggle" aria-label="EN: switch to English / Mudar para inglês">EN</button>
+        </div>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn-primary btn-sm" href="/app/">Abrir app</a>
+        <button type="button" class="nav-toggle" id="nav-toggle" aria-controls="site-nav" aria-expanded="false" aria-label="Menu">
+          <svg class="bars" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+          <svg class="x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <!-- /site-header -->
+
+  <main id="top" tabindex="-1">
+    <section class="page-hero">
+      <div class="wrap" style="max-width:560px">
+        <span class="eyebrow">Em breve · EAFIT Walk</span>
+        <h1>Um passo de cada vez. Vem aí.</h1>
+        <p class="lead">Estamos preparando um EAFIT inteiro para quem caminha: para quem quer começar, para quem já anda todo dia e para quem precisa de um motivo para sair de casa.</p>
+      </div>
+    </section>
+
+    <section id="avise-me">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <h2>Seja avisado no dia em que abrir</h2>
+          <p>Deixe seu e-mail. Sem spam, só esse aviso.</p>
+        </div>
+        <div class="card" id="walk-waitlist-account" style="max-width:560px;margin:0 auto 14px;text-align:center" hidden>
+          <p>Você já usa o EAFIT com <strong id="walk-waitlist-account-email" translate="no"></strong></p>
+          <button class="btn btn-primary" type="button" id="walk-waitlist-account-btn">Entrar na lista com esta conta</button>
+        </div>
+        <form class="contact-form card reveal" id="walk-waitlist-form" style="max-width:560px;margin:0 auto">
+          <label class="field"><span>E-mail</span>
+            <input class="input" name="email" type="email" required maxlength="160" autocomplete="email" />
+          </label>
+          <label class="field"><span>Nome (opcional)</span>
+            <input class="input" name="name" type="text" maxlength="80" autocomplete="given-name" />
+          </label>
+          <!-- Campo isca: gente não vê, robô preenche e o envio é descartado. -->
+          <div class="hp" aria-hidden="true"><input name="website" type="text" tabindex="-1" autocomplete="off" /></div>
+          <button class="btn btn-primary" type="submit">Quero ser avisado</button>
+          <p class="form-status" id="walk-waitlist-status" role="status" aria-live="polite" hidden></p>
+          <p class="form-note">Usamos seu e-mail só para avisar do lançamento do EAFIT Walk. Detalhes na <a href="/app/legal/privacidade.html">Política de Privacidade</a>.</p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- site-footer: igual em todas as páginas -->
+  <footer>
+    <div class="wrap footer-inner">
+      <div class="footer-brand">
+        <a class="logo" translate="no" href="/"><img src="/app/icon.svg" alt="" width="30" height="30" />EAFIT</a>
+        <p>Seu treino, sempre com você.</p>
+      </div>
+      <div class="footer-cols">
+        <div class="footer-col">
+          <h2>App</h2>
+          <ul>
+            <li><a href="/app/">Abrir app</a></li>
+            <li><a href="/recursos/">Recursos</a></li>
+            <li><a href="/como-funciona/">Como funciona</a></li>
+            <li><a href="/personal/">Para personais</a></li>
+            <li><a href="/exercicios/">Exercícios</a></li>
+            <li><a href="/corrida/" translate="no">EAFIT Run</a></li>
+            <li><a href="/novidades/">Novidades</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2>Ajuda</h2>
+          <ul>
+            <li><a href="/ajuda/">Central de ajuda</a></li>
+            <li><a href="/ajuda/#instalar">Como instalar</a></li>
+            <li><a href="/ajuda/#faq">Perguntas frequentes</a></li>
+            <li><a href="/sobre/#contato">Contato</a></li>
+            <li><a href="https://www.instagram.com/eafitapp/" target="_blank" rel="noopener noreferrer">Instagram</a></li>
+
+            <li><a href="https://www.tiktok.com/@eafitapp" target="_blank" rel="noopener noreferrer">TikTok</a></li>
+
+            <li><a href="https://www.facebook.com/@eafitapp" target="_blank" rel="noopener noreferrer">Facebook</a></li>
+
+
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2 translate="no">EAFIT</h2>
+          <ul>
+            <li><a href="/sobre/">Sobre</a></li>
+            <li><a href="/influenciadores/">Influenciadores e embaixadores</a></li>
+            <li><a href="/seguranca/">Segurança e privacidade</a></li>
+            <li><a href="/app/legal/termos.html">Termos de Uso</a></li>
+            <li><a href="/app/legal/privacidade.html">Privacidade</a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="footer-credits footer-privacy">
+        Seus dados ficam na sua conta, protegidos por login (LGPD): você pode exportar ou excluir tudo quando quiser, no Perfil.
+        Dúvidas ou suporte: <a href="mailto:contato.eafit@gmail.com">contato.eafit@gmail.com</a>.
+      </p>
+      <p class="footer-credits">
+        Demonstrações: vídeos de <a href="https://wger.de" target="_blank" rel="noopener noreferrer">wger.de</a> (Goulart, CC BY-SA 4.0).
+      </p>
+    </div>
+  </footer>
+
+  <div class="sticky-cta" id="sticky-cta" aria-hidden="true"><a class="btn btn-primary" href="/app/" tabindex="-1">Começar agora</a></div>
+  <!-- /site-footer -->
+
+</body>
+</html>
