@@ -345,7 +345,6 @@ export const EXERCISE_YOUTUBE = {
   'Flexão Pike com Pés Elevados': { id: '8URA3YSur2M', canal: 'Tom Peto Training' },
   'Halo com Kettlebell': { id: 'wJcmanVh5EE', canal: 'Onnit Academy' },
   'Landmine Press': { id: 't9GuiNQo1O4', canal: 'Ian Nimblett' },
-  'Landmine Press Meio Ajoelhado': { id: 't9GuiNQo1O4', canal: 'Ian Nimblett' },
   'Powell Raise': { id: 'XZwalv4sONo', canal: 'Zac Cupples Exercises' },
   'Power Snatch': { id: 'Sh1PDnQf1Pw', canal: 'CrossFit Invictus' },
   'Push Jerk': { id: 'Q8NK4eOe_74', canal: 'Wodstar' },
