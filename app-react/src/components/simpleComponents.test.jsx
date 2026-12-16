@@ -108,6 +108,7 @@ describe('BootSplash, DumbbellSpinner, Skeleton', () => {
       const { container } = render(<DumbbellSpinner size="lg" />);
       expect(container.querySelector('.dumbbell--runner.dumbbell--walker.dumbbell--lg')).toBeTruthy();
       expect(container.querySelector('rect')).toBeNull();
+      expect(container.querySelector('.runner__torso').getAttribute('d')).toBe('M25.5 14.5l-1.5 11.5');
     } finally {
       document.documentElement.removeAttribute('data-spinner');
     }

@@ -3,10 +3,11 @@ import { currentSeason } from '../lib/season';
 
 // Spinner de carregamento. Na musculação: um halter fazendo repetições (sobe e
 // desce); no Dia das Bruxas as anilhas viram abóboras. No módulo Run
-// (<html data-spinner="corrida">): um corredor em movimento.
+// (<html data-spinner="corrida">): um corredor em movimento; no Walk
+// ("caminhada"): uma pessoa caminhando.
 export const isRunModule = () =>
   typeof document !== 'undefined' && ['corrida', 'caminhada'].includes(document.documentElement.getAttribute('data-spinner'));
-// No Walk o mesmo desenho anda: o ciclo de quadros roda em ritmo de caminhada.
+// O Walk tem desenho próprio (WALK_POSES), em ritmo de caminhada.
 export const isWalkModule = () =>
   typeof document !== 'undefined' && document.documentElement.getAttribute('data-spinner') === 'caminhada';
 
@@ -45,6 +46,23 @@ const RUN_POSES = [
     near: { limbs: ["M23 26l5 5 -7 3", "M27 15l2 6 5 -1"], foot: "M21 34l4 2" } },
 ];
 
+// Ciclo de caminhada em 4 quadros (passo aberto, pernas passando, e os mesmos
+// com os lados trocados): tronco ereto, braços baixos e sempre um pé no chão.
+const WALK_POSES = [
+  { y: 0,
+    far: { limbs: ["M24 26l-3.5 8 -5 7", "M25.3 16l4.2 5.5 4.5 3.5"], foot: "M15.5 41l3.8 1.5" },
+    near: { limbs: ["M24 26l4.5 7.5 3.5 8", "M25.3 16l-4.3 6 -1.5 5.5"], foot: "M32 41.5l4.5 -1" } },
+  { y: -0.8,
+    far: { limbs: ["M24 26l3.5 7.5 -4.5 6", "M25.3 16l.7 6.5 2.8 4.5"], foot: "M23 39.5l4 1.5" },
+    near: { limbs: ["M24 26l.5 8 -.5 8", "M25.3 16l-.8 6.5 1.5 5.5"], foot: "M24 42h4.5" } },
+  { y: 0,
+    far: { limbs: ["M24 26l4.5 7.5 3.5 8", "M25.3 16l-4.3 6 -1.5 5.5"], foot: "M32 41.5l4.5 -1" },
+    near: { limbs: ["M24 26l-3.5 8 -5 7", "M25.3 16l4.2 5.5 4.5 3.5"], foot: "M15.5 41l3.8 1.5" } },
+  { y: -0.8,
+    far: { limbs: ["M24 26l.5 8 -.5 8", "M25.3 16l-.8 6.5 1.5 5.5"], foot: "M24 42h4.5" },
+    near: { limbs: ["M24 26l3.5 7.5 -4.5 6", "M25.3 16l.7 6.5 2.8 4.5"], foot: "M23 39.5l4 1.5" } },
+];
+
 function RunLimbs({ limbs, foot }) {
   return (
     <>
@@ -54,15 +72,16 @@ function RunLimbs({ limbs, foot }) {
   );
 }
 
-export function RunnerSvg() {
+export function RunnerSvg({ walking = false }) {
+  const poses = walking ? WALK_POSES : RUN_POSES;
   return (
     <svg className="dumbbell__svg dumbbell__svg--runner" viewBox="0 0 48 44" aria-hidden="true">
       <ellipse className="runner__shadow" cx="24" cy="43.5" rx="14" ry="1.6" />
-      {RUN_POSES.map((pose, i) => (
+      {poses.map((pose, i) => (
         <g key={i} className={`runner__frame runner__frame--${i + 1}`} transform={`translate(0 ${pose.y})`}>
           <g className="runner__far" opacity=".55"><RunLimbs {...pose.far} /></g>
-          <path className="runner__torso" d="M28 14l-5 12" />
-          <circle className="runner__head" cx="30" cy="7" r="4.6" />
+          <path className="runner__torso" d={walking ? 'M25.5 14.5l-1.5 11.5' : 'M28 14l-5 12'} />
+          <circle className="runner__head" cx={walking ? 26.3 : 30} cy={walking ? 6.8 : 7} r="4.6" />
           <RunLimbs {...pose.near} />
         </g>
       ))}
@@ -72,10 +91,11 @@ export function RunnerSvg() {
 
 export default function DumbbellSpinner({ size = 'md' }) {
   const running = useRunSpinner();
+  const walking = useSyncExternalStore(subscribeModule, isWalkModule, () => false);
   if (running) {
     return (
-      <span className={`dumbbell dumbbell--runner dumbbell--${size}${isWalkModule() ? ' dumbbell--walker' : ''}`} aria-hidden="true">
-        <RunnerSvg />
+      <span className={`dumbbell dumbbell--runner dumbbell--${size}${walking ? ' dumbbell--walker' : ''}`} aria-hidden="true">
+        <RunnerSvg walking={walking} />
       </span>
     );
   }
