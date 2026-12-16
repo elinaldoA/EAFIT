@@ -93,6 +93,11 @@ export function applyImcAdjustment(templateDays, bracket, nivel) {
     }
     if (bracket === 'obesidade') {
         const trainingIdx = days.map((d, i) => (isRestOrCardioDay(d) ? -1 : i)).filter(i => i >= 0);
+        // Com 2 ou 3 treinos, trocar dois deles deixaria a pessoa sem musculação (ou
+        // sem perna): mantém os dias, com menos séries e cardio no fim.
+        if (trainingIdx.length < 4) {
+            return days.map(d => (isRestOrCardioDay(d) ? d : ensureCardio(reduceVolume(d))));
+        }
         const toDowngrade = new Set(trainingIdx.slice(-2)); // as duas últimas sessões de treino da semana
         return days.map((d, i) => {
             if (toDowngrade.has(i)) return lightCardioDay(d.dia);

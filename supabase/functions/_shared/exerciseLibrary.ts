@@ -67,20 +67,30 @@ function shuffle<T>(arr: T[]): T[] {
   return a;
 }
 
+// Padrões de movimento que não devem aparecer duas vezes no mesmo dia quando há
+// alternativa (dois supinos retos, dois agachamentos...).
+const PADROES = [
+  /^supino reto/i, /^supino inclinado/i, /^supino declinado/i, /^agachamento/i, /^leg press/i,
+  /^(afundo|avanço|passada)/i, /^levantamento terra/i, /^(romeno|stiff)/i, /^remada curvada/i,
+  /^puxada/i, /^desenvolvimento/i, /^elevação pélvica/i,
+];
+const padraoDe = (nome: string) => PADROES.findIndex(re => re.test(nome));
+
 function toExerciseShape(row: LibraryRow): Exercise {
   return { nome: row.nome, series: row.series, reps: row.reps, descanso: row.descanso, tecnica: row.tecnica };
 }
 
 export function pickExercisesForFoco(
   candidates: LibraryRow[],
-  { count = TARGET_COUNT, compostoCount = COMPOSTO_COUNT, grupos, garantir = [], garantirIsolado = [] }: { count?: number; compostoCount?: number; grupos?: string[]; garantir?: RegExp[]; garantirIsolado?: RegExp[] } = {},
+  { count = TARGET_COUNT, compostoCount = COMPOSTO_COUNT, grupos, garantir = [], garantirIsolado = [], usados = new Set<string>() }: { count?: number; compostoCount?: number; grupos?: string[]; garantir?: RegExp[]; garantirIsolado?: RegExp[]; usados?: Set<string> } = {},
 ): Exercise[] {
   const groupOf = (c: LibraryRow) => c.grupo_muscular ?? '';
   const order = grupos ?? [...new Set(candidates.map(groupOf))];
 
   const compostos = new Map<string, LibraryRow[]>(order.map(g => [g, []]));
   const outros = new Map<string, LibraryRow[]>(order.map(g => [g, []]));
-  shuffle(candidates).sort((a, b) => Number(!!b.principal) - Number(!!a.principal)).forEach(c => {
+  // `usados`: o que já saiu em outro dia da semana vai para o fim da fila.
+  shuffle(candidates).sort((a, b) => Number(usados.has(a.nome)) - Number(usados.has(b.nome)) || Number(!!b.principal) - Number(!!a.principal)).forEach(c => {
     const bucket = c.tipo === 'composto' ? compostos : outros;
     if (bucket.has(groupOf(c))) bucket.get(groupOf(c))!.push(c);
   });
@@ -90,16 +100,15 @@ export function pickExercisesForFoco(
   const coveredGroups = new Set<string>();
   function take(bucket: Map<string, LibraryRow[]>, grupo: string): boolean {
     const list = bucket.get(grupo)!;
-    while (list.length) {
-      const c = list.shift()!;
-      if (!pickedNames.has(c.nome)) {
-        picked.push(c);
-        pickedNames.add(c.nome);
-        coveredGroups.add(grupo);
-        return true;
-      }
-    }
-    return false;
+    const livres = list.filter(c => !pickedNames.has(c.nome));
+    if (!livres.length) return false;
+    const padroes = new Set(picked.map(p => padraoDe(p.nome)).filter(p => p >= 0));
+    const c = livres.find(x => !padroes.has(padraoDe(x.nome))) ?? livres[0];
+    list.splice(list.indexOf(c), 1);
+    picked.push(c);
+    pickedNames.add(c.nome);
+    coveredGroups.add(grupo);
+    return true;
   }
   function roundRobin(bucket: Map<string, LibraryRow[]>, limit: number) {
     let progressed = true;
@@ -203,13 +212,16 @@ export async function withLibraryExercises(client: LibraryClient, days: Day[], n
   }
 
   const fromLibrary = new Set<number>();
+  const usados = new Set<string>();
   const picked = days.map((day, i) => {
     const grupos = FOCO_TO_GRUPOS[day.foco];
     if (!grupos) return day;
     const candidates = rows.filter(r => grupos.includes(r.grupo_muscular ?? ''));
     if (candidates.length < MIN_POOL_SIZE) return day;
     fromLibrary.add(i);
-    return { ...day, exercicios: pickExercisesForFoco(candidates, { grupos, ...OPCOES_POR_FOCO[day.foco] }) };
+    const exercicios = pickExercisesForFoco(candidates, { grupos, usados, ...OPCOES_POR_FOCO[day.foco] });
+    exercicios.forEach(e => usados.add(e.nome));
+    return { ...day, exercicios };
   });
   return fitDaysToLocal(picked, local, rows, prefs, fromLibrary);
 }

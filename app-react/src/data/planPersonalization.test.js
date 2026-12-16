@@ -96,7 +96,7 @@ describe('idade, limitações e dias', () => {
   it('obesidade só corta dias de força de iniciante', () => {
     const day = { dia: 'Segunda', foco: 'Superiores', exercicios: [{ series: '4' }], pos: [] };
     expect(applyImcAdjustment([day], 'obesidade', 'avancado')[0].exercicios[0].series).toBe('4');
-    expect(applyImcAdjustment([day], 'obesidade', 'iniciante')[0].foco).toMatch(/Cardio Leve/);
+    expect(applyImcAdjustment([day, day, day, day], 'obesidade', 'iniciante')[3].foco).toMatch(/Cardio Leve/);
   });
 
   it('pós-treino: core primeiro e cardio por último, sem trocar a ordem dentro de cada grupo', () => {
@@ -105,5 +105,58 @@ describe('idade, limitações e dias', () => {
     expect(d.pos.map(p => p.nome)).toEqual(['🔷 Prancha', '🔷 Abdominal', '🏃 Cardio — Esteira']);
     const sem = { dia: 'Quarta', foco: 'Descanso Total', exercicios: [] };
     expect(applyCardioLast([sem])[0]).toBe(sem);
+  });
+});
+
+describe('obesidade, cardio seguro e variedade', async () => {
+  const { applySafeCardio } = await import('./planPersonalization');
+  const { applyImcAdjustment } = await import('./workoutAdjustments');
+  const { pickExercisesForFoco } = await import('./exerciseLibrary');
+  const dia = (foco, nome, pos = []) => ({ dia: 'Segunda', foco, exercicios: [{ nome, series: '4', reps: '50-60min', descanso: '-', tecnica: '' }], pos });
+  const hiit = dia('Corrida Intervalada', 'Corrida Intervalada (HIIT)');
+  const longao = dia('Corrida Longa', 'Corrida Contínua (Longão)');
+
+  it('obesidade com 2 ou 3 treinos não perde dia de musculação', () => {
+    for (const n of [2, 3]) {
+      const out = applyImcAdjustment(Array.from({ length: n }, () => dia('Superiores', 'Supino')), 'obesidade', 'iniciante');
+      expect(out.map(d => d.foco)).toEqual(Array(n).fill('Superiores'));
+      expect(out.every(d => d.exercicios[0].series === '3' && d.pos.some(p => p.nome.startsWith('🏃')))).toBe(true);
+    }
+  });
+
+  it('iniciante, idosos, menores e obesidade não recebem HIIT', () => {
+    for (const p of [{ nivel: 'iniciante' }, { idade: 65 }, { idade: 16 }, { bracket: 'obesidade' }]) {
+      expect(applySafeCardio([hiit], p)[0].exercicios[0].nome).toBe('Caminhada Rápida ou Bicicleta');
+    }
+    expect(applySafeCardio([hiit], { nivel: 'avancado', idade: 30, bracket: 'normal' })[0]).toEqual(hiit);
+  });
+
+  it('longão: encurta para iniciante e vira caminhada para 60+', () => {
+    expect(applySafeCardio([longao], { nivel: 'iniciante' })[0].exercicios[0].reps).toBe('20-30min');
+    expect(applySafeCardio([longao], { idade: 65 })[0].exercicios[0].nome).toBe('Caminhada Rápida ou Bicicleta');
+  });
+
+  it('cardio do pós-treino: tira HIIT de iniciante e escada só de quem é frágil', () => {
+    const cardio = nome => dia('Superiores', 'Supino', [{ nome }]);
+    const nome = (n, p) => applySafeCardio([cardio(n)], p)[0].pos[0].nome;
+    expect(nome('🏃 Cardio — HIIT Esteira', { nivel: 'iniciante' })).toBe('🏃 Cardio — Caminhada ou Bicicleta');
+    expect(nome('🏃 Cardio — Escada', { nivel: 'iniciante' })).toBe('🏃 Cardio — Escada');
+    expect(nome('🏃 Cardio — Escada', { bracket: 'obesidade' })).toBe('🏃 Cardio — Caminhada ou Bicicleta');
+  });
+
+  const row = nome => ({ nome, grupo_muscular: 'peito', tipo: 'composto' });
+  it('não repete o padrão de movimento no dia quando há alternativa', () => {
+    const rows = ['Supino Reto com Barra', 'Supino Reto com Halteres', 'Supino Reto no Smith', 'Supino Inclinado com Barra'].map(row);
+    for (let i = 0; i < 50; i++) {
+      const nomes = pickExercisesForFoco(rows, { count: 2 }).map(e => e.nome);
+      expect(nomes).toContain('Supino Inclinado com Barra');
+    }
+  });
+
+  it('prefere o que ainda não saiu na semana', () => {
+    const rows = ['A', 'B', 'C', 'D'].map(row);
+    for (let i = 0; i < 50; i++) {
+      expect(pickExercisesForFoco(rows, { count: 2, usados: new Set(['A', 'B']) }).map(e => e.nome).sort()).toEqual(['C', 'D']);
+    }
   });
 });

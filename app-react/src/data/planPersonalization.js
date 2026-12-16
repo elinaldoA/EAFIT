@@ -127,6 +127,38 @@ export function applyDaysPerWeek(days, dias, meta) {
     });
 }
 
+// Cardio de alta intensidade ou de muito impacto. Iniciante, menores de 18, 60+
+// e quem tem IMC de obesidade não começam por tiro, HIIT ou fartlek.
+const CARDIO_INTENSO = /hiit|intervalad|fartlek|\btiros?\b|sprint/i;
+const CORRIDA_LONGA = /long[ãa]o|corrida (cont[ií]nua|longa)/i;
+const ESCADA = /escada|stairmaster/i;
+
+const caminhada = () => ({
+    nome: 'Caminhada Rápida ou Bicicleta', series: '-', reps: '25min', descanso: '-',
+    tecnica: 'Ritmo confortável, dá pra conversar',
+});
+
+export function applySafeCardio(days, { nivel, idade, bracket }) {
+    const fragil = needsCare(idade) || bracket === 'obesidade';
+    if (!fragil && nivel !== 'iniciante') return days;
+    return days.map(d => {
+        const pos = (d.pos || []).map(p => {
+            if (!p.nome.startsWith('🏃')) return p;
+            if (!CARDIO_INTENSO.test(p.nome) && !(fragil && ESCADA.test(p.nome))) return p;
+            return { ...p, nome: '🏃 Cardio — Caminhada ou Bicicleta', series: '-', reps: '20min · Moderado', descanso: '-', tecnica: '' };
+        });
+        const nomes = d.exercicios.map(e => e.nome).join(' | ');
+        const longa = CORRIDA_LONGA.test(nomes);
+        if (CARDIO_INTENSO.test(nomes) || (fragil && longa)) {
+            return { ...d, foco: 'Cardio Leve / Recuperação', exercicios: [caminhada()], pos };
+        }
+        if (longa) {
+            return { ...d, pos, exercicios: d.exercicios.map(e => (CORRIDA_LONGA.test(e.nome) ? { ...e, reps: '20-30min' } : e)) };
+        }
+        return { ...d, pos };
+    });
+}
+
 // Bloco pós-treino: abdômen/core primeiro, cardio (🏃) por último. Mantém a
 // ordem relativa dentro de cada grupo.
 export function cardioPorUltimo(pos) {
