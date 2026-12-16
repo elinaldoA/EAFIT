@@ -6,10 +6,10 @@ import { myRefCode } from './myRef';
 import { drawQr } from './qr';
 import { currentSeason } from './season';
 import { getMuscleGroupsForDay } from '../data/treinoData';
-import { FRONT_MUSCLE_PATHS, BACK_MUSCLE_PATHS, BODY_VIEW_SIZE, MUSCLE_LABELS } from '../data/bodyMuscleMap';
+import { FRONT_MUSCLE_PATHS, BACK_MUSCLE_PATHS, BODY_VIEW_SIZE } from '../data/bodyMuscleMap';
 import bodyAnatomyImg from '../assets/anatomia.jpg';
 
-import { t, decimal, locale, tFoco, nDias } from './i18n';
+import { t, decimal, locale, tEx, tFoco, nDias } from './i18n';
 // Desenha os cards de compartilhamento num canvas offscreen (mesmo padrão de canvas
 // usado em lib/imageUtils.js para compressão de imagem) e retorna um Blob PNG pronto
 // pra compartilhar ou baixar.
@@ -35,9 +35,6 @@ const MUTED = 'rgba(255,255,255,0.62)';
 // BODY_VIEW_SIZE, que é só o espaço de coordenadas usado pelos paths de músculo.
 const BODY_IMG_HALF_SIZE = { width: 350, height: 615 };
 
-const BODY_BOX_W = 196;
-const BODY_BOX_H = Math.round((BODY_BOX_W * BODY_VIEW_SIZE.height) / BODY_VIEW_SIZE.width);
-const BODY_BOX_GAP = 24;
 const MUSCLE_FILL = 'rgba(249,115,22,0.6)';
 const MUSCLE_STROKE = 'rgba(251,146,60,0.95)';
 
@@ -184,26 +181,6 @@ function loadImage(src) {
   });
 }
 
-function drawCheckBadge(ctx, cx, cy, r) {
-  const g = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
-  g.addColorStop(0, ORANGE_LIGHT);
-  g.addColorStop(1, ORANGE);
-  ctx.fillStyle = g;
-  ctx.beginPath();
-  ctx.arc(cx, cy, r, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.strokeStyle = '#ffffff';
-  ctx.lineWidth = r * 0.22;
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-  ctx.beginPath();
-  ctx.moveTo(cx - r * 0.42, cy + r * 0.02);
-  ctx.lineTo(cx - r * 0.1, cy + r * 0.34);
-  ctx.lineTo(cx + r * 0.44, cy - r * 0.3);
-  ctx.stroke();
-}
-
 // Logo do app com cantos arredondados (o PNG tem fundo quadrado escuro).
 async function drawLogo(ctx, x, y, size) {
   try {
@@ -217,58 +194,6 @@ async function drawLogo(ctx, x, y, size) {
   } catch {
     return false;
   }
-}
-
-// Anel de progresso (meta da semana).
-function drawRing(ctx, cx, cy, r, pct, color) {
-  ctx.lineWidth = 18;
-  ctx.lineCap = 'round';
-  ctx.strokeStyle = 'rgba(255,255,255,0.12)';
-  ctx.beginPath();
-  ctx.arc(cx, cy, r, 0, Math.PI * 2);
-  ctx.stroke();
-
-  if (pct <= 0) return;
-  const g = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
-  g.addColorStop(0, ORANGE_LIGHT);
-  g.addColorStop(1, color);
-  ctx.strokeStyle = g;
-  ctx.beginPath();
-  ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, pct / 100));
-  ctx.stroke();
-}
-
-function drawWeeklyGoal(ctx, x, y, w, h, weekDone, weekTotal) {
-  drawPanel(ctx, x, y, w, h);
-
-  const pct = weekTotal ? Math.min(100, (weekDone / weekTotal) * 100) : 0;
-  const reached = weekTotal > 0 && weekDone >= weekTotal;
-  const r = 52;
-  const cx = x + 40 + r + 9;
-  const cy = y + h / 2;
-  drawRing(ctx, cx, cy, r, pct, reached ? EMERALD : ORANGE);
-
-  ctx.textAlign = 'center';
-  ctx.fillStyle = '#ffffff';
-  ctx.font = `800 34px ${FONT}`;
-  ctx.fillText(`${Math.round(pct)}%`, cx, cy + 12);
-
-  const tx = cx + r + 48;
-  ctx.textAlign = 'left';
-  ctx.font = `700 22px ${FONT}`;
-  ctx.fillStyle = MUTED;
-  setTracking(ctx, 2.5);
-  ctx.fillText(t('META DA SEMANA'), tx, cy - 30);
-  setTracking(ctx, 0);
-
-  ctx.fillStyle = '#ffffff';
-  ctx.font = `800 46px ${FONT}`;
-  ctx.fillText(t('{weekDone} de {weekTotal} treinos', { weekDone, weekTotal }), tx, cy + 22);
-
-  ctx.font = `600 26px ${FONT}`;
-  ctx.fillStyle = reached ? EMERALD : MUTED;
-  const faltam = Math.max(0, weekTotal - weekDone);
-  ctx.fillText(reached ? t('Meta batida!') : t('Faltam {faltam} para fechar a semana', { faltam }), tx, cy + 62);
 }
 
 // Recorta a metade (frente ou costas) de anatomia.jpg dentro de um box
@@ -312,74 +237,6 @@ function drawBodyView(ctx, img, x, y, w, h, srcX, paths, activeGroups, label) {
   setTracking(ctx, 2.5);
   ctx.fillText(label.toUpperCase(), x + w / 2, y + h + 38);
   setTracking(ctx, 0);
-}
-
-// Chips com os nomes dos grupos trabalhados, em fluxo (quebra de linha) até o
-// limite de altura; o que não couber vira "+N".
-function drawMuscleChips(ctx, x, y, maxW, maxH, activeGroups) {
-  const labels = [...activeGroups].map(g => MUSCLE_LABELS[g]).filter(Boolean);
-  const chipH = 60;
-  const gap = 16;
-  ctx.font = `700 29px ${FONT}`;
-  ctx.textAlign = 'left';
-
-  let cx = x;
-  let cy = y;
-  let drawn = 0;
-  for (const label of labels) {
-    const w = ctx.measureText(label).width + 48;
-    if (cx + w > x + maxW) { cx = x; cy += chipH + gap; }
-    if (cy + chipH > y + maxH) break;
-
-    ctx.fillStyle = withAlpha(ORANGE, 0.18);
-    roundedRectPath(ctx, cx, cy, w, chipH, chipH / 2);
-    ctx.fill();
-    ctx.strokeStyle = withAlpha(ORANGE_LIGHT, 0.7);
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    ctx.fillStyle = '#ffffff';
-    ctx.fillText(label, cx + 24, cy + chipH / 2 + 10);
-    cx += w + gap;
-    drawn++;
-  }
-
-  const rest = labels.length - drawn;
-  if (rest > 0) {
-    ctx.fillStyle = MUTED;
-    ctx.font = `700 24px ${FONT}`;
-    ctx.fillText(`+${rest}`, cx, cy + chipH / 2 + 9);
-  }
-}
-
-const MUSCLE_PANEL_PAD = 36;
-const MUSCLE_PANEL_H = MUSCLE_PANEL_PAD + 44 + 20 + BODY_BOX_H + 52 + MUSCLE_PANEL_PAD - 12;
-
-async function drawMusclesPanel(ctx, x, y, w, day) {
-  drawPanel(ctx, x, y, w, MUSCLE_PANEL_H);
-
-  const activeGroups = day ? getMuscleGroupsForDay(day) : new Set();
-  // Sem a figura (falha de rede/cache) o card sai só com os chips, sem quebrar.
-  const img = await loadImage(bodyAnatomyImg).catch(() => null);
-
-  const innerX = x + MUSCLE_PANEL_PAD;
-  ctx.textAlign = 'left';
-  ctx.font = `700 22px ${FONT}`;
-  ctx.fillStyle = ORANGE_LIGHT;
-  setTracking(ctx, 2.5);
-  ctx.fillText(t('MÚSCULOS TRABALHADOS'), innerX, y + MUSCLE_PANEL_PAD + 24);
-  setTracking(ctx, 0);
-
-  const boxY = y + MUSCLE_PANEL_PAD + 44 + 20;
-  if (!img) {
-    drawMuscleChips(ctx, innerX, boxY, w - MUSCLE_PANEL_PAD * 2, BODY_BOX_H, activeGroups);
-    return;
-  }
-  drawBodyView(ctx, img, innerX, boxY, BODY_BOX_W, BODY_BOX_H, 0, FRONT_MUSCLE_PATHS, activeGroups, t('Frente'));
-  drawBodyView(ctx, img, innerX + BODY_BOX_W + BODY_BOX_GAP, boxY, BODY_BOX_W, BODY_BOX_H, BODY_IMG_HALF_SIZE.width, BACK_MUSCLE_PATHS, activeGroups, t('Costas'));
-
-  const chipsX = innerX + BODY_BOX_W * 2 + BODY_BOX_GAP + 44;
-  drawMuscleChips(ctx, chipsX, boxY, x + w - MUSCLE_PANEL_PAD - chipsX, BODY_BOX_H, activeGroups);
 }
 
 // Link público que acompanha o card: a landing explica o app pra quem ainda
@@ -686,7 +543,7 @@ function drawQrPanel(ctx, url, x, y, size) {
 }
 
 // Rodapé: o card circula como imagem solta (status, stories, download), então
-// a marca e o endereço do app precisam estar NA imagem. Com `qrUrl` (link do
+// o endereço do app precisa estar NA imagem (a logo fica só no topo). Com `qrUrl` (link do
 // embaixador ou influenciador) o texto vai para a esquerda e o QR fica à direita.
 async function drawFooter(ctx, y, cta, qrUrl = '') {
   if (qrUrl) {
@@ -705,25 +562,9 @@ async function drawFooter(ctx, y, cta, qrUrl = '') {
   ctx.font = `800 34px ${FONT}`;
   ctx.fillText(cta, CARD_WIDTH / 2, y + 70);
 
-  const size = 76;
-  ctx.font = `900 44px ${FONT}`;
-  const nameW = ctx.measureText('EAFIT').width;
-  ctx.font = `600 26px ${FONT}`;
-  const urlW = ctx.measureText(SHARE_URL_LABEL).width;
-  const textW = Math.max(nameW, urlW);
-  const groupW = size + 22 + textW;
-  const gx = (CARD_WIDTH - groupW) / 2;
-  const gy = y + 100;
-
-  const hasLogo = await drawLogo(ctx, gx, gy, size);
-  const tx = hasLogo ? gx + size + 22 : gx;
-  ctx.textAlign = 'left';
-  ctx.fillStyle = '#ffffff';
-  ctx.font = `900 44px ${FONT}`;
-  ctx.fillText('EAFIT', tx, gy + 36);
   ctx.fillStyle = ORANGE_LIGHT;
-  ctx.font = `600 26px ${FONT}`;
-  ctx.fillText(SHARE_URL_LABEL, tx, gy + 68);
+  ctx.font = `600 28px ${FONT}`;
+  ctx.fillText(SHARE_URL_LABEL, CARD_WIDTH / 2, y + 122);
 }
 
 async function drawQrFooter(ctx, y, cta, qrUrl) {
@@ -744,28 +585,231 @@ async function drawQrFooter(ctx, y, cta, qrUrl) {
   fitFont(ctx, cta, textW, 34, 800);
   ctx.fillText(cta, PAD_X, y + 70);
 
-  const size = 76;
-  const gy = y + 100;
-  const hasLogo = await drawLogo(ctx, PAD_X, gy, size);
-  const tx = hasLogo ? PAD_X + size + 22 : PAD_X;
-  ctx.textAlign = 'left';
-  ctx.fillStyle = '#ffffff';
-  ctx.font = `900 44px ${FONT}`;
-  ctx.fillText('EAFIT', tx, gy + 36);
   ctx.fillStyle = ORANGE_LIGHT;
-  ctx.font = `600 26px ${FONT}`;
-  ctx.fillText(t('Aponte a câmera para o QR'), tx, gy + 68);
+  fitFont(ctx, t('Aponte a câmera para o QR'), textW, 28, 600, 18);
+  ctx.fillText(t('Aponte a câmera para o QR'), PAD_X, y + 122);
 }
 
 function formatCardDate(date = new Date()) {
   return date.toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, '');
 }
 
+// ---- Peças dos stories de fim de atividade (treino, corrida e caminhada) ----
+// Imagem cheia, um destaque grande e os números soltos embaixo, sem caixas. Cada
+// módulo tem a sua cor; a marca EAFIT é a mesma nos três.
+const STORY_THEMES = {
+  gym: { suffix: '', accent: '#fb923c', deep: '#f97316', base: '#140c07' },
+  run: { suffix: 'Run', accent: '#38bdf8', deep: '#0284c7', base: '#06101a' },
+  walk: { suffix: 'Walk', accent: '#34d399', deep: '#059669', base: '#06140f' },
+};
+
+function drawStoryBackground(ctx, w, h, theme) {
+  const base = ctx.createLinearGradient(0, 0, 0, h);
+  base.addColorStop(0, theme.base);
+  base.addColorStop(1, '#07080b');
+  ctx.fillStyle = base;
+  ctx.fillRect(0, 0, w, h);
+  drawGlow(ctx, w * 0.95, h * 0.04, w * 0.95, theme.deep, 0.42);
+  drawGlow(ctx, w * 0.02, h * 0.55, w * 0.8, theme.deep, 0.16);
+  drawGlow(ctx, w * 0.6, h + 40, w * 0.9, theme.deep, 0.22);
+}
+
+// Escurece o topo (marca e data) e, de `from` para baixo, a área dos textos.
+function drawStoryScrim(ctx, w, h, from) {
+  const top = ctx.createLinearGradient(0, 0, 0, 300);
+  top.addColorStop(0, 'rgba(5,6,9,0.78)');
+  top.addColorStop(1, 'rgba(5,6,9,0)');
+  ctx.fillStyle = top;
+  ctx.fillRect(0, 0, w, 300);
+  const bottom = ctx.createLinearGradient(0, from, 0, h);
+  bottom.addColorStop(0, 'rgba(5,6,9,0)');
+  bottom.addColorStop(0.38, 'rgba(5,6,9,0.78)');
+  bottom.addColorStop(1, 'rgba(5,6,9,0.96)');
+  ctx.fillStyle = bottom;
+  ctx.fillRect(0, from, w, h - from);
+}
+
+// Marca à esquerda, data (e linhas extras, como o clima) à direita.
+async function drawStoryTop(ctx, theme, dateLabel, { label = '', lines = [], y = 70, size = 80 } = {}) {
+  const hasLogo = await drawLogo(ctx, PAD_X, y, size);
+  const tx = PAD_X + (hasLogo ? size + 20 : 0);
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#ffffff';
+  ctx.font = `900 ${Math.round(size * 0.55)}px ${FONT}`;
+  setTracking(ctx, 2);
+  const nameY = y + size * (label ? 0.48 : 0.7);
+  ctx.fillText('EAFIT', tx, nameY);
+  if (theme.suffix) {
+    const brandW = ctx.measureText('EAFIT').width;
+    ctx.fillStyle = theme.accent;
+    ctx.fillText(` · ${theme.suffix}`, tx + brandW, nameY);
+  }
+  setTracking(ctx, 0);
+  if (label) {
+    ctx.font = `600 24px ${FONT}`;
+    ctx.fillStyle = MUTED;
+    ctx.fillText(label, tx, y + size * 0.88);
+  }
+  ctx.textAlign = 'right';
+  if (dateLabel) {
+    ctx.font = `700 26px ${FONT}`;
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    setTracking(ctx, 2);
+    ctx.fillText(dateLabel.toUpperCase(), CARD_WIDTH - PAD_X, y + size * 0.48);
+    setTracking(ctx, 0);
+  }
+  lines.filter(Boolean).forEach((line, i) => {
+    ctx.font = `${i ? 600 : 700} ${i ? 24 : 28}px ${FONT}`;
+    ctx.fillStyle = i ? MUTED : '#ffffff';
+    ctx.fillText(line, CARD_WIDTH - PAD_X, y + size * 0.48 + 38 + i * 32);
+  });
+}
+
+function drawStoryKicker(ctx, theme, text, y, size = 30) {
+  ctx.textAlign = 'left';
+  ctx.fillStyle = theme.accent;
+  ctx.fillRect(PAD_X, y - size * 0.72, 46, size * 0.72);
+  fitFont(ctx, text, CONTENT_W - 66, size, 800, 20);
+  setTracking(ctx, 4);
+  ctx.fillText(text, PAD_X + 66, y);
+  setTracking(ctx, 0);
+}
+
+// O número grande do story, com a unidade ao lado.
+function drawStoryHero(ctx, theme, value, unit, y, size = 300) {
+  const unitSize = Math.round(size * 0.22);
+  ctx.font = `800 ${unitSize}px ${FONT}`;
+  const unitW = unit ? ctx.measureText(unit).width + 26 : 0;
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#ffffff';
+  fitFont(ctx, value, CONTENT_W - unitW, size, 900, 90);
+  setTracking(ctx, -4);
+  ctx.fillText(value, PAD_X - 6, y);
+  const w = ctx.measureText(value).width;
+  setTracking(ctx, 0);
+  if (unit) {
+    ctx.font = `800 ${unitSize}px ${FONT}`;
+    ctx.fillStyle = theme.accent;
+    ctx.fillText(unit, PAD_X + w + 20, y);
+  }
+}
+
+// Números em colunas, separados por um fio. `stats`: [[valor, rótulo], ...].
+function drawStoryStats(ctx, theme, stats, y, { size = 70, labelSize = 23 } = {}) {
+  if (!stats.length) return;
+  const colW = CONTENT_W / stats.length;
+  stats.forEach(([value, label], i) => {
+    const x = PAD_X + colW * i + (i ? 28 : 0);
+    if (i) {
+      ctx.fillStyle = 'rgba(255,255,255,0.16)';
+      ctx.fillRect(PAD_X + colW * i, y + 10, 2, size + labelSize + 16);
+    }
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#ffffff';
+    fitFont(ctx, value, colW - 44, size, 900, 30);
+    ctx.fillText(value, x, y + size);
+    ctx.fillStyle = theme.accent;
+    fitFont(ctx, String(label).toUpperCase(), colW - 44, labelSize, 700, 15);
+    setTracking(ctx, 2);
+    ctx.fillText(String(label).toUpperCase(), x, y + size + labelSize + 22);
+    setTracking(ctx, 0);
+  });
+}
+
+// Selos cheios na cor do módulo (recorde, maior carga, sequência). Devolve a altura usada.
+function drawStoryPills(ctx, theme, items, y) {
+  let top = y;
+  ctx.textAlign = 'left';
+  for (const text of items) {
+    fitFont(ctx, text, CONTENT_W - 56, 30, 800, 20);
+    const w = Math.min(CONTENT_W, ctx.measureText(text).width + 56);
+    roundedRectPath(ctx, PAD_X, top, w, 58, 29);
+    ctx.fillStyle = withAlpha(theme.deep, 0.92);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(text, PAD_X + 28, top + 40);
+    top += 70;
+  }
+  return top - y;
+}
+
+// Rodapé: convite e endereço (a logo fica só no topo); com `qrUrl`, o QR à direita.
+async function drawStoryFooter(ctx, theme, cta, qrUrl = '') {
+  const y = CARD_HEIGHT - 136;
+  let right = CARD_WIDTH - PAD_X;
+  if (qrUrl) {
+    const qrSize = 156;
+    drawQrPanel(ctx, qrUrl, right - qrSize, CARD_HEIGHT - 200, qrSize);
+    right -= qrSize + 28;
+  }
+  const tx = PAD_X;
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#ffffff';
+  fitFont(ctx, cta, right - tx, 32, 800, 20);
+  ctx.fillText(cta, tx, y + 32);
+  ctx.fillStyle = theme.accent;
+  const sub = qrUrl ? t('Aponte a câmera para o QR') : SHARE_URL_LABEL;
+  fitFont(ctx, sub, right - tx, 25, 600, 18);
+  ctx.fillText(sub, tx, y + 66);
+}
+
+function drawStoryTitle(ctx, text, y, size = 66) {
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#ffffff';
+  fitFont(ctx, text, CONTENT_W, size, 900, 38);
+  ctx.fillText(text, PAD_X, y);
+}
+
+// O que dá orgulho no treino, do mais forte ao mais comum: recordes batidos, a
+// maior carga do dia e a sequência de dias.
+export function workoutHighlights(summary, max = 3) {
+  const { exercises = [], records = [], streak = 0 } = summary;
+  const out = [];
+  if (records.length === 1) out.push(t('🏆 Recorde: {nome}', { nome: tEx(records[0]) }));
+  else if (records.length > 1) out.push(t('🏆 {n} recordes batidos', { n: records.length }));
+  let top = null;
+  for (const ex of exercises) {
+    if (ex.cardio || ex.timed) continue;
+    for (const set of ex.sets || []) {
+      const kg = Number(set.carga);
+      if (set.done && kg > 0 && (!top || kg > top.kg)) top = { kg, nome: ex.nome };
+    }
+  }
+  if (top) out.push(t('💪 {nome}: {kg} kg', { nome: tEx(top.nome), kg: top.kg.toLocaleString(locale) }));
+  if (streak >= 2) out.push(t('🔥 {n} dias seguidos', { n: streak }));
+  return out.slice(0, max);
+}
+
+const workoutTitle = day => String(tFoco(day?.foco) || t(day?.dia) || t('Treino')).toUpperCase();
+
+// Diminui a fonte até o foco caber em 2 linhas; só abaixo do mínimo ele é abreviado.
+function fitTitleLines(ctx, title, startPx) {
+  let px = startPx;
+  for (;;) {
+    ctx.font = `900 ${px}px ${FONT}`;
+    const full = wrapLines(ctx, title, CONTENT_W, 12);
+    if (full.length <= 2 || px <= 52) return { px, lines: full.length <= 2 ? full : wrapLines(ctx, title, CONTENT_W, 2) };
+    px -= 4;
+  }
+}
+
+function drawBodyHero(ctx, img, day, top, bottom) {
+  const activeGroups = day ? getMuscleGroupsForDay(day) : new Set();
+  const gap = 28;
+  const ratio = BODY_VIEW_SIZE.width / BODY_VIEW_SIZE.height;
+  const labelH = 56;
+  let h = bottom - top - labelH;
+  let w = h * ratio;
+  if (w * 2 + gap > CONTENT_W) { w = (CONTENT_W - gap) / 2; h = w / ratio; }
+  const x = (CARD_WIDTH - w * 2 - gap) / 2;
+  const y = top + (bottom - top - labelH - h) / 2;
+  drawBodyView(ctx, img, x, y, w, h, 0, FRONT_MUSCLE_PATHS, activeGroups, t('Frente'));
+  drawBodyView(ctx, img, x + w + gap, y, w, h, BODY_IMG_HALF_SIZE.width, BACK_MUSCLE_PATHS, activeGroups, t('Costas'));
+}
+
 export async function renderWorkoutSummaryCard(summary, refCode = myRefCode()) {
-  const {
-    day, durationMs, volume, weekDone, weekTotal,
-    exercises = [], totalSetsDone, totalPlannedSets, kcal,
-  } = summary;
+  const { day, durationMs, volume, weekDone, weekTotal, exercises = [], totalSetsDone, totalPlannedSets, kcal } = summary;
+  const theme = STORY_THEMES.gym;
 
   const canvas = document.createElement('canvas');
   canvas.width = CARD_WIDTH;
@@ -773,76 +817,62 @@ export async function renderWorkoutSummaryCard(summary, refCode = myRefCode()) {
   const ctx = canvas.getContext('2d');
 
   const seasonCard = SEASON_CARD[currentSeason()];
-  drawBackground(ctx, CARD_WIDTH, CARD_HEIGHT);
+  drawStoryBackground(ctx, CARD_WIDTH, CARD_HEIGHT, theme);
   seasonCard?.draw(ctx);
-  await drawTopBar(ctx, 70, formatCardDate());
+  await drawStoryTop(ctx, theme, formatCardDate(), { label: t('Treino & evolução') });
 
-  // Destaque: o foco do treino em letras grandes (até 2 linhas).
-  let y = 250;
-  drawCheckBadge(ctx, PAD_X + 24, y - 10, 24);
-  ctx.textAlign = 'left';
-  ctx.fillStyle = ORANGE_LIGHT;
-  ctx.font = `800 30px ${FONT}`;
-  setTracking(ctx, 4);
-  ctx.fillText(seasonCard ? seasonCard.label() : t('TREINO CONCLUÍDO'), PAD_X + 64, y);
-  setTracking(ctx, 0);
+  // De baixo para cima: números, selos, título. O boneco fica com o espaço que sobra.
+  const statsY = CARD_HEIGHT - 450;
+  const stats = [
+    [formatDuration(durationMs), t('duração')],
+    [`${(volume || 0).toLocaleString(locale)} kg`, t('volume')],
+    [`${totalSetsDone}/${totalPlannedSets}`, t('séries')],
+    kcal ? [`~${kcal}`, t('kcal')] : [String(exercises.length), t('exercícios')],
+  ];
+  drawStoryStats(ctx, theme, stats, statsY, { size: 56, labelSize: 21 });
 
-  const title = String(tFoco(day?.foco) || t(day?.dia) || t('Treino')).toUpperCase();
-  // Diminui a fonte até o foco caber em 2 linhas sem cortar; só abaixo do
-  // mínimo é que ele é abreviado com "…".
-  let titlePx = 104;
-  let lines;
-  for (;;) {
-    ctx.font = `900 ${titlePx}px ${FONT}`;
-    const full = wrapLines(ctx, title, CONTENT_W, 12);
-    if (full.length <= 2 || titlePx <= 52) {
-      lines = full.length <= 2 ? full : wrapLines(ctx, title, CONTENT_W, 2);
-      break;
+  if (weekTotal > 0) {
+    const reached = weekDone >= weekTotal;
+    const barY = CARD_HEIGHT - 250;
+    ctx.textAlign = 'left';
+    ctx.font = `700 26px ${FONT}`;
+    ctx.fillStyle = MUTED;
+    ctx.fillText(t('{weekDone} de {weekTotal} treinos', { weekDone, weekTotal }), PAD_X, barY - 18);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = reached ? EMERALD : MUTED;
+    ctx.fillText(reached ? t('Meta batida!') : t('META DA SEMANA'), CARD_WIDTH - PAD_X, barY - 18);
+    const gap = 10;
+    const n = Math.min(weekTotal, 7);
+    const segW = (CONTENT_W - gap * (n - 1)) / n;
+    for (let i = 0; i < n; i++) {
+      roundedRectPath(ctx, PAD_X + i * (segW + gap), barY, segW, 14, 7);
+      ctx.fillStyle = i < weekDone ? (reached ? EMERALD : theme.deep) : 'rgba(255,255,255,0.14)';
+      ctx.fill();
     }
-    titlePx -= 4;
   }
+
+  const pills = workoutHighlights(summary);
+  const pillsY = statsY - 24 - pills.length * 70;
+  drawStoryPills(ctx, theme, pills, pillsY);
+
+  const { px, lines } = fitTitleLines(ctx, workoutTitle(day), 96);
+  const lineH = px * 1.02;
+  const lastLine = pillsY - (pills.length ? 30 : 46);
+  const firstLine = lastLine - (lines.length - 1) * lineH;
+  ctx.textAlign = 'left';
   ctx.fillStyle = '#ffffff';
-  y += 36 + titlePx * 0.95;
-  lines.forEach((line, i) => ctx.fillText(line, PAD_X, y + i * titlePx * 1.04));
-  y += (lines.length - 1) * titlePx * 1.04;
+  ctx.font = `900 ${px}px ${FONT}`;
+  lines.forEach((line, i) => ctx.fillText(line, PAD_X, firstLine + i * lineH));
+  const kickerY = firstLine - px * 0.95;
+  drawStoryKicker(ctx, theme, seasonCard ? seasonCard.label() : t('TREINO CONCLUÍDO'), kickerY);
 
-  ctx.font = `600 34px ${FONT}`;
-  ctx.fillStyle = MUTED;
-  ctx.fillText(day?.dia || '', PAD_X, y + 56);
+  // Sem a figura (falha de rede/cache) o card sai sem ela, sem quebrar.
+  const img = await loadImage(bodyAnatomyImg).catch(() => null);
+  // Com tema de temporada o boneco desce, para não tapar o enfeite do topo.
+  const bodyTop = !seasonCard ? 190 : currentSeason() === 'halloween' ? 410 : 335;
+  if (img) drawBodyHero(ctx, img, day, bodyTop, kickerY - 56);
 
-  // Números do treino. A folga que sobra quando o título é curto é repartida
-  // entre as seções, em vez de empilhar tudo no topo e deixar o fundo vazio.
-  const statsGap = 20;
-  const statBoxH = 146;
-  const goalH = 152;
-  const fixedBelow = 56 + 44 + statBoxH * 2 + statsGap + 28 + goalH + 28 + MUSCLE_PANEL_H;
-  const footerY = CARD_HEIGHT - 214;
-  const spare = Math.max(0, footerY - 40 - (y + fixedBelow));
-  const bonus = Math.min(44, Math.floor(spare / 3));
-
-  y += 56 + 44 + bonus;
-  const boxW = (CONTENT_W - statsGap) / 2;
-  drawStatBox(ctx, PAD_X, y, boxW, statBoxH, formatDuration(durationMs), t('duração'), ORANGE);
-  drawStatBox(ctx, PAD_X + boxW + statsGap, y, boxW, statBoxH, `${(volume || 0).toLocaleString(locale)} kg`, t('volume'), SKY);
-  y += statBoxH + statsGap;
-  if (kcal) {
-    const w3 = (CONTENT_W - statsGap * 2) / 3;
-    const o3 = { padX: 24, labelSize: 22 };
-    drawStatBox(ctx, PAD_X, y, w3, statBoxH, `${totalSetsDone}/${totalPlannedSets}`, t('séries'), EMERALD, o3);
-    drawStatBox(ctx, PAD_X + w3 + statsGap, y, w3, statBoxH, String(exercises.length), t('exercícios'), VIOLET, o3);
-    drawStatBox(ctx, PAD_X + (w3 + statsGap) * 2, y, w3, statBoxH, `~${kcal}`, t('kcal'), ORANGE, o3);
-  } else {
-    drawStatBox(ctx, PAD_X, y, boxW, statBoxH, `${totalSetsDone}/${totalPlannedSets}`, t('séries concluídas'), EMERALD);
-    drawStatBox(ctx, PAD_X + boxW + statsGap, y, boxW, statBoxH, String(exercises.length), t('exercícios'), VIOLET);
-  }
-
-  y += statBoxH + 28 + bonus;
-  drawWeeklyGoal(ctx, PAD_X, y, CONTENT_W, goalH, weekDone, weekTotal);
-
-  y += goalH + 28 + bonus;
-  await drawMusclesPanel(ctx, PAD_X, y, CONTENT_W, day);
-
-  await drawFooter(ctx, footerY, t('Monte o seu treino'), refCode ? cardUrl(refCode) : '');
+  await drawStoryFooter(ctx, theme, t('Monte o seu treino'), refCode ? cardUrl(refCode) : '');
 
   return new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
 }
@@ -894,9 +924,9 @@ export async function renderWorkoutPhotoCard(summary, img, show = {}) {
   const rowH = 150;
   const rows = Math.ceil(stats.length / 2);
   const gridTop = CARD_HEIGHT - 150 - rows * rowH;
-  const title = String(tFoco(day?.foco) || t(day?.dia) || t('Treino')).toUpperCase();
+  const pills = workoutHighlights(summary, 2);
 
-  const shadeTop = Math.max(CARD_HEIGHT * 0.45, gridTop - 400);
+  const shadeTop = Math.max(CARD_HEIGHT * 0.38, gridTop - 400 - pills.length * 70);
   const bottom = ctx.createLinearGradient(0, shadeTop, 0, CARD_HEIGHT);
   bottom.addColorStop(0, 'rgba(0,0,0,0)');
   bottom.addColorStop(0.55, 'rgba(0,0,0,0.7)');
@@ -907,19 +937,15 @@ export async function renderWorkoutPhotoCard(summary, img, show = {}) {
   ctx.textAlign = 'left';
   ctx.shadowColor = 'rgba(0,0,0,0.6)';
   ctx.shadowBlur = 18;
-  let titlePx = 92;
-  let lines;
-  for (;;) {
-    ctx.font = `900 ${titlePx}px ${FONT}`;
-    const full = wrapLines(ctx, title, CONTENT_W, 12);
-    if (full.length <= 2 || titlePx <= 52) {
-      lines = full.length <= 2 ? full : wrapLines(ctx, title, CONTENT_W, 2);
-      break;
-    }
-    titlePx -= 4;
-  }
+  const { px: titlePx, lines } = fitTitleLines(ctx, workoutTitle(day), 92);
   const lineH = titlePx * 1.04;
-  const titleBottom = gridTop - 36;
+  if (pills.length) {
+    ctx.shadowBlur = 0;
+    drawStoryPills(ctx, STORY_THEMES.gym, pills, gridTop - 20 - pills.length * 70);
+    ctx.shadowBlur = 18;
+  }
+  ctx.font = `900 ${titlePx}px ${FONT}`;
+  const titleBottom = gridTop - 36 - (pills.length ? pills.length * 70 + 10 : 0);
   const titleTop = titleBottom - (lines.length - 1) * lineH;
   ctx.fillStyle = '#ffffff';
   lines.forEach((line, i) => ctx.fillText(line, PAD_X, titleTop + i * lineH));
@@ -944,14 +970,9 @@ export async function renderWorkoutPhotoCard(summary, img, show = {}) {
   });
   ctx.shadowBlur = 0;
 
-  const brandY = CARD_HEIGHT - 110;
-  const hasLogo = await drawLogo(ctx, PAD_X, brandY, 64);
-  ctx.fillStyle = '#ffffff';
-  ctx.font = `900 38px ${FONT}`;
-  ctx.fillText('EAFIT', PAD_X + (hasLogo ? 82 : 0), brandY + 30);
   ctx.fillStyle = ORANGE_LIGHT;
-  ctx.font = `600 24px ${FONT}`;
-  ctx.fillText(SHARE_URL_LABEL, PAD_X + (hasLogo ? 82 : 0), brandY + 58);
+  ctx.font = `600 26px ${FONT}`;
+  ctx.fillText(SHARE_URL_LABEL, PAD_X, CARD_HEIGHT - 66);
 
   return new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.92));
 }
@@ -1241,4 +1262,6 @@ export const cardKit = {
   CARD_WIDTH, CARD_HEIGHT, PAD_X, CONTENT_W, FONT, ORANGE, ORANGE_LIGHT, MUTED,
   drawBackground, drawPanel, drawStatBox, drawFooter, drawLogo, setTracking, fitFont, roundedRectPath,
   shareImageBlob, cardUrl, formatCardDate,
+  STORY_THEMES, drawStoryBackground, drawStoryScrim, drawStoryTop, drawStoryKicker,
+  drawStoryHero, drawStoryStats, drawStoryPills, drawStoryFooter, drawStoryTitle,
 };

@@ -36,15 +36,21 @@ describe('cartão da corrida', () => {
   });
   afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
-  it('com 2 km ou mais mostra o gráfico de ritmo por km, o km mais rápido, a subida e a cadência', async () => {
-    expect(await renderRunCard(base, 'ABC')).toBeInstanceOf(Blob);
+  it('só números com 2 km ou mais mostra o gráfico de ritmo por km, o km mais rápido, a subida e a cadência', async () => {
+    expect(await renderRunCard(base, 'ABC', { style: 'numeros' })).toBeInstanceOf(Blob);
     expect(log.texts).toContain('RITMO POR KM');
     expect(log.texts).toContain('⚡ Km mais rápido: 4:40 (km 2)');
     expect(log.texts.some(x => x.includes('↗ 25 m de subida') && x.includes('👣 170 passos/min'))).toBe(true);
   });
 
+  it('com mapa o cartão fica limpo: sem o gráfico por km', async () => {
+    await renderRunCard(base, 'ABC');
+    expect(log.texts).not.toContain('RITMO POR KM');
+    expect(log.texts).toContain('MINHA CORRIDA');
+  });
+
   it('sem parciais não tem gráfico; subida e cadência vão numa linha embaixo dos números', async () => {
-    await renderRunCard({ ...base, splits: [], km_elev: null }, 'ABC');
+    await renderRunCard({ ...base, splits: [], km_elev: null }, 'ABC', { style: 'numeros' });
     expect(log.texts).not.toContain('RITMO POR KM');
     expect(log.texts.some(x => x.includes('↗ 25 m de subida'))).toBe(true);
   });

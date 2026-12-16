@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { getModalRoot } from '../lib/modalRoot';
 import { formatDuration } from '../lib/utils';
@@ -18,15 +18,26 @@ import { useAuth } from '../context/useAuth';
 import { readWorkoutHeartRate } from '../lib/nativeHealth';
 import { weightUnit } from '../lib/trainingPrefs';
 import { kgToUnit, unitLabel } from '../lib/units';
+import { fetchStreak } from '../lib/workoutStreak';
 
 import { t, locale, tEx, tFoco } from '../lib/i18n';
-export default function WorkoutSummaryModal({ summary, onClose, onRate }) {
+export default function WorkoutSummaryModal({ summary: baseSummary, onClose, onRate }) {
   useBackToClose(onClose);
+  const { user } = useAuth();
+  // A sequência de dias chega depois (uma consulta leve) e entra nos cartões; sem rede, saem sem ela.
+  const [streak, setStreak] = useState(0);
+  const pauses = user?.user_metadata?.pauses;
+  const userId = user?.id;
+  useEffect(() => {
+    let cancelled = false;
+    fetchStreak(userId, pauses).then(n => { if (!cancelled) setStreak(n); });
+    return () => { cancelled = true; };
+  }, [userId, pauses]);
+  const summary = useMemo(() => (streak ? { ...baseSummary, streak } : baseSummary), [baseSummary, streak]);
   const { day, durationMs, volume, weekDone, weekTotal, exercises, totalSetsDone, totalPlannedSets, kcal } = summary;
   const activeGroups = getMuscleGroupsForDay(day);
   const weekPct = weekTotal ? Math.min(100, (weekDone / weekTotal) * 100) : 0;
   const toast = useToast();
-  const { user } = useAuth();
   const unit = weightUnit(user);
   const u = unitLabel(unit);
   const inUnit = kg => (kgToUnit(kg, unit) ?? kg);

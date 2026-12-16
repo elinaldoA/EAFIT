@@ -64,7 +64,9 @@ export function useFinishWorkout({ day, user, timer, checked, markDone, bump, on
     if (user) saves.push(saveWorkoutTimer(day.dia, { startedAt, finishedAt, durationSeconds: Math.round(accumulatedMs / 1000) }));
     if (user) sendAfterFinish(saves);
     bump();
-    const summary = buildSummary(accumulatedMs);
+    // Os recordes da sessão vão para o resumo (cartão de compartilhar) e para a fala do treinador.
+    const records = takeRecords(day.dia);
+    const summary = { ...buildSummary(accumulatedMs), ...(records.length ? { records } : {}) };
     // A Nutrição soma metade das calorias queimadas à meta do dia (lib/nutritionGoals.js).
     if (summary.kcal) saveWorkoutKcal(todayDate(), summary.kcal);
     markTrained(todayDate()); // a Hidratação soma um extra à meta do dia de treino
@@ -74,7 +76,7 @@ export function useFinishWorkout({ day, user, timer, checked, markDone, bump, on
     if (summary.totalSetsDone > 0 && minutes > 0) {
       coachSay('finishStats', { series: summary.totalSetsDone, duracao: speechTime(minutes * 60) }, { delayMs: 950, queue: true });
     }
-    coachRecords(takeRecords(day.dia), { delayMs: 975, queue: true });
+    coachRecords(records, { delayMs: 975, queue: true });
     if (summary.weekTotal > 1 && summary.weekDone === summary.weekTotal) {
       coachSay('weekGoal', {}, { delayMs: 1000, queue: true });
     }

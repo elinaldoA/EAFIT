@@ -5,6 +5,7 @@ import { t } from '../../lib/i18n';
 import { elapsedMs, finishWalk, setLiveWalk, liveSteps } from './liveWalk';
 import { saveWalk, formatKm, formatSteps, formatDuration, walkSteps } from './walks';
 import { renderWalkCard, shareWalkCard } from './walkShareCard';
+import WalkPhotoShare from './WalkPhotoShare';
 import RouteDrawing from '../corrida/RouteDrawing';
 import { privateRoute } from '../corrida/route';
 
@@ -12,18 +13,21 @@ import { privateRoute } from '../corrida/route';
 export function WalkSaved({ record, onClose }) {
   const toast = useToast();
   const [sharing, setSharing] = useState(false);
+  const [photoOpen, setPhotoOpen] = useState(false);
+  const hasRoute = record.route?.length > 0;
+  const [style, setStyle] = useState('mapa');
   const prepared = useRef(null);
 
   // O cartão é desenhado ao abrir o resumo: no toque em Compartilhar ele já está pronto
   // e o share nativo não perde o gesto.
   useEffect(() => {
-    if (!prepared.current) prepared.current = renderWalkCard(record).catch(() => null);
-  }, [record]);
+    prepared.current = renderWalkCard(record, undefined, { style }).catch(() => null);
+  }, [record, style]);
 
   async function share() {
     setSharing(true);
     try {
-      const result = await shareWalkCard(record, prepared.current);
+      const result = await shareWalkCard(record, prepared.current, { style });
       if (result === 'downloaded') toast(t('Imagem salva no aparelho'));
     } catch (err) {
       if (err?.name !== 'AbortError') toast(t('Não foi possível compartilhar.'));
@@ -38,11 +42,24 @@ export function WalkSaved({ record, onClose }) {
       <h2 className="run-live__title">{t('✅ Caminhada salva')}</h2>
       <div className="run-live__clock run-live__clock--small">{t('{n} passos', { n: formatSteps(walkSteps(record)) })}</div>
       <p className="run-live__extra">{t('{km} km · {tempo}', { km: formatKm(record.distance_m), tempo: formatDuration(record.duration_s) })}</p>
-      {record.route?.length > 0 && <div className="run-live__route-preview"><RouteDrawing route={record.route} width={320} height={150} /></div>}
+      {hasRoute && <div className="run-live__route-preview"><RouteDrawing route={record.route} width={320} height={150} /></div>}
+      {hasRoute && (
+        <div className="photo-share__toggles" role="group" aria-label={t('Estilo do cartão')}>
+          {[['mapa', t('🗺️ Mapa')], ['passos', t('👣 Passos')]].map(([key, label]) => (
+            <button
+              key={key} type="button" aria-pressed={style === key}
+              className={`btn btn--sm ${style === key ? 'btn--primary' : 'btn--outline'}`}
+              onClick={() => setStyle(key)}
+            >{label}</button>
+          ))}
+        </div>
+      )}
       <div className="run-live__actions">
         <button type="button" className="btn btn--primary run-live__btn" disabled={sharing} onClick={share}>{sharing ? t('Gerando…') : t('📤 Compartilhar')}</button>
+        <button type="button" className="btn btn--outline run-live__btn" onClick={() => setPhotoOpen(true)}>{t('📸 Compartilhar com foto')}</button>
         <button type="button" className="btn btn--ghost run-live__btn" onClick={onClose}>{t('Concluir')}</button>
       </div>
+      {photoOpen && <WalkPhotoShare walk={record} onClose={() => setPhotoOpen(false)} />}
     </div>
   );
 }
@@ -79,7 +96,7 @@ export default function WalkFinish({ walk, now, onBack, onSaved }) {
     try {
       const record = await saveWalk(user.id, row);
       setLiveWalk(null);
-      onSaved({ ...row, ...record });
+      onSaved({ ...row, ...record, startedAt: walk.startedAt });
     } catch (err) {
       console.error('saveWalk live:', err);
       setError(t('Não foi possível salvar. Verifique a conexão e tente de novo: a caminhada continua guardada no aparelho.'));

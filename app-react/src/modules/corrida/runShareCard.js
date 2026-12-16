@@ -20,12 +20,13 @@ const {
   CARD_WIDTH, CARD_HEIGHT, PAD_X, CONTENT_W, FONT, ORANGE_LIGHT, MUTED,
   drawBackground, drawPanel, drawStatBox, drawFooter, drawLogo, setTracking, fitFont, roundedRectPath,
   shareImageBlob, cardUrl, formatCardDate,
+  STORY_THEMES, drawStoryBackground, drawStoryScrim, drawStoryTop, drawStoryKicker,
+  drawStoryHero, drawStoryStats, drawStoryFooter, drawStoryTitle,
 } = cardKit;
 
+const THEME = STORY_THEMES.run;
+// Painel principal dos cartões de resumo, ano e desafio começa aqui.
 const MAP_Y = 400;
-const MAP_H = 860;
-// Com o gráfico de ritmo por km o mapa encolhe para dar lugar a ele.
-const CHART_MAP_H = 650;
 const CHART_H = 240;
 // Os blocos do mapa são desenhados 1,5× maiores para os nomes das ruas
 // ficarem legíveis no story.
@@ -95,21 +96,17 @@ function drawTraceLegend(ctx, mode, x, y) {
   ctx.restore();
 }
 
-// opts: mapH (altura do quadro), trace (TRACE_MODES), light (mapa sem escurecer).
-async function drawMap(ctx, run, { mapH = MAP_H, trace = 'laranja', light = false, inset = 0, y: y0 = MAP_Y } = {}) {
-  const x0 = PAD_X;
-  const w = CONTENT_W;
-  drawPanel(ctx, x0, y0, w, mapH, 36);
-  // `inset`: faixa de cima ocupada pelos selos; o percurso desce para não ficar embaixo deles.
-  const k = inset / MAP_SCALE / 2;
-  const view = mapView(run.route, w / MAP_SCALE, mapH / MAP_SCALE, 40 + k, { pan: [0, -k] });
-  if (!view) return false;
+// Mapa cobrindo o cartão inteiro, com o percurso enquadrado em `fit`.
+// opts: trace (TRACE_MODES), light (mapa sem escurecer), color (traçado de uma cor só).
+// Devolve se algum bloco do mapa carregou (para a atribuição), ou null sem percurso.
+export async function drawFullMap(ctx, run, fit, { w = CARD_WIDTH, h = CARD_HEIGHT, trace = 'laranja', light = false, color = THEME.accent } = {}) {
+  const k = MAP_SCALE;
+  const area = { x: fit.x / k, y: fit.y / k, w: fit.w / k, h: fit.h / k };
+  const view = mapView(run.route, w / k, h / k, 0, { fit: area });
+  if (!view) return null;
 
   ctx.save();
-  roundedRectPath(ctx, x0, y0, w, mapH, 36);
-  ctx.clip();
-  ctx.translate(x0, y0);
-  ctx.scale(MAP_SCALE, MAP_SCALE);
+  ctx.scale(k, k);
   const tiles = await Promise.all(view.tiles.map(tile => loadTile(tileSrc(tile)).then(img => ({ tile, img }))));
   let loaded = 0;
   for (const { tile, img } of tiles) {
@@ -117,20 +114,18 @@ async function drawMap(ctx, run, { mapH = MAP_H, trace = 'laranja', light = fals
     loaded++;
     ctx.drawImage(img, tile.left, tile.top, TILE_SIZE, TILE_SIZE);
   }
-  // Escurece o mapa claro, como no Strava, para o traçado saltar aos olhos.
-  // No mapa claro fica como veio, só com um véu leve.
   if (loaded) {
-    ctx.fillStyle = light ? 'rgba(255,255,255,0.12)' : 'rgba(9,9,13,0.45)';
-    ctx.fillRect(0, 0, w / MAP_SCALE, mapH / MAP_SCALE);
+    ctx.fillStyle = light ? 'rgba(255,255,255,0.12)' : 'rgba(6,10,16,0.6)';
+    ctx.fillRect(0, 0, w / k, h / k);
   }
 
-  const line = (pts, color, width) => {
+  const line = (pts, stroke, width) => {
     ctx.beginPath();
     pts.forEach((p, i) => {
       const [px, py] = view.place(p);
       if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py);
     });
-    ctx.strokeStyle = color;
+    ctx.strokeStyle = stroke;
     ctx.lineWidth = width;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
@@ -139,55 +134,39 @@ async function drawMap(ctx, run, { mapH = MAP_H, trace = 'laranja', light = fals
   const pieces = traceLevels(run, trace);
   const outline = light ? 'rgba(9,9,13,0.85)' : 'rgba(255,255,255,0.95)';
   if (pieces.length) {
-    strokeLevels(ctx, pieces, view.place, outline);
+    strokeLevels(ctx, pieces, view.place, outline, [10, 6]);
   } else {
-    // Traçado numa cor só: brilho, contorno e a linha laranja por cima.
     const segs = run.route.filter(seg => Array.isArray(seg) && seg.length >= 2);
     ctx.save();
-    ctx.shadowColor = 'rgba(252,76,2,0.85)';
-    ctx.shadowBlur = 14;
-    segs.forEach(seg => line(seg, 'rgba(252,76,2,0.55)', 9));
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 26;
+    segs.forEach(seg => line(seg, color, 11));
     ctx.restore();
-    segs.forEach(seg => line(seg, outline, 8));
-    segs.forEach(seg => line(seg, '#fc4c02', 5));
+    segs.forEach(seg => line(seg, outline, 10));
+    segs.forEach(seg => line(seg, color, 6));
   }
 
-  const dot = ([px, py], color) => {
+  const dot = ([px, py], fill) => {
     ctx.beginPath();
-    ctx.arc(px, py, 7, 0, Math.PI * 2);
-    ctx.fillStyle = color;
+    ctx.arc(px, py, 9, 0, Math.PI * 2);
+    ctx.fillStyle = fill;
     ctx.fill();
-    ctx.lineWidth = 3;
+    ctx.lineWidth = 3.5;
     ctx.strokeStyle = '#ffffff';
     ctx.stroke();
   };
   dot(view.start, '#22c55e');
   dot(view.end, '#ef4444');
-  ctx.textBaseline = 'alphabetic';
   ctx.restore();
-
-  if (pieces.length) drawTraceLegend(ctx, trace, x0 + 24, y0 + mapH - 24 - 78);
-  // Atribuição exigida pelo OpenStreetMap.
-  if (loaded) {
-    ctx.textAlign = 'right';
-    ctx.font = `600 20px ${FONT}`;
-    ctx.fillStyle = light ? 'rgba(9,9,13,0.8)' : 'rgba(255,255,255,0.75)';
-    ctx.fillText('© OpenStreetMap', x0 + w - 24, y0 + mapH - 22);
-  }
-  return true;
+  return loaded > 0;
 }
 
-// Sem percurso (corrida sem GPS ou curta demais): a distância no lugar do mapa.
-function drawBigDistance(ctx, run, mapH = MAP_H, y0 = MAP_Y) {
-  ctx.textAlign = 'center';
-  ctx.fillStyle = '#ffffff';
-  fitFont(ctx, formatKm(run.distance_m), CONTENT_W - 60, 260, 900, 120);
-  ctx.fillText(formatKm(run.distance_m), CARD_WIDTH / 2, y0 + mapH / 2 + 50);
-  ctx.font = `800 50px ${FONT}`;
-  ctx.fillStyle = ORANGE_LIGHT;
-  setTracking(ctx, 6);
-  ctx.fillText('KM', CARD_WIDTH / 2, y0 + mapH / 2 + 150);
-  setTracking(ctx, 0);
+// Atribuição exigida pelo OpenStreetMap.
+export function drawMapCredit(ctx, y, light = false, x = CARD_WIDTH - PAD_X) {
+  ctx.textAlign = 'right';
+  ctx.font = `600 19px ${FONT}`;
+  ctx.fillStyle = light ? 'rgba(255,255,255,0.8)' : 'rgba(255,255,255,0.6)';
+  ctx.fillText('© OpenStreetMap', x, y);
 }
 
 // Selos de recorde e conquista (runCardData.badgesFor) no canto de cima do quadro.
@@ -199,7 +178,7 @@ function drawBadges(ctx, badges, x, y, maxW) {
     fitFont(ctx, text, maxW - 48, 30, 800, 20);
     const w = Math.min(maxW, ctx.measureText(text).width + 48);
     roundedRectPath(ctx, x, top, w, 58, 29);
-    ctx.fillStyle = 'rgba(252,76,2,0.94)';
+    ctx.fillStyle = 'rgba(2,132,199,0.94)';
     ctx.fill();
     ctx.fillStyle = '#ffffff';
     ctx.fillText(text, x + 24, top + 39);
@@ -214,7 +193,7 @@ function drawSplitsChart(ctx, chart, x, y, w, h, plain) {
   const left = x + 36;
   const right = x + w - 36;
   ctx.textAlign = 'left';
-  ctx.fillStyle = ORANGE_LIGHT;
+  ctx.fillStyle = THEME.accent;
   ctx.font = `800 26px ${FONT}`;
   setTracking(ctx, 3);
   ctx.fillText(t('RITMO POR KM'), left, y + 52);
@@ -241,14 +220,14 @@ function drawSplitsChart(ctx, chart, x, y, w, h, plain) {
     chart.alt.forEach((a, i) => ctx.lineTo(left + (i / n) * (right - left), py(a)));
     ctx.lineTo(right, base);
     ctx.closePath();
-    ctx.fillStyle = 'rgba(56,189,248,0.2)';
+    ctx.fillStyle = 'rgba(255,255,255,0.08)';
     ctx.fill();
     ctx.beginPath();
     chart.alt.forEach((a, i) => {
       const px = left + (i / n) * (right - left);
       if (i) ctx.lineTo(px, py(a)); else ctx.moveTo(px, py(a));
     });
-    ctx.strokeStyle = 'rgba(56,189,248,0.9)';
+    ctx.strokeStyle = 'rgba(255,255,255,0.45)';
     ctx.lineWidth = 3;
     ctx.lineJoin = 'round';
     ctx.stroke();
@@ -258,7 +237,7 @@ function drawSplitsChart(ctx, chart, x, y, w, h, plain) {
   chart.bars.forEach((b, i) => {
     const bh = Math.max(8, b.h * areaH);
     roundedRectPath(ctx, cx(i) - bw / 2, base - bh, bw, bh, Math.min(8, bw / 2));
-    ctx.fillStyle = b.best ? ORANGE_LIGHT : 'rgba(255,255,255,0.78)';
+    ctx.fillStyle = b.best ? THEME.accent : 'rgba(255,255,255,0.78)';
     ctx.fill();
     ctx.textAlign = 'center';
     if (n <= 10) {
@@ -277,7 +256,7 @@ function drawSplitsChart(ctx, chart, x, y, w, h, plain) {
 
 // Dados extras (subida, cadência, frequência, tênis…) em até 2 linhas centralizadas
 // embaixo dos números; o que não couber em duas linhas fica de fora.
-function drawExtrasLine(ctx, extras, y, size = 28) {
+function drawExtrasLine(ctx, extras, y, size = 28, maxRows = 2) {
   if (!extras.length) return;
   ctx.textAlign = "center";
   ctx.font = `700 ${size}px ${FONT}`;
@@ -288,29 +267,21 @@ function drawExtrasLine(ctx, extras, y, size = 28) {
     const row = rows.length - 1;
     const next = rows[row] ? rows[row] + sep + item : item;
     if (ctx.measureText(next).width <= CONTENT_W || !rows[row]) rows[row] = next;
-    else if (rows.length < 2) rows.push(item);
+    else if (rows.length < maxRows) rows.push(item);
   }
   rows.forEach((text, i) => ctx.fillText(text, CARD_WIDTH / 2, y + i * (size + 14)));
 }
 
-// Números soltos, sem caixa (cartão de fundo transparente).
-function drawPlainStats(ctx, stats, y) {
-  const colW = CONTENT_W / stats.length;
-  stats.forEach(([value, label], i) => {
-    const cx = PAD_X + colW * (i + 0.5);
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#ffffff';
-    fitFont(ctx, value, colW - 16, 88, 900, 36);
-    ctx.fillText(value, cx, y + 90);
-    ctx.font = `700 25px ${FONT}`;
-    ctx.fillStyle = MUTED;
-    setTracking(ctx, 2.5);
-    ctx.fillText(String(label).toUpperCase(), cx, y + 140);
-    setTracking(ctx, 0);
+// Topo: marca + data.
+const runDate = run => (run.started_at ? new Date(run.started_at) : new Date(`${run.run_date}T12:00:00`));
+
+async function drawRunTop(ctx, run) {
+  // Clima do começo da corrida (quando foi salvo), sob a data.
+  await drawStoryTop(ctx, THEME, formatCardDate(runDate(run)), {
+    label: t('Corrida'), lines: [weatherShort(run.weather), weatherDetail(run.weather)],
   });
 }
 
-// Topo: marca + data.
 async function drawBrandBar(ctx, run, label = t('Corrida')) {
   const size = 84;
   const y = 70;
@@ -350,12 +321,11 @@ async function drawBrandBar(ctx, run, label = t('Corrida')) {
 }
 
 // Card 9:16 da corrida. opts (todos opcionais):
-//   style  'mapa' (padrão, cai para a distância sem percurso) ou 'numeros'
-//   trace  como pintar o percurso (TRACE_MODES): 'laranja', 'ritmo' ou 'elevacao'
+//   style  'mapa' (padrão: mapa em tela cheia; sem percurso cai nos números) ou 'numeros' (com o gráfico por km)
+//   trace  como pintar o percurso (TRACE_MODES): 'laranja' (cor única), 'ritmo' ou 'elevacao'
 //   bg     'escuro' (padrão), 'claro' (mapa claro) ou 'transparente' (PNG sem fundo, para pôr sobre a sua foto)
 //   format 'story' (9:16, padrão) ou 'quadrado' (1:1, para o feed; sem gráfico nem fundo transparente)
 //   badges selos de recorde e conquista (runCardData.badgesFor); sem isso usa run.badges
-// Com 2 km ou mais ganha o gráfico de ritmo por km (com a subida e a cadência).
 export async function renderRunCard(run, refCode = myRefCode(), opts = {}) {
   if (opts.format === 'quadrado') return renderSquareCard(run, opts);
   const { style = 'mapa', trace = 'laranja', bg = 'escuro' } = opts;
@@ -365,68 +335,61 @@ export async function renderRunCard(run, refCode = myRefCode(), opts = {}) {
   canvas.width = CARD_WIDTH;
   canvas.height = CARD_HEIGHT;
   const ctx = canvas.getContext('2d');
-  if (plain) {
-    // Sem fundo nem caixas: a sombra mantém o texto legível sobre qualquer foto.
-    ctx.shadowColor = 'rgba(0,0,0,0.6)';
-    ctx.shadowBlur = 16;
-  } else drawBackground(ctx, CARD_WIDTH, CARD_HEIGHT);
-  const panel = (...a) => { if (!plain) drawPanel(ctx, ...a); };
-
-  await drawBrandBar(ctx, run);
-
-  ctx.textAlign = 'left';
-  ctx.fillStyle = ORANGE_LIGHT;
-  ctx.font = `800 30px ${FONT}`;
-  setTracking(ctx, 4);
-  ctx.fillText(t('MINHA CORRIDA'), PAD_X, 250);
-  setTracking(ctx, 0);
-  const title = runTitle(run);
-  ctx.fillStyle = '#ffffff';
-  fitFont(ctx, title, CONTENT_W, 76, 900, 44);
-  ctx.fillText(title, PAD_X, 345);
-
-  const chart = splitsChart(run.splits, run.km_elev);
-  const extras = extrasOf(run);
-  const mapH = chart ? CHART_MAP_H : MAP_H;
   const hasRoute = Array.isArray(run.route) && run.route.length > 0;
-  // Os selos ocupam o topo do quadro: o percurso desce para não ficar embaixo deles.
-  const inset = Math.min(badges.length, 3) * 70 + (badges.length ? 16 : 0);
-  if (style === 'mapa' && hasRoute) {
-    if (plain) {
-      drawTrace(ctx, run, PAD_X, MAP_Y, CONTENT_W, mapH, trace, inset);
-      if (traceLevels(run, trace).length) drawTraceLegend(ctx, trace, PAD_X + 24, MAP_Y + mapH - 24 - 78);
-    } else await drawMap(ctx, run, { mapH, trace, light: bg === 'claro', inset });
-  } else {
-    panel(PAD_X, MAP_Y, CONTENT_W, mapH, 36);
-    drawBigDistance(ctx, run, mapH);
-  }
-  drawBadges(ctx, badges, PAD_X + 24, MAP_Y + 24, CONTENT_W - 48);
-
-  let boxY = MAP_Y + mapH + 40;
-  if (chart) {
-    drawSplitsChart(ctx, chart, PAD_X, MAP_Y + mapH + 28, CONTENT_W, CHART_H, plain);
-    boxY = MAP_Y + mapH + 28 + CHART_H + 28;
-  }
-
+  const map = style === 'mapa' && hasRoute;
+  const extras = extrasOf(run);
+  const badgesH = Math.min(badges.length, 3) * 70;
+  const km = formatKm(run.distance_m);
   const stats = [
-    [formatKm(run.distance_m), t('km')],
     [formatPace(paceSeconds(run.duration_s, run.distance_m)), t('ritmo /km')],
     [formatClock(run.duration_s), t('tempo')],
   ];
   if (run.kcal) stats.push([String(run.kcal), t('kcal')]);
-  if (plain) drawPlainStats(ctx, stats, boxY);
-  else {
-    const gap = run.kcal ? 14 : 22;
-    const boxW = (CONTENT_W - gap * (stats.length - 1)) / stats.length;
-    stats.forEach(([value, label], i) => drawStatBox(ctx, PAD_X + i * (boxW + gap), boxY, boxW, 220, value, label, undefined, { maxSize: run.kcal ? 66 : 80, padX: run.kcal ? 18 : 30, labelSize: run.kcal ? 22 : 25 }));
-  }
-  drawExtrasLine(ctx, extras, boxY + 220 + 56);
 
-  await drawFooter(ctx, CARD_HEIGHT - 214, t('Corra com o EAFIT Run'), refCode ? cardUrl(refCode) : '');
+  if (map || plain) {
+    const legend = map && traceLevels(run, trace).length > 0;
+    const top = 210 + badgesH + (legend ? 96 : 0);
+    const fit = { x: 110, y: top + 30, w: CARD_WIDTH - 220, h: CARD_HEIGHT - 900 - top };
+    let loaded = false;
+    if (plain) {
+      // Sem fundo: a sombra mantém o texto legível sobre qualquer foto.
+      if (map) drawTrace(ctx, run, fit.x, fit.y, fit.w, fit.h, trace);
+      ctx.shadowColor = 'rgba(0,0,0,0.6)';
+      ctx.shadowBlur = 16;
+    } else {
+      drawStoryBackground(ctx, CARD_WIDTH, CARD_HEIGHT, THEME);
+      loaded = await drawFullMap(ctx, run, fit, { trace, light: bg === 'claro' });
+      drawStoryScrim(ctx, CARD_WIDTH, CARD_HEIGHT, CARD_HEIGHT - 1010);
+    }
+    await drawRunTop(ctx, run);
+    drawBadges(ctx, badges, PAD_X, 200, CONTENT_W);
+    if (legend) drawTraceLegend(ctx, trace, PAD_X, 200 + badgesH);
+    if (loaded) drawMapCredit(ctx, CARD_HEIGHT - 815);
+    drawStoryKicker(ctx, THEME, t('MINHA CORRIDA'), CARD_HEIGHT - 760);
+    drawStoryTitle(ctx, runTitle(run), CARD_HEIGHT - 675);
+    drawStoryHero(ctx, THEME, km, t('km').toUpperCase(), CARD_HEIGHT - 425);
+    drawStoryStats(ctx, THEME, stats, CARD_HEIGHT - 385);
+    drawExtrasLine(ctx, extras, CARD_HEIGHT - 222, 25, 1);
+  } else {
+    drawStoryBackground(ctx, CARD_WIDTH, CARD_HEIGHT, THEME);
+    await drawRunTop(ctx, run);
+    const chart = splitsChart(run.splits, run.km_elev);
+    // Sem o gráfico o bloco desce, para o número ficar no meio do cartão.
+    const shift = chart ? 0 : 200;
+    drawStoryKicker(ctx, THEME, t('MINHA CORRIDA'), 330 + shift);
+    drawStoryTitle(ctx, runTitle(run), 418 + shift, 76);
+    drawStoryHero(ctx, THEME, km, t('km').toUpperCase(), 810 + shift, 400);
+    if (chart) drawSplitsChart(ctx, chart, PAD_X - 36, 900, CONTENT_W + 72, CHART_H, true);
+    drawStoryStats(ctx, THEME, stats, (chart ? 1230 : 1010 + shift), { size: 82, labelSize: 25 });
+    if (badges.length) drawBadges(ctx, badges, PAD_X, 1420, CONTENT_W);
+    drawExtrasLine(ctx, extras, badges.length ? 1420 + badgesH + 50 : 1490, 27, badges.length > 1 ? 1 : 2);
+  }
+
+  await drawStoryFooter(ctx, THEME, t('Corra com o EAFIT Run'), refCode ? cardUrl(refCode) : '');
   return new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
 }
 
-// Card quadrado 1:1 (post do feed): marca, título, mapa, números e o convite.
+// Card quadrado 1:1 (post do feed): o mesmo desenho, mais compacto.
 async function renderSquareCard(run, opts) {
   const { style = "mapa", trace = "laranja", bg = "escuro" } = opts;
   const SIZE = 1080;
@@ -434,59 +397,32 @@ async function renderSquareCard(run, opts) {
   canvas.width = SIZE;
   canvas.height = SIZE;
   const ctx = canvas.getContext("2d");
-  drawBackground(ctx, SIZE, SIZE);
+  drawStoryBackground(ctx, SIZE, SIZE, THEME);
 
-  const logo = 60;
-  const hasLogo = await drawLogo(ctx, PAD_X, 36, logo);
-  const tx = PAD_X + (hasLogo ? logo + 18 : 0);
-  ctx.textAlign = "left";
-  ctx.fillStyle = "#ffffff";
-  ctx.font = `900 38px ${FONT}`;
-  setTracking(ctx, 2);
-  ctx.fillText("EAFIT", tx, 82);
-  const brandW = ctx.measureText("EAFIT").width;
-  ctx.fillStyle = ORANGE_LIGHT;
-  ctx.fillText(" · Run", tx + brandW, 82);
-  const when = run.started_at ? new Date(run.started_at) : new Date(`${run.run_date}T12:00:00`);
-  ctx.textAlign = "right";
-  ctx.font = `700 24px ${FONT}`;
-  ctx.fillStyle = MUTED;
-  ctx.fillText(formatCardDate(when).toUpperCase(), SIZE - PAD_X, 80);
-  setTracking(ctx, 0);
-
-  const title = runTitle(run);
-  ctx.textAlign = "left";
-  ctx.fillStyle = "#ffffff";
-  fitFont(ctx, title, CONTENT_W, 56, 900, 36);
-  ctx.fillText(title, PAD_X, 160);
-
-  const mapY = 190;
-  const mapH = 520;
   const badges = (opts.badges ?? run.badges ?? []).slice(0, 1);
   const hasRoute = Array.isArray(run.route) && run.route.length > 0;
+  let loaded = false;
   if (style === "mapa" && hasRoute) {
-    await drawMap(ctx, run, { mapH, trace, light: bg === "claro", inset: badges.length ? 86 : 0, y: mapY });
-  } else {
-    drawPanel(ctx, PAD_X, mapY, CONTENT_W, mapH, 36);
-    drawBigDistance(ctx, run, mapH, mapY);
+    const top = badges.length ? 210 : 140;
+    loaded = await drawFullMap(ctx, run, { x: 90, y: top, w: SIZE - 180, h: 545 - top }, { w: SIZE, h: SIZE, trace, light: bg === "claro" });
   }
-  drawBadges(ctx, badges, PAD_X + 24, mapY + 24, CONTENT_W - 48);
-
+  drawStoryScrim(ctx, SIZE, SIZE, 400);
+  await drawStoryTop(ctx, THEME, formatCardDate(runDate(run)), { y: 40, size: 60 });
+  drawBadges(ctx, badges, PAD_X, 126, CONTENT_W);
+  if (loaded) drawMapCredit(ctx, 560);
+  drawStoryTitle(ctx, runTitle(run), 625, 48);
+  drawStoryHero(ctx, THEME, formatKm(run.distance_m), t("km").toUpperCase(), 812, 200);
   const stats = [
-    [formatKm(run.distance_m), t("km")],
     [formatPace(paceSeconds(run.duration_s, run.distance_m)), t("ritmo /km")],
     [formatClock(run.duration_s), t("tempo")],
   ];
   if (run.kcal) stats.push([String(run.kcal), t("kcal")]);
-  const gap = run.kcal ? 14 : 22;
-  const boxW = (CONTENT_W - gap * (stats.length - 1)) / stats.length;
-  const boxY = mapY + mapH + 30;
-  stats.forEach(([value, label], i) => drawStatBox(ctx, PAD_X + i * (boxW + gap), boxY, boxW, 150, value, label, undefined, { maxSize: run.kcal ? 54 : 62, padX: 24, labelSize: 20 }));
+  drawStoryStats(ctx, THEME, stats, 845, { size: 54, labelSize: 19 });
 
   ctx.textAlign = "center";
-  ctx.fillStyle = "#ffffff";
-  ctx.font = `700 28px ${FONT}`;
-  ctx.fillText(t("Corra com o EAFIT Run"), SIZE / 2, SIZE - 50);
+  ctx.fillStyle = THEME.accent;
+  ctx.font = `700 26px ${FONT}`;
+  ctx.fillText(t("Corra com o EAFIT Run"), SIZE / 2, SIZE - 38);
   return new Promise(resolve => canvas.toBlob(resolve, "image/png"));
 }
 
@@ -646,8 +582,8 @@ function drawTrace(ctx, run, x0, y0, w, h, trace = 'laranja', inset = 0) {
 }
 
 // Card 9:16 com a foto da pessoa de fundo, o traçado da corrida e os números
-// por cima (mesmo estilo do card de musculação com foto). `img` já carregada;
-// `show` escolhe o que aparece: percurso, distancia, ritmo, tempo.
+// por cima (mesmo desenho do cartão com mapa). `img` já carregada; `show`
+// escolhe o que aparece: percurso, distancia, ritmo, tempo, calorias.
 export async function renderRunPhotoCard(run, img, show = {}) {
   const on = k => show[k] !== false;
   const canvas = document.createElement('canvas');
@@ -659,71 +595,26 @@ export async function renderRunPhotoCard(run, img, show = {}) {
   ctx.fillRect(0, 0, CARD_WIDTH, CARD_HEIGHT);
   const r = coverRect(img.naturalWidth || img.width, img.naturalHeight || img.height, CARD_WIDTH, CARD_HEIGHT);
   ctx.drawImage(img, r.x, r.y, r.w, r.h);
+  drawStoryScrim(ctx, CARD_WIDTH, CARD_HEIGHT, CARD_HEIGHT - 1010);
+  await drawRunTop(ctx, run);
 
-  const topShade = ctx.createLinearGradient(0, 0, 0, 340);
-  topShade.addColorStop(0, 'rgba(0,0,0,0.65)');
-  topShade.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.fillStyle = topShade;
-  ctx.fillRect(0, 0, CARD_WIDTH, 340);
-  await drawBrandBar(ctx, run);
+  const hasTrace = on('percurso') && Array.isArray(run.route) && run.route.length > 0;
+  if (hasTrace) drawTrace(ctx, run, CARD_WIDTH - PAD_X - 340, 230, 340, 340);
 
+  ctx.shadowColor = 'rgba(0,0,0,0.6)';
+  ctx.shadowBlur = 18;
+  drawStoryKicker(ctx, THEME, t('MINHA CORRIDA'), CARD_HEIGHT - 760);
+  drawStoryTitle(ctx, runTitle(run), CARD_HEIGHT - 675);
+  if (on('distancia')) drawStoryHero(ctx, THEME, formatKm(run.distance_m), t('km').toUpperCase(), CARD_HEIGHT - 425);
   const stats = [
-    on('distancia') && [formatKm(run.distance_m), t('km')],
     on('ritmo') && [formatPace(paceSeconds(run.duration_s, run.distance_m)), t('ritmo /km')],
     on('tempo') && [formatClock(run.duration_s), t('tempo')],
     run.kcal && on('calorias') && [String(run.kcal), t('kcal')],
   ].filter(Boolean);
-  const hasTrace = on('percurso') && Array.isArray(run.route) && run.route.length > 0;
-
-  const rowH = 155;
-  const gridTop = CARD_HEIGHT - 170 - Math.max(3, stats.length) * rowH;
-  const shadeTop = gridTop - 420;
-  const bottom = ctx.createLinearGradient(0, shadeTop, 0, CARD_HEIGHT);
-  bottom.addColorStop(0, 'rgba(0,0,0,0)');
-  bottom.addColorStop(0.5, 'rgba(0,0,0,0.7)');
-  bottom.addColorStop(1, 'rgba(0,0,0,0.9)');
-  ctx.fillStyle = bottom;
-  ctx.fillRect(0, shadeTop, CARD_WIDTH, CARD_HEIGHT - shadeTop);
-
-  const traceW = 470;
-  const colW = hasTrace ? CONTENT_W - traceW - 20 : CONTENT_W;
-  ctx.textAlign = 'left';
-  ctx.shadowColor = 'rgba(0,0,0,0.6)';
-  ctx.shadowBlur = 18;
-  ctx.fillStyle = ORANGE_LIGHT;
-  ctx.font = `800 30px ${FONT}`;
-  setTracking(ctx, 4);
-  ctx.fillText(t('MINHA CORRIDA'), PAD_X, gridTop - 130);
-  setTracking(ctx, 0);
-  ctx.fillStyle = '#ffffff';
-  const title = runTitle(run);
-  fitFont(ctx, title, CONTENT_W, 76, 900, 44);
-  ctx.fillText(title, PAD_X, gridTop - 44);
-
-  stats.forEach(([value, label], i) => {
-    const y = gridTop + i * rowH;
-    ctx.fillStyle = '#ffffff';
-    fitFont(ctx, value, colW - 10, 98, 900, 40);
-    ctx.fillText(value, PAD_X, y + 88);
-    ctx.font = `700 27px ${FONT}`;
-    ctx.fillStyle = MUTED;
-    setTracking(ctx, 2.5);
-    ctx.fillText(String(label).toUpperCase(), PAD_X, y + 128);
-    setTracking(ctx, 0);
-  });
-  if (hasTrace) drawTrace(ctx, run, CARD_WIDTH - PAD_X - traceW, gridTop - 20, traceW, traceW);
+  drawStoryStats(ctx, THEME, stats, CARD_HEIGHT - 385);
   ctx.shadowBlur = 0;
 
-  const brandY = CARD_HEIGHT - 110;
-  const hasLogo = await drawLogo(ctx, PAD_X, brandY, 64);
-  const bx = PAD_X + (hasLogo ? 82 : 0);
-  ctx.fillStyle = '#ffffff';
-  ctx.font = `900 38px ${FONT}`;
-  ctx.fillText('EAFIT', bx, brandY + 30);
-  ctx.fillStyle = ORANGE_LIGHT;
-  ctx.font = `600 24px ${FONT}`;
-  ctx.fillText('eafit.com.br', bx, brandY + 58);
-
+  await drawStoryFooter(ctx, THEME, t('Corra com o EAFIT Run'));
   return new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.92));
 }
 

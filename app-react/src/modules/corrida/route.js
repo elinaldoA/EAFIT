@@ -124,10 +124,12 @@ export function worldPx(lat, lon, z) {
 // left/top em px do quadro) e o percurso já em px do quadro. null sem percurso.
 // Tela cheia: `zoomDelta` aproxima/afasta a partir do enquadramento e `pan`
 // ([dx, dy] em px, no zoom final) arrasta o centro.
-export function mapView(route, w, h, pad = 16, { zoomDelta = 0, pan = [0, 0] } = {}) {
+export function mapView(route, w, h, pad = 16, { zoomDelta = 0, pan = [0, 0], fit = null } = {}) {
   const segs = cleanRoute(route);
   if (!segs.length) return null;
   const pts = segs.flat().map(toDeg);
+  // `fit` ({ x, y, w, h }): o percurso se ajusta e se centraliza nessa área do quadro.
+  const area = fit || { x: pad, y: pad, w: w - 2 * pad, h: h - 2 * pad };
   let z = MAX_MAP_ZOOM;
   let box;
   for (;; z--) {
@@ -136,13 +138,13 @@ export function mapView(route, w, h, pad = 16, { zoomDelta = 0, pan = [0, 0] } =
       minX: Math.min(...px.map(p => p[0])), maxX: Math.max(...px.map(p => p[0])),
       minY: Math.min(...px.map(p => p[1])), maxY: Math.max(...px.map(p => p[1])),
     };
-    if (z === MIN_MAP_ZOOM || (box.maxX - box.minX <= w - 2 * pad && box.maxY - box.minY <= h - 2 * pad)) break;
+    if (z === MIN_MAP_ZOOM || (box.maxX - box.minX <= area.w && box.maxY - box.minY <= area.h)) break;
   }
   const fitZ = z;
   z = Math.max(MIN_MAP_ZOOM, Math.min(MAX_FULL_ZOOM, fitZ + Math.round(zoomDelta)));
   const k = 2 ** (z - fitZ);
-  const ox = ((box.minX + box.maxX) / 2) * k + (pan[0] || 0) - w / 2;
-  const oy = ((box.minY + box.maxY) / 2) * k + (pan[1] || 0) - h / 2;
+  const ox = ((box.minX + box.maxX) / 2) * k + (pan[0] || 0) - (area.x + area.w / 2);
+  const oy = ((box.minY + box.maxY) / 2) * k + (pan[1] || 0) - (area.y + area.h / 2);
   const count = 2 ** z;
   const tiles = [];
   for (let ty = Math.floor(oy / TILE_SIZE); ty <= Math.floor((oy + h - 1) / TILE_SIZE); ty++) {

@@ -82,6 +82,7 @@ export default function SavedRun({ record, onClose }) {
         <button type="button" className="btn btn--primary run-live__btn" disabled={sharing} onClick={handleShare}>
           {sharing ? t('Gerando imagem…') : t('📤 Compartilhar')}
         </button>
+        <button type="button" className="btn btn--outline run-live__btn" onClick={() => setPhotoOpen(true)}>{t('📸 Compartilhar com foto')}</button>
         <button type="button" className="btn btn--outline run-live__btn" onClick={() => setSheetOpen(true)}>{t('🎨 Personalizar cartão')}</button>
         <MobilityButton
           kind="pos" routine={buildRunRoutine('pos', 6)} doneKey="run_pos"

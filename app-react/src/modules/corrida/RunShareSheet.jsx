@@ -44,7 +44,7 @@ export default function RunShareSheet({ run, onClose, onPhoto }) {
   const map = style === 'mapa';
 
   const traces = useMemo(() => [
-    ['laranja', t('Laranja')],
+    ['laranja', t('Uma cor')],
     canColorTrace(run, 'ritmo') && ['ritmo', t('Pelo ritmo')],
     canColorTrace(run, 'elevacao') && ['elevacao', t('Pela subida')],
   ].filter(Boolean), [run]);
