@@ -5,7 +5,8 @@ import { isNative } from '../../lib/native';
 import { t } from '../../lib/i18n';
 
 // Botão e cartão de "acompanhar ao vivo" na tela da corrida (liveShare.js).
-export default function LiveShareCard({ run }) {
+export default function LiveShareCard({ run, kind = 'run' }) {
+  const walk = kind === 'walk';
   const share = useShare();
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -36,11 +37,13 @@ export default function LiveShareCard({ run }) {
   }
 
   async function send() {
-    const url = shareUrl(share.token);
+    const url = shareUrl(share.token, kind);
     setMessage('');
     if (!navigator.share) { await copy(url); return; }
     try {
-      await navigator.share({ title: 'EAFIT · Run', text: t('Acompanhe a minha corrida ao vivo:'), url });
+      await navigator.share(walk
+        ? { title: 'EAFIT · Walk', text: t('Acompanhe a minha caminhada ao vivo:'), url }
+        : { title: 'EAFIT · Run', text: t('Acompanhe a minha corrida ao vivo:'), url });
     } catch (err) {
       if (err?.name !== 'AbortError') await copy(url);
     }
@@ -78,7 +81,9 @@ export default function LiveShareCard({ run }) {
   return (
     <div className="run-live__share">
       <strong>{t('Compartilhar ao vivo?')}</strong>
-      <p className="run-live__share-text">{t('Quem tiver o link vê onde você está de verdade, mesmo perto de casa e dentro das zonas de privacidade, até a corrida terminar. Envie só para quem você confia.')}</p>
+      <p className="run-live__share-text">{walk
+        ? t('Quem tiver o link vê onde você está de verdade, mesmo perto de casa e dentro das zonas de privacidade, até a caminhada terminar. Envie só para quem você confia.')
+        : t('Quem tiver o link vê onde você está de verdade, mesmo perto de casa e dentro das zonas de privacidade, até a corrida terminar. Envie só para quem você confia.')}</p>
       {!isNative() && <p className="run-live__share-text">{t('Mantenha a tela ligada: no navegador, o envio para com a tela apagada.')}</p>}
       <div className="run-live__share-actions">
         <button type="button" className="btn btn--primary btn--sm" onClick={start} disabled={busy}>{busy ? t('Gerando…') : t('Gerar link')}</button>

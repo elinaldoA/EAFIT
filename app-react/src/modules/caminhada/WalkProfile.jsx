@@ -4,8 +4,9 @@ import { pausedDaySet } from '../../lib/pause';
 import { todayDate } from '../../data/treinoData';
 import { readPref, writePref } from '../corrida/runPrefs';
 import { t } from '../../lib/i18n';
+import { useDeviceSteps } from './useDeviceSteps';
 import {
-  WALK_SAVED_EVENT, WALK_AUTOPAUSE_KEY, DEFAULT_STEP_GOAL, fetchWalks, dayTotals, walkStreak,
+  WALK_SAVED_EVENT, WALK_AUTOPAUSE_KEY, WALK_VOICE_KEY, DEFAULT_STEP_GOAL, fetchWalks, dayTotals, walkStreak,
   readStepGoal, writeStepGoal, formatSteps, formatKm,
 } from './walks';
 
@@ -16,6 +17,7 @@ import {
 // total. Recarrega quando uma caminhada é salva; sem a lista, '–'.
 export function useWalkProfileStats(active, user, stepGoal) {
   const [walks, setWalks] = useState(null);
+  const { steps: device } = useDeviceSteps(active);
   const load = useCallback(async () => {
     if (!user) return;
     try { setWalks(await fetchWalks(user.id)); } catch (err) { console.error('useWalkProfileStats:', err); }
@@ -33,8 +35,8 @@ export function useWalkProfileStats(active, user, stepGoal) {
     const labels = { weekLabel: t('passos hoje'), totalLabel: t('km no total') };
     if (!walks) return { week: '–', streak: '–', total: '–', ...labels };
     const today = todayDate();
-    const steps = dayTotals(walks).get(today)?.steps || 0;
-    const days = walkStreak(walks, today, stepGoal, pausedDaySet(pauses));
+    const steps = dayTotals(walks, device).get(today)?.steps || 0;
+    const days = walkStreak(walks, today, stepGoal, pausedDaySet(pauses), device);
     const meters = walks.reduce((sum, w) => sum + (w.distance_m || 0), 0);
     return {
       week: formatSteps(steps),
@@ -42,7 +44,7 @@ export function useWalkProfileStats(active, user, stepGoal) {
       total: formatKm(meters),
       ...labels,
     };
-  }, [walks, pauses, stepGoal]);
+  }, [walks, pauses, stepGoal, device]);
 }
 
 // Meta diária de passos (fica no aparelho).
@@ -77,8 +79,16 @@ export function WalkGoalSection({ goal, onSaved }) {
 // Preferências que valem neste aparelho, usadas ao caminhar.
 export function WalkPrefsSection() {
   const [autoPause, setAutoPause] = useState(() => readPref(WALK_AUTOPAUSE_KEY));
+  const [voice, setVoice] = useState(() => readPref(WALK_VOICE_KEY));
   return (
     <>
+      <div className="profile-field profile-field--row">
+        <label className="profile-field__label" htmlFor="walkPref-voice">{t('Aviso por voz a cada km e a cada 10 minutos')}</label>
+        <input
+          type="checkbox" id="walkPref-voice" checked={voice}
+          onChange={e => { writePref(WALK_VOICE_KEY, e.target.checked); setVoice(e.target.checked); }}
+        />
+      </div>
       <div className="profile-field profile-field--row">
         <label className="profile-field__label" htmlFor="walkPref-autopause">{t('Pausa automática quando você para (precisa do GPS)')}</label>
         <input

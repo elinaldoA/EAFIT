@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useAuth } from '../../context/useAuth';
 import { useToast } from '../../context/useToast';
 import { todayDate } from '../../data/treinoData';
@@ -8,6 +8,8 @@ import { t } from '../../lib/i18n';
 import { pausedDaySet } from '../../lib/pause';
 import PrivacyZones from '../corrida/PrivacyZones';
 import { useWalks } from './useWalks';
+import { useDeviceSteps } from './useDeviceSteps';
+import WalkEditForm from './WalkEditForm';
 import {
   deleteWalk, applyZonesToWalks, WALK_SAVED_EVENT, evolution, bestStreak, readStepGoal, formatSteps, formatKm, formatDuration,
 } from './walks';
@@ -21,11 +23,13 @@ export default function WalkHistoryPage() {
   const toast = useToast();
   const { walks: all, error } = useWalks();
   const removal = useDeferredRemoval();
+  const { steps: device } = useDeviceSteps();
+  const [editing, setEditing] = useState(null); // id da caminhada em edição
   const today = todayDate();
   const walks = useMemo(() => (all ? all.filter(w => !removal.hidden.has(w.id)) : all), [all, removal.hidden]);
   const stats = useMemo(() => (walks ? {
-    ev: evolution(walks, today), best: bestStreak(walks, readStepGoal(), pausedDaySet(user?.user_metadata?.pauses)),
-  } : null), [walks, today, user]);
+    ev: evolution(walks, today, device), best: bestStreak(walks, readStepGoal(), pausedDaySet(user?.user_metadata?.pauses), device),
+  } : null), [walks, today, user, device]);
 
   function remove(w) {
     removal.schedule(w.id, async () => {
@@ -81,13 +85,20 @@ export default function WalkHistoryPage() {
           <span className="walk-card__label">{t('Últimas caminhadas')}</span>
           <ul className="walk-list">
             {walks.slice(0, 30).map(w => (
+              editing === w.id ? (
+                <li key={w.id} className="walk-list__editing"><WalkEditForm walk={w} onClose={() => setEditing(null)} /></li>
+              ) : (
               <li key={w.id}>
                 <div>
                   <strong>{fmtDate(w.walk_date)}</strong>
                   <span>{[formatDuration(w.duration_s), w.distance_m ? `${formatKm(w.distance_m)} km` : null, w.notes].filter(Boolean).join(' · ')}</span>
                 </div>
-                <button type="button" className="btn btn--ghost btn--sm" onClick={() => remove(w)} aria-label={t('Apagar caminhada de {d}', { d: fmtDate(w.walk_date) })}>{t('Apagar')}</button>
+                <div className="walk-list__actions">
+                  <button type="button" className="btn btn--ghost btn--sm" onClick={() => setEditing(w.id)} aria-label={t('Editar caminhada de {d}', { d: fmtDate(w.walk_date) })}>{t('Editar')}</button>
+                  <button type="button" className="btn btn--ghost btn--sm" onClick={() => remove(w)} aria-label={t('Apagar caminhada de {d}', { d: fmtDate(w.walk_date) })}>{t('Apagar')}</button>
+                </div>
               </li>
+              )
             ))}
           </ul>
         </div>

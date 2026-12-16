@@ -39,7 +39,8 @@ export function subscribeShare(fn) {
 }
 
 // O código vai depois do #: não aparece em registro de servidor.
-export const shareUrl = token => `${LANDING_URL}app/vivo.html#${token}`;
+// kind 'walk' (EAFIT Walk) só muda os textos da página.
+export const shareUrl = (token, kind = 'run') => `${LANDING_URL}app/vivo.html${kind === 'walk' ? '?m=walk' : ''}#${token}`;
 
 // Última posição do percurso ([lat, lon] em 1e-5 grau, route.js).
 export function positionPayload(run, now = Date.now()) {

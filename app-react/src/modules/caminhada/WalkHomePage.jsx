@@ -5,6 +5,7 @@ import { goTo } from '../../lib/appNav';
 import { activePause, pausedDaySet, formatDayBR } from '../../lib/pause';
 import { t } from '../../lib/i18n';
 import { useWalks } from './useWalks';
+import { useDeviceSteps } from './useDeviceSteps';
 import {
   dayTotals, walkStreak, weekTrail, weekSummary, readStepGoal, formatSteps, formatKm, WEEKLY_GOAL_MIN, dayMet,
 } from './walks';
@@ -18,6 +19,8 @@ export default function WalkHomePage() {
   const { walks, error } = useWalks();
   const [today, setToday] = useState(todayDate);
   const goal = readStepGoal();
+  const health = useDeviceSteps();
+  const device = health.steps;
 
   // Virou a meia-noite com o app aberto: o "hoje" acompanha.
   useEffect(() => {
@@ -27,17 +30,17 @@ export default function WalkHomePage() {
 
   const view = useMemo(() => {
     if (!walks) return null;
-    const tot = dayTotals(walks).get(today);
+    const tot = dayTotals(walks, device).get(today);
     const paused = pausedDaySet(user?.user_metadata?.pauses);
     return {
       steps: tot?.steps || 0,
       met: dayMet(tot, goal),
-      trail: weekTrail(walks, today, goal, paused),
+      trail: weekTrail(walks, today, goal, paused, device),
       week: weekSummary(walks, today),
-      streak: walkStreak(walks, today, goal, paused),
+      streak: walkStreak(walks, today, goal, paused, device),
       first: walks.length === 0,
     };
-  }, [walks, today, goal, user]);
+  }, [walks, today, goal, user, device]);
 
   const pause = activePause(user?.user_metadata, today);
   const record = () => goTo({ tab: 'caminhar' });
@@ -59,6 +62,16 @@ export default function WalkHomePage() {
         </span>
         <WalkTrail days={view.trail} />
       </div>
+
+      {health.state === 'off' && (
+        <div className="walk-card">
+          <strong>{t('Conte os passos do dia inteiro')}</strong>
+          <span className="walk-card__hint">{t('Ligue o Health Connect e a meta passa a contar também o que você anda fora das caminhadas. O app só lê os passos, no seu aparelho: eles não são enviados aos nossos servidores.')}</span>
+          <button type="button" className="btn btn--outline btn--sm" disabled={health.busy} onClick={health.connect}>
+            {health.busy ? t('Conectando…') : t('Conectar Health Connect')}
+          </button>
+        </div>
+      )}
 
       {view.first ? (
         <div className="walk-card walk-empty">

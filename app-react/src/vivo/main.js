@@ -9,6 +9,8 @@ import { t } from '../lib/i18n';
 const POLL_MS = 15000;
 const $ = id => document.getElementById(id);
 const token = () => location.hash.slice(1);
+// Link vindo do EAFIT Walk (liveShare.js).
+const walk = new URLSearchParams(location.search).get('m') === 'walk';
 
 const minutes = s => Math.max(1, Math.round(s / 60));
 
@@ -16,12 +18,12 @@ function headline(status, data) {
   const name = data?.name || t('Quem compartilhou');
   switch (status) {
     case 'ended': return t('Este link não está mais ativo.');
-    case 'finished': return t('{name} encerrou a corrida.', { name });
+    case 'finished': return walk ? t('{name} encerrou a caminhada.', { name }) : t('{name} encerrou a corrida.', { name });
     case 'waiting': return t('Esperando a primeira posição de {name}…', { name });
     case 'nosignal': return t('Sem sinal há {min} min. Pode ser só falta de internet ou a tela do celular apagada.', { min: minutes(data.seenS) });
-    case 'paused': return t('{name} pausou a corrida.', { name });
+    case 'paused': return walk ? t('{name} pausou a caminhada.', { name }) : t('{name} pausou a corrida.', { name });
     case 'still': return t('{name} não sai do mesmo lugar há {min} min.', { name, min: minutes(data.stillS) });
-    default: return t('{name} está correndo.', { name });
+    default: return walk ? t('{name} está caminhando.', { name }) : t('{name} está correndo.', { name });
   }
 }
 
@@ -104,6 +106,10 @@ async function refresh() {
   timer = setTimeout(refresh, POLL_MS);
 }
 
+if (walk) {
+  document.title = t('EAFIT Walk — ao vivo');
+  $('brand').textContent = 'Walk';
+}
 $('status').textContent = t('Carregando…');
 $('open-map').textContent = t('Abrir no mapa');
 $('offline').textContent = t('Sem conexão neste aparelho: a posição abaixo pode estar desatualizada.');

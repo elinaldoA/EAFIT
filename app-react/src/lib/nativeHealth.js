@@ -62,6 +62,24 @@ export async function readWorkoutHeartRate(start, end = new Date()) {
   return summarizeHeartRate(rows?.samples);
 }
 
+// Passos por dia ({ 'YYYY-MM-DD': passos }, data local) dos últimos `days` dias,
+// para a meta do EAFIT Walk. Só lê com permissão já concedida; senão, null.
+export async function readDailySteps(days = 30, now = new Date()) {
+  if ((await getHealthState()) !== 'on') return null;
+  const rows = await safe(() => Health.queryAggregated({
+    dataType: 'steps', startDate: addDays(dayStart(now), 1 - days).toISOString(), endDate: new Date(now).toISOString(), bucket: 'day', aggregation: 'sum',
+  }));
+  if (!rows) return null;
+  const out = {};
+  for (const s of rows.samples) {
+    const d = new Date(s.startDate);
+    const steps = Math.round(s.value || 0);
+    if (!(steps > 0) || Number.isNaN(d.getTime())) continue;
+    out[[d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-')] = Math.min(200000, steps);
+  }
+  return out;
+}
+
 // Resumo para o card: passos de hoje e dos últimos 7 dias, frequência cardíaca
 // média de hoje e o peso mais recente. Tipo sem permissão ou sem dado vem null.
 export async function readHealthSummary(now = new Date()) {

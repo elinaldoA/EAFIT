@@ -91,3 +91,10 @@
 [data-module="caminhada"] .run-zones__list li { display: flex; }
 [data-module="caminhada"] .run-zones__list li > span { flex: 1; min-width: 0; }
 [data-module="caminhada"] .run-zones__list li .btn { width: auto; flex: none; }
+
+/* Ações e edição de uma caminhada no histórico. */
+.walk-list .walk-list__actions { flex-direction: row; flex-shrink: 0; gap: var(--sp-1); }
+.walk-list li.walk-list__editing { display: block; }
+.walk-list .walk-edit span { white-space: normal; overflow: visible; }
+.walk-list .walk-edit .friends__privacy { flex-direction: row; }
+.walk-list .walk-edit .walk-edit__actions { flex-direction: row; gap: var(--sp-2); }

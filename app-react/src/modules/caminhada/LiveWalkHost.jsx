@@ -17,7 +17,12 @@ import {
   useLiveWalk, updateLiveWalk, getLiveWalk, elapsedMs, isPaused, pauseRun, resumeRun, setDistance, addSteps, addRoutePoint, liveSteps,
   autoPauseRun, autoResumeRun,
 } from './liveWalk';
-import { formatKm, formatSteps, WALK_AUTOPAUSE_KEY } from './walks';
+import { formatKm, formatSteps, WALK_AUTOPAUSE_KEY, WALK_VOICE_KEY } from './walks';
+import { useWalkAnnouncements } from './useWalkAnnouncements';
+import { cancelSpeech } from '../../lib/voice';
+import LiveShareCard from '../corrida/LiveShareCard';
+import { useLiveShareSync } from '../corrida/useLiveShare';
+import { getLiveWalk as liveWalkNow, subscribeLiveWalk } from './liveWalk';
 import WalkFinish, { WalkSaved } from './WalkFinish';
 
 // Caminhada parada por mais que isso (app fechado no meio) é cortada no último sinal.
@@ -41,6 +46,9 @@ export default function LiveWalkHost() {
   const running = !!walk && !isPaused(walk);
   const autoPaused = !!walk?.autoPaused;
   const [autoPauseOn, setAutoPauseOn] = useState(() => readPref(WALK_AUTOPAUSE_KEY));
+  const [voiceOn, setVoiceOn] = useState(() => readPref(WALK_VOICE_KEY));
+  useWalkAnnouncements(walk, now, voiceOn);
+  useLiveShareSync(liveWalkNow, subscribeLiveWalk);
   const motion = useRef(emptyMotion());
   const autoOn = useRef(autoPauseOn);
   autoOn.current = autoPauseOn;
@@ -98,6 +106,12 @@ export default function LiveWalkHost() {
     setAutoPauseOn(next);
     writePref(WALK_AUTOPAUSE_KEY, next);
   };
+  const toggleVoice = () => {
+    const next = !voiceOn;
+    setVoiceOn(next);
+    writePref(WALK_VOICE_KEY, next);
+    if (!next) cancelSpeech();
+  };
   const spm = useStepCounter(running, (steps, ms) => updateLiveWalk(s => addSteps(s, steps, ms)));
 
   // Caminhada salva: a em andamento já acabou, mas o resumo (com o compartilhar) segue aberto.
@@ -117,6 +131,9 @@ export default function LiveWalkHost() {
       <div className="run-live__top">
         <span className="run-live__brand">EAFIT · Walk</span>
         <div className="run-live__toggles">
+          <button type="button" className="btn btn--ghost btn--sm" onClick={toggleVoice} aria-pressed={voiceOn}>
+            {voiceOn ? t('🔊 Voz ligada') : t('🔇 Voz desligada')}
+          </button>
           <button type="button" className="btn btn--ghost btn--sm" onClick={toggleAutoPause} aria-pressed={autoPauseOn}>
             {autoPauseOn ? t('Pausa auto ligada') : t('Pausa auto desligada')}
           </button>
@@ -146,6 +163,8 @@ export default function LiveWalkHost() {
       <div className="run-live__gps">
         {autoPaused ? t('Pausa automática: ande para continuar') : paused ? t('Pausada: o GPS está desligado') : gpsStatusText(geo.status, geo.accuracy)}
       </div>
+
+      {walk.gps && <LiveShareCard run={walk} kind="walk" />}
 
       <div className="run-live__actions">
         {paused
