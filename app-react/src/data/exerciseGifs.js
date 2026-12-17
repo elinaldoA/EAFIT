@@ -216,6 +216,7 @@ export const EXERCISE_GIFS = {
   'Remada na Fita de Suspensão': 'Remada na Fita de Suspensão',
   'Remada no Banco Inclinado na Polia': 'Remada no Banco Inclinado na Polia',
   'Remada Sirena (Seal Row)': 'Remada Sirena (Seal Row)',
+  'Remada Unilateral em Pé na Polia': 'Remada Unilateral em Pé na Polia',
 };
 
 // Os GIFs mantêm o nome ao serem trocados; o ?v= faz o navegador buscar de novo.

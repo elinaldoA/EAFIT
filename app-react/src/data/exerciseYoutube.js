@@ -285,7 +285,6 @@ export const EXERCISE_YOUTUBE = {
   'Remada Pendlay': { id: 'Wv7f0uIKh8o', canal: 'PureGym' },
   'Remada Renegada': { id: 'LccyTxiUrhg', canal: 'ExperienceLifeMag' },
   'Remada Unilateral com Kettlebell': { id: 'l5qelXL5nfs', canal: 'OPEX Fitness' },
-  'Remada Unilateral em Pé na Polia': { id: 'RHZsNHbN8gk', canal: 'Annex Performance and Fitness' },
   'Remada Unilateral na Fita de Suspensão': { id: 'fZjzpiOJjpg', canal: 'TRXtraining' },
   'Remada Unilateral na Máquina': { id: 'C2U7EB3G3bk', vertical: true, canal: 'Ricardo Cipolli' },
   'Retração Escapular na Barra Fixa': { id: 'pE8PJsWEV7k', canal: 'Functional Bodybuilding' },
