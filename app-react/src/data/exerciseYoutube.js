@@ -279,7 +279,6 @@ export const EXERCISE_YOUTUBE = {
   'Remada Curvada com Barra Hexagonal': { id: 'aNllFax4shk', canal: 'John Rusin' },
   'Remada Curvada no Smith': { id: '1KTusMnNGgo', canal: 'Operation Badass' },
   'Remada Curvada Unilateral na Polia': { id: 'TGjm2GZ_i8s', vertical: true, canal: 'Ricardo Cipolli' },
-  'Remada em Pé na Polia': { id: 'ymphH79QO48', canal: 'James Harrison' },
   'Remada Gorila com Kettlebells': { id: 'ljzLtsz63YM', canal: 'Testosterone Nation' },
   'Remada Invertida com Pegada Aberta': { id: '8XLoq0GHktQ', canal: 'OriGym' },
   'Remada Invertida com Pés Elevados': { id: 'ykHsNb30S-k', canal: 'My PT Hub' },

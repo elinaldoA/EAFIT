@@ -211,6 +211,7 @@ export const EXERCISE_GIFS = {
   'Pullover com Barra': 'Pullover com Barra',
   'Puxada na Máquina': 'Puxada na Máquina',
   'Puxada Unilateral Meio Ajoelhado': 'Puxada Unilateral Meio Ajoelhado',
+  'Remada em Pé na Polia': 'Remada em Pé na Polia',
 };
 
 // Os GIFs mantêm o nome ao serem trocados; o ?v= faz o navegador buscar de novo.
