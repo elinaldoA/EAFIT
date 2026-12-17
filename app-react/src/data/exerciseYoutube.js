@@ -26,7 +26,6 @@ export const EXERCISE_YOUTUBE = {
   'Puxada Aberta Assistida': { id: 'B_VkNQS5YLs', canal: 'National Academy of Sports Medicine (NASM)' },
   'Remada Curvada com Barra (pegada supinada)': { id: 'cZvQNvTUUu0', end: 11, canal: 'My PT Hub' },
   'Remada Baixa Unilateral na Polia': { id: 'LpQMEygJfNY', vertical: true, canal: 'Ricardo Cipolli' },
-  'Remada Invertida (Peso Corporal)': { id: '0AsxBmXeOIo', canal: 'PureGym' },
   'Remada Sirena (Seal Row)': { id: 'KqbGIs16oAk', canal: 'Testosterone Nation' },
   'Remada Meadows': { id: '2gv-IAdvYSI', canal: 'Train With Cuz' },
   'Pulldown na Polia (Braços Estendidos)': { id: 'G9uNaXGTJ4w', canal: 'Renaissance Periodization' },

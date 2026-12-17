@@ -212,6 +212,7 @@ export const EXERCISE_GIFS = {
   'Puxada na Máquina': 'Puxada na Máquina',
   'Puxada Unilateral Meio Ajoelhado': 'Puxada Unilateral Meio Ajoelhado',
   'Remada em Pé na Polia': 'Remada em Pé na Polia',
+  'Remada Invertida (Peso Corporal)': 'Remada Invertida (Peso Corporal)',
 };
 
 // Os GIFs mantêm o nome ao serem trocados; o ?v= faz o navegador buscar de novo.
