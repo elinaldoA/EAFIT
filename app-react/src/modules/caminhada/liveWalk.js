@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
-import { startRun, pauseRun, resumeRun, setDistance, addSteps, addRoutePoint, elapsedMs, isPaused, autoPauseRun, autoResumeRun } from '../corrida/liveRun';
+import { startRun, pauseRun, resumeRun, setDistance, addSteps as addAccelSteps, addRoutePoint, elapsedMs, isPaused, autoPauseRun, autoResumeRun } from '../corrida/liveRun';
 import { privateRoute } from '../corrida/route';
-import { toDay, walkSteps } from './walks';
+import { toDay, walkSteps, STRIDE_M } from './walks';
 
 // Caminhada ao vivo do EAFIT Walk. Usa as mesmas contas puras da corrida
 // (cronômetro com pausa, distância somada do GPS, passos do acelerômetro) e uma
@@ -10,7 +10,28 @@ import { toDay, walkSteps } from './walks';
 // o percurso no aparelho; ao salvar, ele sai sem os 200 m das pontas e sem as zonas de
 // privacidade (corrida/route.js).
 
-export { elapsedMs, isPaused, pauseRun, resumeRun, setDistance, addSteps, addRoutePoint, autoPauseRun, autoResumeRun };
+export { elapsedMs, isPaused, pauseRun, resumeRun, setDistance, addRoutePoint, autoPauseRun, autoResumeRun };
+
+// Passos do acelerômetro. Com o sensor de passos do aparelho respondendo (s.hw), ele manda sozinho.
+export const addSteps = (s, steps, ms) => (s?.hw ? s : addAccelSteps(s, steps, ms));
+
+// Leitura do sensor de passos do Android (lib/stepSensor.js): `total` é o contador acumulado
+// desde que o celular ligou e `first` o valor dele quando começamos a escutar. Somamos a
+// diferença entre leituras, então os passos dados com a tela apagada ou o app suspenso entram
+// na leitura seguinte. `seg` é o trecho em que a leitura foi pedida: resposta atrasada de um
+// trecho antigo é descartada, e a primeira leitura de um trecho novo só marca o ponto de
+// partida (o que se andou na pausa não conta).
+export function addSensorSteps(s, reading, seg) {
+  const total = reading?.total;
+  if (!s || !Number.isFinite(total)) return s;
+  if (!isPaused(s) && s.segmentStart !== seg) return s;
+  const prev = s.hw;
+  let from = total;
+  if (prev?.seg === seg) from = prev.last;
+  else if (!prev && !s.activeMs && Number.isFinite(reading.first)) from = reading.first;
+  const steps = (prev ? s.steps || 0 : 0) + Math.max(0, total - from);
+  return { ...s, steps, hw: { seg, last: total } };
+}
 
 const KEY = 'eafit_live_walk';
 // Caminhada sem sinal há mais tempo que isso é resto de um app fechado no meio.
@@ -65,14 +86,28 @@ export const isWalkActive = () => {
 };
 
 // Passos da caminhada: os do contador do aparelho ou, sem sensor, estimados pela distância.
-export const liveSteps = w => walkSteps({ steps: w.steps > 0 ? w.steps : null, distance_m: w.meters });
+// O acelerômetro para de ler com a tela apagada e o GPS não: uma contagem bem abaixo do que a
+// distância pede é parcial, e vale a estimativa. Do sensor do aparelho só se recusa o impossível.
+const CHECK_FROM_M = 200;
+const MAX_STRIDE_M = 1.5;
+const ACCEL_MIN_SHARE = 0.85;
+
+// Passos contados que dá para usar; null = estimar pela distância.
+export function measuredSteps(w) {
+  if (!(w.steps > 0)) return null;
+  const m = w.meters || 0;
+  if (m >= CHECK_FROM_M && w.steps < (w.hw ? m / MAX_STRIDE_M : (m / STRIDE_M) * ACCEL_MIN_SHARE)) return null;
+  return Math.round(w.steps);
+}
+
+export const liveSteps = w => walkSteps({ steps: measuredSteps(w), distance_m: w.meters });
 
 // Linha para salvar (walks.js). `meters` e `steps` permitem corrigir no fim
 // (GPS que falhou, contador sem sensor). Passos sem leitura ficam nulos e o app estima pela distância.
 export function finishWalk(s, { now = Date.now(), meters, steps, notes = '', visibility = 'amigos', zones = [] } = {}) {
   const durationS = Math.max(1, Math.min(86400, Math.round(elapsedMs(s, now) / 1000)));
   const distance = Math.max(0, Math.min(200000, Math.round(meters != null ? meters : s.meters)));
-  const counted = Number.isFinite(steps) ? steps : (s.steps || 0);
+  const counted = Number.isFinite(steps) ? steps : (measuredSteps(s) || 0);
   return {
     client_id: s.id,
     walk_date: toDay(new Date(s.startedAt)),

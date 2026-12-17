@@ -4,6 +4,7 @@ import { useBackToClose } from '../../hooks/useBackToClose';
 import { useWakeLock } from '../../hooks/useWakeLock';
 import { useGeoTracker, geoSupported } from '../corrida/useGeoTracker';
 import { useStepCounter } from '../corrida/useStepCounter';
+import { useStepSensor } from './useStepSensor';
 import { useKeepAliveAudio } from '../corrida/useKeepAliveAudio';
 import { gpsStatusText } from '../corrida/gpsStatus';
 import { buzz } from '../corrida/haptics';
@@ -112,6 +113,7 @@ export default function LiveWalkHost() {
     writePref(WALK_VOICE_KEY, next);
     if (!next) cancelSpeech();
   };
+  useStepSensor(walk?.id, running, walk?.segmentStart ?? null);
   const spm = useStepCounter(running, (steps, ms) => updateLiveWalk(s => addSteps(s, steps, ms)));
 
   // Caminhada salva: a em andamento já acabou, mas o resumo (com o compartilhar) segue aberto.

@@ -72,6 +72,8 @@
     <!-- Scanner de código de barras e fotos (getUserMedia na WebView) -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Sensor de passos na caminhada ao vivo do EAFIT Walk (StepSensorPlugin) -->
+    <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
     <!-- Lembretes de água e aviso do GPS usam notificações locais, sem alarme exato (tiramos essas permissões).
          RECEIVE_BOOT_COMPLETED fica, para reagendar os lembretes depois de reiniciar o celular. -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />

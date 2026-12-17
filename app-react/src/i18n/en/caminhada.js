@@ -68,6 +68,7 @@ export default {
   'Passos': 'Steps',
   'Contados pelo sensor do aparelho.': 'Counted by your device\'s sensor.',
   'Sem sensor de passos: calculamos pela distância.': 'No step sensor: we estimate from distance.',
+  'O sensor não contou a caminhada toda: calculamos pela distância.': 'The sensor didn\'t count the whole walk: we estimate from distance.',
   'Contar no ranking dos meus amigos': 'Count in my friends\' ranking',
   'Descartar esta caminhada?': 'Discard this walk?',
   'Descartar caminhada': 'Discard walk',

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../../context/useAuth';
 import { useToast } from '../../context/useToast';
 import { t } from '../../lib/i18n';
-import { elapsedMs, finishWalk, setLiveWalk, liveSteps } from './liveWalk';
+import { elapsedMs, finishWalk, setLiveWalk, liveSteps, measuredSteps } from './liveWalk';
 import { saveWalk, formatKm, formatSteps, formatDuration, walkSteps } from './walks';
 import { renderWalkCard, shareWalkCard } from './walkShareCard';
 import WalkPhotoShare from './WalkPhotoShare';
@@ -128,8 +128,10 @@ export default function WalkFinish({ walk, now, onBack, onSaved }) {
         </div>
         <div className="profile-field">
           <label className="profile-field__label" htmlFor="wfSteps">{t('Passos')}</label>
-          <input id="wfSteps" className="input" inputMode="numeric" value={steps} onChange={e => { setSteps(e.target.value); setStepsEdited(true); }} />
-          <span className="profile-field__hint">{walk.steps > 0 ? t('Contados pelo sensor do aparelho.') : t('Sem sensor de passos: calculamos pela distância.')}</span>
+          <input id="wfSteps" className="input" inputMode="numeric" value={stepsEdited ? steps : String(liveSteps(walk))} onChange={e => { setSteps(e.target.value); setStepsEdited(true); }} />
+          <span className="profile-field__hint">{measuredSteps(walk) != null
+            ? t('Contados pelo sensor do aparelho.')
+            : walk.steps > 0 ? t('O sensor não contou a caminhada toda: calculamos pela distância.') : t('Sem sensor de passos: calculamos pela distância.')}</span>
         </div>
         <div className="profile-field">
           <label className="profile-field__label" htmlFor="wfNotes">{t('Notas')}</label>

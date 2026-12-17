@@ -14,7 +14,7 @@ export const DAY_MIN_GOAL = 30; // 30 min caminhando também fecha o dia
 export const STEP_GOAL_KEY = 'eafit_walk_step_goal';
 export const WALK_AUTOPAUSE_KEY = 'eafit_walk_autopause';
 export const WALK_VOICE_KEY = 'eafit_walk_voice';
-const STRIDE_M = 0.75; // passada média: estima passos quando só a distância foi informada
+export const STRIDE_M = 0.75; // passada média: estima passos quando só a distância foi informada
 
 const COLUMNS = 'id, client_id, walk_date, duration_s, distance_m, steps, notes, source, visibility, created_at, route';
 
