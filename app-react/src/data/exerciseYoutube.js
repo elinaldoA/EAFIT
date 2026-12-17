@@ -168,7 +168,6 @@ export const EXERCISE_YOUTUBE = {
   'Flexão Spiderman': { id: 'O4ykWemt47k', canal: 'PureGym' },
   'Paralelas Assistidas (Tríceps)': { id: 'yZ83t4mrPrI', canal: 'Renaissance Periodization' },
   'Paralelas Negativas': { id: 'QSb4aA7wK00', canal: 'Fitness4ward' },
-  'Pullover com Barra': { id: 'E4NQ5DfqwbU', canal: 'OPEX Fitness' },
   'Pullover com Kettlebell': { id: 'C9WHRsKJQ9k', canal: 'OPEX Fitness' },
   'Pullover na Bola Suíça': { id: 'dC0_Wgdd-Dg', canal: 'Live Lean TV Daily Exercises' },
   'Squeeze Press com Halteres': { id: 'Aq_wwRslKas', canal: 'Testosterone Nation' },

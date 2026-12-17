@@ -208,6 +208,7 @@ export const EXERCISE_GIFS = {
   'Mesa Flexora Unilateral': 'Mesa Flexora Unilateral',
   'Paralelas Assistidas (Peito)': 'Paralelas Assistidas (Peito)',
   'Press de Peito Landmine': 'Press de Peito Landmine',
+  'Pullover com Barra': 'Pullover com Barra',
 };
 
 // Os GIFs mantêm o nome ao serem trocados; o ?v= faz o navegador buscar de novo.
