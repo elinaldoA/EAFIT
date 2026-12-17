@@ -209,6 +209,7 @@ export const EXERCISE_GIFS = {
   'Paralelas Assistidas (Peito)': 'Paralelas Assistidas (Peito)',
   'Press de Peito Landmine': 'Press de Peito Landmine',
   'Pullover com Barra': 'Pullover com Barra',
+  'Puxada na Máquina': 'Puxada na Máquina',
 };
 
 // Os GIFs mantêm o nome ao serem trocados; o ?v= faz o navegador buscar de novo.

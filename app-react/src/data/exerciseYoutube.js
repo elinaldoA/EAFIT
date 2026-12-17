@@ -269,7 +269,6 @@ export const EXERCISE_YOUTUBE = {
   'Puxada Alta Olímpica': { id: 'HXzCOkKG_Y8', canal: 'CrossFit Invictus' },
   'Puxada Articulada (High Row)': { id: 'xE-W6DMh-Bo', vertical: true, canal: 'Ricardo Cipolli' },
   'Puxada Fechada Pronada': { id: '8hzVLzu-RJk', canal: 'nutritioneering' },
-  'Puxada na Máquina': { id: 'JGeRYIZdojU', canal: 'PureGym' },
   'Puxada Unilateral Articulada': { id: '2QogaYeL2wQ', canal: 'Adrian Allen' },
   'Puxada Unilateral Meio Ajoelhado': { id: 'H9pRHdfS5J4', canal: 'The Movement Blueprint' },
   'Puxada Unilateral na Polia': { id: 'HBC5s98wXko', canal: 'OPEX Fitness' },
