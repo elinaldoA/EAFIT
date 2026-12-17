@@ -219,6 +219,7 @@ export const EXERCISE_GIFS = {
   'Remada Unilateral em Pé na Polia': 'Remada Unilateral em Pé na Polia',
   'Remada Unilateral na Máquina': 'Remada Unilateral na Máquina',
   'Rosca com Barra Suíça': 'Rosca com Barra Suíça',
+  'Rosca com Halteres Sentado': 'Rosca com Halteres Sentado',
 };
 
 // Os GIFs mantêm o nome ao serem trocados; o ?v= faz o navegador buscar de novo.

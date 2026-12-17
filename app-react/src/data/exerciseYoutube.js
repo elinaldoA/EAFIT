@@ -796,7 +796,6 @@ export const EXERCISE_YOUTUBE = {
   'Rosca Alternada Sentado com Rotação': { id: '4onwQ6kLrC4', vertical: true, canal: 'Ricardo Cipolli' },
   'Rosca com Barra no Banco Inclinado': { id: 'L1w8mCcwJbk', vertical: true, canal: 'Ricardo Cipolli' },
   'Rosca Martelo Sentado': { id: '33wZzZ_siuw', vertical: true, canal: 'Ricardo Cipolli' },
-  'Rosca com Halteres Sentado': { id: 't5c2Te0vqDY', vertical: true, canal: 'Ricardo Cipolli' },
   'Rosca Inclinada com Rotação': { id: 'a1NPJFmCJ5o', vertical: true, canal: 'Ricardo Cipolli' },
   'Rosca Inversa com Rotação': { id: '9DU9RqihiXc', vertical: true, canal: 'Ricardo Cipolli' },
   'Rosca Martelo Scott na Polia': { id: '7EMNw0rN9pI', vertical: true, canal: 'Ricardo Cipolli' },
