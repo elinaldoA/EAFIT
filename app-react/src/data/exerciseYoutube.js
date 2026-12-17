@@ -106,7 +106,6 @@ export const EXERCISE_YOUTUBE = {
   'Sustentação na Barra com Toalha': { id: 'SGswcfPmSAI', canal: 'TrainFTW' },
   'Sustentação na Barra Fixa (Dead Hang)': { id: '4KWEko-tH-E', canal: 'U.S. Forces Fitness' },
   'Rosca Apoiado na Parede': { id: 'TpbCntRl67c', canal: 'Andrew Heming' },
-  'Rosca com Barra Suíça': { id: 'GzNlAfRVRJA', canal: 'Profectus Performance' },
   'Rosca com Elástico': { id: 'AaA7Yj3zHiU', canal: 'YuryFit' },
   'Rosca com Kettlebell': { id: 'Z8KoDsB2fxM', canal: 'Atomic Athlete' },
   'Rosca com Pegada Aberta (Barra)': { id: 'crk9ZzNAG_Q', canal: 'WeightTrainingCom' },
