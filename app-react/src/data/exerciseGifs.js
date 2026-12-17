@@ -205,6 +205,7 @@ export const EXERCISE_GIFS = {
   'Flexão de Braço Inclinada (Mãos no Banco)': 'Flexão de Braço Inclinada (Mãos no Banco)',
   'Flexora com Elástico': 'Flexora com Elástico',
   'Landmine Press Meio Ajoelhado': 'Landmine Press Meio Ajoelhado',
+  'Mesa Flexora Unilateral': 'Mesa Flexora Unilateral',
 };
 
 // Os GIFs mantêm o nome ao serem trocados; o ?v= faz o navegador buscar de novo.

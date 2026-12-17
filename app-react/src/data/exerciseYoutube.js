@@ -833,7 +833,6 @@ export const EXERCISE_YOUTUBE = {
   'Leg Press 45° Sumô': { id: 'D9WR6PoMYxs', vertical: true, canal: 'Ricardo Cipolli' },
   'Leg Press 45° Fechado': { id: 'jeAN2C3Mqdw', vertical: true, canal: 'Ricardo Cipolli' },
   'Leg Press Sumô': { id: 'cUxGGu9-cKs', vertical: true, canal: 'Ricardo Cipolli' },
-  'Mesa Flexora Unilateral': { id: 'Uc_R_xX_j00', vertical: true, canal: 'Ricardo Cipolli' },
   'Passada com Anilha': { id: 'BcdQKn7FZQY', vertical: true, canal: 'Ricardo Cipolli' },
   'Afundo Cruzado no Smith': { id: 'LoYDFvZA_dc', vertical: true, canal: 'Ricardo Cipolli' },
   'Afundo Cruzado com Halteres': { id: 'J-YDMoeAo-w', vertical: true, canal: 'Ricardo Cipolli' },
