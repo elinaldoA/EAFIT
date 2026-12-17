@@ -166,7 +166,6 @@ export const EXERCISE_YOUTUBE = {
   'Flexão nos Punhos Cerrados': { id: 'y-Wt8Dinqvw', canal: 'CSP Fit' },
   'Flexão Pseudo-Prancha': { id: 'lpZUsYQVwuE', canal: 'SuperHuman Fitness' },
   'Flexão Spiderman': { id: 'O4ykWemt47k', canal: 'PureGym' },
-  'Paralelas Assistidas (Peito)': { id: 'yZ83t4mrPrI', canal: 'Renaissance Periodization' },
   'Paralelas Assistidas (Tríceps)': { id: 'yZ83t4mrPrI', canal: 'Renaissance Periodization' },
   'Paralelas Negativas': { id: 'QSb4aA7wK00', canal: 'Fitness4ward' },
   'Press de Peito Landmine': { id: '6sH6vyWduNU', canal: 'PureGym' },
