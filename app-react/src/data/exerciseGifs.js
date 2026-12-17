@@ -207,6 +207,7 @@ export const EXERCISE_GIFS = {
   'Landmine Press Meio Ajoelhado': 'Landmine Press Meio Ajoelhado',
   'Mesa Flexora Unilateral': 'Mesa Flexora Unilateral',
   'Paralelas Assistidas (Peito)': 'Paralelas Assistidas (Peito)',
+  'Press de Peito Landmine': 'Press de Peito Landmine',
 };
 
 // Os GIFs mantêm o nome ao serem trocados; o ?v= faz o navegador buscar de novo.
