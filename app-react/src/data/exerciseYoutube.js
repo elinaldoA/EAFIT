@@ -283,7 +283,6 @@ export const EXERCISE_YOUTUBE = {
   'Remada Invertida com Pés Elevados': { id: 'ykHsNb30S-k', canal: 'My PT Hub' },
   'Remada Invertida Supinada': { id: 'kZEFaAbz93U', canal: 'StrengthLog' },
   'Remada Invertida Unilateral': { id: 'aoe2srzmUyA', canal: 'Testosterone Nation' },
-  'Remada no Banco Inclinado na Polia': { id: 'l4WEYZ-R-z4', canal: 'Ladyfit' },
   'Remada Pendlay': { id: 'Wv7f0uIKh8o', canal: 'PureGym' },
   'Remada Renegada': { id: 'LccyTxiUrhg', canal: 'ExperienceLifeMag' },
   'Remada Unilateral com Kettlebell': { id: 'l5qelXL5nfs', canal: 'OPEX Fitness' },
