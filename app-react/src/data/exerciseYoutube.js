@@ -270,7 +270,6 @@ export const EXERCISE_YOUTUBE = {
   'Puxada Articulada (High Row)': { id: 'xE-W6DMh-Bo', vertical: true, canal: 'Ricardo Cipolli' },
   'Puxada Fechada Pronada': { id: '8hzVLzu-RJk', canal: 'nutritioneering' },
   'Puxada Unilateral Articulada': { id: '2QogaYeL2wQ', canal: 'Adrian Allen' },
-  'Puxada Unilateral Meio Ajoelhado': { id: 'H9pRHdfS5J4', canal: 'The Movement Blueprint' },
   'Puxada Unilateral na Polia': { id: 'HBC5s98wXko', canal: 'OPEX Fitness' },
   'Rack Pull': { id: 'd9sK2R95MMM', canal: 'Testosterone Nation' },
   'Remada Baixa com Corda': { id: 'MkfIZbqxXlQ', canal: 'Gareth Sapstead' },
