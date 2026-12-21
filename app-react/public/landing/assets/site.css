@@ -2077,6 +2077,7 @@ button.chip { cursor: pointer; font: inherit; font-size: 14px; }
 /* Aviso de "em breve" */
 .soon-tag { display: inline-block; padding: 4px 12px; border-radius: 999px; background: var(--primary); color: var(--on-primary); font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
 /* Sem moldura de celular nos prints reais (regra do site novo). */
-.shot img, .story-inline { border: 0; box-shadow: 0 30px 60px -28px rgba(0, 0, 0, .5), 0 0 0 1px rgba(127, 127, 140, .22); }
-.tile-shot { border: 0; box-shadow: 0 0 0 1px rgba(127, 127, 140, .2); }
+/* moldura de smartphone nos prints reais */
+.shot img, .story-inline, .shot-bare { border: 7px solid #18181b; border-radius: 34px; box-shadow: 0 30px 60px -28px rgba(0, 0, 0, .55), 0 0 0 1px rgba(160, 160, 175, .35); background: #18181b; }
+.tile-shot { border: 6px solid #18181b; border-bottom: 0; border-radius: 26px 26px 0 0; box-shadow: 0 0 0 1px rgba(160, 160, 175, .3); }
 .ex-list em { font-style: normal; }
