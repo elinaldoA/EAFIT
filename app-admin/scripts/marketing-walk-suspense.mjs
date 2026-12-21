@@ -21,16 +21,18 @@ import { SCENES } from './walk-scenes.mjs';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const FEED = process.env.FEED === '1';
 const STORY = process.env.STORY === '1'; // Stories: 14 peças curtas (12 a 14 s), textos próprios, trilha e trecho diferentes dos Reels
+// REEL=1: os Reels também no padrão do feed (só texto, pegadas, laranja), com fecho "EAFIT Walk · Em breve".
+const LOOK = STORY || process.env.REEL === '1';
 const OUT = join(root, 'marketing', 'walk-videos', ...(FEED ? ['feed'] : []), ...(STORY ? ['story'] : []));
 const FEED_H = 1350; // 4:5
 const FEED_Y = 250; // janela recortada do quadro 9:16 (pega o texto, a logo e o botão; deixa o topo e o rodapé)
 const W = 1080;
 const H = 1920;
 const FPS = 24;
-const FONT = STORY ? 'InterL' : 'Arial, Helvetica, sans-serif';
-const GREEN = STORY ? '#f97316' : '#22c55e'; // Stories seguem o padrão do feed: fundo escuro, laranja, só texto
-const GREEN_SOFT = STORY ? '#d4d4d8' : '#86efac';
-if (STORY) GlobalFonts.registerFromPath(join(root, 'app-react', 'node_modules', '@fontsource-variable', 'inter', 'files', 'inter-latin-wght-normal.woff2'), 'InterL');
+const FONT = LOOK ? 'InterL' : 'Arial, Helvetica, sans-serif';
+const GREEN = LOOK ? '#f97316' : '#22c55e'; // Stories seguem o padrão do feed: fundo escuro, laranja, só texto
+const GREEN_SOFT = LOOK ? '#d4d4d8' : '#86efac';
+if (LOOK) GlobalFonts.registerFromPath(join(root, 'app-react', 'node_modules', '@fontsource-variable', 'inter', 'files', 'inter-latin-wght-normal.woff2'), 'InterL');
 
 // Cada peça: cenas de texto [início, fim, texto]; `style`/`bpm`/`shift` definem a trilha; `end` = fecho
 // ('soon' = logo do EAFIT App + Em breve; 'name' = revela o EAFIT Walk; 'list' = pedido de cadastro).
@@ -68,7 +70,7 @@ const STORIES = [
   { n: '13', dur: 14, scenes: [[0.6, 3.6, 'Agora tem nome.']], end: 'name', music: { style: 'run', bpm: 124, shift: 0 } },
   { n: '14', scene: 's14', dur: 14, scenes: [[0.6, 3.6, 'Entra na lista.'], [4, 7, 'A gente avisa no dia.']], end: 'list', music: { style: 'bright', shift: 0 } },
 ];
-const LIST = STORY ? STORIES.map(({ scene, ...p }) => p) : PIECES; // Stories não usam ilustração
+const LIST = (STORY ? STORIES : PIECES).map(({ scene, ...p }) => (LOOK ? p : { scene, ...p })); // Stories não usam ilustração
 
 const clamp = (x) => Math.min(1, Math.max(0, x));
 const ease = (x) => 1 - (1 - clamp(x)) ** 3;
@@ -94,7 +96,7 @@ function wrapLines(ctx, text, maxWidth) {
 }
 
 function background(ctx, t, dur) {
-  if (STORY) {
+  if (LOOK) {
     ctx.fillStyle = '#0e0e12';
     ctx.fillRect(0, 0, W, H);
     const g = ctx.createRadialGradient(W + 160 - 60 * (t / dur), -160, 0, W + 160 - 60 * (t / dur), -160, 1000);
@@ -142,7 +144,7 @@ function footprints(ctx, t, beat, mode, name) {
     ctx.translate(x, y);
     ctx.rotate((left ? -1 : 1) * 0.12);
     ctx.globalAlpha = a * 0.7;
-    ctx.fillStyle = name || STORY ? GREEN : GREEN_SOFT;
+    ctx.fillStyle = name || LOOK ? GREEN : GREEN_SOFT;
     ctx.beginPath();
     ctx.ellipse(0, 0, 30, 52, 0, 0, Math.PI * 2);
     ctx.fill();
@@ -214,7 +216,7 @@ function makeFrame(piece0, img) {
       ctx.restore();
     }
     if (!piece.scene) footprints(ctx, t, beat, piece.end === 'name' ? 'name' : 'path', piece.end === 'name' && t > 5);
-    if (STORY) {
+    if (LOOK) {
       // Padrão do feed: "EAFIT APP" em laranja, título grande em branco, linha de apoio cinza, site embaixo.
       const a0 = ease(t / 0.5) * sceneA;
       ctx.save();
@@ -255,7 +257,7 @@ function makeFrame(piece0, img) {
       ctx.restore();
     }
 
-    if (!STORY) for (const [s, e, text] of piece.scenes) {
+    if (!LOOK) for (const [s, e, text] of piece.scenes) {
       const a = ease((t - s) / 0.5) * (1 - ease((t - (e - 0.4)) / 0.4));
       if (piece.scene) caption(ctx, text, a);
       else drawText(ctx, text, 860 + (1 - ease((t - s) / 0.5)) * 46, 124, '#fff', a, 1 + 0.012 * pulse);
@@ -265,7 +267,7 @@ function makeFrame(piece0, img) {
     if (piece.end === 'soon') {
       const a = ease((t - tEnd) / 0.5);
       logo(ctx, img, 520, 260, a);
-      drawText(ctx, STORY ? 'EAFIT Walk' : 'EAFIT App', 910, 76, '#fff', a);
+      drawText(ctx, LOOK ? 'EAFIT Walk' : 'EAFIT App', 910, 76, '#fff', a);
       drawText(ctx, 'EM BREVE', 1040, 110, GREEN, ease((t - tEnd - 0.3) / 0.5), 1 + 0.04 * pulse);
     } else if (piece.end === 'name') {
       const a = ease((t - 5.2) / 0.6);
@@ -288,7 +290,7 @@ function makeFrame(piece0, img) {
         ctx.translate(W / 2, by + bh / 2);
         const k = 1 + 0.035 * pulse;
         ctx.scale(k, k);
-        ctx.shadowColor = STORY ? `rgba(249,115,22,${0.5 + 0.4 * pulse})` : `rgba(34,197,94,${0.5 + 0.4 * pulse})`;
+        ctx.shadowColor = LOOK ? `rgba(249,115,22,${0.5 + 0.4 * pulse})` : `rgba(34,197,94,${0.5 + 0.4 * pulse})`;
         ctx.shadowBlur = 30 + 30 * pulse;
         ctx.beginPath();
         ctx.roundRect(-bw / 2, -bh / 2, bw, bh, bh / 2);
