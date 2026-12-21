@@ -20,7 +20,8 @@ import { SCENES } from './walk-scenes.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const FEED = process.env.FEED === '1';
-const OUT = join(root, 'marketing', 'walk-videos', ...(FEED ? ['feed'] : []));
+const STORY = process.env.STORY === '1'; // Stories: 14 peças curtas (12 a 14 s), textos próprios, trilha e trecho diferentes dos Reels
+const OUT = join(root, 'marketing', 'walk-videos', ...(FEED ? ['feed'] : []), ...(STORY ? ['story'] : []));
 const FEED_H = 1350; // 4:5
 const FEED_Y = 250; // janela recortada do quadro 9:16 (pega o texto, a logo e o botão; deixa o topo e o rodapé)
 const W = 1080;
@@ -48,6 +49,25 @@ const PIECES = [
   { n: '13', dur: 20, scenes: [[0.6, 3.6, 'Agora você sabe o nome.']], end: 'name', music: { style: 'run', bpm: 124, shift: 0 } },
   { n: '14', scene: 's14', dur: 20, scenes: [[0.6, 4, 'Entra na lista.'], [4.4, 8, 'Deixa seu e-mail.'], [8.4, 11.6, 'A gente avisa no dia.']], end: 'list', music: { style: 'bright', shift: 0 } },
 ];
+
+// Stories (STORY=1): mesmas ilustrações, textos curtos próprios. Fecho "EAFIT App · Em breve"; a 13 revela o nome e a 14 pede o cadastro.
+const STORIES = [
+  { n: '01', scene: 's02', dur: 12, scenes: [[0.6, 3.4, 'Bom dia.'], [3.8, 7, 'Já olhou pela janela?']], end: 'soon', music: { style: 'calm', shift: 0 } },
+  { n: '02', scene: 's03', dur: 12, scenes: [[0.6, 4, 'Cinco minutos até a porta.'], [4.4, 7, 'Só isso.']], end: 'soon', music: { style: 'bright', shift: 2 } },
+  { n: '03', scene: 's06', dur: 12, scenes: [[0.6, 4, 'Hoje você anda quanto?'], [4.4, 7.4, 'Qualquer coisa conta.']], end: 'soon', music: { style: 'calm', shift: 5 } },
+  { n: '04', scene: 's04', dur: 12, scenes: [[0.6, 3.6, 'Chama alguém.'], [4, 7, 'Fica mais fácil.']], end: 'soon', music: { style: 'energy', shift: 0 } },
+  { n: '05', scene: 's08', dur: 12, scenes: [[0.6, 3.6, 'Põe a música.'], [4, 7, 'O resto vem junto.']], end: 'soon', music: { style: 'run', bpm: 116, shift: 5 } },
+  { n: '06', scene: 's09', dur: 12, scenes: [[0.6, 3, 'Choveu?'], [3.4, 7, 'Olha a brecha.']], end: 'soon', music: { style: 'calm', shift: 3 } },
+  { n: '07', scene: 's01', dur: 12, scenes: [[0.6, 4.4, 'O tênis está na porta.'], [4.8, 7.6, 'Ele está esperando.']], end: 'soon', music: { style: 'bright', shift: 0 } },
+  { n: '08', scene: 's07', dur: 12, scenes: [[0.6, 3.4, 'Sem pressa.'], [3.8, 7, 'Passo é passo.']], end: 'soon', music: { style: 'calm', shift: -2 } },
+  { n: '09', scene: 's11', dur: 12, scenes: [[0.6, 4.4, 'Segunda. Terça. Quarta.'], [4.8, 7.8, 'É assim que começa.']], end: 'soon', music: { style: 'energy', shift: 3 } },
+  { n: '10', scene: 's10', dur: 12, scenes: [[0.6, 4, 'Qual é o seu caminho?'], [4.4, 7.6, 'Conta nos comentários.']], end: 'soon', music: { style: 'bright', shift: 5 } },
+  { n: '11', scene: 's05', dur: 12, scenes: [[0.6, 4, 'Ele já sabe a hora.'], [4.4, 6.6, 'E você?']], end: 'soon', music: { style: 'bright', shift: -2 } },
+  { n: '12', scene: 's12', dur: 12, scenes: [[0.6, 4, 'Vem aí algo novo.'], [4.4, 7.6, 'Para quem caminha.']], end: 'soon', music: { style: 'electric', shift: 0 } },
+  { n: '13', dur: 14, scenes: [[0.6, 3.6, 'Agora tem nome.']], end: 'name', music: { style: 'run', bpm: 124, shift: 0 } },
+  { n: '14', scene: 's14', dur: 14, scenes: [[0.6, 3.6, 'Entra na lista.'], [4, 7, 'A gente avisa no dia.']], end: 'list', music: { style: 'bright', shift: 0 } },
+];
+const LIST = STORY ? STORIES : PIECES;
 
 const clamp = (x) => Math.min(1, Math.max(0, x));
 const ease = (x) => 1 - (1 - clamp(x)) ** 3;
@@ -241,15 +261,15 @@ function makeFrame(piece0, img) {
 // Músicas reais da pasta marketing/ (song001..004.mp3): uma por peça em rodízio, com trecho inicial diferente a cada volta.
 const SONGS = [['song001.mp3', 58.8], ['song002.mp3', 194], ['song003.mp3', 180], ['song004.mp3', 119]];
 function songFor(piece) {
-  const i = Number(piece.n) - 1;
+  const i = Number(piece.n) - 1 + (STORY ? 2 : 0); // Stories começam em outra faixa e outro trecho que os Reels
   const [name, len] = SONGS[i % SONGS.length];
-  const start = Math.max(0, Math.min(Math.floor(i / SONGS.length) * 22, len - piece.dur - 1));
+  const start = Math.max(0, Math.min(Math.floor(i / SONGS.length) * 22 + (STORY ? 11 : 0), len - piece.dur - 1));
   return { file: join(root, 'marketing', name), start };
 }
 
 async function render(piece, img) {
   const song = songFor(piece);
-  const file = join(OUT, `walk-${FEED ? 'feed' : 'peca'}-${piece.n}.mp4`);
+  const file = join(OUT, `walk-${FEED ? 'feed' : STORY ? 'story' : 'peca'}-${piece.n}.mp4`);
   const OH = FEED ? FEED_H : H;
   const canvas = createCanvas(W, H);
   const ctx = canvas.getContext('2d');
@@ -284,7 +304,7 @@ async function render(piece, img) {
 
 mkdirSync(OUT, { recursive: true });
 const img = await loadImage(join(root, 'marketing', 'walk-logo-eafit.png'));
-for (const piece of PIECES) {
+for (const piece of LIST) {
   if (process.env.ONLY && process.env.ONLY !== piece.n) continue;
   await render(piece, img);
 }
