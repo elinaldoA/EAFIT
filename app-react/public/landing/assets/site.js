@@ -797,9 +797,10 @@
     }
   })();
 
-  // ---------- contagem regressiva da abertura do EAFIT Run ----------
-  // Alvo: data-launch (mesmo instante do job pg_cron "liberar-modulo-corrida":
-  // 2026-12-01 10h de Brasília). Passou da hora, troca os números pelo aviso.
+  // ---------- contagem regressiva da abertura de um módulo (.run-countdown) ----------
+  // Alvo: data-launch, o mesmo instante do job pg_cron que libera o módulo
+  // (Run: "liberar-modulo-corrida", 2026-12-01 10h; Walk: "liberar-modulo-caminhada",
+  // 2027-01-01 10h, ambos de Brasília). Passou da hora, troca os números pelo aviso.
   (function () {
     var boxes = document.querySelectorAll('.run-countdown');
     if (!boxes.length) return;

@@ -49,10 +49,10 @@ describe('casca do site', () => {
     expect(actions).toEqual(['Entrar', 'Teste grátis']);
   });
 
-  it('o Walk fica só em breve: sem data e sem teste grátis do Walk', () => {
+  it('o Walk fica em breve, com contagem até a abertura e sem teste grátis do Walk', () => {
     const walk = read('walk/index.html');
     expect(walk).toContain('walk-waitlist-form');
-    expect(walk).not.toMatch(/\b\d{1,2}\/\d{1,2}\/20\d\d\b|\b(janeiro|fevereiro|março|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro) de 20\d\d/i);
+    expect(walk).toContain('data-launch="2027-01-01T10:00:00-03:00"');
   });
 
   it('os números da biblioteca são os mesmos em todo o site (total e com demonstração)', () => {
