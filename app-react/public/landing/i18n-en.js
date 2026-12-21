@@ -615,7 +615,7 @@ window.LANDING_EN = {
    "segundos": "seconds",
    "O EAFIT Walk abre para todos em 1º de janeiro de 2027, às 10h": "EAFIT Walk opens to everyone on January 1, 2027, at 10 a.m.",
    "A abertura do EAFIT Walk está acontecendo. Atualize o app e escolha Caminhada em Perfil › Meu esporte.": "EAFIT Walk is opening now. Update the app and choose Walking in Profile › My sport.",
-   "O EAFIT Walk ainda não abriu. O botão Teste grátis desta página leva ao EAFIT Gym e ao EAFIT Run, que já estão no ar.": "EAFIT Walk has not opened yet. The Try it free button on this page takes you to EAFIT Gym and EAFIT Run, which are already live.",
+   "O EAFIT Walk ainda não abriu. Os botões de teste desta página levam ao EAFIT Gym e ao EAFIT Run, que já estão no ar.": "EAFIT Walk has not opened yet. The trial buttons on this page take you to EAFIT Gym and EAFIT Run, which are already live.",
    "Biblioteca ampliada, agora com antebraço, mobilidade e alongamento": "Expanded library, now with forearms, mobility and stretching",
    "Peito": "Chest",
    "Costas": "Back",
