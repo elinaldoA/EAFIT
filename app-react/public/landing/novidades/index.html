@@ -73,21 +73,20 @@
       </a>
       <nav id="site-nav" aria-label="Principal">
         <ul class="nav-links">
+          <li><a href="/treino/">Treino</a></li>
+          <li><a href="/corrida/">Corrida</a></li>
+          <li><a href="/personal/">Personal</a></li>
           <li><a href="/recursos/">Recursos</a></li>
-          <li><a href="/como-funciona/">Como funciona</a></li>
-          <li><a href="/personal/">Para personais</a></li>
-          <li><a href="/exercicios/">Exercícios</a></li>
-          <li><a href="/corrida/" translate="no">EAFIT Run</a></li>
-          <li><a href="/walk/" translate="no">EAFIT Walk</a></li>
           <li><a href="/ajuda/">Ajuda</a></li>
-          <li><a href="/sobre/">Sobre</a></li>
         </ul>
         <div class="nav-tools">
+          <a class="btn btn-ghost btn-sm nav-login-menu" href="/app/" data-login>Entrar</a>
           <button type="button" class="lang-btn" id="lang-toggle" aria-label="EN: switch to English / Mudar para inglês">EN</button>
         </div>
       </nav>
       <div class="nav-actions">
-        <a class="btn btn-primary btn-sm" href="/app/">Abrir app</a>
+        <a class="btn btn-ghost btn-sm nav-login" href="/app/" data-login>Entrar</a>
+        <a class="btn btn-primary btn-sm" href="/app/">Teste grátis</a>
         <button type="button" class="nav-toggle" id="nav-toggle" aria-controls="site-nav" aria-expanded="false" aria-label="Menu">
           <svg class="bars" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
           <svg class="x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
@@ -111,6 +110,16 @@
     <section>
       <div class="wrap">
         <ol class="timeline timeline--log">
+          <li class="reveal"><span class="num"></span><div><h2>Dezembro de 2026</h2><ul class="checks">
+            <li>21/12 · Site novo, com Treino, Corrida e Personal em páginas próprias e a biblioteca de exercícios pesquisável</li>
+            <li>16/12 · Stories e vídeo do percurso para compartilhar o treino e a corrida</li>
+            <li>15/12 · Corrida: ritmo agora, bloqueio de tela, resumo no fim da corrida, botão Parar sem precisar segurar e previsão da meta ao vivo</li>
+            <li>15/12 · Treino em destaque no meio da barra e Histórico na barra inferior</li>
+            <li>11/12 · Aviso do dia pede o registro da noite de sono, na hora de acordar</li>
+            <li>08/12 · Plano de treino respeita objetivo, idade, limitações e dias por semana; cartão do primeiro treino depois do cadastro; modo viagem com circuito sem equipamento</li>
+            <li>04/12 · Perfil separa Meu corpo (medidas) e Meu treino (meta, nível e local)</li>
+            <li>Dezembro · Demonstração em GIF própria para dezenas de exercícios</li>
+          </ul></div></li>
           <li class="reveal"><span class="num"></span><div><h2>Outubro de 2026</h2><ul class="checks">
             <li>Nutrição com o dia inteiro num card: um gráfico de pizza mostra de onde vieram as calorias, com proteína, carboidratos, gorduras, fibras e sódio lado a lado contra a meta</li>
             <li>Treino mais inteligente: o cartão de hoje diz quais exercícios estão prontos para subir carga e quais travaram, oferece recuperar o treino que ficou para trás, avisa quando é hora da semana leve e compara o volume com a semana passada</li>
@@ -133,7 +142,7 @@
             <li>Bloqueio do app com digital, Face ID ou o bloqueio de tela do aparelho</li>
             <li>Programa de embaixadores: link próprio de divulgação e painel com números no Perfil</li>
             <li>Treinador por voz mais natural, que comenta a carga da última vez, a metade do treino e a meta da semana, e ganha o modo à vontade</li>
-            <li>Biblioteca com 1000 exercícios, agora com antebraço, mobilidade e alongamento</li>
+            <li>Biblioteca ampliada, agora com antebraço, mobilidade e alongamento</li>
             <li>Feriados nacionais marcados no calendário do histórico</li>
             <li>Peso novo que muda a faixa de IMC atualiza o treino sozinho</li>
             <li>EAFIT no Instagram: siga @eafitapp</li>
@@ -173,22 +182,19 @@
     </section>
 
     <!-- ========== CTA FINAL ========== -->
-    <section data-section="cta">
-      <div class="wrap">
-        <div class="cta-band reveal">
-          <h2>Seu próximo treino já pode ficar registrado.</h2>
-          <p>Crie a conta em menos de 2 minutos. Comece agora, sem anúncios e funciona offline.</p>
-          <a class="btn btn-primary" href="/app/">Começar agora
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-          </a>
-          <p class="hint">Dica: no celular, <a href="/ajuda/#instalar">adicione à tela inicial</a> e use como app.</p>
-        </div>
-      </div>
-    </section>
   </main>
 
   <!-- site-footer: igual em todas as páginas -->
   <footer>
+    <section class="cta-strip" data-section="cta">
+      <div class="wrap">
+        <div>
+          <h2>Seu treino, sempre com você.</h2>
+          <p>Sem cartão • Sem baixar na loja</p>
+        </div>
+        <a class="btn btn-primary btn-lg" href="/app/">Teste grátis <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a>
+      </div>
+    </section>
     <div class="wrap footer-inner">
       <div class="footer-brand">
         <a class="logo" translate="no" href="/"><img src="/app/icon.svg" alt="" width="30" height="30" />EAFIT</a>
@@ -196,42 +202,43 @@
       </div>
       <div class="footer-cols">
         <div class="footer-col">
-          <h2>App</h2>
+          <h2>Módulos</h2>
           <ul>
-            <li><a href="/app/">Abrir app</a></li>
+            <li><a href="/treino/">Treino</a></li>
+            <li><a href="/corrida/">Corrida</a></li>
+            <li><a href="/personal/">Personal</a></li>
+            <li><a href="/walk/">Walk · em breve</a></li>
             <li><a href="/recursos/">Recursos</a></li>
-            <li><a href="/como-funciona/">Como funciona</a></li>
-            <li><a href="/personal/">Para personais</a></li>
             <li><a href="/exercicios/">Exercícios</a></li>
-            <li><a href="/corrida/" translate="no">EAFIT Run</a></li>
-            <li><a href="/walk/" translate="no">EAFIT Walk</a></li>
-            <li><a href="/novidades/">Novidades</a></li>
           </ul>
         </div>
         <div class="footer-col">
           <h2>Ajuda</h2>
           <ul>
             <li><a href="/ajuda/">Central de ajuda</a></li>
+            <li><a href="/como-funciona/">Como funciona</a></li>
             <li><a href="/ajuda/#instalar">Como instalar</a></li>
-            <li><a href="/ajuda/#faq">Perguntas frequentes</a></li>
             <li><a href="/sobre/#contato">Contato</a></li>
-            <li><a href="https://www.instagram.com/eafitapp/" target="_blank" rel="noopener noreferrer">Instagram</a></li>
-
-            <li><a href="https://www.tiktok.com/@eafitapp" target="_blank" rel="noopener noreferrer">TikTok</a></li>
-
-            <li><a href="https://www.facebook.com/@eafitapp" target="_blank" rel="noopener noreferrer">Facebook</a></li>
-
-
           </ul>
         </div>
         <div class="footer-col">
           <h2 translate="no">EAFIT</h2>
           <ul>
             <li><a href="/sobre/">Sobre</a></li>
-            <li><a href="/influenciadores/">Influenciadores e embaixadores</a></li>
             <li><a href="/seguranca/">Segurança e privacidade</a></li>
+            <li><a href="/novidades/">Novidades</a></li>
+            <li><a href="/influenciadores/">Influenciadores e embaixadores</a></li>
             <li><a href="/app/legal/termos.html">Termos de Uso</a></li>
             <li><a href="/app/legal/privacidade.html">Privacidade</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2>Redes</h2>
+          <ul>
+            <li><a href="https://www.instagram.com/eafitapp/" target="_blank" rel="noopener noreferrer">Instagram @eafitapp</a></li>
+            <li><a href="https://www.tiktok.com/@eafitapp" target="_blank" rel="noopener noreferrer">TikTok @eafitapp</a></li>
+            <li><a href="https://www.facebook.com/@eafitapp" target="_blank" rel="noopener noreferrer">Facebook @eafitapp</a></li>
+            <li><a href="https://www.youtube.com/@eafitapp" target="_blank" rel="noopener noreferrer">YouTube @eafitapp</a></li>
           </ul>
         </div>
       </div>
@@ -245,7 +252,7 @@
     </div>
   </footer>
 
-  <div class="sticky-cta" id="sticky-cta" aria-hidden="true"><a class="btn btn-primary" href="/app/" tabindex="-1">Começar agora</a></div>
+  <div class="sticky-cta" id="sticky-cta" aria-hidden="true"><a class="btn btn-primary" href="/app/" tabindex="-1">Teste grátis</a><span class="sticky-note">Sem cartão • Sem baixar na loja</span></div>
   <!-- /site-footer -->
 </body>
 </html>

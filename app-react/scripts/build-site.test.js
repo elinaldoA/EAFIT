@@ -25,6 +25,56 @@ describe('casca do site', () => {
         expect(page.includes(block), `${p}: bloco site-${name} diferente do da home`).toBe(true);
       }
     }
+    for (const [name, out] of [['biblioteca', html]]) {
+      for (const [block, text] of Object.entries(shell)) expect(out.includes(text), `${name}: bloco site-${block}`).toBe(true);
+    }
+  });
+
+  it('todas as páginas têm o CTA "Teste grátis" com "Sem cartão • Sem baixar na loja" e nenhuma cita prazo de teste', () => {
+    for (const p of [...handPages, '404.html']) {
+      const page = read(p);
+      expect(page, p).toContain('Teste grátis');
+      expect(page, p).toContain('Sem cartão • Sem baixar na loja');
+      expect(page, p).not.toMatch(/\b\d+\s*(dias?|semanas?|meses|mês)\b[^<.]{0,30}(grátis|gratuit|teste|trial)/i);
+      expect(page, p).not.toMatch(/(grátis|gratuit|teste|trial)[^<.]{0,30}\b\d+\s*(dias?|semanas?|meses|mês)\b/i);
+      expect(page.toLowerCase(), p).not.toContain('trial');
+    }
+  });
+
+  it('o menu tem Treino · Corrida · Personal · Recursos · Ajuda, Entrar e Teste grátis', () => {
+    const d = new DOMParser().parseFromString(read('index.html'), 'text/html');
+    const links = [...d.querySelectorAll('.nav-links a')].map(a => [a.textContent.trim(), a.getAttribute('href')]);
+    expect(links).toEqual([['Treino', '/treino/'], ['Corrida', '/corrida/'], ['Personal', '/personal/'], ['Recursos', '/recursos/'], ['Ajuda', '/ajuda/']]);
+    const actions = [...d.querySelectorAll('.nav-actions .btn')].map(a => a.textContent.trim());
+    expect(actions).toEqual(['Entrar', 'Teste grátis']);
+  });
+
+  it('o Walk fica só em breve: sem data e sem teste grátis do Walk', () => {
+    const walk = read('walk/index.html');
+    expect(walk).toContain('walk-waitlist-form');
+    expect(walk).not.toMatch(/\b\d{1,2}\/\d{1,2}\/20\d\d\b|\b(janeiro|fevereiro|março|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro) de 20\d\d/i);
+  });
+
+  it('os números da biblioteca são os mesmos em todo o site (total e com demonstração)', () => {
+    const s = summarize(all);
+    const total = s.total.toLocaleString('pt-BR');
+    const demos = s.demos.toLocaleString('pt-BR');
+    for (const p of [...handPages, '404.html']) {
+      const text = read(p).replace(/<script[\s\S]*?<\/script>/g, '');
+      for (const m of text.matchAll(/(\d[\d.]*)\s+exercícios/g)) expect(m[1], `${p}: ${m[0]}`).toBe(total);
+      for (const m of text.matchAll(/(\d[\d.]*)\s+com demonstração/g)) expect(m[1], `${p}: ${m[0]}`).toBe(demos);
+    }
+    expect(total).toBe('1.115');
+    expect(demos).toBe('1.113');
+  });
+
+  it('o site não mostra preço, depoimento nem número de usuários inventado', () => {
+    for (const p of [...handPages, '404.html']) {
+      const text = read(p).replace(/<script[\s\S]*?<\/script>/g, '');
+      expect(text, p).not.toMatch(/R\$\s?\d/);
+      expect(text, p).not.toMatch(/class="quote"|data-section="testimonials"/);
+      expect(text, p).not.toMatch(/\d[\d.]*\+?\s+(pessoas|usuários|alunos)\s+(treinando|ativos)/i);
+    }
   });
 
   it('os links pra grupos da biblioteca apontam pra grupos que existem', () => {
@@ -55,12 +105,13 @@ describe('biblioteca de exercícios em números', () => {
     expect(s.demos).toBeLessThanOrEqual(s.total);
   });
 
-  it('a página mostra os números e não revela nome de exercício', () => {
+  it('a biblioteca mostra os números, todos os exercícios e busca', () => {
     const s = summarize(all);
-    expect(doc.querySelector('.stat b').textContent).toBe(String(s.total));
-    expect(doc.querySelectorAll('.group-card').length).toBe(s.groups.length);
-    const leaked = all.filter(ex => html.includes(ex.nome)).map(ex => ex.nome);
-    expect(leaked).toEqual([]);
+    expect(doc.querySelector('.stat b').textContent).toBe(s.total.toLocaleString('pt-BR'));
+    expect(doc.querySelectorAll('.ex-group').length).toBe(s.groups.length);
+    expect(doc.querySelectorAll('.ex-list li').length).toBe(s.total);
+    expect(doc.querySelectorAll('#ex-chips .chip').length).toBe(s.groups.length + 1);
+    expect(doc.querySelector('[data-ex-search]')).toBeTruthy();
   });
 
   it('todo texto da página gerada tem inglês', () => {
@@ -68,7 +119,7 @@ describe('biblioteca de exercícios em números', () => {
     new Function('window', read('i18n-en.js'))(win);
     const own = buildDictionary();
     const text = { ...win.LANDING_EN.text, ...own.text };
-    const same = new Set([...own.same, 'EAFIT', 'EN', 'App', 'wger.de', 'contato.eafit@gmail.com', 'Instagram', 'TikTok', 'Facebook']);
+    const same = new Set([...own.same, 'EAFIT', 'EN', 'App', 'wger.de', 'contato.eafit@gmail.com', 'Instagram', 'TikTok', 'Facebook', 'YouTube', 'Instagram @eafitapp', 'TikTok @eafitapp', 'Facebook @eafitapp', 'YouTube @eafitapp', 'EAFIT Gym', 'EAFIT Run', 'EAFIT Walk']);
     const norm = t => t.replace(/\s+/g, ' ').trim();
     const noLetters = t => !/[A-Za-zÀ-ú]{2}/.test(t);
     const missing = new Set();
@@ -76,6 +127,7 @@ describe('biblioteca de exercícios em números', () => {
     let n;
     while ((n = walker.nextNode())) {
       if (['SCRIPT', 'STYLE'].includes(n.parentNode.nodeName)) continue;
+      if (n.parentNode.closest('.ex-list b')) continue; // nome do exercício: a biblioteca é em português
       const t = norm(n.nodeValue);
       if (t && !noLetters(t) && !(t in text) && !same.has(t)) missing.add(t);
     }
@@ -83,9 +135,12 @@ describe('biblioteca de exercícios em números', () => {
     expect([...missing]).toEqual([]);
   });
 
-  it('o sitemap traz as páginas escritas à mão e a biblioteca, sem páginas por exercício', () => {
+  it('o sitemap traz as páginas escritas à mão, a biblioteca', () => {
     const xml = buildSitemap();
     for (const p of handPages.slice(1)) expect(xml).toContain(`https://eafit.com.br/${p.replace('index.html', '')}</loc>`);
+    for (const page of ['/treino/', '/corrida/', '/personal/', '/recursos/', '/como-funciona/', '/ajuda/', '/walk/', '/influenciadores/', '/sobre/', '/seguranca/', '/novidades/']) {
+      expect(xml, page).toContain(`https://eafit.com.br${page}</loc>`);
+    }
     expect(xml).toContain('https://eafit.com.br/exercicios/</loc>');
     expect(xml.match(/<url>/g).length).toBe(handPages.length + 4);
   });

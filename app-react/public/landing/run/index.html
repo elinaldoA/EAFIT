@@ -77,21 +77,20 @@
       </a>
       <nav id="site-nav" aria-label="Principal">
         <ul class="nav-links">
+          <li><a href="/treino/">Treino</a></li>
+          <li><a href="/corrida/">Corrida</a></li>
+          <li><a href="/personal/">Personal</a></li>
           <li><a href="/recursos/">Recursos</a></li>
-          <li><a href="/como-funciona/">Como funciona</a></li>
-          <li><a href="/personal/">Para personais</a></li>
-          <li><a href="/exercicios/">Exercícios</a></li>
-          <li><a href="/corrida/" translate="no">EAFIT Run</a></li>
-          <li><a href="/walk/" translate="no">EAFIT Walk</a></li>
           <li><a href="/ajuda/">Ajuda</a></li>
-          <li><a href="/sobre/">Sobre</a></li>
         </ul>
         <div class="nav-tools">
+          <a class="btn btn-ghost btn-sm nav-login-menu" href="/app/" data-login>Entrar</a>
           <button type="button" class="lang-btn" id="lang-toggle" aria-label="EN: switch to English / Mudar para inglês">EN</button>
         </div>
       </nav>
       <div class="nav-actions">
-        <a class="btn btn-primary btn-sm" href="/app/">Abrir app</a>
+        <a class="btn btn-ghost btn-sm nav-login" href="/app/" data-login>Entrar</a>
+        <a class="btn btn-primary btn-sm" href="/app/">Teste grátis</a>
         <button type="button" class="nav-toggle" id="nav-toggle" aria-controls="site-nav" aria-expanded="false" aria-label="Menu">
           <svg class="bars" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
           <svg class="x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
@@ -117,6 +116,15 @@
 
   <!-- site-footer: igual em todas as páginas -->
   <footer>
+    <section class="cta-strip" data-section="cta">
+      <div class="wrap">
+        <div>
+          <h2>Seu treino, sempre com você.</h2>
+          <p>Sem cartão • Sem baixar na loja</p>
+        </div>
+        <a class="btn btn-primary btn-lg" href="/app/">Teste grátis <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a>
+      </div>
+    </section>
     <div class="wrap footer-inner">
       <div class="footer-brand">
         <a class="logo" translate="no" href="/"><img src="/app/icon.svg" alt="" width="30" height="30" />EAFIT</a>
@@ -124,42 +132,43 @@
       </div>
       <div class="footer-cols">
         <div class="footer-col">
-          <h2>App</h2>
+          <h2>Módulos</h2>
           <ul>
-            <li><a href="/app/">Abrir app</a></li>
+            <li><a href="/treino/">Treino</a></li>
+            <li><a href="/corrida/">Corrida</a></li>
+            <li><a href="/personal/">Personal</a></li>
+            <li><a href="/walk/">Walk · em breve</a></li>
             <li><a href="/recursos/">Recursos</a></li>
-            <li><a href="/como-funciona/">Como funciona</a></li>
-            <li><a href="/personal/">Para personais</a></li>
             <li><a href="/exercicios/">Exercícios</a></li>
-            <li><a href="/corrida/" translate="no">EAFIT Run</a></li>
-            <li><a href="/walk/" translate="no">EAFIT Walk</a></li>
-            <li><a href="/novidades/">Novidades</a></li>
           </ul>
         </div>
         <div class="footer-col">
           <h2>Ajuda</h2>
           <ul>
             <li><a href="/ajuda/">Central de ajuda</a></li>
+            <li><a href="/como-funciona/">Como funciona</a></li>
             <li><a href="/ajuda/#instalar">Como instalar</a></li>
-            <li><a href="/ajuda/#faq">Perguntas frequentes</a></li>
             <li><a href="/sobre/#contato">Contato</a></li>
-            <li><a href="https://www.instagram.com/eafitapp/" target="_blank" rel="noopener noreferrer">Instagram</a></li>
-
-            <li><a href="https://www.tiktok.com/@eafitapp" target="_blank" rel="noopener noreferrer">TikTok</a></li>
-
-            <li><a href="https://www.facebook.com/@eafitapp" target="_blank" rel="noopener noreferrer">Facebook</a></li>
-
-
           </ul>
         </div>
         <div class="footer-col">
           <h2 translate="no">EAFIT</h2>
           <ul>
             <li><a href="/sobre/">Sobre</a></li>
-            <li><a href="/influenciadores/">Influenciadores e embaixadores</a></li>
             <li><a href="/seguranca/">Segurança e privacidade</a></li>
+            <li><a href="/novidades/">Novidades</a></li>
+            <li><a href="/influenciadores/">Influenciadores e embaixadores</a></li>
             <li><a href="/app/legal/termos.html">Termos de Uso</a></li>
             <li><a href="/app/legal/privacidade.html">Privacidade</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2>Redes</h2>
+          <ul>
+            <li><a href="https://www.instagram.com/eafitapp/" target="_blank" rel="noopener noreferrer">Instagram @eafitapp</a></li>
+            <li><a href="https://www.tiktok.com/@eafitapp" target="_blank" rel="noopener noreferrer">TikTok @eafitapp</a></li>
+            <li><a href="https://www.facebook.com/@eafitapp" target="_blank" rel="noopener noreferrer">Facebook @eafitapp</a></li>
+            <li><a href="https://www.youtube.com/@eafitapp" target="_blank" rel="noopener noreferrer">YouTube @eafitapp</a></li>
           </ul>
         </div>
       </div>
@@ -173,7 +182,7 @@
     </div>
   </footer>
 
-  <div class="sticky-cta" id="sticky-cta" aria-hidden="true"><a class="btn btn-primary" href="/app/" tabindex="-1">Começar agora</a></div>
+  <div class="sticky-cta" id="sticky-cta" aria-hidden="true"><a class="btn btn-primary" href="/app/" tabindex="-1">Teste grátis</a><span class="sticky-note">Sem cartão • Sem baixar na loja</span></div>
   <!-- /site-footer -->
 
 </body>

@@ -23,8 +23,9 @@ const norm = s => s.replace(/\s+/g, ' ').trim();
 const docs = pages.map(p => new DOMParser().parseFromString(fs.readFileSync(path.join(dir, p), 'utf8'), 'text/html'));
 
 const SAME = new Set([
-  'EAFIT', 'EA', 'App', 'wger.de', 'contato.eafit@gmail.com', 'Instagram', 'TikTok', 'Facebook', '@eafitapp', 'eafit.com.br/app', 'P7K2QX',
+  'EAFIT', 'EA', 'App', 'wger.de', 'contato.eafit@gmail.com', 'Instagram', 'TikTok', 'Facebook', 'YouTube', '@eafitapp', 'eafit.com.br/app', 'P7K2QX',
   'Rafael', 'Mariana', 'Carlos', 'Rafa', 'Bruno', 'Carol', 'Lia', 'Cardio',
+  'Instagram @eafitapp', 'TikTok @eafitapp', 'Facebook @eafitapp', 'YouTube @eafitapp', 'EAFIT Gym', 'EAFIT Run', 'EAFIT Walk',
   'EN', '26 kg', '140 kg', '110 kg', '36 kg', '+200ml', '+300ml', '+500ml', '+750ml', '· CC BY-SA 4.0',
 ]);
 const noLetters = t => !/[A-Za-zÀ-ú]{2}/.test(t);

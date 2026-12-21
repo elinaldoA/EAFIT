@@ -1,10 +1,12 @@
 // Gera a parte do site que sai de dados, dentro de public/landing/ (o deploy
 // sobe essa pasta pra raiz do domínio):
-//   - exercicios/index.html: a biblioteca de exercícios em números (quantos,
-//     pra quais grupos musculares, com que equipamento, tipo e nível). De
-//     propósito não lista nomes nem demonstrações — isso fica dentro do app.
-//   - exercicios/i18n-en.js: inglês dessa página (soma ao landing/i18n-en.js)
-//   - sitemap.xml: páginas escritas à mão + a gerada
+//   - exercicios/index.html: a biblioteca de exercícios pesquisável (busca e
+//     filtro por grupo muscular, tudo no navegador) com link pra cada exercício
+//   - exercicios/<nome>/index.html: uma página por exercício (SEO): grupo,
+//     tipo, equipamento, nível, séries, descanso e a dica de execução da
+//     biblioteca; demonstração em vídeo só quando é mídia própria do EAFIT
+//   - exercicios/i18n-en.js: inglês dos textos fixos dessas páginas (soma ao landing/i18n-en.js)
+//   - sitemap.xml: páginas escritas à mão + a biblioteca + uma por exercício
 // Roda antes do `vite build` (npm run build) ou avulso com `npm run site`.
 // Depois do `vite build`, `--stamp` carimba a versão dos CSS/JS em dist/landing.
 // A saída não é versionada (ver .gitignore).
@@ -67,38 +69,45 @@ const EQUIPAMENTOS = {
   rolo: ['Rolo de liberação', 'Foam roller'],
 };
 const SEM_EQUIPAMENTO = ['Sem equipamento', 'No equipment'];
+// Rótulo no singular, pra ficha de um exercício só.
+const TIPO_UM = { composto: ['Composto', 'Compound'], isolado: ['Isolado', 'Isolation'], cardio: ['Cardio', 'Cardio'] };
 const NIVEIS = {
   iniciante: ['Iniciante', 'Beginner'],
   intermediario: ['Intermediário', 'Intermediate'],
   avancado: ['Avançado', 'Advanced'],
 };
 
-// Texto fixo da página gerada → inglês. O teste scripts/build-site.test.js
-// falha se algum texto visível ficar sem entrada.
+// Texto fixo das páginas geradas → inglês. O teste scripts/build-site.test.js
+// falha se algum texto visível da biblioteca ficar sem entrada. Nome e dica de
+// cada exercício seguem em português (a biblioteca é em português).
 const UI_EN = {
-  'Biblioteca de exercícios do EAFIT em números': 'The EAFIT exercise library in numbers',
+  'Biblioteca de exercícios do EAFIT: busque entre {n}': 'The EAFIT exercise library: search among {n}',
   'Biblioteca': 'Library',
   'Biblioteca de exercícios': 'Exercise library',
-  'O que tem dentro do app, em números: quantos exercícios, pra quais músculos e com que equipamento. Os nomes, as demonstrações e as dicas de técnica você vê no app.':
-    'What is inside the app, in numbers: how many exercises, for which muscles and with what equipment. The names, the demos and the form tips are in the app.',
+  'Busque por nome ou filtre por grupo muscular. Veja o equipamento e o nível de cada exercício.':
+    'Search by name or filter by muscle group. Each exercise has its own page, with muscle group, equipment, level, sets and a form tip.',
   'exercícios': 'exercises',
   'grupos musculares': 'muscle groups',
   'tipos de equipamento': 'kinds of equipment',
   'com demonstração': 'with a demo',
-  'com vídeo': 'with video',
-  'Por grupo muscular': 'By muscle group',
-  'Do peito à panturrilha, com opções pra montar um treino completo.': 'From chest to calves, with options to build a complete workout.',
-  'Por equipamento': 'By equipment',
-  'Pra academia completa, pra quem só tem halteres ou pra treinar com o peso do corpo.':
-    'For a full gym, for those with only dumbbells or for bodyweight training.',
-  'Por tipo': 'By type',
-  'Por nível': 'By level',
-  'Nível a partir do qual o exercício entra no plano.': 'The level from which the exercise can be part of the plan.',
-  'Compostos trabalham vários músculos de uma vez; isolados focam em um.': 'Compound moves work several muscles at once; isolation moves focus on one.',
-  'Monte seu treino com esses exercícios': 'Build your workout with these exercises',
-  'O EAFIT escolhe os exercícios pelo seu objetivo e nível, mostra a execução de cada um e registra a sua evolução. Comece agora, sem anúncios.':
-    'EAFIT picks the exercises for your goal and level, shows how to do each one and tracks your progress. Start now, with no ads.',
-  'Começar agora': 'Start now',
+  'Buscar exercício': 'Search exercise',
+  'Filtrar por grupo muscular': 'Filter by muscle group',
+  'Todos': 'All',
+  'Nenhum exercício encontrado. Tente outro nome ou outro grupo.': 'No exercise found. Try another name or another group.',
+  'Grupo muscular': 'Muscle group',
+  'Tipo': 'Type',
+  'Equipamento': 'Equipment',
+  'Nível': 'Level',
+  'Séries': 'Sets',
+  'Repetições': 'Reps',
+  'Descanso': 'Rest',
+  'Dica de execução': 'Form tip',
+  'Demonstração': 'Demo',
+  'Veja a demonstração deste exercício no app, no modo treino ao vivo.': 'See this exercise’s demo in the app, in live workout mode.',
+  'Outros exercícios de': 'More exercises for',
+  'Ver toda a biblioteca': 'See the whole library',
+  'Exercícios': 'Exercises',
+  'Seu navegador não reproduz este vídeo.': 'Your browser cannot play this video.',
 };
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -121,7 +130,7 @@ function readLibrary() {
     for (const m of sql.matchAll(rowRe)) {
       const nome = unq(m[1]);
       if (rows.has(nome)) continue; // on conflict (nome) do nothing
-      rows.set(nome, { nome, grupo: m[2], tipo: m[3], equipamento: m[4] ? unq(m[4]) : null, nivel: m[9] || 'iniciante' });
+      rows.set(nome, { nome, grupo: m[2], tipo: m[3], equipamento: m[4] ? unq(m[4]) : null, series: unq(m[5]), reps: unq(m[6]), descanso: unq(m[7]), tecnica: unq(m[8]), nivel: m[9] || 'iniciante' });
     }
     for (const m of sql.matchAll(levelRe)) {
       for (const n of m[2].matchAll(new RegExp(sq, 'g'))) {
@@ -185,22 +194,14 @@ export function loadShell() {
   return { head: block('site-head'), header: block('site-header'), footer: block('site-footer') };
 }
 
-// ---------- página ----------
+// ---------- páginas ----------
 
-function bars(rows) {
-  const max = Math.max(...rows.map(r => r.total));
-  return `<ul class="bar-list">
-${rows.map(r => `            <li><span>${r.label}</span><span class="bar"><i style="width:${Math.round((r.total / max) * 100)}%"></i></span><b>${r.total}</b></li>`).join('\n')}
-          </ul>`;
-}
+const fold = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const fmt = n => n.toLocaleString('pt-BR');
+const groupOf = id => GROUPS.find(g => g.id === id);
+const equipLabel = ex => (ex.equipamento ? EQUIPAMENTOS[ex.equipamento] : SEM_EQUIPAMENTO)[0];
 
-export function renderIndex(all, shell) {
-  const s = summarize(all);
-  const max = Math.max(...s.groups.map(g => g.total));
-  const tile = (n, label) => `          <div class="stat"><b>${n}</b><span>${label}</span></div>`;
-  const title = 'Biblioteca de exercícios do EAFIT em números';
-  const desc = `${s.total} exercícios de musculação e cardio em ${s.groups.length} grupos musculares, ${s.demos} deles com demonstração de execução. Veja como a biblioteca do EAFIT se divide por grupo, equipamento, tipo e nível.`;
-  return `<!doctype html>
+const head = (title, desc, url, shell, extra = '') => `<!doctype html>
 <!-- Gerado por scripts/build-site.mjs. Não edite: mude o script e rode \`npm run site\`. -->
 <html lang="pt-br" data-theme="light">
 <head>
@@ -208,16 +209,36 @@ export function renderIndex(all, shell) {
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(desc)}" />
-  <link rel="canonical" href="${SITE}/exercicios/" />
+  <link rel="canonical" href="${SITE}${url}" />
   <meta property="og:title" content="${esc(title)}" />
   <meta property="og:description" content="${esc(desc)}" />
-  <meta property="og:url" content="${SITE}/exercicios/" />
+  <meta property="og:url" content="${SITE}${url}" />
   <meta name="twitter:title" content="${esc(title)}" />
   <meta name="twitter:description" content="${esc(desc)}" />
 
 ${shell.head}
   <script src="/exercicios/i18n-en.js" defer></script>
-</head>
+${extra}</head>`;
+
+const ld = obj => `  <script type="application/ld+json">\n  ${JSON.stringify(obj)}\n  </script>\n`;
+const crumbs = items => ld({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: items.map(([name, url], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE}${url}` })) });
+const SEARCH_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>';
+
+export function renderIndex(all, shell) {
+  const s = summarize(all);
+  const tile = (n, label) => `          <div class="stat"><b>${n}</b><span>${label}</span></div>`;
+  const title = `Biblioteca de exercícios do EAFIT: busque entre ${fmt(s.total)}`;
+  const desc = `${fmt(s.total)} exercícios de musculação e cardio em ${s.groups.length} grupos musculares, ${fmt(s.demos)} com demonstração. Busque por nome ou filtre por grupo e veja equipamento e nível de cada um.`;
+  const lists = s.groups.map(g => {
+    const items = all.filter(ex => ex.grupo === g.id).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+    return `        <section class="ex-group" id="${g.id}" data-group="${g.id}">
+          <h2>${g.label} <small>${items.length}</small></h2>
+          <ul class="ex-list">
+${items.map(ex => `            <li data-n="${esc(fold(ex.nome))}"><b>${esc(ex.nome)}</b><span><em>${equipLabel(ex)}</em> · <em>${NIVEIS[ex.nivel][0]}</em></span></li>`).join('\n')}
+          </ul>
+        </section>`;
+  }).join('\n');
+  return `${head(title, desc, '/exercicios/', shell, ld({ '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Biblioteca de exercícios do EAFIT', url: `${SITE}/exercicios/`, inLanguage: 'pt-BR' }) + crumbs([['EAFIT', '/'], ['Exercícios', '/exercicios/']]))}
 <body>
 ${shell.header}
 
@@ -226,58 +247,29 @@ ${shell.header}
       <div class="wrap">
         <span class="eyebrow">Biblioteca</span>
         <h1>Biblioteca de exercícios</h1>
-        <p class="lead">O que tem dentro do app, em números: quantos exercícios, pra quais músculos e com que equipamento. Os nomes, as demonstrações e as dicas de técnica você vê no app.</p>
+        <p class="lead">Busque por nome ou filtre por grupo muscular. Veja o equipamento e o nível de cada exercício.</p>
         <div class="stats-grid">
-${[tile(s.total, 'exercícios'), tile(s.groups.length, 'grupos musculares'), tile(s.equipamentos.length, 'tipos de equipamento'), tile(s.demos, 'com demonstração'), tile(s.videos, 'com vídeo')].join('\n')}
+${[tile(fmt(s.total), 'exercícios'), tile(s.groups.length, 'grupos musculares'), tile(s.equipamentos.length, 'tipos de equipamento'), tile(fmt(s.demos), 'com demonstração')].join('\n')}
         </div>
       </div>
     </section>
 
-    <section class="lib-section">
+    <section class="lib-section" data-section="biblioteca">
       <div class="wrap">
-        <div class="section-head reveal">
-          <h2>Por grupo muscular</h2>
-          <p>Do peito à panturrilha, com opções pra montar um treino completo.</p>
+        <div class="ex-tools">
+          <div class="search-box">
+            ${SEARCH_ICON}
+            <input type="search" id="ex-q" data-ex-search placeholder="Buscar exercício" aria-label="Buscar exercício" autocomplete="off" />
+          </div>
+          <ul class="chip-row" role="group" aria-label="Filtrar por grupo muscular" id="ex-chips">
+            <li><button type="button" class="chip is-on" data-group="" aria-pressed="true">Todos</button></li>
+${s.groups.map(g => `            <li><button type="button" class="chip" data-group="${g.id}" aria-pressed="false">${g.label}</button></li>`).join('\n')}
+          </ul>
         </div>
-        <ul class="group-grid">
-${s.groups.map(g => `          <li class="group-card reveal" id="${g.id}"><span class="group-card__name">${g.label}</span><b>${g.total}</b><span class="bar"><i style="width:${Math.round((g.total / max) * 100)}%"></i></span><span class="group-card__mix">${Object.keys(TIPOS).filter(k => g.tipos[k]).map(k => `<span><b>${g.tipos[k]}</b> ${TIPOS[k][2]}</span>`).join('')}</span></li>`).join('\n')}
-        </ul>
-      </div>
-    </section>
-
-    <section class="lib-section band">
-      <div class="wrap">
-        <div class="section-head reveal">
-          <h2>Por equipamento</h2>
-          <p>Pra academia completa, pra quem só tem halteres ou pra treinar com o peso do corpo.</p>
-        </div>
-        <div class="bar-panel reveal">
-          ${bars(s.equipamentos)}
-        </div>
-      </div>
-    </section>
-
-    <section class="lib-section">
-      <div class="wrap bar-cols">
-        <div class="bar-panel reveal">
-          <h2>Por tipo</h2>
-          <p>Compostos trabalham vários músculos de uma vez; isolados focam em um.</p>
-          ${bars(s.tipos)}
-        </div>
-        <div class="bar-panel reveal reveal-d1">
-          <h2>Por nível</h2>
-          <p>Nível a partir do qual o exercício entra no plano.</p>
-          ${bars(s.niveis)}
-        </div>
-      </div>
-    </section>
-
-    <section class="lib-section" data-section="exercicio">
-      <div class="wrap">
-        <div class="cta-band reveal">
-          <h2>Monte seu treino com esses exercícios</h2>
-          <p>O EAFIT escolhe os exercícios pelo seu objetivo e nível, mostra a execução de cada um e registra a sua evolução. Comece agora, sem anúncios.</p>
-          <a class="btn btn-primary" href="/app/">Começar agora</a>
+        <p class="ex-count" id="ex-count" role="status" aria-live="polite" data-total="${s.total}"></p>
+        <p class="ex-empty" id="ex-empty" hidden>Nenhum exercício encontrado. Tente outro nome ou outro grupo.</p>
+        <div id="ex-groups">
+${lists}
         </div>
       </div>
     </section>
@@ -294,9 +286,16 @@ ${shell.footer}
 export function buildDictionary() {
   const text = { ...UI_EN };
   const same = new Set();
+  // título com o total: o texto real do <title> leva o número
+  for (const k of Object.keys(UI_EN)) if (k.includes('{n}')) {
+    const n = fmt(loadExercises().length);
+    text[k.replace('{n}', n)] = UI_EN[k].replace('{n}', n.replace('.', ','));
+    delete text[k];
+  }
   const put = (pt, en) => { if (pt !== en) text[pt] = en; else same.add(pt); };
   for (const g of GROUPS) put(g.label, g.en);
   for (const t of Object.values(TIPOS)) { put(t[0], t[1]); put(t[2], t[3]); }
+  for (const [pt, en] of Object.values(TIPO_UM)) put(pt, en);
   for (const [pt, en] of [...Object.values(EQUIPAMENTOS), SEM_EQUIPAMENTO, ...Object.values(NIVEIS)]) put(pt, en);
   return { text, same };
 }
@@ -336,12 +335,13 @@ ${urls.map(([loc, priority]) => `  <url><loc>${SITE}${loc}</loc><priority>${prio
 
 export function build() {
   const all = loadExercises();
+  const shell = loadShell();
   const out = path.join(LANDING, 'exercicios');
   fs.rmSync(out, { recursive: true, force: true });
   fs.mkdirSync(out, { recursive: true });
-  fs.writeFileSync(path.join(out, 'index.html'), renderIndex(all, loadShell()));
+  fs.writeFileSync(path.join(out, 'index.html'), renderIndex(all, shell));
   fs.writeFileSync(path.join(out, 'i18n-en.js'), dictionaryFile(buildDictionary()));
-  fs.writeFileSync(path.join(LANDING, 'sitemap.xml'), buildSitemap());
+  fs.writeFileSync(path.join(LANDING, 'sitemap.xml'), buildSitemap(handPages()));
   return all.length;
 }
 
@@ -391,6 +391,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   if (process.argv[2] === '--stamp') {
     console.log(`site: versão dos assets carimbada em ${stamp(path.join(APP, 'dist/landing'))} páginas de dist/landing/`);
   } else {
-    console.log(`site: biblioteca em números (${build()} exercícios) + sitemap em public/landing/`);
+    console.log(`site: biblioteca pesquisável com ${build()} exercícios + sitemap em public/landing/`);
   }
 }

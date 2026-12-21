@@ -451,6 +451,9 @@
     if (!content || !Array.isArray(content.sections)) return;
     if (content.theme && content.theme.primaryColor) applyPrimaryColor(content.theme.primaryColor);
     var main = document.getElementById('top');
+    // Site novo: o texto é o das páginas. O painel só reescreve a página que
+    // pedir isso com data-admin no <main>.
+    if (!main || !main.hasAttribute('data-admin')) return;
     var defaultOrder = Array.prototype.slice.call(main.querySelectorAll(':scope > [data-section]'));
     var order = [];
 
@@ -889,12 +892,25 @@
       .catch(function () {});
   }
 
+  // Lugar do clique = página + parte da página (ex.: "treino-hero", "home-nav",
+  // "corrida-sticky"), pra medir qual página e qual botão levam ao cadastro.
+  // Só [a-z0-9_-], até 40 caracteres (check da tabela landing_events).
+  function pageSlug() {
+    var seg = location.pathname.replace(/index\.html$/, '').split('/').filter(Boolean)[0] || 'home';
+    return seg.replace(/\.html$/, '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 20) || 'home';
+  }
   function clickPlace(a) {
-    if (a.closest('.nav')) return 'nav';
-    if (a.closest('.sticky-cta')) return 'sticky';
-    if (a.closest('footer')) return 'rodape';
-    var sec = a.closest('[data-section]');
-    return (sec && sec.getAttribute('data-section')) || 'outro';
+    var part;
+    if (a.hasAttribute('data-login')) part = 'entrar';
+    else if (a.closest('.nav')) part = 'nav';
+    else if (a.closest('.sticky-cta')) part = 'sticky';
+    else if (a.closest('footer')) part = 'rodape';
+    else {
+      var sec = a.closest('[data-section]') || a.closest('section[id]');
+      var raw = sec && (sec.getAttribute('data-section') || sec.id);
+      part = (raw || (a.closest('.hero, .page-hero') ? 'topo' : 'outro')).toLowerCase().replace(/[^a-z0-9_-]/g, '');
+    }
+    return (pageSlug() + '-' + part).slice(0, 40);
   }
 
   document.addEventListener('click', function (e) {
@@ -1383,4 +1399,67 @@ document.addEventListener('DOMContentLoaded', function () {
     pending = true;
     requestAnimationFrame(run);
   }).observe(document.body, { childList: true, subtree: true, characterData: true });
+});
+
+// ---------- busca: biblioteca de exercícios (/exercicios/) e perguntas da ajuda (/ajuda/) ----------
+// Tudo no navegador, sobre o HTML que já veio pronto (serve sem JS como lista).
+// ?q=texto preenche a busca (usado pela busca da página 404).
+document.addEventListener('DOMContentLoaded', function () {
+  var en = window.LANDING_LANG === 'en';
+  var fold = function (s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); };
+  var param = new URLSearchParams(location.search).get('q') || '';
+  var plural = function (n, pt1, ptN, en1, enN) { return n.toLocaleString(en ? 'en-US' : 'pt-BR') + ' ' + (en ? (n === 1 ? en1 : enN) : (n === 1 ? pt1 : ptN)); };
+
+  var exInput = document.querySelector('[data-ex-search]');
+  if (exInput) {
+    var groups = [].slice.call(document.querySelectorAll('.ex-group'));
+    var chips = [].slice.call(document.querySelectorAll('#ex-chips .chip'));
+    var count = document.getElementById('ex-count');
+    var empty = document.getElementById('ex-empty');
+    var current = '';
+    var applyEx = function () {
+      var q = fold(exInput.value), shown = 0;
+      groups.forEach(function (g) {
+        var inGroup = !current || g.getAttribute('data-group') === current, vis = 0;
+        [].slice.call(g.querySelectorAll('li')).forEach(function (li) {
+          var ok = inGroup && (!q || li.getAttribute('data-n').indexOf(q) !== -1);
+          li.hidden = !ok;
+          if (ok) vis++;
+        });
+        g.hidden = vis === 0;
+        shown += vis;
+      });
+      if (count) count.textContent = plural(shown, 'exercício', 'exercícios', 'exercise', 'exercises');
+      if (empty) empty.hidden = shown !== 0;
+    };
+    exInput.addEventListener('input', applyEx);
+    chips.forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        current = chip.getAttribute('data-group') || '';
+        chips.forEach(function (c) { var on = c === chip; c.classList.toggle('is-on', on); c.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+        applyEx();
+      });
+    });
+    if (param) exInput.value = param;
+    applyEx();
+  }
+
+  var faqInput = document.querySelector('[data-faq-search]');
+  if (faqInput) {
+    var items = [].slice.call(document.querySelectorAll('.faq-list details'));
+    var fcount = document.getElementById('faq-count');
+    var fempty = document.getElementById('faq-empty');
+    var applyFaq = function () {
+      var q = fold(faqInput.value), shown = 0;
+      items.forEach(function (d) {
+        var ok = !q || fold(d.textContent).indexOf(q) !== -1;
+        d.hidden = !ok;
+        if (ok) shown++;
+      });
+      if (fcount) { fcount.hidden = !q; fcount.textContent = plural(shown, 'pergunta encontrada', 'perguntas encontradas', 'question found', 'questions found'); }
+      if (fempty) fempty.hidden = !q || shown !== 0;
+    };
+    faqInput.addEventListener('input', applyFaq);
+    if (param) { faqInput.value = param; applyFaq(); }
+  }
 });

@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="pt-br" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Treino com plano e evolução de carga — EAFIT</title>
+  <meta name="description" content="Treine com plano: séries, cargas e evolução em um só lugar. Modo ao vivo, treino de 20, 30 ou 45 minutos, voz, importação do Strong ou Hevy e offline. Teste grátis." />
+  <link rel="canonical" href="https://eafit.com.br/treino/" />
+  <meta property="og:title" content="Treino com plano e evolução de carga — EAFIT" />
+  <meta property="og:description" content="Treine com plano: séries, cargas e evolução em um só lugar. Modo ao vivo, treino de 20, 30 ou 45 minutos, voz, importação do Strong ou Hevy e offline. Teste grátis." />
+  <meta property="og:url" content="https://eafit.com.br/treino/" />
+  <meta name="twitter:title" content="Treino com plano e evolução de carga — EAFIT" />
+  <meta name="twitter:description" content="Treine com plano: séries, cargas e evolução em um só lugar. Modo ao vivo, treino de 20, 30 ou 45 minutos, voz, importação do Strong ou Hevy e offline. Teste grátis." />
+
+  <!-- site-head: igual em todas as páginas (conferido por scripts/build-site.test.js) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="pt_BR" />
+  <meta property="og:site_name" content="EAFIT" />
+  <meta property="og:image" content="https://eafit.com.br/app/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Logo do EAFIT com o slogan Seu treino, sempre com você" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://eafit.com.br/app/og-image.png" />
+  <link rel="manifest" href="/app/manifest.webmanifest" />
+  <link rel="icon" href="/app/favicon.svg?v=2" type="image/svg+xml" />
+  <link rel="alternate icon" href="/app/favicon.ico?v=2" />
+  <link rel="apple-touch-icon" href="/app/apple-touch-icon.png" />
+  <meta name="theme-color" content="#fafafa" />
+  <meta name="color-scheme" content="light" />
+  <script>
+    // Antes do CSS: marca que há JS (animações de entrada) e aplica o tema
+    // escolhido (mesma chave "theme" do app), pra página não piscar.
+    (function (root) {
+      root.classList.add('js');
+      // Faixa de temporada: reserva o espaço dela (altura medida na visita
+      // anterior) para a página não pular quando ela entrar.
+      try {
+        var sb = JSON.parse(localStorage.getItem('eafit_season_bar') || 'null');
+        var d = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
+        if (sb && sb.h > 0 && sb.until >= d && localStorage.getItem('eafit_season_banner_site') !== sb.id) {
+          root.style.setProperty('--season-h', sb.h + 'px');
+          root.classList.add('season-wait');
+        }
+      } catch (e) { /* sem reserva */ }
+    })(document.documentElement);
+  </script>
+  <link rel="preconnect" href="https://btzdetvoneyhzthsmdrp.supabase.co" crossorigin />
+  <link rel="stylesheet" href="/assets/site.css" />
+  <script src="/i18n-en.js" defer></script>
+  <script src="/assets/site.js" defer></script>
+  <!-- /site-head -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "EAFIT",
+        "item": "https://eafit.com.br/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Treino",
+        "item": "https://eafit.com.br/treino/"
+      }
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "O app monta o treino sozinho?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Monta. Você informa peso, altura, objetivo e nível e o plano da semana sai na hora, com séries, repetições, descanso e técnica. Depois é só editar do seu jeito."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "E se eu tiver pouco tempo?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No cartão de hoje, escolha 20, 30 ou 45 minutos. O app enxuga o treino do dia até caber; amanhã o plano volta inteiro e nada do que você registrou se perde."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Dá para treinar sem internet?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Dá. Séries e água ficam salvas no aparelho e sincronizam sozinhas quando a conexão volta."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Como importo meus treinos do Strong ou do Hevy?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Exporte o CSV no app antigo e envie o arquivo na aba Treino do EAFIT. Seus recordes continuam de onde pararam."
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <!-- site-header: igual em todas as páginas; o link da página atual é marcado por assets/site.js -->
+  <a class="skip-link" href="#top">Pular para o conteúdo</a>
+
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="logo" translate="no" href="/" aria-label="EAFIT — início">
+        <img src="/app/icon.svg" alt="" width="30" height="30" />
+        EAFIT
+      </a>
+      <nav id="site-nav" aria-label="Principal">
+        <ul class="nav-links">
+          <li><a href="/treino/">Treino</a></li>
+          <li><a href="/corrida/">Corrida</a></li>
+          <li><a href="/personal/">Personal</a></li>
+          <li><a href="/recursos/">Recursos</a></li>
+          <li><a href="/ajuda/">Ajuda</a></li>
+        </ul>
+        <div class="nav-tools">
+          <a class="btn btn-ghost btn-sm nav-login-menu" href="/app/" data-login>Entrar</a>
+          <button type="button" class="lang-btn" id="lang-toggle" aria-label="EN: switch to English / Mudar para inglês">EN</button>
+        </div>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn-ghost btn-sm nav-login" href="/app/" data-login>Entrar</a>
+        <a class="btn btn-primary btn-sm" href="/app/">Teste grátis</a>
+        <button type="button" class="nav-toggle" id="nav-toggle" aria-controls="site-nav" aria-expanded="false" aria-label="Menu">
+          <svg class="bars" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+          <svg class="x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <!-- /site-header -->
+
+  <main id="top" tabindex="-1">
+
+    <section class="page-hero is-dark">
+      <div class="wrap">
+        <span class="eyebrow" translate="no">EAFIT Gym</span>
+        <h1>Treine com plano.<br /><span class="accent">Veja cada quilo a mais.</span></h1>
+        <p class="lead">Séries, cargas e evolução em um só lugar para você treinar com consistência.</p>
+        <div class="hero-actions" style="justify-content:center"><a class="btn btn-primary btn-lg" href="/app/">Teste grátis <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a></div>
+        <p class="cta-note">Sem cartão • Sem baixar na loja</p>
+      </div>
+    </section>
+
+    <section id="plano" data-section="plano">
+      <div class="wrap split">
+        <div class="reveal">
+          <span class="eyebrow">Plano</span>
+          <h2>Abra o app e o treino já está pronto</h2>
+          <p>O plano da semana sai pelo seu objetivo e nível, com séries, repetições, descanso e técnica. Na academia ou em casa, ele usa só o equipamento que você tem.</p>
+          <ul class="tick-list">
+            <li>6 objetivos e 3 níveis de experiência</li>
+            <li>Troque, adicione ou remova exercícios quando quiser</li>
+            <li>Sugestão de alternativas do mesmo músculo</li>
+          </ul>
+        </div>
+        <div class="shot-solo reveal reveal-d1"><img class="shot-bare" src="/img/app/treino.webp" data-src-en="/img/app/treino-en.webp" width="580" height="1255" fetchpriority="high" decoding="async" alt="Tela do treino de hoje no EAFIT" /></div>
+      </div>
+    </section>
+
+    <section class="band" id="ao-vivo" data-section="ao-vivo">
+      <div class="wrap split split--rev">
+        <div class="reveal">
+          <span class="eyebrow">Modo ao vivo</span>
+          <h2>Um exercício por vez, sem perder a série de vista</h2>
+          <p>A carga da última vez fica à vista. Marque a série e o descanso começa sozinho, com alarme e a demonstração do movimento a um toque.</p>
+          <ul class="tick-list">
+            <li>Descanso cronometrado com alarme</li>
+            <li>Treinador por voz: apresenta o exercício, conta o descanso e comemora seus recordes</li>
+            <li>Séries de aquecimento com a carga sugerida</li>
+          </ul>
+        </div>
+        <div class="shot-solo reveal reveal-d1"><img class="shot-bare" src="/img/app/ao-vivo.webp" data-src-en="/img/app/ao-vivo-en.webp" width="580" height="1255" loading="lazy" decoding="async" alt="Modo treino ao vivo no EAFIT" /></div>
+      </div>
+    </section>
+
+    <section id="evolucao" data-section="evolucao">
+      <div class="wrap split">
+        <div class="reveal">
+          <span class="eyebrow">Evolução</span>
+          <h2>Veja cada quilo a mais</h2>
+          <p>O que você registra vira gráficos de carga e volume, recordes pessoais e sequência de treinos, sem planilha.</p>
+          <ul class="tick-list">
+            <li>Progressão de carga por exercício</li>
+            <li>Histórico completo, dia a dia</li>
+            <li>Recordes e conquistas</li>
+          </ul>
+        </div>
+        <div class="shot-solo reveal reveal-d1"><img class="shot-bare" src="/img/app/evolucao.webp" data-src-en="/img/app/evolucao-en.webp" width="580" height="1255" loading="lazy" decoding="async" alt="Tela de evolução no EAFIT" /></div>
+      </div>
+    </section>
+
+    <section class="band" id="detalhes" data-section="detalhes">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <h2>Treine do seu jeito</h2>
+        </div>
+        <div class="personal-cards">
+          <div class="card reveal"><div class="icon-badge"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><h3>20, 30 ou 45 minutos</h3><p>Pouco tempo hoje? O app enxuga o treino do dia até caber.</p></div>
+          <div class="card reveal reveal-d1"><div class="icon-badge"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg></div><h3>Treinador por voz</h3><p>Fala o exercício, conta o descanso e comemora seus recordes.</p></div>
+          <div class="card reveal reveal-d2"><div class="icon-badge"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4M12 2v13"/></svg></div><h3>Importe do Strong ou Hevy</h3><p>Envie o CSV e seus recordes continuam de onde pararam.</p></div>
+          <div class="card reveal reveal-d3"><div class="icon-badge"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5a11 11 0 0 1 14 0M8.5 16a6 6 0 0 1 7 0M2 9a16 16 0 0 1 20 0M12 20h.01"/></svg></div><h3>Funciona offline</h3><p>Treine sem sinal; tudo sincroniza quando a conexão volta.</p></div>
+        </div>
+        <ul class="chip-row reveal" style="margin-top:26px"><li><a class="chip" href="/exercicios/#peito">Peito</a></li><li><a class="chip" href="/exercicios/#costas">Costas</a></li><li><a class="chip" href="/exercicios/#ombro">Ombros</a></li><li><a class="chip" href="/exercicios/#biceps">Bíceps</a></li><li><a class="chip" href="/exercicios/#triceps">Tríceps</a></li><li><a class="chip" href="/exercicios/#antebraco">Antebraço</a></li><li><a class="chip" href="/exercicios/#quadriceps">Quadríceps</a></li><li><a class="chip" href="/exercicios/#posterior_coxa">Posterior de coxa</a></li><li><a class="chip" href="/exercicios/#gluteos">Glúteos</a></li><li><a class="chip" href="/exercicios/#panturrilha">Panturrilha</a></li><li><a class="chip" href="/exercicios/#core">Abdômen e core</a></li><li><a class="chip" href="/exercicios/#cardio">Cardio</a></li><li><a class="chip" href="/exercicios/#mobilidade">Mobilidade e alongamento</a></li></ul>
+        <div class="section-more reveal"><a class="btn btn-ghost" href="/exercicios/">Ver os 1.115 exercícios</a></div>
+      </div>
+    </section>
+
+    <section class="faq" id="faq" data-section="faq">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <h2>Dúvidas sobre o treino</h2>
+        </div>
+        <div class="faq-list">
+          <details><summary>O app monta o treino sozinho?</summary><p>Monta. Você informa peso, altura, objetivo e nível e o plano da semana sai na hora, com séries, repetições, descanso e técnica. Depois é só editar do seu jeito.</p></details>
+          <details><summary>E se eu tiver pouco tempo?</summary><p>No cartão de hoje, escolha 20, 30 ou 45 minutos. O app enxuga o treino do dia até caber; amanhã o plano volta inteiro e nada do que você registrou se perde.</p></details>
+          <details><summary>Dá para treinar sem internet?</summary><p>Dá. Séries e água ficam salvas no aparelho e sincronizam sozinhas quando a conexão volta.</p></details>
+          <details><summary>Como importo meus treinos do Strong ou do Hevy?</summary><p>Exporte o CSV no app antigo e envie o arquivo na aba Treino do EAFIT. Seus recordes continuam de onde pararam.</p></details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- site-footer: igual em todas as páginas -->
+  <footer>
+    <section class="cta-strip" data-section="cta">
+      <div class="wrap">
+        <div>
+          <h2>Seu treino, sempre com você.</h2>
+          <p>Sem cartão • Sem baixar na loja</p>
+        </div>
+        <a class="btn btn-primary btn-lg" href="/app/">Teste grátis <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a>
+      </div>
+    </section>
+    <div class="wrap footer-inner">
+      <div class="footer-brand">
+        <a class="logo" translate="no" href="/"><img src="/app/icon.svg" alt="" width="30" height="30" />EAFIT</a>
+        <p>Seu treino, sempre com você.</p>
+      </div>
+      <div class="footer-cols">
+        <div class="footer-col">
+          <h2>Módulos</h2>
+          <ul>
+            <li><a href="/treino/">Treino</a></li>
+            <li><a href="/corrida/">Corrida</a></li>
+            <li><a href="/personal/">Personal</a></li>
+            <li><a href="/walk/">Walk · em breve</a></li>
+            <li><a href="/recursos/">Recursos</a></li>
+            <li><a href="/exercicios/">Exercícios</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2>Ajuda</h2>
+          <ul>
+            <li><a href="/ajuda/">Central de ajuda</a></li>
+            <li><a href="/como-funciona/">Como funciona</a></li>
+            <li><a href="/ajuda/#instalar">Como instalar</a></li>
+            <li><a href="/sobre/#contato">Contato</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2 translate="no">EAFIT</h2>
+          <ul>
+            <li><a href="/sobre/">Sobre</a></li>
+            <li><a href="/seguranca/">Segurança e privacidade</a></li>
+            <li><a href="/novidades/">Novidades</a></li>
+            <li><a href="/influenciadores/">Influenciadores e embaixadores</a></li>
+            <li><a href="/app/legal/termos.html">Termos de Uso</a></li>
+            <li><a href="/app/legal/privacidade.html">Privacidade</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2>Redes</h2>
+          <ul>
+            <li><a href="https://www.instagram.com/eafitapp/" target="_blank" rel="noopener noreferrer">Instagram @eafitapp</a></li>
+            <li><a href="https://www.tiktok.com/@eafitapp" target="_blank" rel="noopener noreferrer">TikTok @eafitapp</a></li>
+            <li><a href="https://www.facebook.com/@eafitapp" target="_blank" rel="noopener noreferrer">Facebook @eafitapp</a></li>
+            <li><a href="https://www.youtube.com/@eafitapp" target="_blank" rel="noopener noreferrer">YouTube @eafitapp</a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="footer-credits footer-privacy">
+        Seus dados ficam na sua conta, protegidos por login (LGPD): você pode exportar ou excluir tudo quando quiser, no Perfil.
+        Dúvidas ou suporte: <a href="mailto:contato.eafit@gmail.com">contato.eafit@gmail.com</a>.
+      </p>
+      <p class="footer-credits">
+        Demonstrações: vídeos de <a href="https://wger.de" target="_blank" rel="noopener noreferrer">wger.de</a> (Goulart, CC BY-SA 4.0).
+      </p>
+    </div>
+  </footer>
+
+  <div class="sticky-cta" id="sticky-cta" aria-hidden="true"><a class="btn btn-primary" href="/app/" tabindex="-1">Teste grátis</a><span class="sticky-note">Sem cartão • Sem baixar na loja</span></div>
+  <!-- /site-footer -->
+</body>
+</html>

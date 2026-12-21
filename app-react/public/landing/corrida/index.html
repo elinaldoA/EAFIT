@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>EAFIT Run — app de corrida com programa 5K, 10K e meia maratona</title>
-  <meta name="description" content="EAFIT Run, a versão de corrida do EAFIT: programa de 5K, 10K ou meia maratona, corrida ao vivo com GPS e voz a cada km, feed com os amigos, desafios do mês, recordes e percurso no mapa com privacidade. Comece agora." />
+  <title>EAFIT Run — do primeiro 5K à meia maratona</title>
+  <meta name="description" content="Corrida com GPS, ritmo por quilômetro e voz, programas de 5K, 10K e 21K, esteira, desafios e liga mensal. Teste grátis, sem cartão e sem baixar na loja." />
   <link rel="canonical" href="https://eafit.com.br/corrida/" />
-  <meta property="og:title" content="EAFIT Run — app de corrida com programa 5K, 10K e meia maratona" />
-  <meta property="og:description" content="EAFIT Run, a versão de corrida do EAFIT: programa de 5K, 10K ou meia maratona, corrida ao vivo com GPS e voz a cada km, feed com os amigos, desafios do mês, recordes e percurso no mapa com privacidade. Comece agora." />
+  <meta property="og:title" content="EAFIT Run — do primeiro 5K à meia maratona" />
+  <meta property="og:description" content="Corrida com GPS, ritmo por quilômetro e voz, programas de 5K, 10K e 21K, esteira, desafios e liga mensal. Teste grátis, sem cartão e sem baixar na loja." />
   <meta property="og:url" content="https://eafit.com.br/corrida/" />
-  <meta name="twitter:title" content="EAFIT Run — app de corrida com programa 5K, 10K e meia maratona" />
-  <meta name="twitter:description" content="EAFIT Run, a versão de corrida do EAFIT: programa de 5K, 10K ou meia maratona, corrida ao vivo com GPS e voz a cada km, feed com os amigos, desafios do mês, recordes e percurso no mapa com privacidade. Comece agora." />
+  <meta name="twitter:title" content="EAFIT Run — do primeiro 5K à meia maratona" />
+  <meta name="twitter:description" content="Corrida com GPS, ritmo por quilômetro e voz, programas de 5K, 10K e 21K, esteira, desafios e liga mensal. Teste grátis, sem cartão e sem baixar na loja." />
 
   <!-- site-head: igual em todas as páginas (conferido por scripts/build-site.test.js) -->
   <meta property="og:type" content="website" />
@@ -55,8 +55,58 @@
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     "itemListElement": [
-      { "@type": "ListItem", "position": 1, "name": "EAFIT", "item": "https://eafit.com.br/" },
-      { "@type": "ListItem", "position": 2, "name": "EAFIT Run", "item": "https://eafit.com.br/corrida/" }
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "EAFIT",
+        "item": "https://eafit.com.br/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Corrida",
+        "item": "https://eafit.com.br/corrida/"
+      }
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "O EAFIT Run precisa de outra conta?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Não. É a mesma conta do EAFIT, sem anúncios."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Preciso de relógio ou de internet para correr?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Não. O celular mede a distância pelo GPS e o app funciona sem internet: a corrida sobe para a sua conta quando a conexão voltar. Na esteira, ou sem GPS, você digita a distância no fim."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "O app guarda a minha localização?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Só o percurso de cada corrida, sem os primeiros e os últimos 200 m, para não mostrar de onde você saiu nem onde chegou. Ele aparece sobre um mapa do OpenStreetMap só para você e para os amigos que você adicionou. Você pode apagar qualquer corrida e revogar a permissão de localização no navegador."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Quem vê as minhas corridas?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Só os amigos que você adicionou pelo código. Ao salvar, escolha “só eu” para deixar a corrida privada; você também pode esconder todas as corridas dos amigos em Desafios → Amigos."
+        }
+      }
     ]
   }
   </script>
@@ -73,21 +123,20 @@
       </a>
       <nav id="site-nav" aria-label="Principal">
         <ul class="nav-links">
+          <li><a href="/treino/">Treino</a></li>
+          <li><a href="/corrida/">Corrida</a></li>
+          <li><a href="/personal/">Personal</a></li>
           <li><a href="/recursos/">Recursos</a></li>
-          <li><a href="/como-funciona/">Como funciona</a></li>
-          <li><a href="/personal/">Para personais</a></li>
-          <li><a href="/exercicios/">Exercícios</a></li>
-          <li><a href="/corrida/" translate="no">EAFIT Run</a></li>
-          <li><a href="/walk/" translate="no">EAFIT Walk</a></li>
           <li><a href="/ajuda/">Ajuda</a></li>
-          <li><a href="/sobre/">Sobre</a></li>
         </ul>
         <div class="nav-tools">
+          <a class="btn btn-ghost btn-sm nav-login-menu" href="/app/" data-login>Entrar</a>
           <button type="button" class="lang-btn" id="lang-toggle" aria-label="EN: switch to English / Mudar para inglês">EN</button>
         </div>
       </nav>
       <div class="nav-actions">
-        <a class="btn btn-primary btn-sm" href="/app/">Abrir app</a>
+        <a class="btn btn-ghost btn-sm nav-login" href="/app/" data-login>Entrar</a>
+        <a class="btn btn-primary btn-sm" href="/app/">Teste grátis</a>
         <button type="button" class="nav-toggle" id="nav-toggle" aria-controls="site-nav" aria-expanded="false" aria-label="Menu">
           <svg class="bars" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
           <svg class="x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
@@ -98,62 +147,73 @@
   <!-- /site-header -->
 
   <main id="top" tabindex="-1">
-    <section class="page-hero">
+
+    <section class="page-hero is-dark">
       <div class="wrap">
-        <span class="eyebrow">Novo · EAFIT Run</span>
-        <h1>Corra com plano, do primeiro 5K à meia maratona</h1>
-        <p class="lead">A versão de corrida do EAFIT grava a sua corrida com GPS e voz a cada quilômetro, mostra as corridas dos amigos para vocês se aplaudirem e acompanha a sua evolução em ritmo, distância e recordes.</p>
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="/app/">Começar a correr</a>
-          <a class="btn btn-ghost" href="#como-comecar">Como começar</a>
-        </div>
-        <p class="hint">Já está no ar. Crie a conta, escolha Corrida e toque em Gravar. Sem anúncios.</p>
+        <span class="eyebrow" translate="no">EAFIT Run</span>
+        <h1>Do primeiro 5K<br /><span class="accent">à meia maratona.</span></h1>
+        <p class="lead">Planos, registro de treinos e evolução para você correr no seu ritmo, longe ou perto.</p>
+        <div class="hero-actions" style="justify-content:center"><a class="btn btn-primary btn-lg" href="/app/">Teste grátis <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a></div>
+        <p class="cta-note">Sem cartão • Sem baixar na loja</p>
       </div>
     </section>
 
-    <!-- Prints reais do app (conta anonimizada: nome "Ana"). Refazer quando a UI mudar. -->
-    <section data-section="screens">
+    <section id="ao-vivo" data-section="ao-vivo">
+      <div class="wrap split">
+        <div class="reveal">
+          <span class="eyebrow">GPS</span>
+          <h2>Corrida ao vivo, com o ritmo no seu ouvido</h2>
+          <p>Grave a corrida com GPS e acompanhe tempo, distância e ritmo na tela. A voz avisa o ritmo a cada quilômetro, sem você tirar o celular do bolso.</p>
+          <ul class="tick-list">
+            <li>GPS com percurso no mapa</li>
+            <li>Ritmo por quilômetro</li>
+            <li>Aviso por voz a cada km</li>
+            <li>Recordes de verdade: melhor tempo e distância</li>
+          </ul>
+        </div>
+        <div class="shot-solo reveal reveal-d1"><img class="shot-bare" src="/img/app/run-ao-vivo.webp" data-src-en="/img/app/run-ao-vivo-en.webp" width="580" height="1255" fetchpriority="high" decoding="async" alt="Corrida ao vivo no EAFIT Run" /></div>
+      </div>
+    </section>
+
+    <section class="band" id="programas" data-section="programas">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <h2>Programas, esteira, desafios e liga</h2>
+          <p>Corra com plano ou livre, na rua ou na esteira.</p>
+        </div>
+        <div class="personal-cards">
+          <div class="card reveal"><div class="icon-badge"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div><h3>Programas 5K, 10K e 21K</h3><p>Siga um programa semana a semana, do primeiro 5K à meia maratona.</p></div>
+          <div class="card reveal reveal-d1"><div class="icon-badge"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4M7.8 16.2a6 6 0 0 1 0-8.4M19.1 4.9a10 10 0 0 1 0 14.2M4.9 19.1a10 10 0 0 1 0-14.2"/></svg></div><h3>Esteira</h3><p>Sem GPS? Registre a corrida da esteira digitando a distância.</p></div>
+          <div class="card reveal reveal-d2"><div class="icon-badge"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></div><h3>Desafios do mês</h3><p>Metas de km e de corridas, com uma medalha para cada uma que você bate.</p></div>
+          <div class="card reveal reveal-d3"><div class="icon-badge"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><h3>Liga mensal</h3><p>Dispute com quem corre no seu ritmo, em divisões, e ganhe medalhas.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="telas" data-section="telas">
       <div class="wrap">
         <div class="section-head reveal">
           <h2>O app de corrida por dentro</h2>
-          <p>Telas reais do EAFIT Run no celular.</p>
+          <p>Telas reais do app, com dados de demonstração.</p>
         </div>
         <div class="shots">
           <figure class="shot reveal">
-            <img src="/img/app/run-inicio.webp" data-src-en="/img/app/run-inicio-en.webp" width="580" height="1255" loading="lazy" alt="Aba Início do EAFIT Run: corridas dos amigos com distância, ritmo, tempo, percurso no mapa e aplausos" />
+            <img class="" src="/img/app/run-inicio.webp" data-src-en="/img/app/run-inicio-en.webp" width="580" height="1255" loading="lazy" decoding="async" alt="Aba Início do EAFIT Run: corridas dos amigos com distância, ritmo, tempo, percurso no mapa e aplausos" />
             <figcaption><strong>As corridas dos amigos</strong>Distância, ritmo e percurso de cada um, com aplausos.</figcaption>
           </figure>
           <figure class="shot reveal reveal-d1">
-            <img src="/img/app/run-ao-vivo.webp" data-src-en="/img/app/run-ao-vivo-en.webp" width="580" height="1255" loading="lazy" alt="Corrida ao vivo no EAFIT Run: cronômetro, distância, ritmo atual, ritmo médio e o clima na hora" />
+            <img class="" src="/img/app/run-ao-vivo.webp" data-src-en="/img/app/run-ao-vivo-en.webp" width="580" height="1255" loading="lazy" decoding="async" alt="Corrida ao vivo no EAFIT Run: cronômetro, distância, ritmo atual, ritmo médio e o clima na hora" />
             <figcaption><strong>Corrida ao vivo</strong>Tempo, distância e ritmo na tela, com aviso por voz a cada km.</figcaption>
           </figure>
           <figure class="shot reveal reveal-d2">
-            <img src="/img/app/run-desafios.webp" data-src-en="/img/app/run-desafios-en.webp" width="580" height="1255" loading="lazy" alt="Aba Desafios do EAFIT Run: desafios do mês com barra de progresso e as medalhas conquistadas" />
+            <img class="" src="/img/app/run-desafios.webp" data-src-en="/img/app/run-desafios-en.webp" width="580" height="1255" loading="lazy" decoding="async" alt="Aba Desafios do EAFIT Run: desafios do mês com barra de progresso e as medalhas conquistadas" />
             <figcaption><strong>Desafios do mês</strong>Metas de km e de corridas, com uma medalha para cada uma que você bate.</figcaption>
           </figure>
         </div>
       </div>
     </section>
 
-    <section>
-      <div class="wrap">
-        <div class="section-head reveal">
-          <h2>Tudo o que um corredor precisa</h2>
-          <p>Sem relógio caro e sem planilha: só o celular.</p>
-        </div>
-        <div class="personal-cards">
-          <div class="card reveal"><div class="icon-badge"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21.2l8.8-8.8a5.5 5.5 0 0 0 0-7.8z"/></svg></div><h3>Corra com os amigos</h3><p>As corridas dos seus amigos aparecem no Início, com percurso e ritmo. Aplauda, dispute os km da semana e marque como “só eu” o que não quiser mostrar.</p></div>
-          <div class="card reveal reveal-d1"><div class="icon-badge"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4M7.8 16.2a6 6 0 0 1 0-8.4M19.1 4.9a10 10 0 0 1 0 14.2M4.9 19.1a10 10 0 0 1 0-14.2"/></svg></div><h3>GPS e voz</h3><p>Distância e ritmo medidos pelo GPS do celular, com aviso por voz a cada km e na troca entre correr e caminhar. A tela fica acesa.</p></div>
-          <div class="card reveal reveal-d2"><div class="icon-badge"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></div><h3>Recordes de verdade</h3><p>Melhor tempo em 1, 5, 10 e 21 km dentro de qualquer corrida, maior distância e melhor ritmo, com aviso quando você bate um.</p></div>
-          <div class="card reveal reveal-d3"><div class="icon-badge"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div><h3>Plano, se você quiser</h3><p>Grave corridas livres ou monte um programa de 5K, 10K ou meia maratona: o app diz qual corrida fazer em cada dia da semana.</p></div>
-          <div class="card reveal"><div class="icon-badge"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div><h3>Mapa com privacidade</h3><p>O percurso aparece no mapa de ruas, com o ritmo em cores e as marcas de km, mas é salvo sem os primeiros e os últimos 200 m e sem os trechos perto de casa ou do trabalho, se você criar zonas de privacidade.</p></div>
-          <div class="card reveal reveal-d1"><div class="icon-badge"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5a11 11 0 0 1 14 0M8.5 16a6 6 0 0 1 7 0M2 9a16 16 0 0 1 20 0M12 20h.01"/></svg></div><h3>Corre sem internet</h3><p>Sem sinal no meio do caminho? A corrida fica no celular e sobe sozinha quando a conexão voltar.</p></div>
-          <div class="card reveal reveal-d2"><div class="icon-badge"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4M12 2v13"/></svg></div><h3>Poste nos stories</h3><p>Cada corrida vira uma imagem pronta para o Instagram ou o WhatsApp, com o mapa, a distância, o ritmo e o tempo.</p></div>
-        </div>
-      </div>
-    </section>
-
-    <section id="como-comecar">
+    <section class="band" id="como-comecar">
       <div class="wrap">
         <div class="section-head reveal">
           <h2>Como começar</h2>
@@ -162,12 +222,12 @@
         <div class="steps">
           <div class="step reveal"><span class="num">1</span><h3>Crie sua conta</h3><p>Só e-mail e senha, direto no navegador do celular.</p></div>
           <div class="step reveal reveal-d1"><span class="num">2</span><h3>Escolha Corrida</h3><p>No cadastro, em Seu esporte.</p></div>
-          <div class="step reveal reveal-d2"><span class="num">3</span><h3>Toque em Gravar</h3><p>Comece a correr e o app mede tudo. Depois, chame os amigos pelo código e acompanhem as corridas um do outro.</p></div>
+          <div class="step reveal reveal-d2"><span class="num">3</span><h3>Toque em Gravar</h3><p>Comece a correr e o app mede tudo. Depois, chame os amigos pelo código.</p></div>
         </div>
       </div>
     </section>
 
-    <section class="faq">
+    <section class="faq" id="faq" data-section="faq">
       <div class="wrap">
         <div class="section-head reveal">
           <h2>Dúvidas de quem corre</h2>
@@ -175,19 +235,9 @@
         </div>
         <div class="faq-list">
           <details><summary>O EAFIT Run precisa de outra conta?</summary><p>Não. É a mesma conta do EAFIT, sem anúncios.</p></details>
-          <details><summary>Preciso de relógio ou de internet para correr?</summary><p>Não. O celular mede a distância pelo GPS e o app funciona sem internet: a corrida sobe para a sua conta quando a conexão voltar. Se preferir correr sem GPS, digite a distância no fim.</p></details>
+          <details><summary>Preciso de relógio ou de internet para correr?</summary><p>Não. O celular mede a distância pelo GPS e o app funciona sem internet: a corrida sobe para a sua conta quando a conexão voltar. Na esteira, ou sem GPS, você digita a distância no fim.</p></details>
           <details><summary>O app guarda a minha localização?</summary><p>Só o percurso de cada corrida, sem os primeiros e os últimos 200 m, para não mostrar de onde você saiu nem onde chegou. Ele aparece sobre um mapa do OpenStreetMap só para você e para os amigos que você adicionou. Você pode apagar qualquer corrida e revogar a permissão de localização no navegador.</p></details>
           <details><summary>Quem vê as minhas corridas?</summary><p>Só os amigos que você adicionou pelo código. Ao salvar, escolha “só eu” para deixar a corrida privada; você também pode esconder todas as corridas dos amigos em Desafios → Amigos.</p></details>
-          <details><summary>Posso treinar musculação também?</summary><p>A musculação é o EAFIT de sempre. Cada conta fica no esporte escolhido no cadastro.</p></details>
-        </div>
-      </div>
-    </section>
-
-    <section>
-      <div class="wrap">
-        <div class="personal-cta reveal" style="margin-top:0">
-          <p><strong>Pronto para a primeira corrida?</strong> Crie a conta, escolha Corrida e toque em Gravar.</p>
-          <a class="btn btn-primary" href="/app/">Começar a correr</a>
         </div>
       </div>
     </section>
@@ -195,6 +245,15 @@
 
   <!-- site-footer: igual em todas as páginas -->
   <footer>
+    <section class="cta-strip" data-section="cta">
+      <div class="wrap">
+        <div>
+          <h2>Seu treino, sempre com você.</h2>
+          <p>Sem cartão • Sem baixar na loja</p>
+        </div>
+        <a class="btn btn-primary btn-lg" href="/app/">Teste grátis <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a>
+      </div>
+    </section>
     <div class="wrap footer-inner">
       <div class="footer-brand">
         <a class="logo" translate="no" href="/"><img src="/app/icon.svg" alt="" width="30" height="30" />EAFIT</a>
@@ -202,42 +261,43 @@
       </div>
       <div class="footer-cols">
         <div class="footer-col">
-          <h2>App</h2>
+          <h2>Módulos</h2>
           <ul>
-            <li><a href="/app/">Abrir app</a></li>
+            <li><a href="/treino/">Treino</a></li>
+            <li><a href="/corrida/">Corrida</a></li>
+            <li><a href="/personal/">Personal</a></li>
+            <li><a href="/walk/">Walk · em breve</a></li>
             <li><a href="/recursos/">Recursos</a></li>
-            <li><a href="/como-funciona/">Como funciona</a></li>
-            <li><a href="/personal/">Para personais</a></li>
             <li><a href="/exercicios/">Exercícios</a></li>
-            <li><a href="/corrida/" translate="no">EAFIT Run</a></li>
-            <li><a href="/walk/" translate="no">EAFIT Walk</a></li>
-            <li><a href="/novidades/">Novidades</a></li>
           </ul>
         </div>
         <div class="footer-col">
           <h2>Ajuda</h2>
           <ul>
             <li><a href="/ajuda/">Central de ajuda</a></li>
+            <li><a href="/como-funciona/">Como funciona</a></li>
             <li><a href="/ajuda/#instalar">Como instalar</a></li>
-            <li><a href="/ajuda/#faq">Perguntas frequentes</a></li>
             <li><a href="/sobre/#contato">Contato</a></li>
-            <li><a href="https://www.instagram.com/eafitapp/" target="_blank" rel="noopener noreferrer">Instagram</a></li>
-
-            <li><a href="https://www.tiktok.com/@eafitapp" target="_blank" rel="noopener noreferrer">TikTok</a></li>
-
-            <li><a href="https://www.facebook.com/@eafitapp" target="_blank" rel="noopener noreferrer">Facebook</a></li>
-
-
           </ul>
         </div>
         <div class="footer-col">
           <h2 translate="no">EAFIT</h2>
           <ul>
             <li><a href="/sobre/">Sobre</a></li>
-            <li><a href="/influenciadores/">Influenciadores e embaixadores</a></li>
             <li><a href="/seguranca/">Segurança e privacidade</a></li>
+            <li><a href="/novidades/">Novidades</a></li>
+            <li><a href="/influenciadores/">Influenciadores e embaixadores</a></li>
             <li><a href="/app/legal/termos.html">Termos de Uso</a></li>
             <li><a href="/app/legal/privacidade.html">Privacidade</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2>Redes</h2>
+          <ul>
+            <li><a href="https://www.instagram.com/eafitapp/" target="_blank" rel="noopener noreferrer">Instagram @eafitapp</a></li>
+            <li><a href="https://www.tiktok.com/@eafitapp" target="_blank" rel="noopener noreferrer">TikTok @eafitapp</a></li>
+            <li><a href="https://www.facebook.com/@eafitapp" target="_blank" rel="noopener noreferrer">Facebook @eafitapp</a></li>
+            <li><a href="https://www.youtube.com/@eafitapp" target="_blank" rel="noopener noreferrer">YouTube @eafitapp</a></li>
           </ul>
         </div>
       </div>
@@ -251,8 +311,7 @@
     </div>
   </footer>
 
-  <div class="sticky-cta" id="sticky-cta" aria-hidden="true"><a class="btn btn-primary" href="/app/" tabindex="-1">Começar agora</a></div>
+  <div class="sticky-cta" id="sticky-cta" aria-hidden="true"><a class="btn btn-primary" href="/app/" tabindex="-1">Teste grátis</a><span class="sticky-note">Sem cartão • Sem baixar na loja</span></div>
   <!-- /site-footer -->
-
 </body>
 </html>

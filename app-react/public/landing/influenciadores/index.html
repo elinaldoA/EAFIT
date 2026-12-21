@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>EAFIT para influenciadores e embaixadores</title>
-  <meta name="description" content="Divulgue o EAFIT com o seu link, acompanhe cada cadastro, bata metas e use textos prontos, QR Code e material da equipe." />
+  <title>Programa de influenciadores e embaixadores do EAFIT</title>
+  <meta name="description" content="Indique o EAFIT com um link só seu, acompanhe os cadastros e use textos prontos, QR Code e material da equipe. Programa de indicação, sem promessa de ganhos." />
   <link rel="canonical" href="https://eafit.com.br/influenciadores/" />
-  <meta property="og:title" content="EAFIT para influenciadores e embaixadores" />
-  <meta property="og:description" content="Divulgue o EAFIT com o seu link, acompanhe cada cadastro, bata metas e use textos prontos, QR Code e material da equipe." />
+  <meta property="og:title" content="Programa de influenciadores e embaixadores do EAFIT" />
+  <meta property="og:description" content="Indique o EAFIT com um link só seu, acompanhe os cadastros e use textos prontos, QR Code e material da equipe. Programa de indicação, sem promessa de ganhos." />
   <meta property="og:url" content="https://eafit.com.br/influenciadores/" />
-  <meta name="twitter:title" content="EAFIT para influenciadores e embaixadores" />
-  <meta name="twitter:description" content="Divulgue o EAFIT com o seu link, acompanhe cada cadastro, bata metas e use textos prontos, QR Code e material da equipe." />
+  <meta name="twitter:title" content="Programa de influenciadores e embaixadores do EAFIT" />
+  <meta name="twitter:description" content="Indique o EAFIT com um link só seu, acompanhe os cadastros e use textos prontos, QR Code e material da equipe. Programa de indicação, sem promessa de ganhos." />
 
   <!-- site-head: igual em todas as páginas (conferido por scripts/build-site.test.js) -->
   <meta property="og:type" content="website" />
@@ -50,6 +50,58 @@
   <script src="/i18n-en.js" defer></script>
   <script src="/assets/site.js" defer></script>
   <!-- /site-head -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "EAFIT",
+        "item": "https://eafit.com.br/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Influenciadores",
+        "item": "https://eafit.com.br/influenciadores/"
+      }
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Quanto eu ganho?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "O programa é de indicação e não promete ganhos. O que você recebe é o link próprio, os números de quem chegou pelo link e o material de divulgação."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "O que eu vejo de quem se cadastrou pelo meu link?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Só números: quantas visitas e quantos cadastros vieram do seu link e quantas dessas contas treinaram na semana. Nome, e-mail e treinos não aparecem para você."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Como viro influenciador ou embaixador do EAFIT?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Crie sua conta e peça pelo formulário de contato, no assunto “Quero ser influenciador ou embaixador”. Com o acesso liberado, aparece o botão 📣 no topo do app."
+        }
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
   <!-- site-header: igual em todas as páginas; o link da página atual é marcado por assets/site.js -->
@@ -63,21 +115,20 @@
       </a>
       <nav id="site-nav" aria-label="Principal">
         <ul class="nav-links">
+          <li><a href="/treino/">Treino</a></li>
+          <li><a href="/corrida/">Corrida</a></li>
+          <li><a href="/personal/">Personal</a></li>
           <li><a href="/recursos/">Recursos</a></li>
-          <li><a href="/como-funciona/">Como funciona</a></li>
-          <li><a href="/personal/">Para personais</a></li>
-          <li><a href="/exercicios/">Exercícios</a></li>
-          <li><a href="/corrida/" translate="no">EAFIT Run</a></li>
-          <li><a href="/walk/" translate="no">EAFIT Walk</a></li>
           <li><a href="/ajuda/">Ajuda</a></li>
-          <li><a href="/sobre/">Sobre</a></li>
         </ul>
         <div class="nav-tools">
+          <a class="btn btn-ghost btn-sm nav-login-menu" href="/app/" data-login>Entrar</a>
           <button type="button" class="lang-btn" id="lang-toggle" aria-label="EN: switch to English / Mudar para inglês">EN</button>
         </div>
       </nav>
       <div class="nav-actions">
-        <a class="btn btn-primary btn-sm" href="/app/">Abrir app</a>
+        <a class="btn btn-ghost btn-sm nav-login" href="/app/" data-login>Entrar</a>
+        <a class="btn btn-primary btn-sm" href="/app/">Teste grátis</a>
         <button type="button" class="nav-toggle" id="nav-toggle" aria-controls="site-nav" aria-expanded="false" aria-label="Menu">
           <svg class="bars" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
           <svg class="x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
@@ -86,130 +137,89 @@
     </div>
   </header>
   <!-- /site-header -->
+
   <main id="top" tabindex="-1">
-    <section id="influenciadores" class="personal" data-section="influencers">
+
+    <section class="page-hero is-dark" id="influenciadores" data-section="influenciadores">
+      <div class="wrap">
+        <span class="eyebrow">Influenciadores e embaixadores</span>
+        <h1>Indique o EAFIT com um <span class="accent">link só seu</span></h1>
+        <p class="lead">Divulgue com o seu link, acompanhe os cadastros que vêm de você e use textos prontos, QR Code e material da equipe. Quem chega pelo seu link continua anônimo para você. O programa é de indicação e não promete ganhos.</p>
+        <div class="hero-actions" style="justify-content:center">
+          <a class="btn btn-primary btn-lg" href="/sobre/#contato">Quero participar <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a>
+          <a class="btn btn-ghost btn-lg" href="#como-funciona">Como funciona</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="como-funciona" data-section="como-funciona">
       <div class="wrap">
         <div class="section-head reveal">
-          <h1>Indique o EAFIT com um modo só seu no app</h1>
-          <p>Divulgue com o seu link, acompanhe cada cadastro que vem de você e bata metas, com textos prontos, QR Code e material da equipe. Quem chega pelo seu link continua anônimo pra você.</p>
+          <h2>Tudo para divulgar, num botão no topo do app</h2>
+          <p>Quem entra no programa ganha o botão 📣 Influenciador (ou 📣 Embaixador) no topo do app. O programa é o mesmo nos dois papéis; só muda o nome.</p>
         </div>
-
-        <div class="show-row personal-row">
-          <div class="show-copy reveal">
-            <span class="show-tag"><i><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 15-6v14L3 13z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/><path d="M21 10v4"/></svg></i>Modo Influenciador</span>
-            <h2>Tudo o que você precisa pra divulgar, num botão no topo do app</h2>
-            <p>Quem entra no programa ganha o botão 📣 Influenciador (ou 📣 Embaixador) no topo do app, com resultados, material pra postar e recados da equipe. O programa é o mesmo nos dois papéis; só muda o nome.</p>
-            <ul class="checks">
-              <li>Seu código e um link para cada canal: Instagram, WhatsApp, TikTok, YouTube e mais</li>
-              <li>Resultados com visitas, cadastros e quantos treinaram na semana</li>
-              <li>Metas de 1 a 1000 cadastros, selos e ranking do mês</li>
-              <li>Aviso no celular a cada cadastro novo pelo seu link</li>
-              <li>Quem se cadastra pelo seu link continua anônimo pra você</li>
-            </ul>
-          </div>
-          <div class="reveal reveal-d1 hero-visual p-visual" data-carousel>
-            <div class="phone" role="img" aria-label="Prévia das telas do modo Influenciador do EAFIT">
-              <div class="phone__screen" aria-hidden="true">
-
-                <!-- Resultados -->
-                <div class="scr is-active" id="iscr-0">
-                  <div class="m-status"><span>9:41</span><i></i></div>
-                  <div class="m-topbar"><b>📣 EAFIT <span class="m-ptag">Influenciador</span></b><span class="sp"></span><span class="m-icon-btn">☾</span></div>
-                  <div class="m-body">
-                    <div class="m-card">
-                      <span class="m-label">📊 Seus números</span>
-                      <div class="m-sum m-sum--3">
-                        <div><b>1.240</b><span>visitas</span></div>
-                        <div><b>86</b><span>cadastros</span></div>
-                        <div><b>41</b><span>treinaram na semana</span></div>
-                      </div>
-                    </div>
-                    <div class="m-card">
-                      <span class="m-label">🏆 Metas</span>
-                      <div class="m-delta">86 de 100 cadastros · faltam 14</div>
-                      <div class="m-bar" style="margin-top:6px"><i style="width:86%"></i></div>
-                    </div>
-                    <div class="m-card">
-                      <span class="m-label">🏁 Ranking do mês</span>
-                      <div class="m-board">
-                        <div><span>1º Lia</span><b>132</b></div>
-                        <div><span>2º Você</span><b>86</b></div>
-                        <div><span>3º Influenciador anônimo</span><b>71</b></div>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="m-tabbar m-tabbar--4"><span class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Resultados</span><span class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg>Divulgar</span><span class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Recados</span><span class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>Conta</span></div>
-                </div>
-
-                <!-- Divulgar -->
-                <div class="scr" id="iscr-1">
-                  <div class="m-status"><span>9:41</span><i></i></div>
-                  <div class="m-topbar"><b>📣 EAFIT <span class="m-ptag">Influenciador</span></b><span class="sp"></span><span class="m-icon-btn">☾</span></div>
-                  <div class="m-body">
-                    <div class="m-card m-tcode">
-                      <div><span class="m-label">🔗 Seu link</span><b>ANAFIT</b></div>
-                      <span class="m-pill">📋 Copiar</span>
-                    </div>
-                    <div class="m-dchips"><span class="on">Instagram</span><span>WhatsApp</span><span>TikTok</span><span>YouTube</span></div>
-                    <div class="m-card">
-                      <span class="m-label">✍️ Textos prontos</span>
-                      <div class="m-field m-field--area">Tô treinando com o EAFIT: monta o treino, guia cada série. Comece agora! 💪</div>
-                      <div class="m-pill m-pill--wide">Copiar texto</div>
-                    </div>
-                    <div class="m-card m-tcode">
-                      <div><span class="m-label">📱 QR Code</span><b>PNG</b></div>
-                      <span class="m-pill">⬇ Baixar</span>
-                    </div>
-                    <div class="m-card m-tcode">
-                      <div><span class="m-label">📦 Material de divulgação</span><b>4 arquivos</b></div>
-                      <span class="m-pill">⬇ Baixar</span>
-                    </div>
-                  </div>
-                  <div class="m-tabbar m-tabbar--4"><span class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Resultados</span><span class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg>Divulgar</span><span class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Recados</span><span class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>Conta</span></div>
-                </div>
-
-                <!-- Recados -->
-                <div class="scr" id="iscr-2">
-                  <div class="m-status"><span>9:41</span><i></i></div>
-                  <div class="m-topbar"><b>📣 EAFIT <span class="m-ptag">Influenciador</span></b><span class="sp"></span><span class="m-icon-btn">☾</span></div>
-                  <div class="m-body">
-                    <div class="m-card">
-                      <span class="m-label">💬 Recados da equipe EAFIT</span>
-                      <div class="m-sent"><div><b>Novembro Azul</b><small>hoje</small></div><p>A campanha começa dia 1º. Material novo já está em Divulgar.</p></div>
-                      <div class="m-sent"><div><b>Meta batida! 🎉</b><small>ontem</small></div><p>Você passou de 50 cadastros pelo seu link. Obrigado!</p></div>
-                    </div>
-                    <div class="m-card">
-                      <span class="m-label">🔔 Notificações</span>
-                      <div class="m-delta">🎉 Mais 1 cadastro pelo seu link! Agora são 86.</div>
-                    </div>
-                  </div>
-                  <div class="m-tabbar m-tabbar--4"><span class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Resultados</span><span class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg>Divulgar</span><span class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Recados</span><span class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>Conta</span></div>
-                </div>
-
-              </div>
-            </div>
-
-            <div class="screen-tabs" role="tablist" aria-label="Telas do modo Influenciador">
-              <button class="screen-tab" role="tab" aria-selected="true" aria-controls="iscr-0" data-tab="0">Resultados<span class="prog"></span></button>
-              <button class="screen-tab" role="tab" aria-selected="false" aria-controls="iscr-1" data-tab="1">Divulgar<span class="prog"></span></button>
-              <button class="screen-tab" role="tab" aria-selected="false" aria-controls="iscr-2" data-tab="2">Recados<span class="prog"></span></button>
-            </div>
-          </div>
+        <div class="shots">
+          <figure class="shot reveal"><img class="" src="/img/app/infl-numeros.webp" width="580" height="1255" loading="lazy" decoding="async" alt="Painel de resultados do modo Influenciador do EAFIT, com dados de demonstração" /><figcaption><strong>Resultados na hora</strong>Visitas, cadastros e quantos treinaram na semana, com o canal de cada cadastro.</figcaption></figure>
+          <figure class="shot reveal reveal-d1"><img class="" src="/img/app/infl-link.webp" width="580" height="1255" loading="lazy" decoding="async" alt="Link de divulgação do modo Influenciador do EAFIT, com dados de demonstração" /><figcaption><strong>Um link para cada canal</strong>Instagram, WhatsApp, TikTok, YouTube e mais, para saber de onde vem cada cadastro.</figcaption></figure>
+          <figure class="shot reveal reveal-d2"><img class="" src="/img/app/infl-textos.webp" width="580" height="1255" loading="lazy" decoding="async" alt="Textos prontos e QR Code do modo Influenciador do EAFIT, com dados de demonstração" /><figcaption><strong>Textos prontos e QR Code</strong>Copie um texto com o seu link, ajuste do seu jeito e poste. O QR Code sai em imagem pra baixar.</figcaption></figure>
         </div>
+        <p class="hint" style="text-align:center">Telas reais do app, com dados de demonstração.</p>
+      </div>
+    </section>
 
+    <section class="band" id="recursos-programa" data-section="recursos-programa">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <h2>O que o programa oferece</h2>
+        </div>
         <div class="personal-cards">
-          <div class="card reveal"><div class="icon-badge"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg></div><h3>Resultados na hora</h3><p>Visitas, cadastros e quantos treinaram na semana, com o canal de cada cadastro.</p></div>
-          <div class="card reveal reveal-d1"><div class="icon-badge"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg></div><h3>Textos prontos e QR Code</h3><p>Copie um texto com o seu link, ajuste do seu jeito e poste. O QR Code sai em imagem pra baixar.</p></div>
-          <div class="card reveal reveal-d2"><div class="icon-badge"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg></div><h3>Card de treino com seu link</h3><p>Ao compartilhar um treino, o card sai com o seu link e o seu QR. Os cadastros por ele aparecem em Resultados.</p></div>
-          <div class="card reveal reveal-d3"><div class="icon-badge"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8"></path><path d="M12 17v4"></path><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"></path><path d="M17 5h3v2a3 3 0 0 1-3 3"></path><path d="M7 5H4v2a3 3 0 0 0 3 3"></path></svg></div><h3>Metas, selos e ranking</h3><p>Metas de 1 a 1000 cadastros, um selo a cada meta batida e ranking do mês. Seu nome só aparece se você quiser.</p></div>
+          <div class="card reveal"><div class="icon-badge"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div><h3>Resultados na hora</h3><p>Visitas, cadastros e quantos treinaram na semana, com o canal de cada cadastro.</p></div>
+          <div class="card reveal reveal-d1"><div class="icon-badge"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></div><h3>Textos prontos e QR Code</h3><p>Copie um texto com o seu link, ajuste do seu jeito e poste. O QR Code sai em imagem pra baixar.</p></div>
+          <div class="card reveal reveal-d2"><div class="icon-badge"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4M12 2v13"/></svg></div><h3>Card de treino com seu link</h3><p>Ao compartilhar um treino, o card sai com o seu link e o seu QR. Os cadastros por ele aparecem em Resultados.</p></div>
+          <div class="card reveal reveal-d3"><div class="icon-badge"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div><h3>Privacidade em primeiro lugar</h3><p>O painel mostra só números. Quem se cadastra pelo seu link continua anônimo para você.</p></div>
         </div>
-        <div class="section-more reveal"><a class="btn btn-primary" href="/sobre/?assunto=embaixador#contato">Quero participar</a></div>
+      </div>
+    </section>
+
+    <section id="entrar" data-section="entrar">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <h2>Como participar</h2>
+        </div>
+        <div class="steps">
+          <div class="step reveal"><span class="num">1</span><h3>Crie sua conta</h3><p>Só e-mail e senha, direto no navegador do celular.</p></div>
+          <div class="step reveal reveal-d1"><span class="num">2</span><h3>Peça pelo formulário</h3><p>No contato, escolha o assunto “Quero ser influenciador ou embaixador”.</p></div>
+          <div class="step reveal reveal-d2"><span class="num">3</span><h3>Divulgue com o seu link</h3><p>Com o acesso liberado, o botão 📣 aparece no app com o seu link e o material.</p></div>
+        </div>
+        <div class="section-more reveal"><a class="btn btn-primary btn-lg" href="/sobre/#contato">Quero participar</a></div>
+      </div>
+    </section>
+
+    <section class="faq" id="faq" data-section="faq">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <h2>Dúvidas do programa</h2>
+        </div>
+        <div class="faq-list">
+          <details><summary>Quanto eu ganho?</summary><p>O programa é de indicação e não promete ganhos. O que você recebe é o link próprio, os números de quem chegou pelo link e o material de divulgação.</p></details>
+          <details><summary>O que eu vejo de quem se cadastrou pelo meu link?</summary><p>Só números: quantas visitas e quantos cadastros vieram do seu link e quantas dessas contas treinaram na semana. Nome, e-mail e treinos não aparecem para você.</p></details>
+          <details><summary>Como viro influenciador ou embaixador do EAFIT?</summary><p>Crie sua conta e peça pelo formulário de contato, no assunto “Quero ser influenciador ou embaixador”. Com o acesso liberado, aparece o botão 📣 no topo do app.</p></details>
+        </div>
       </div>
     </section>
   </main>
 
   <!-- site-footer: igual em todas as páginas -->
   <footer>
+    <section class="cta-strip" data-section="cta">
+      <div class="wrap">
+        <div>
+          <h2>Seu treino, sempre com você.</h2>
+          <p>Sem cartão • Sem baixar na loja</p>
+        </div>
+        <a class="btn btn-primary btn-lg" href="/app/">Teste grátis <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a>
+      </div>
+    </section>
     <div class="wrap footer-inner">
       <div class="footer-brand">
         <a class="logo" translate="no" href="/"><img src="/app/icon.svg" alt="" width="30" height="30" />EAFIT</a>
@@ -217,42 +227,43 @@
       </div>
       <div class="footer-cols">
         <div class="footer-col">
-          <h2>App</h2>
+          <h2>Módulos</h2>
           <ul>
-            <li><a href="/app/">Abrir app</a></li>
+            <li><a href="/treino/">Treino</a></li>
+            <li><a href="/corrida/">Corrida</a></li>
+            <li><a href="/personal/">Personal</a></li>
+            <li><a href="/walk/">Walk · em breve</a></li>
             <li><a href="/recursos/">Recursos</a></li>
-            <li><a href="/como-funciona/">Como funciona</a></li>
-            <li><a href="/personal/">Para personais</a></li>
             <li><a href="/exercicios/">Exercícios</a></li>
-            <li><a href="/corrida/" translate="no">EAFIT Run</a></li>
-            <li><a href="/walk/" translate="no">EAFIT Walk</a></li>
-            <li><a href="/novidades/">Novidades</a></li>
           </ul>
         </div>
         <div class="footer-col">
           <h2>Ajuda</h2>
           <ul>
             <li><a href="/ajuda/">Central de ajuda</a></li>
+            <li><a href="/como-funciona/">Como funciona</a></li>
             <li><a href="/ajuda/#instalar">Como instalar</a></li>
-            <li><a href="/ajuda/#faq">Perguntas frequentes</a></li>
             <li><a href="/sobre/#contato">Contato</a></li>
-            <li><a href="https://www.instagram.com/eafitapp/" target="_blank" rel="noopener noreferrer">Instagram</a></li>
-
-            <li><a href="https://www.tiktok.com/@eafitapp" target="_blank" rel="noopener noreferrer">TikTok</a></li>
-
-            <li><a href="https://www.facebook.com/@eafitapp" target="_blank" rel="noopener noreferrer">Facebook</a></li>
-
-
           </ul>
         </div>
         <div class="footer-col">
           <h2 translate="no">EAFIT</h2>
           <ul>
             <li><a href="/sobre/">Sobre</a></li>
-            <li><a href="/influenciadores/">Influenciadores e embaixadores</a></li>
             <li><a href="/seguranca/">Segurança e privacidade</a></li>
+            <li><a href="/novidades/">Novidades</a></li>
+            <li><a href="/influenciadores/">Influenciadores e embaixadores</a></li>
             <li><a href="/app/legal/termos.html">Termos de Uso</a></li>
             <li><a href="/app/legal/privacidade.html">Privacidade</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2>Redes</h2>
+          <ul>
+            <li><a href="https://www.instagram.com/eafitapp/" target="_blank" rel="noopener noreferrer">Instagram @eafitapp</a></li>
+            <li><a href="https://www.tiktok.com/@eafitapp" target="_blank" rel="noopener noreferrer">TikTok @eafitapp</a></li>
+            <li><a href="https://www.facebook.com/@eafitapp" target="_blank" rel="noopener noreferrer">Facebook @eafitapp</a></li>
+            <li><a href="https://www.youtube.com/@eafitapp" target="_blank" rel="noopener noreferrer">YouTube @eafitapp</a></li>
           </ul>
         </div>
       </div>
@@ -266,7 +277,7 @@
     </div>
   </footer>
 
-  <div class="sticky-cta" id="sticky-cta" aria-hidden="true"><a class="btn btn-primary" href="/app/" tabindex="-1">Começar agora</a></div>
+  <div class="sticky-cta" id="sticky-cta" aria-hidden="true"><a class="btn btn-primary" href="/app/" tabindex="-1">Teste grátis</a><span class="sticky-note">Sem cartão • Sem baixar na loja</span></div>
   <!-- /site-footer -->
 </body>
 </html>
