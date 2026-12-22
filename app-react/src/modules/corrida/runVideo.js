@@ -66,6 +66,7 @@ const KINDS = {
     core: '#d1fae5',
     pulse: '52,211,153',
     base: '#06140f',
+    textAccent: '#fb923c', // igual ao Run: o verde some sobre o mapa claro
     label: () => t('Caminhada'),
     date: walk => new Date(`${walk.walk_date}T12:00:00`),
     kicker: () => t('MINHA CAMINHADA'),
