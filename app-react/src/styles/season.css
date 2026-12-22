@@ -866,16 +866,7 @@ body.live-open .season-fx { display: none; }
   .season-bubble:nth-child(10) { animation-duration: 23s; animation-delay: 14s; }
 }
 
-/* Presentes, rente à barra de baixo */
-.season-gifts, .season-sleigh { position: absolute; }
-.season-gifts {
-  left: 10px;
-  bottom: calc(var(--bottomnav-h) + env(safe-area-inset-bottom, 0px) + 6px);
-  width: 76px;
-  height: 36px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 42'%3E%3Crect x='2' y='16' width='28' height='24' rx='2' fill='%23dc2626'/%3E%3Crect x='14' y='16' width='4' height='24' fill='%23facc15'/%3E%3Cpath d='M16 16c-8-9-14-2-8 0zM16 16c8-9 14-2 8 0z' fill='%23facc15'/%3E%3Crect x='32' y='4' width='24' height='36' rx='2' fill='%2316a34a'/%3E%3Crect x='32' y='18' width='24' height='4' fill='%23ffffff'/%3E%3Crect x='42' y='4' width='4' height='36' fill='%23ffffff'/%3E%3Cpath d='M44 4c-7-8-12-2-7 0zM44 4c7-8 12-2 7 0z' fill='%23ffffff'/%3E%3Crect x='58' y='22' width='28' height='18' rx='2' fill='%233b82f6'/%3E%3Crect x='70' y='22' width='4' height='18' fill='%23fde68a'/%3E%3Cpath d='M72 22c-7-8-12-2-7 0zM72 22c7-8 12-2 7 0z' fill='%23fde68a'/%3E%3C/svg%3E") center / contain no-repeat;
-  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .3));
-}
+.season-sleigh { position: absolute; }
 /* Papai Noel de trenó cruzando a tela de vez em quando */
 .season-sleigh {
   display: none;
