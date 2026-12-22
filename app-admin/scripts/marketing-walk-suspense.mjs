@@ -4,6 +4,7 @@
 //
 //   node app-admin/scripts/marketing-walk-suspense.mjs          (precisa do ffmpeg no PATH)
 //   ONLY=07 node app-admin/scripts/marketing-walk-suspense.mjs  (uma peça)
+//   OPEN=1 node app-admin/scripts/marketing-walk-suspense.mjs   (peça "já abriu", para 01/01/2027; com FEED=1 sai a de feed)
 //   FEED=1 node app-admin/scripts/marketing-walk-suspense.mjs   (versão de feed 4:5, 1080x1350, em marketing/walk-videos/feed/)
 //
 // Saída: marketing/walk-videos/walk-peca-NN.mp4 (fora da pasta servida pelo site; nada vai para a fila de postagem).
@@ -22,7 +23,8 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const FEED = process.env.FEED === '1';
 const STORY = process.env.STORY === '1'; // Stories: 14 peças curtas (12 a 14 s), textos próprios, trilha e trecho diferentes dos Reels
 // REEL=1: os Reels também no padrão do feed (só texto, pegadas, laranja), com fecho "EAFIT Walk · Em breve".
-const LOOK = STORY || process.env.REEL === '1';
+const OPEN = process.env.OPEN === '1'; // peça única de abertura ("EAFIT Walk já abriu")
+const LOOK = STORY || OPEN || process.env.REEL === '1';
 const OUT = join(root, 'marketing', 'walk-videos', ...(FEED ? ['feed'] : []), ...(STORY ? ['story'] : []));
 const FEED_H = 1350; // 4:5
 const FEED_Y = 250; // janela recortada do quadro 9:16 (pega o texto, a logo e o botão; deixa o topo e o rodapé)
@@ -70,7 +72,11 @@ const STORIES = [
   { n: '13', dur: 14, scenes: [[0.6, 3.6, 'Agora tem nome.']], end: 'name', music: { style: 'run', bpm: 124, shift: 0 } },
   { n: '14', scene: 's14', dur: 14, scenes: [[0.6, 3.6, 'Entra na lista.'], [4, 7, 'A gente avisa no dia.']], end: 'list', music: { style: 'bright', shift: 0 } },
 ];
-const LIST = (STORY ? STORIES : PIECES).map(({ scene, ...p }) => (LOOK ? p : { scene, ...p })); // Stories não usam ilustração
+// Peça de abertura (OPEN=1): só texto, padrão do feed, fecho "JÁ ABRIU" com o caminho até o app.
+const OPEN_PIECES = [
+  { n: 'aberto', dur: 16, scenes: [[0.6, 4.6, 'O EAFIT Walk já abriu.'], [5, 9.4, 'Agora é só andar.']], end: 'open', music: { style: 'run', bpm: 116, shift: 0 } },
+];
+const LIST = (OPEN ? OPEN_PIECES : STORY ? STORIES : PIECES).map(({ scene, ...p }) => (LOOK ? p : { scene, ...p })); // Stories não usam ilustração
 
 const clamp = (x) => Math.min(1, Math.max(0, x));
 const ease = (x) => 1 - (1 - clamp(x)) ** 3;
@@ -269,6 +275,14 @@ function makeFrame(piece0, img) {
       logo(ctx, img, 520, 260, a);
       drawText(ctx, LOOK ? 'EAFIT Walk' : 'EAFIT App', 910, 76, '#fff', a);
       drawText(ctx, 'EM BREVE', 1040, 110, GREEN, ease((t - tEnd - 0.3) / 0.5), 1 + 0.04 * pulse);
+    } else if (piece.end === 'open') {
+      const a = ease((t - tEnd) / 0.5);
+      logo(ctx, img, 430, 240, a);
+      drawText(ctx, 'EAFIT Walk', 790, 124, '#fff', a, 1 + 0.03 * pulse);
+      drawText(ctx, 'JÁ ABRIU', 930, 110, GREEN, ease((t - tEnd - 0.3) / 0.5), 1 + 0.04 * pulse);
+      drawText(ctx, 'No EAFIT App: Perfil › Meu esporte', 1060, 44, GREEN_SOFT, ease((t - tEnd - 1) / 0.5));
+      drawText(ctx, 'e escolha Caminhada.', 1120, 44, GREEN_SOFT, ease((t - tEnd - 1) / 0.5));
+      drawText(ctx, 'eafit.com.br/walk', 1250, 54, '#fff', ease((t - tEnd - 1.6) / 0.5));
     } else if (piece.end === 'name') {
       const a = ease((t - 5.2) / 0.6);
       logo(ctx, img, 430, 240, a);
@@ -314,7 +328,7 @@ function makeFrame(piece0, img) {
 // Músicas reais da pasta marketing/ (song001..004.mp3): uma por peça em rodízio, com trecho inicial diferente a cada volta.
 const SONGS = [['song001.mp3', 58.8], ['song002.mp3', 194], ['song003.mp3', 180], ['song004.mp3', 119]];
 function songFor(piece) {
-  const i = Number(piece.n) - 1 + (STORY ? 2 : 0); // Stories começam em outra faixa e outro trecho que os Reels
+  const i = OPEN ? 1 : Number(piece.n) - 1 + (STORY ? 2 : 0); // Stories começam em outra faixa e outro trecho que os Reels
   const [name, len] = SONGS[i % SONGS.length];
   const start = Math.max(0, Math.min(Math.floor(i / SONGS.length) * 22 + (STORY ? 11 : 0), len - piece.dur - 1));
   return { file: join(root, 'marketing', name), start };
@@ -322,7 +336,7 @@ function songFor(piece) {
 
 async function render(piece, img) {
   const song = songFor(piece);
-  const file = join(OUT, `walk-${FEED ? 'feed' : STORY ? 'story' : 'peca'}-${piece.n}.mp4`);
+  const file = join(OUT, `walk-${OPEN ? 'aberto' : FEED ? 'feed' : STORY ? 'story' : 'peca'}${OPEN ? (FEED ? '-feed' : '') : `-${piece.n}`}.mp4`);
   const OH = FEED ? FEED_H : H;
   const canvas = createCanvas(W, H);
   const ctx = canvas.getContext('2d');
