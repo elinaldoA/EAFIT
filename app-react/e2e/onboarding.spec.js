@@ -186,3 +186,43 @@ test('link ?esporte=caminhada antes da abertura: aviso e cadastro em Musculaçã
   // A preferência fica guardada para valer quando o módulo abrir.
   expect(await page.evaluate(() => localStorage.getItem('eafit_sport_pref'))).not.toBeNull();
 });
+
+test('cadastro com confirmação de e-mail: tela "Confira seu e-mail" com reenvio travado e saída para trocar o e-mail', async ({ page, context }) => {
+  await setup(context, { session: false });
+  await page.goto('/app/');
+  await page.getByRole('button', { name: 'Criar conta', exact: true }).click(); // "Ainda não tem conta? Criar conta"
+  await page.getByLabel('E-mail').fill('ana@eafit.test');
+  await page.getByRole('textbox', { name: 'Senha' }).fill('senha-segura-1');
+  await page.locator('form').getByRole('button', { name: 'Criar conta', exact: true }).click();
+
+  await expect(page.getByRole('heading', { name: 'Confira seu e-mail' })).toBeVisible();
+  await expect(page.getByText('ana@eafit.test')).toBeVisible();
+  await expect(page.getByRole('button', { name: /Reenviar link em \d+s/ })).toBeDisabled();
+
+  await page.getByRole('button', { name: /Usar outro e-mail/ }).click();
+  await expect(page.getByLabel('E-mail')).toHaveValue('ana@eafit.test');
+});
+
+test('rascunho: fechar o app no meio do cadastro e reabrir mantém as respostas e o passo', async ({ page, context }) => {
+  await setup(context);
+  await page.goto('/app/');
+  await fillAbout(page, 'Bia');
+  await next(page).click();
+  await fillBody(page);
+  await page.getByLabel('Peso (kg)').fill('63');
+
+  await page.reload();
+  await step(page, 2, 3);
+  await expect(page.getByText('Retomamos suas respostas de onde você parou.')).toBeVisible();
+  await expect(page.getByLabel('Peso (kg)')).toHaveValue('63');
+  await page.getByRole('button', { name: 'Voltar' }).click();
+  await expect(page.getByLabel('Como podemos te chamar?')).toHaveValue('Bia');
+
+  // Concluir apaga o rascunho.
+  await next(page).click();
+  await next(page).click();
+  await page.getByLabel('Nível de experiência').selectOption('iniciante');
+  await page.getByRole('button', { name: 'Gerar meu treino' }).click();
+  await expect(page.getByRole('dialog').getByText('Seu plano está pronto')).toBeVisible();
+  expect(await page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('onb_draft_')))).toEqual([]);
+});

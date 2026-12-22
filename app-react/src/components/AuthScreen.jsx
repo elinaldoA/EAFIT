@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useAuth } from '../context/useAuth';
 import logoMark from '../assets/app-icon.webp';
 import PasswordInput from './PasswordInput';
@@ -18,6 +18,9 @@ import { unreleasedSportNotice } from '../lib/sportModule';
 
 // Só o formato básico (algo@algo.algo); o resto o Supabase confere.
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// Espera entre reenvios do link: o Supabase limita e-mails por hora.
+const RESEND_WAIT_S = 30;
 
 const MODES = {
   // "Entrar" também é "participar" nos clubes/desafios (en/run.js traduz como
@@ -43,6 +46,11 @@ export default function AuthScreen() {
   const [busy, setBusy] = useState(false);
   const [googleError, setGoogleError] = useState('');
   const [blockedGoogle, setBlockedGoogle] = useState(false);
+  // E-mail para onde foi o link de confirmação do cadastro ('' = tela normal).
+  const [sentTo, setSentTo] = useState('');
+  const [resendIn, setResendIn] = useState(0);
+  const checkTitleRef = useRef(null);
+  const [confirmMsg, setConfirmMsg] = useState({ text: '', type: '' });
 
   // Criar conta e entrar dependem do servidor: avisa e trava os envios sem rede.
   const [offline, setOffline] = useState(() => typeof navigator !== 'undefined' && navigator.onLine === false);
@@ -66,6 +74,16 @@ export default function AuthScreen() {
     fetchInviteName(code).then(name => { if (active && name) setInviter(name); }).catch(() => { /* sem aviso */ });
     return () => { active = false; };
   }, []);
+
+  // Leitor de tela e teclado vão para o título da tela nova.
+  useEffect(() => { if (sentTo) checkTitleRef.current?.focus(); }, [sentTo]);
+
+  // Contagem regressiva do reenvio na tela "Confira seu e-mail".
+  useEffect(() => {
+    if (resendIn <= 0) return undefined;
+    const id = setTimeout(() => setResendIn(v => v - 1), 1000);
+    return () => clearTimeout(id);
+  }, [resendIn]);
 
   // Começou a preencher o cadastro (1 vez por sessão; ver lib/tracking.js).
   useEffect(() => {
@@ -122,6 +140,14 @@ export default function AuthScreen() {
     } else if (result.error) {
       setMsg({ text: result.error, type: 'error' });
       setNeedsConfirmation(!!result.needsConfirmation);
+    } else if (result.success && signingUp) {
+      // Cadastro que espera confirmação de e-mail: tela própria, em vez de uma
+      // linha de aviso embaixo do formulário.
+      setSentTo(cleanEmail);
+      setResendIn(RESEND_WAIT_S);
+      setConfirmMsg({ text: '', type: '' });
+      setPassword('');
+      setMsg({ text: '', type: '' });
     } else if (result.success) {
       setMsg({ text: result.success, type: 'success' });
     } else {
@@ -168,6 +194,35 @@ export default function AuthScreen() {
     if (!result.error) setNeedsConfirmation(false);
   }
 
+  async function handleResendFromCheck() {
+    if (resendIn > 0 || busy) return;
+    setBusy(true);
+    let result;
+    try {
+      result = await resendConfirmation(sentTo);
+    } catch {
+      result = { error: t('Não foi possível concluir agora. Tente de novo em instantes.') };
+    } finally {
+      setBusy(false);
+    }
+    setConfirmMsg(result.error ? { text: result.error, type: 'error' } : { text: result.success, type: 'success' });
+    if (!result.error) setResendIn(RESEND_WAIT_S);
+  }
+
+  // "Usar outro e-mail": volta ao cadastro com o e-mail à mão para corrigir.
+  function backToSignup() {
+    setEmail(sentTo);
+    setSentTo('');
+    setConfirmMsg({ text: '', type: '' });
+    setMsg({ text: '', type: '' });
+  }
+
+  function goToLogin() {
+    setSentTo('');
+    setConfirmMsg({ text: '', type: '' });
+    switchMode('login');
+  }
+
   const labels = MODES[mode];
 
   return (
@@ -204,6 +259,20 @@ export default function AuthScreen() {
           </p>
         )}
 
+        {sentTo ? (
+          <div className="auth-form auth-check" role="status">
+            <h2 className="auth-form__title auth-form__title--center" tabIndex={-1} ref={checkTitleRef}>{t('Confira seu e-mail')}</h2>
+            <p className="auth-check__text">{t('Enviamos um link de confirmação para')}</p>
+            <p className="auth-check__email">{sentTo}</p>
+            <p className="auth-check__text">{t('Toque no link para ativar a conta e continuar. Pode levar um minuto; confira também a caixa de spam.')}</p>
+            <button type="button" className="btn btn--outline btn--full" disabled={busy || offline || resendIn > 0} onClick={handleResendFromCheck}>
+              {resendIn > 0 ? t('Reenviar link em {s}s', { s: resendIn }) : t('Reenviar link de confirmação')}
+            </button>
+            <p className={`auth-form__msg${confirmMsg.type ? ' auth-form__msg--' + confirmMsg.type : ''}`} role="status" aria-live="polite">{confirmMsg.text}</p>
+            <button type="button" className="auth-form__link" onClick={backToSignup}>{t('E-mail errado? Usar outro e-mail')}</button>
+            <button type="button" className="auth-form__link" onClick={goToLogin}>{t('Já confirmei: entrar')}</button>
+          </div>
+        ) : (
         <form className="auth-form" onSubmit={handleSubmit} noValidate>
           {mode === 'forgot' && (
             <div className="auth-form__intro">
@@ -294,6 +363,7 @@ export default function AuthScreen() {
             </button>
           )}
         </form>
+        )}
 
       </div>
     </div>

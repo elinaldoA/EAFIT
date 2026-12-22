@@ -47,6 +47,54 @@ describe('AuthScreen', () => {
     spy.mockRestore();
   });
 
+  describe('Confira seu e-mail', () => {
+    async function signUpPendingConfirmation() {
+      auth.signup.mockResolvedValue({ success: 'Conta criada! Enviamos um link de confirmação para o seu e-mail.' });
+      render(<AuthScreen />);
+      fireEvent.change(screen.getByLabelText('E-mail'), { target: { value: 'ana@gmail.com' } });
+      fireEvent.change(screen.getByLabelText('Senha'), { target: { value: 'segredo123' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Criar conta' }));
+      return screen.findByRole('heading', { name: 'Confira seu e-mail' });
+    }
+
+    it('depois do cadastro mostra o e-mail usado e segura o reenvio por 30 s', async () => {
+      await signUpPendingConfirmation();
+      expect(screen.getByText('ana@gmail.com')).toBeTruthy();
+      expect(screen.queryByLabelText('Senha')).toBeNull();
+      expect(screen.getByRole('button', { name: /Reenviar link em 30s/ }).disabled).toBe(true);
+    });
+
+    it('reenvia o link quando a espera acaba', async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      try {
+        auth.resendConfirmation.mockReset().mockResolvedValue({ success: 'Link de confirmação reenviado. Confira também a caixa de spam.' });
+        await signUpPendingConfirmation();
+        for (let i = 0; i < 30; i++) await act(async () => { await vi.advanceTimersByTimeAsync(1000); });
+        const btn = screen.getByRole('button', { name: 'Reenviar link de confirmação' });
+        expect(btn.disabled).toBe(false);
+        fireEvent.click(btn);
+        expect(await screen.findByText(/Link de confirmação reenviado/)).toBeTruthy();
+        expect(auth.resendConfirmation).toHaveBeenCalledWith('ana@gmail.com');
+        expect(screen.getByRole('button', { name: /Reenviar link em/ }).disabled).toBe(true);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('"Usar outro e-mail" volta ao cadastro com o e-mail para corrigir', async () => {
+      await signUpPendingConfirmation();
+      fireEvent.click(screen.getByRole('button', { name: /Usar outro e-mail/ }));
+      expect(screen.getByRole('heading', { name: 'Criar conta' })).toBeTruthy();
+      expect(screen.getByLabelText('E-mail').value).toBe('ana@gmail.com');
+    });
+
+    it('"Já confirmei" leva ao login', async () => {
+      await signUpPendingConfirmation();
+      fireEvent.click(screen.getByRole('button', { name: /Já confirmei/ }));
+      expect(screen.getByRole('heading', { name: 'Entrar' })).toBeTruthy();
+    });
+  });
+
   it('cadastro com outro erro continua na tela de cadastro', async () => {
     auth.signup.mockResolvedValue({ error: 'Muitas tentativas. Aguarde um pouco.', existingAccount: false });
     render(<AuthScreen />);

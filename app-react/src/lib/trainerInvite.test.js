@@ -7,6 +7,7 @@ vi.mock('./supabase', () => ({ db: { rpc: mockRpc } }));
 import {
   trainerInviteLink, capturePersonalInvite, visibleInvite, pendingPersonalInvite, clearPersonalInvite,
   fetchInviteName, acceptTrainerInvite, fetchInviteStats, trainerInviteText,
+  invitedSkipsPlanStep, INVITED_SKIPS_PLAN_STEP,
 } from './trainerInvite';
 import { detectPersonal } from './pageVisits';
 
@@ -55,6 +56,31 @@ describe('link de convite do personal', () => {
     expect(pendingPersonalInvite(NOW)).toBe('P11111');
     expect(visibleInvite({ user_metadata: { personal: 'P11111' } }, NOW)).toBe('P11111');
     expect(visibleInvite({ user_metadata: { personal: 'P99999' } }, NOW)).toBe('');
+  });
+
+  it('convite sobrevive a outro navegador: sem código guardado, vale o da conta recém-criada', () => {
+    const user = { id: 'u1', created_at: new Date(NOW - 2 * DAY).toISOString(), user_metadata: { personal: 'P11111' } };
+    expect(pendingPersonalInvite(NOW)).toBe('');
+    expect(visibleInvite(user, NOW)).toBe('P11111');
+    // conta antiga (fora do prazo do convite) não volta a perguntar
+    const old = { ...user, created_at: new Date(NOW - 40 * DAY).toISOString() };
+    expect(visibleInvite(old, NOW)).toBe('');
+    // sem data de criação, não arrisca
+    expect(visibleInvite({ ...user, created_at: undefined }, NOW)).toBe('');
+  });
+
+  it('convite já respondido pela conta não aparece de novo, mesmo com o código na conta', () => {
+    const user = { id: 'u1', created_at: new Date(NOW - DAY).toISOString(), user_metadata: { personal: 'P11111' } };
+    capturePersonalInvite('?personal=P11111', NOW);
+    expect(visibleInvite(user, NOW)).toBe('P11111');
+    clearPersonalInvite(user, 'P11111');
+    expect(visibleInvite(user, NOW)).toBe('');
+    expect(visibleInvite({ ...user, id: 'u2' }, NOW)).toBe('P11111');
+  });
+
+  it('convidado não pula o passo "Seu treino" por padrão (decisão provisória)', () => {
+    expect(INVITED_SKIPS_PLAN_STEP).toBe(false);
+    expect(invitedSkipsPlanStep('P11111')).toBe(false);
   });
 
   it('consultas chamam as RPCs e convertem os números', async () => {

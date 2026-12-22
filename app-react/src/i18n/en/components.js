@@ -1156,4 +1156,14 @@ export default {
   '⚠️ Há outro exercício com este nome neste dia: eles dividem as mesmas séries. Mude o nome (ex.: "{nome} (2)").': '⚠️ Another exercise on this day has the same name: they share the same sets. Rename one (e.g. "{nome} (2)").',
   '💪 Qual músculo este exercício trabalha?': '💪 Which muscle does this exercise train?',
   'Escolher…': 'Choose…',
+  // AuthScreen: tela "Confira seu e-mail"
+  'Confira seu e-mail': 'Check your email',
+  'Enviamos um link de confirmação para': 'We sent a confirmation link to',
+  'Toque no link para ativar a conta e continuar. Pode levar um minuto; confira também a caixa de spam.': 'Tap the link to activate your account and continue. It can take a minute; check your spam folder too.',
+  'Reenviar link em {s}s': 'Resend link in {s}s',
+  'E-mail errado? Usar outro e-mail': 'Wrong email? Use another email',
+  'Já confirmei: entrar': 'Already confirmed: sign in',
+  // OnboardingScreen: convite e rascunho
+  '🤝 {name} convidou você. Termine o cadastro para autorizar o acompanhamento.': '🤝 {name} invited you. Finish signing up to authorize coaching.',
+  'Retomamos suas respostas de onde você parou.': 'We restored your answers from where you left off.',
 };

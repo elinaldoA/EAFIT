@@ -400,4 +400,6 @@ export default {
   "💰 Cobranças": "💰 Billing",
   "{n} em atraso": "{n} overdue",
   "Registre e dê baixa pela ficha do aluno, na aba Cobrança.": "Record charges and mark them as paid from the client's page, in the Billing tab.",
+  '🤝 Convide seu primeiro aluno': '🤝 Invite your first client',
+  'Compartilhar convite': 'Share invite',
 };

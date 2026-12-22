@@ -205,6 +205,26 @@ describe('PainelPage', () => {
     await waitFor(() => expect(share).toHaveBeenCalledWith(expect.objectContaining({ text: expect.stringContaining('P7K2QX') })));
   });
 
+  it('com 0 alunos, destaca o convite do primeiro aluno no topo e compartilha', async () => {
+    const share = vi.fn().mockResolvedValue(undefined);
+    navigator.share = share;
+    h.api.fetchRoster.mockResolvedValue([]);
+    setup();
+    expect(await screen.findByText(/Convide seu primeiro aluno/)).toBeTruthy();
+    const card = screen.getByText(/Convide seu primeiro aluno/).closest('.trainer-first');
+    // o cartão vem antes do código de convite
+    expect(card.compareDocumentPosition(screen.getByText('Seu código de convite')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Compartilhar convite' }).disabled).toBe(false));
+    fireEvent.click(screen.getByRole('button', { name: 'Compartilhar convite' }));
+    await waitFor(() => expect(share).toHaveBeenCalledWith(expect.objectContaining({ text: expect.stringContaining('P7K2QX') })));
+  });
+
+  it('com alunos, não mostra o cartão de primeiro convite', async () => {
+    setup();
+    await screen.findByText('alunos ativos');
+    expect(screen.queryByText(/Convide seu primeiro aluno/)).toBeNull();
+  });
+
   it('falhas de carga não derrubam a tela', async () => {
     h.api.fetchRoster.mockRejectedValue(new Error('rede'));
     h.api.fetchTrainerAppointments.mockRejectedValue(new Error('x'));

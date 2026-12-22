@@ -14,6 +14,10 @@
 .trainer-code { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
 .trainer-code__label { display: block; font-size: var(--fs-xs); color: var(--text-muted); }
 .trainer-code__value { font-size: 1.4rem; letter-spacing: .12em; }
+.trainer-first { display: flex; flex-direction: column; gap: var(--sp-2); border: 1px solid var(--primary); background: var(--primary-glow); }
+.trainer-first__text { margin: 0; font-size: var(--fs-md); color: var(--text); line-height: 1.4; }
+.trainer-first__actions { display: flex; gap: var(--sp-2); flex-wrap: wrap; }
+.trainer-first__actions .btn { flex: 1 1 140px; }
 .trainer-link { display: flex; flex-direction: column; gap: 10px; }
 .trainer-link__url { display: block; padding: var(--sp-2) 10px; border-radius: var(--r-md); background: var(--surface-2); font-size: var(--fs-sm); overflow-wrap: anywhere; }
 .trainer-link__actions { display: flex; gap: var(--sp-2); flex-wrap: wrap; }

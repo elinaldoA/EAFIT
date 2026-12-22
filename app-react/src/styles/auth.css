@@ -116,6 +116,11 @@
   gap: 10px;
 }
 
+.auth-check { align-items: center; text-align: center; gap: var(--sp-3); }
+.auth-check__text { margin: 0; font-size: var(--fs-md); color: var(--text-muted); line-height: 1.45; }
+.auth-check__email { margin: 0; font-weight: 700; color: var(--text); overflow-wrap: anywhere; }
+.auth-check .btn { min-height: 44px; }
+
 .auth-form__msg {
   font-size: var(--fs-sm);
   text-align: center;

@@ -25,7 +25,7 @@ export default function TrainerInvitePrompt() {
       .then(([name, current]) => {
         if (!active) return;
         // código que não é de personal, ou o aluno já tem personal: nada a perguntar
-        if (!name || current) { clearPersonalInvite(); return; }
+        if (!name || current) { clearPersonalInvite(user, code); return; }
         setInvite({ code, name });
       })
       .catch(() => { /* sem rede: pergunta na próxima abertura */ });
@@ -35,7 +35,7 @@ export default function TrainerInvitePrompt() {
   if (!invite) return null;
 
   function close() {
-    clearPersonalInvite();
+    clearPersonalInvite(user, invite.code);
     setInvite(null);
   }
 

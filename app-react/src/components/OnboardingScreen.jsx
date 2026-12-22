@@ -20,6 +20,9 @@ import TrainingLimitsFields from './TrainingLimitsFields';
 import { useSportModule } from '../hooks/useSportModule';
 import { preferredSport, clearSportPref } from '../lib/sportPreference';
 
+import { loadOnboardingDraft, saveOnboardingDraft, clearOnboardingDraft } from '../lib/onboardingDraft';
+import { visibleInvite, fetchInviteName, invitedSkipsPlanStep } from '../lib/trainerInvite';
+
 import { t } from '../lib/i18n';
 import { isNetworkError } from '../lib/authErrors';
 import Wordmark from './Wordmark';
@@ -37,19 +40,31 @@ const STEP_FIELDS = {
 export default function OnboardingScreen() {
   const { user, updateProfile } = useAuth();
   const toast = useToast();
+  // Respostas de uma tentativa anterior (fechou o app no meio): lidas uma vez.
+  const [draft] = useState(() => loadOnboardingDraft(user?.id));
+  // Chegou convidado por um personal: o convite fica guardado (lib/trainerInvite.js)
+  // e é perguntado ao fim do cadastro; aqui só lembra quem convidou.
+  const [inviteCode] = useState(() => visibleInvite(user));
+  const [inviter, setInviter] = useState('');
+  useEffect(() => {
+    if (!inviteCode) return undefined;
+    let active = true;
+    fetchInviteName(inviteCode).then(name => { if (active && name) setInviter(name); }).catch(() => { /* sem aviso */ });
+    return () => { active = false; };
+  }, [inviteCode]);
   // Como o app chama a pessoa (topo das telas, treinador por voz, e-mails); sem
   // ele, o topo mostrava o e-mail.
-  const [nome, setNome] = useState(() => firstNameFromAccount(user?.user_metadata));
-  const [sexo, setSexo] = useState('');
-  const [idade, setIdade] = useState('');
-  const [peso, setPeso] = useState('');
-  const [altura, setAltura] = useState('');
-  const [meta, setMeta] = useState('massa');
+  const [nome, setNome] = useState(() => draft?.nome ?? firstNameFromAccount(user?.user_metadata));
+  const [sexo, setSexo] = useState(draft?.sexo ?? '');
+  const [idade, setIdade] = useState(draft?.idade ?? '');
+  const [peso, setPeso] = useState(draft?.peso ?? '');
+  const [altura, setAltura] = useState(draft?.altura ?? '');
+  const [meta, setMeta] = useState(draft?.meta ?? 'massa');
   // Sem nível pré-marcado: quem é iniciante e não olha recebia um plano pesado demais.
-  const [nivel, setNivel] = useState('');
-  const [local, setLocal] = useState('academia');
-  const [diasSemana, setDiasSemana] = useState('');
-  const [limitacoes, setLimitacoes] = useState([]);
+  const [nivel, setNivel] = useState(draft?.nivel ?? '');
+  const [local, setLocal] = useState(draft?.local ?? 'academia');
+  const [diasSemana, setDiasSemana] = useState(draft?.diasSemana ?? '');
+  const [limitacoes, setLimitacoes] = useState(draft?.limitacoes ?? []);
   // Esporte = versão do app (modules/registry.js); só pergunta com mais de um liberado.
   // A pergunta de esporte só existe com o módulo liberado para todos (`released`);
   // antes disso o cadastro é só de musculação, como sempre foi.
@@ -58,7 +73,7 @@ export default function OnboardingScreen() {
   // lib/sportPreference.js) ou, sem link, o padrão do app. Antes nada vinha
   // marcado e 2 de 4 pessoas que chegaram ao botão travaram em "Escolha o seu
   // esporte" depois de preencher o resto (dez/2026); trocar continua a um toque.
-  const [picked, setPicked] = useState(() => { const pref = preferredSport(); return sports.some(m => m.id === pref) ? pref : sport.id; });
+  const [picked, setPicked] = useState(() => { const pref = draft?.picked || preferredSport(); return sports.some(m => m.id === pref) ? pref : sport.id; });
   const sportNotice = unreleasedSportNotice(sports);
   const choosing = sports.length > 1;
   const esporte = choosing ? (sports.some(m => m.id === picked) ? picked : '') : sport.id;
@@ -67,10 +82,10 @@ export default function OnboardingScreen() {
     trackEvent('onboarding', `esporte_${id}`);
   }
   // Módulo sem plano de musculação (ex.: EAFIT Run): sem objetivo, local nem treino gerado.
-  const usesPlan = available.find(m => m.id === esporte)?.workoutPlan !== false;
+  const usesPlan = available.find(m => m.id === esporte)?.workoutPlan !== false && !invitedSkipsPlanStep(inviteCode);
   const stepFields = usesPlan ? STEP_FIELDS.plan : STEP_FIELDS.noPlan;
   const total = stepFields.length;
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(() => Math.min(draft?.step || 0, total - 1));
   const last = step >= total - 1;
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
@@ -84,6 +99,11 @@ export default function OnboardingScreen() {
   const mounted = useRef(false);
   // Erro achado em outro passo: o foco vai para o campo depois de a tela trocar.
   const focusErrors = useRef(null);
+
+  // Rascunho: a cada resposta nova, guarda no aparelho (limpo ao concluir).
+  useEffect(() => {
+    saveOnboardingDraft(user?.id, { nome, sexo, idade, peso, altura, meta, nivel, local, diasSemana, limitacoes, picked, step });
+  }, [user?.id, nome, sexo, idade, peso, altura, meta, nivel, local, diasSemana, limitacoes, picked, step]);
 
   // Métrica do painel: até onde cada pessoa chega no preenchimento.
   useEffect(() => { trackEvent('onboarding', 'view'); }, []);
@@ -210,6 +230,7 @@ export default function OnboardingScreen() {
       const { error } = await updateProfile({ nome: cleanName(nome), sexo, idade: idadeNum, peso: pesoNum, altura: alturaNum, meta, nivel, local, esporte, diasSemana, limitacoes, ...(diasSemana && { weeklyGoal: diasSemana }) });
       if (error) throw error;
       marked = false;
+      clearOnboardingDraft(user.id);
       // O peso do cadastro é o primeiro ponto do gráfico da Evolução (antes ia só
       // para o perfil, e a aba Corpo dizia "Nenhum peso registrado" para quem tinha
       // acabado de informar). Sem esperar: a tela já está saindo; sem rede, vai pela fila.
@@ -258,6 +279,8 @@ export default function OnboardingScreen() {
           <LogoMark className="auth-logo__icon" src={logoMark} alt="EAFIT" />
           <div className="auth-logo__name"><Wordmark /></div>
           <p className="auth-logo__tagline">{usesPlan ? t('Vamos montar seu treino personalizado') : t('Conte um pouco sobre você')}</p>
+          {inviter && <p className="auth-invite" role="status">{t('🤝 {name} convidou você. Termine o cadastro para autorizar o acompanhamento.', { name: inviter })}</p>}
+          {draft && <p className="auth-invite" role="status">{t('Retomamos suas respostas de onde você parou.')}</p>}
         </div>
         <form className="auth-form" onSubmit={e => { e.preventDefault(); if (last) handleSubmit(); else goNext(); }} noValidate>
           <div className="onb-progress">

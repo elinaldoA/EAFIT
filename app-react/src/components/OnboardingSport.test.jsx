@@ -6,6 +6,7 @@ const h = vi.hoisted(() => ({
   updateProfile: vi.fn(),
   track: vi.fn(),
   released: null,
+  invite: '',
   sports: [
     { id: 'musculacao', label: 'Musculação', icon: '🏋️', blurb: 'Treino na academia' },
     { id: 'corrida', label: 'Corrida', icon: '🏃', blurb: 'GPS e voz', workoutPlan: false },
@@ -19,6 +20,12 @@ vi.mock('../lib/workoutPlans', () => ({ seedGeneratedPlan: vi.fn().mockResolvedV
 vi.mock('../lib/weightLog', () => ({ upsertWeightLog: vi.fn().mockResolvedValue() }));
 vi.mock('../lib/tracking', () => ({ trackEvent: (...a) => h.track(...a) }));
 vi.mock('../hooks/useSportModule', () => ({ useSportModule: () => ({ module: h.sports[0], available: h.sports, released: h.released || h.sports }) }));
+
+vi.mock('../lib/trainerInvite', async importActual => ({
+  ...(await importActual()),
+  visibleInvite: () => h.invite,
+  fetchInviteName: () => Promise.resolve(h.invite ? 'Carlos' : null),
+}));
 
 import OnboardingScreen from './OnboardingScreen';
 import { seedGeneratedPlan } from '../lib/workoutPlans';
@@ -44,6 +51,7 @@ const fill = () => {
 
 beforeEach(() => {
   h.released = null;
+  h.invite = '';
   localStorage.clear();
   h.updateProfile.mockReset().mockResolvedValue({});
   h.track.mockReset();
@@ -187,5 +195,63 @@ describe('onboarding: qual é a sua vibe?', () => {
     fireEvent.change(screen.getByLabelText('Nível de experiência'), { target: { value: 'avancado' } });
     fireEvent.click(screen.getByRole('button', { name: 'Começar' }));
     await waitFor(() => expect(h.updateProfile).toHaveBeenCalledWith(expect.objectContaining({ nivel: 'avancado', esporte: 'corrida' })));
+  });
+});
+
+describe('onboarding: convite de personal', () => {
+  it('lembra quem convidou e mantém os 3 passos (não pula "Seu treino")', async () => {
+    h.invite = 'P11111';
+    render(<OnboardingScreen />);
+    expect(await screen.findByText(/Carlos convidou você/)).toBeTruthy();
+    expect(screen.getByText('Passo 1 de 3')).toBeTruthy();
+  });
+
+  it('sem convite, nada é citado', () => {
+    render(<OnboardingScreen />);
+    expect(screen.queryByText(/convidou você/)).toBeNull();
+  });
+});
+
+describe('onboarding: rascunho das respostas', () => {
+  it('guarda as respostas no aparelho (sem senha) e retoma ao reabrir, no mesmo passo', () => {
+    const first = render(<OnboardingScreen />);
+    fillStep1();
+    next();
+    fillStep2();
+    const saved = localStorage.getItem('onb_draft_u1');
+    expect(saved).toMatch(/"nome":"Ana"/);
+    expect(saved).not.toMatch(/senha|password/i);
+    first.unmount();
+
+    render(<OnboardingScreen />);
+    expect(screen.getByText('Retomamos suas respostas de onde você parou.')).toBeTruthy();
+    expect(screen.getByText('Passo 2 de 3')).toBeTruthy();
+    expect(screen.getByLabelText('Idade').value).toBe('30');
+    expect(screen.getByLabelText('Peso (kg)').value).toBe('80');
+  });
+
+  it('formulário sem resposta não cria rascunho', () => {
+    render(<OnboardingScreen />);
+    expect(localStorage.getItem('onb_draft_u1')).toBeNull();
+    expect(screen.queryByText(/Retomamos suas respostas/)).toBeNull();
+  });
+
+  it('apaga o rascunho ao concluir o cadastro', async () => {
+    render(<OnboardingScreen />);
+    fill();
+    expect(localStorage.getItem('onb_draft_u1')).not.toBeNull();
+    fireEvent.submit(screen.getByLabelText('Nível de experiência').closest('form'));
+    await waitFor(() => expect(h.updateProfile).toHaveBeenCalled());
+    await waitFor(() => expect(localStorage.getItem('onb_draft_u1')).toBeNull());
+  });
+
+  it('se o perfil falha, o rascunho continua para tentar de novo', async () => {
+    h.updateProfile.mockResolvedValue({ error: new Error('boom') });
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    render(<OnboardingScreen />);
+    fill();
+    fireEvent.submit(screen.getByLabelText('Nível de experiência').closest('form'));
+    await waitFor(() => expect(h.updateProfile).toHaveBeenCalled());
+    expect(localStorage.getItem('onb_draft_u1')).not.toBeNull();
   });
 });

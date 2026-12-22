@@ -169,6 +169,17 @@ export default function PainelPage({ userName, onOpenClient, onNavigate, onQueue
 
       {!roster && <Skeleton height={86} />}
 
+      {roster && roster.length === 0 && (
+        <div className="dash-card trainer-first">
+          <div className="dash-card__title"><IconText>{t('🤝 Convide seu primeiro aluno')}</IconText></div>
+          <p className="trainer-first__text">{t('Nenhum aluno vinculado ainda. Compartilhe seu código ou link para começar.')}</p>
+          <div className="trainer-first__actions">
+            <button type="button" className="btn btn--primary" disabled={!code} onClick={handleShare}>{t('Compartilhar convite')}</button>
+            <button type="button" className="btn btn--outline" disabled={!code} onClick={handleCopyLink}>{t('Copiar link')}</button>
+          </div>
+        </div>
+      )}
+
       {roster && roster.length > 0 && (
         <div className="kpi-grid">
           <button type="button" className="kpi" onClick={() => onNavigate('alunos')}>
@@ -290,10 +301,6 @@ export default function PainelPage({ userName, onOpenClient, onNavigate, onQueue
         <button type="button" className="quick" onClick={() => onNavigate('turma', 'desafios')}><span aria-hidden="true"><UiIcon icon="🏆" /></span>{t('Novo desafio')}</button>
         <button type="button" className="quick" disabled={!code} onClick={handleShare}><span aria-hidden="true"><UiIcon icon="📤" /></span>{t('Convidar aluno')}</button>
       </div>
-
-      {roster && roster.length === 0 && (
-        <div className="dash-card"><p className="dash-empty">{t('Nenhum aluno vinculado ainda. Compartilhe seu código ou link para começar.')}</p></div>
-      )}
 
       <div className="dash-card trainer-code">
         <div>

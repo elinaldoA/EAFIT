@@ -44,21 +44,49 @@ export function pendingPersonalInvite(now = Date.now()) {
   return '';
 }
 
+// Decisão provisória (dono confirma): quem chega convidado NÃO pula o passo
+// "Seu treino" do cadastro. Para mudar, basta trocar para true: o cadastro do
+// convidado passa a ter só "Sobre você" e "Seu corpo", sem plano gerado (o
+// personal monta o treino).
+export const INVITED_SKIPS_PLAN_STEP = false;
+export const invitedSkipsPlanStep = code => INVITED_SKIPS_PLAN_STEP && !!code;
+
+// Convite já respondido (autorizou ou "Agora não") por esta conta, neste
+// aparelho: o código segue em user_metadata.personal e não deve perguntar de novo.
+const DONE_KEY = 'eafit_personal_invite_done';
+
+function inviteHandled(userId, code) {
+  if (!userId) return false;
+  try { return localStorage.getItem(`${DONE_KEY}:${userId}`) === code; } catch { return false; }
+}
+
 // Convite a mostrar na tela: o desta aba (chegou pelo link) ou, com a conta
-// aberta, o que foi usado no cadastro (confirmação de e-mail abre outra aba).
-// Fora disso, '' — o convite guardado só segue no cadastro, sem aparecer.
+// aberta, o que foi usado no cadastro (confirmação de e-mail abre outra aba, às
+// vezes outro navegador, onde o código guardado não existe: vale o do
+// user_metadata.personal, só de conta criada dentro do prazo do convite). Fora
+// disso, '' — o convite guardado só segue no cadastro, sem aparecer.
 export function visibleInvite(user = null, now = Date.now()) {
-  const code = pendingPersonalInvite(now);
-  if (!code) return '';
+  const stored = pendingPersonalInvite(now);
+  const rawMeta = user?.user_metadata?.personal;
+  const meta = rawMeta ? normalize(rawMeta) : '';
+  let code = stored;
+  if (!code && meta) {
+    const created = Date.parse(user?.created_at || '');
+    if (Number.isFinite(created) && now - created < TTL_MS) code = meta;
+  }
+  if (!code || inviteHandled(user?.id, code)) return '';
   let visit = '';
   try { visit = sessionStorage.getItem(VISIT_KEY) || ''; } catch { /* sem armazenamento */ }
   if (visit === code) return code;
-  return user?.user_metadata?.personal === code ? code : '';
+  return meta === code ? code : '';
 }
 
-export function clearPersonalInvite() {
+export function clearPersonalInvite(user = null, code = '') {
   try { localStorage.removeItem(KEY); } catch { /* sem armazenamento */ }
   try { sessionStorage.removeItem(VISIT_KEY); } catch { /* sem armazenamento */ }
+  if (user?.id && code) {
+    try { localStorage.setItem(`${DONE_KEY}:${user.id}`, code); } catch { /* sem armazenamento */ }
+  }
 }
 
 // Primeiro nome de quem convidou, ou null se o código não é de nenhum personal.
