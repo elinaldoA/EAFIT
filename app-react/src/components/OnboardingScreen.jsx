@@ -28,8 +28,8 @@ const FIELD_IDS = { nome: 'onbNome', sexo: 'onbSexo', idade: 'onbIdade', peso: '
 // Campos validados em cada passo. Esporte sem plano de musculação (ex.: EAFIT
 // Run) não tem o passo "Seu treino": o nível vai para o passo do corpo.
 const STEP_FIELDS = {
-  plan: [['nome', 'sexo', 'idade'], ['peso', 'altura'], ['nivel']],
-  noPlan: [['nome', 'sexo', 'idade'], ['peso', 'altura', 'nivel']],
+  plan: [['nome'], ['sexo', 'idade', 'peso', 'altura'], ['nivel']],
+  noPlan: [['nome'], ['sexo', 'idade', 'peso', 'altura', 'nivel']],
 };
 
 export default function OnboardingScreen() {
@@ -254,6 +254,10 @@ export default function OnboardingScreen() {
                 />
                 <FieldError id={FIELD_IDS.nome} message={errors.nome} />
               </div>
+            </>
+          )}
+          {step === 1 && (
+            <>
               <div className="profile-field">
                 <label className="profile-field__label" htmlFor="onbSexo">{t('Sexo biológico')}</label>
                 <select id="onbSexo" className="input" value={sexo} {...invalidProps(FIELD_IDS.sexo, errors.sexo)} onChange={e => { setSexo(e.target.value); clearError('sexo'); }}>
@@ -272,10 +276,6 @@ export default function OnboardingScreen() {
                 />
                 <FieldError id={FIELD_IDS.idade} message={errors.idade} />
               </div>
-            </>
-          )}
-          {step === 1 && (
-            <>
               <div className="profile-field">
                 <label className="profile-field__label" htmlFor="onbPeso">{t('Peso (kg)')}</label>
                 <input

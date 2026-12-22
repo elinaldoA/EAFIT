@@ -25,10 +25,10 @@ import OnboardingScreen from './OnboardingScreen';
 const next = () => fireEvent.click(screen.getByRole('button', { name: 'Próximo passo' }));
 const fillStep1 = () => {
   fireEvent.change(screen.getByLabelText('Como podemos te chamar?'), { target: { value: 'Ana' } });
-  fireEvent.change(screen.getByLabelText('Sexo biológico'), { target: { value: 'M' } });
-  fireEvent.change(screen.getByLabelText('Idade'), { target: { value: '30' } });
 };
 const fillStep2 = () => {
+  fireEvent.change(screen.getByLabelText('Sexo biológico'), { target: { value: 'M' } });
+  fireEvent.change(screen.getByLabelText('Idade'), { target: { value: '30' } });
   fireEvent.change(screen.getByLabelText('Peso (kg)'), { target: { value: '80' } });
   fireEvent.change(screen.getByLabelText('Altura (cm)'), { target: { value: '180' } });
 };
@@ -101,6 +101,16 @@ describe('onboarding: qual é a sua vibe?', () => {
     await waitFor(() => expect(h.updateProfile).toHaveBeenCalledWith(expect.objectContaining({ esporte: 'musculacao' })));
   });
 
+  it('o primeiro passo pede só esporte e nome; sexo, idade, peso e altura ficam no segundo', () => {
+    render(<OnboardingScreen />);
+    expect(screen.getByLabelText('Como podemos te chamar?')).toBeTruthy();
+    expect(screen.queryByLabelText('Sexo biológico')).toBeNull();
+    expect(screen.queryByLabelText('Idade')).toBeNull();
+    fillStep1();
+    next();
+    ['Sexo biológico', 'Idade', 'Peso (kg)', 'Altura (cm)'].forEach(l => expect(screen.getByLabelText(l)).toBeTruthy());
+  });
+
   it('em passos: não avança com campo inválido, volta sem perder o que foi digitado e o nível começa vazio', () => {
     localStorage.setItem('eafit_sport_pref', JSON.stringify({ id: 'musculacao', at: Date.now() }));
     render(<OnboardingScreen />);
@@ -112,8 +122,9 @@ describe('onboarding: qual é a sua vibe?', () => {
     expect(screen.getByText('Passo 2 de 3')).toBeTruthy();
     fillStep2();
     fireEvent.click(screen.getByRole('button', { name: 'Voltar' }));
-    expect(screen.getByLabelText('Idade').value).toBe('30');
+    expect(screen.getByLabelText('Como podemos te chamar?').value).toBe('Ana');
     next();
+    expect(screen.getByLabelText('Idade').value).toBe('30');
     expect(screen.getByLabelText('Peso (kg)').value).toBe('80');
     next();
     expect(screen.getByLabelText('Nível de experiência').value).toBe('');

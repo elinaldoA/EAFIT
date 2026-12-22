@@ -374,10 +374,10 @@ describe('OnboardingScreen', () => {
   // Preenche passo a passo. Se um passo trava por erro, para nele (como a pessoa veria).
   const fill = ({ nome = 'Ana', sexo = 'M', idade = '30', peso = '80', altura = '180', nivel = 'intermediario' } = {}) => {
     fireEvent.change(screen.getByLabelText('Como podemos te chamar?'), { target: { value: nome } });
-    fireEvent.change(screen.getByLabelText('Sexo biológico'), { target: { value: sexo } });
-    fireEvent.change(screen.getByLabelText('Idade'), { target: { value: idade } });
     advance();
     if (!screen.queryByLabelText('Peso (kg)')) return;
+    fireEvent.change(screen.getByLabelText('Sexo biológico'), { target: { value: sexo } });
+    fireEvent.change(screen.getByLabelText('Idade'), { target: { value: idade } });
     fireEvent.change(screen.getByLabelText('Peso (kg)'), { target: { value: peso } });
     fireEvent.change(screen.getByLabelText('Altura (cm)'), { target: { value: altura } });
     advance();
@@ -409,7 +409,8 @@ describe('OnboardingScreen', () => {
     submit();
     expect(screen.getByText('Selecione o sexo biológico.')).toBeTruthy();
     expect(screen.getByText('Informe uma idade válida (14–100).')).toBeTruthy();
-    expect(screen.queryByLabelText('Peso (kg)')).toBeNull(); // trava no passo 1
+    expect(screen.getByText('Informe um peso entre 30 e 300 kg.')).toBeTruthy();
+    expect(screen.queryByLabelText('Nível de experiência')).toBeNull(); // trava no passo 2
     expect(document.activeElement).toBe(screen.getByLabelText('Sexo biológico'));
 
     fireEvent.change(screen.getByLabelText('Sexo biológico'), { target: { value: 'F' } });
@@ -417,13 +418,8 @@ describe('OnboardingScreen', () => {
     expect(screen.queryByText('Selecione o sexo biológico.')).toBeNull();
     expect(screen.queryByText('Informe uma idade válida (14–100).')).toBeNull();
     expect(screen.getByLabelText('Idade').getAttribute('aria-invalid')).toBeNull();
-    expect(screen.queryByText('Corrija os campos marcados acima.')).toBeNull();
-
-    submit();
-    fireEvent.change(screen.getByLabelText('Peso (kg)'), { target: { value: '850' } });
-    submit();
     expect(screen.getByText('Informe um peso entre 30 e 300 kg.')).toBeTruthy();
-    expect(screen.getByText('Informe a altura entre 100 e 250 cm.')).toBeTruthy();
+
     fireEvent.change(screen.getByLabelText('Peso (kg)'), { target: { value: '85' } });
     expect(screen.queryByText('Informe um peso entre 30 e 300 kg.')).toBeNull();
   });
