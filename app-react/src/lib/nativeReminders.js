@@ -21,6 +21,19 @@ export async function requestNativeNotificationPermission() {
   }
 }
 
+// Só lê, nunca pergunta: 'default' (ainda não respondida) | 'granted' | 'denied'.
+// Sem o plugin: 'unsupported'.
+export async function getNativeNotificationPermission() {
+  try {
+    const { display } = await LocalNotifications.checkPermissions();
+    if (display === 'granted') return 'granted';
+    if (display === 'denied') return 'denied';
+    return 'default';
+  } catch {
+    return 'unsupported';
+  }
+}
+
 export async function cancelNativeWaterReminders() {
   try { await LocalNotifications.cancel({ notifications: ids() }); } catch { /* sem o plugin */ }
 }

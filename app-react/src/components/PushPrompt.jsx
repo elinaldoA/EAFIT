@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '../context/useAuth';
 import { useToast } from '../context/useToast';
 import { useReminders } from '../hooks/useReminders';
-import { isNotificationSupported } from '../lib/notifications';
+import { useNotificationPermission } from '../hooks/useNotificationPermission';
+import { isReminderSupported } from '../lib/notifications';
+import { isNative } from '../lib/native';
 import { isPushSupported } from '../lib/pushSubscriptions';
 import { shouldOfferPush, readDismissedAt, markPushPromptDismissed } from '../lib/pushPrompt';
 
@@ -16,11 +18,12 @@ export default function PushPrompt({ running = false, card = false, onOffer = nu
   const toast = useToast();
   const [remindersEnabled, toggleReminders] = useReminders(toast, user);
   const [hidden, setHidden] = useState(false);
+  const [permission] = useNotificationPermission();
 
   const offer = !hidden && shouldOfferPush({
-    notificationsSupported: isNotificationSupported(),
-    pushSupported: isPushSupported(),
-    permission: isNotificationSupported() ? Notification.permission : 'unsupported',
+    notificationsSupported: isReminderSupported(),
+    pushSupported: isNative() || isPushSupported(), // no app o push é FCM
+    permission,
     remindersEnabled,
     dismissedAt: readDismissedAt(),
   });

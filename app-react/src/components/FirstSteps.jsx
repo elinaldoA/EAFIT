@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '../context/useAuth';
 import { useToast } from '../context/useToast';
 import { useReminders } from '../hooks/useReminders';
-import { isNotificationSupported } from '../lib/notifications';
+import { useNotificationPermission } from '../hooks/useNotificationPermission';
+import { isReminderSupported } from '../lib/notifications';
+import { isNative } from '../lib/native';
 import { isPushSupported } from '../lib/pushSubscriptions';
 import { goTo } from '../lib/appNav';
 import { trackFeature } from '../lib/tracking';
@@ -25,6 +27,7 @@ export default function FirstSteps({ onStartWorkout = null, workoutDone = false,
   const { user } = useAuth();
   const toast = useToast();
   const [, toggleReminders] = useReminders(toast, user);
+  const [permission, refreshPermission] = useNotificationPermission();
   const userId = user?.id;
   const eligible = !!userId && isNewAccount(user) && !isFirstStepsDismissed(userId);
   const [steps, setSteps] = useState(null);
@@ -41,7 +44,7 @@ export default function FirstSteps({ onStartWorkout = null, workoutDone = false,
   const view = {
     ...steps,
     workout: steps.workout || workoutDone,
-    reminders: steps.reminders || (isNotificationSupported() && Notification.permission === 'granted'),
+    reminders: steps.reminders || (isReminderSupported() && permission === 'granted'),
   };
   const keys = STEP_KEYS.filter(k => !(k === 'reminders' && hideReminders && !view.reminders));
   const done = keys.filter(k => view[k]).length;
@@ -49,11 +52,12 @@ export default function FirstSteps({ onStartWorkout = null, workoutDone = false,
 
   // Liga os lembretes aqui mesmo, num toque, quando o navegador pergunta
   // (permissão ainda não decidida); senão leva ao Perfil, onde há o motivo.
-  const canEnableHere = isNotificationSupported() && isPushSupported() && Notification.permission === 'default';
+  const canEnableHere = isReminderSupported() && (isNative() || isPushSupported()) && permission === 'default';
   async function handleReminders() {
     trackFeature('first_steps_reminders');
     if (!canEnableHere) { goTo({ tab: 'perfil' }); return; }
     await toggleReminders();
+    await refreshPermission();
     setSteps(await fetchFirstSteps(userId));
   }
 

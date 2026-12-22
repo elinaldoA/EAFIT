@@ -10,6 +10,8 @@ const h = vi.hoisted(() => ({
   reminders: [false, vi.fn()],
   notifSupported: true,
   pushSupported: true,
+  native: false,
+  nativePermission: 'default',
   sw: { needRefresh: false, updateServiceWorker: vi.fn(), opts: null },
 }));
 
@@ -18,7 +20,12 @@ vi.mock('../context/useAuth', () => ({ useAuth: () => h.auth }));
 vi.mock('../context/useToast', () => ({ useToast: () => h.toast }));
 vi.mock('../data/treinoData', () => ({ todayDate: () => h.today }));
 vi.mock('../hooks/useReminders', () => ({ useReminders: () => h.reminders }));
-vi.mock('../lib/notifications', () => ({ isNotificationSupported: () => h.notifSupported }));
+vi.mock('../lib/native', () => ({ isNative: () => h.native }));
+vi.mock('../lib/notifications', () => ({
+  isNotificationSupported: () => h.notifSupported,
+  isReminderSupported: () => h.native || h.notifSupported,
+  getNotificationPermission: async () => h.nativePermission,
+}));
 vi.mock('../lib/pushSubscriptions', () => ({ isPushSupported: () => h.pushSupported }));
 vi.mock('../lib/trainerMessages', async (importActual) => ({
   ...(await importActual()),
@@ -49,6 +56,8 @@ beforeEach(() => {
   h.reminders = [false, vi.fn().mockResolvedValue(undefined)];
   h.notifSupported = true;
   h.pushSupported = true;
+  h.native = false;
+  h.nativePermission = 'default';
   h.sw.needRefresh = false;
   h.sw.updateServiceWorker = vi.fn();
   vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -189,6 +198,30 @@ describe('PushPrompt', () => {
     h.reminders = [true, vi.fn()];
     const c = render(<PushPrompt />);
     expect(c.container.firstChild).toBeNull();
+  });
+
+  describe('no app Android (sem Notification nem PushManager na WebView)', () => {
+    beforeEach(() => {
+      h.native = true;
+      h.notifSupported = false;
+      h.pushSupported = false;
+      delete globalThis.Notification;
+    });
+
+    it('oferece quando a permissão nativa ainda não foi decidida', async () => {
+      render(<PushPrompt />);
+      expect(await screen.findByText('🔔 Quer ser lembrado de treinar?')).toBeTruthy();
+    });
+
+    it('não oferece com a permissão nativa concedida ou negada', async () => {
+      for (const p of ['granted', 'denied']) {
+        h.nativePermission = p;
+        const r = render(<PushPrompt />);
+        await act(async () => {});
+        expect(r.container.firstChild).toBeNull();
+        r.unmount();
+      }
+    });
   });
 
   it('Ativar lembretes liga o fluxo e esconde o convite', async () => {

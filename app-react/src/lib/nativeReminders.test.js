@@ -6,7 +6,7 @@ const ln = vi.hoisted(() => ({
 vi.mock('@capacitor/local-notifications', () => ({ LocalNotifications: ln }));
 
 import {
-  WATER_TIMES, requestNativeNotificationPermission, scheduleNativeWaterReminders,
+  WATER_TIMES, getNativeNotificationPermission, requestNativeNotificationPermission, scheduleNativeWaterReminders,
   cancelNativeWaterReminders, sendNativeNotification,
 } from './nativeReminders';
 
@@ -36,6 +36,24 @@ describe('requestNativeNotificationPermission', () => {
     expect(ln.requestPermissions).not.toHaveBeenCalled();
     ln.checkPermissions.mockRejectedValue(new Error('sem plugin'));
     expect(await requestNativeNotificationPermission()).toBe('denied');
+  });
+});
+
+describe('getNativeNotificationPermission', () => {
+  it('só lê o estado: prompt vira default e nunca pergunta', async () => {
+    ln.checkPermissions.mockResolvedValue({ display: 'prompt' });
+    expect(await getNativeNotificationPermission()).toBe('default');
+    ln.checkPermissions.mockResolvedValue({ display: 'prompt-with-rationale' });
+    expect(await getNativeNotificationPermission()).toBe('default');
+    expect(ln.requestPermissions).not.toHaveBeenCalled();
+  });
+
+  it('granted, denied e erro do plugin', async () => {
+    expect(await getNativeNotificationPermission()).toBe('granted');
+    ln.checkPermissions.mockResolvedValue({ display: 'denied' });
+    expect(await getNativeNotificationPermission()).toBe('denied');
+    ln.checkPermissions.mockRejectedValue(new Error('sem plugin'));
+    expect(await getNativeNotificationPermission()).toBe('unsupported');
   });
 });
 

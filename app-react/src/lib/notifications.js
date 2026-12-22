@@ -1,6 +1,6 @@
 import { t } from './i18n';
 import { isNative } from './native';
-import { requestNativeNotificationPermission, sendNativeNotification } from './nativeReminders';
+import { getNativeNotificationPermission, requestNativeNotificationPermission, sendNativeNotification } from './nativeReminders';
 // Lembretes (check e botão de teste): no app Android usam notificações locais;
 // no navegador, a API Notification. Diferente de isNotificationSupported, que é
 // só a API do navegador (quem lê Notification.permission precisa dela).
@@ -21,6 +21,13 @@ export function isIosSafariNotInstalled() {
   const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
   const isStandalone = window.matchMedia?.('(display-mode: standalone)')?.matches || navigator.standalone === true;
   return isIos && !isStandalone;
+}
+
+// Estado da permissão sem pedir: 'default' | 'granted' | 'denied' | 'unsupported'.
+// No app Android consulta o plugin de notificações locais; na web, a API Notification.
+export async function getNotificationPermission() {
+  if (isNative()) return getNativeNotificationPermission();
+  return isNotificationSupported() ? Notification.permission : 'unsupported';
 }
 
 export async function requestNotificationPermission() {
