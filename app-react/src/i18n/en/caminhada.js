@@ -78,6 +78,7 @@ export default {
   'de sequência · em pausa até {d}': 'streak · paused until {d}',
   'Caminhar agora': 'Walk now',
   'O GPS mede a distância e o sensor do aparelho conta os passos. Mantenha o app aberto.': 'GPS measures distance and your device\'s sensor counts steps. Keep the app open.',
+  'Não foi possível usar o GPS do aparelho: o tempo conta e você informa a distância no fim.': 'Could not use the device GPS: time still counts and you enter the distance at the end.',
   'Este aparelho não tem GPS no navegador: o tempo conta e você informa a distância no fim.': 'This device has no browser GPS: time still counts and you enter the distance at the end.',
   '{n} passos no mês': '{n} steps in the month',
   '{n} dias com a meta batida': '{n} days hitting the goal',

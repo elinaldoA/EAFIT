@@ -6,6 +6,7 @@ import { t } from '../../lib/i18n';
 import { cleanZones, ZONE_RADII, MAX_ZONES } from './route';
 import { applyZonesToRuns, RUN_SAVED_EVENT } from './runs';
 import { geoSupported } from './useGeoTracker';
+import { isNative } from '../../lib/native';
 
 // Posição pior que isso (m) não serve para marcar a zona.
 const MAX_ZONE_ACCURACY_M = 100;
@@ -46,7 +47,7 @@ export default function PrivacyZones({ apply = applyZonesToRuns, savedEvent = RU
   }
 
   async function handleAdd() {
-    if (!geoSupported()) return toast(t('📡 Este aparelho não tem GPS no navegador'));
+    if (!geoSupported()) return toast(isNative() ? t('📡 Não foi possível usar o GPS do aparelho') : t('📡 Este aparelho não tem GPS no navegador'));
     setBusy(true);
     try {
       const pos = await currentPosition();
@@ -61,7 +62,9 @@ export default function PrivacyZones({ apply = applyZonesToRuns, savedEvent = RU
         setAdding(false);
       }
     } catch (err) {
-      toast(err?.code === 1 ? t('📡 Localização negada — libere nas configurações do navegador') : t('📡 Não foi possível ler a localização'));
+      toast(err?.code === 1 ? (isNative()
+        ? t('📡 Localização negada — libere para o EAFIT nas configurações do aparelho')
+        : t('📡 Localização negada — libere nas configurações do navegador')) : t('📡 Não foi possível ler a localização'));
     } finally {
       setBusy(false);
     }

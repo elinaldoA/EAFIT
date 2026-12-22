@@ -281,6 +281,8 @@ export default {
   "Trabalho": "Work",
   "Outro lugar": "Other place",
   "📡 Este aparelho não tem GPS no navegador": "📡 This device has no GPS in the browser",
+  "📡 Não foi possível usar o GPS do aparelho": "📡 Could not use the device GPS",
+  "📡 Localização negada — libere para o EAFIT nas configurações do aparelho": "📡 Location denied — allow it for EAFIT in your device settings",
   "📡 Localização imprecisa (±{v1} m) — tente de novo perto da janela ou ao ar livre": "📡 Imprecise location (±{v1} m) — try again near a window or outdoors",
   "🛡️ Zona “{v1}” criada": "🛡️ Zone “{v1}” created",
   "📡 Localização negada — libere nas configurações do navegador": "📡 Location denied — allow it in your browser settings",
