@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { db } from './supabase';
 import { softFail } from './softFail';
+import { fetchRequests } from './trainerVerification';
 
 const REFRESH_MS = 2 * 60 * 1000;
 
@@ -10,6 +11,7 @@ export function attentionBySection(counts) {
   if (!counts) return {};
   const parts = {
     acompanhamento: [[counts.feedback, 'feedback(s) novo(s)'], [counts.pain, 'relato(s) de dor forte/lesão em 7 dias']],
+    pessoas: [[counts.crefPending, 'pedido(s) de personal esperando análise']],
     comunicacao: [[counts.overdue, 'notificação(ões) agendada(s) atrasada(s)']],
     sistema: [[counts.errors, 'erro(s) do app em 24h']],
   };
@@ -31,15 +33,24 @@ export async function fetchAttention() {
   return { feedback: Number(r.at_feedback), pain: Number(r.at_pain), errors: Number(r.at_errors), overdue: Number(r.at_overdue) };
 }
 
+// Pedidos de personal pendentes (Pessoas → Verificação de CREF). Leve: uma
+// chamada a cada refresh; falha vira 0 e não derruba os outros contadores.
+export async function fetchCrefPending() {
+  const rows = await fetchRequests('pendente');
+  return rows.length;
+}
+
 // Contadores do menu: atualiza a cada 2 minutos e quando a aba volta ao foco.
 // É complemento — qualquer falha só deixa o menu sem contador.
 export function useAttention() {
   const [counts, setCounts] = useState(null);
+  const [crefPending, setCrefPending] = useState(0);
 
   useEffect(() => {
     let active = true;
     const load = () => {
       Promise.resolve().then(fetchAttention).then(c => { if (active) setCounts(c); }).catch(softFail('Menu: contadores de atenção'));
+      Promise.resolve().then(fetchCrefPending).then(n => { if (active) setCrefPending(n); }).catch(softFail('Menu: pedidos de CREF'));
     };
     load();
     const timer = setInterval(load, REFRESH_MS);
@@ -52,5 +63,5 @@ export function useAttention() {
     };
   }, []);
 
-  return attentionBySection(counts);
+  return attentionBySection(counts || crefPending ? { ...counts, crefPending } : null);
 }

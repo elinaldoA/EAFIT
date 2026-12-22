@@ -1103,6 +1103,16 @@ export default {
   'Ex: 012345-G/SP': 'E.g. 012345-G/SP',
   'Onde você atende (opcional)': 'Where you work (optional)',
   'Pedir acesso de personal': 'Request trainer access',
+  'Sua sessão não permite este pedido. Entre de novo e tente outra vez.': 'Your session does not allow this request. Sign in again and retry.',
+  'Muitas tentativas seguidas. Aguarde um pouco e tente de novo.': 'Too many attempts in a row. Wait a bit and try again.',
+  'Confirme seu e-mail antes de pedir o acesso de personal.': 'Confirm your email before requesting trainer access.',
+  'Enviado em {date}.': 'Sent on {date}.',
+  // Cadastro "Sou personal" (AuthScreen) e pedido logo depois (TrainerSignupPrompt)
+  'Tipo de conta': 'Account type',
+  'Sou aluno': 'I am a client',
+  'Sou personal': 'I am a trainer',
+  'Depois de criar a conta, você pede o acesso de personal com seu CREF.': 'After creating your account, you request trainer access with your CREF.',
+  '🧑‍🏫 Peça o acesso de personal': '🧑‍🏫 Request trainer access',
   'Sou personal trainer': 'I am a personal trainer',
   'Peça o acesso ao modo Personal': 'Request access to Trainer mode',
   // TrainingCoach

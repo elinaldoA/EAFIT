@@ -140,6 +140,13 @@
 }
 .auth-divider::before,
 .auth-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+/* "Sou aluno / Sou personal" no cadastro: dois alvos de 44px lado a lado. */
+.auth-role-block { display: flex; flex-direction: column; gap: 6px; }
+.auth-role { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface-2); }
+.auth-role__opt { min-height: 44px; padding: 8px 10px; border: 0; border-radius: calc(var(--r-md) - 3px); background: transparent; color: var(--text-muted); font: inherit; font-size: var(--fs-md); font-weight: 700; cursor: pointer; }
+.auth-role__opt--active { background: var(--primary); color: var(--on-primary); }
+.auth-role__opt:focus-visible { outline: 2px solid var(--primary-text); outline-offset: 2px; }
+.auth-role__hint { margin: 0; font-size: var(--fs-sm); color: var(--text-muted); line-height: 1.35; text-align: center; }
 .auth-google-block { display: flex; flex-direction: column; gap: var(--sp-2); }
 .auth-google { display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
 .auth-google__icon { width: 18px; height: 18px; flex-shrink: 0; }

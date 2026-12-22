@@ -40,6 +40,7 @@ import SeasonBanner, { SeasonDecor } from './components/SeasonBanner';
 import TermsUpdateScreen from './components/TermsUpdateScreen';
 import InstallScreen from './components/InstallScreen';
 import TrainerInvitePrompt from './components/TrainerInvitePrompt';
+import TrainerSignupPrompt from './components/TrainerSignupPrompt';
 import { useTrainerMode } from './hooks/useTrainerMode';
 import { useProgram } from './hooks/useProgram';
 import { programLabels } from './lib/programLabels';
@@ -211,6 +212,7 @@ function Shell() {
             {sport.workoutPlan !== false && <ReminderScheduler />}
             {sport.Host && <Suspense fallback={null}><sport.Host /></Suspense>}
             <TrainerInvitePrompt />
+            <TrainerSignupPrompt />
             <div className="app-screen" style={{ display: 'flex' }}>
               <header className="topbar">
                 {/* Saudação no Gym; nos módulos sem plano de treino (Run) a marca fica embaixo do nome. */}

@@ -20,6 +20,9 @@ const ERRORS = {
   already_decided: 'Este pedido já foi analisado.',
   invalid_cref: 'CREF inválido. Use o formato 012345-G/SP.',
   not_authorized: 'Sem permissão para essa ação.',
+  rate_limited: 'Muitas tentativas em pouco tempo. Aguarde um pouco e tente de novo.',
+  email_not_confirmed: 'O e-mail dessa pessoa ainda não foi confirmado.',
+  cref_em_uso: 'Este CREF já está cadastrado em outro usuário.',
 };
 
 export function friendlyVerificationError(err) {
@@ -27,6 +30,9 @@ export function friendlyVerificationError(err) {
   const key = Object.keys(ERRORS).find(k => msg.includes(k));
   return key ? ERRORS[key] : msg;
 }
+
+// Quem tem este número de tentativas anteriores ou mais ganha o selo de atenção.
+export const MANY_ATTEMPTS = 2;
 
 // "012345-G/SP" → { number: '012345', category: 'G', uf: 'SP' }
 export function splitCref(cref) {
@@ -39,6 +45,7 @@ export function mapRequest(r) {
     id: r.tr_id, userId: r.tr_user, email: r.tr_email, name: r.tr_name, cref: r.tr_cref, note: r.tr_note || '',
     status: r.tr_status, reason: r.tr_reason || '', createdAt: r.tr_created, decidedAt: r.tr_decided,
     decidedBy: r.tr_decided_by, accountCreated: r.tr_account_created, previous: Number(r.tr_previous) || 0,
+    crefInUse: r.cref_em_uso === true,
   };
 }
 

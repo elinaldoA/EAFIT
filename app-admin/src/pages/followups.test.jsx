@@ -34,6 +34,12 @@ describe('pendências no menu', () => {
     expect(attentionBySection(null)).toEqual({});
   });
 
+  it('pedidos de personal pendentes aparecem na seção Pessoas', () => {
+    const out = attentionBySection({ crefPending: 4 });
+    expect(out.pessoas).toEqual({ total: 4, title: '4 pedido(s) de personal esperando análise' });
+    expect(attentionBySection({ crefPending: 0 }).pessoas).toBeUndefined();
+  });
+
   it('fetchAttention mapeia a linha e devolve null sem dados', async () => {
     mockRpc.mockResolvedValueOnce({ data: [{ at_feedback: '2', at_pain: '0', at_errors: '5', at_overdue: '0' }], error: null });
     expect(await fetchAttention()).toEqual({ feedback: 2, pain: 0, errors: 5, overdue: 0 });

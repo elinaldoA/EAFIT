@@ -15,6 +15,7 @@ import Wordmark from './Wordmark';
 import LogoMark from './LogoMark';
 import { useSportModule } from '../hooks/useSportModule';
 import { unreleasedSportNotice } from '../lib/sportModule';
+import { TRAINER_ROLE, rememberSignupRole } from '../lib/trainerRequest';
 
 // Só o formato básico (algo@algo.algo); o resto o Supabase confere.
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -43,6 +44,8 @@ export default function AuthScreen() {
   const [password, setPassword] = useState('');
   const [msg, setMsg] = useState(() => (linkError ? { text: linkError, type: 'error' } : { text: '', type: '' }));
   const [needsConfirmation, setNeedsConfirmation] = useState(false);
+  // "Sou aluno" (padrão) ou "Sou personal": só liga o pedido de acesso depois do login.
+  const [role, setRole] = useState('student');
   const [busy, setBusy] = useState(false);
   const [googleError, setGoogleError] = useState('');
   const [blockedGoogle, setBlockedGoogle] = useState(false);
@@ -121,7 +124,7 @@ export default function AuthScreen() {
     let result;
     try {
       if (mode === 'login') result = await login(cleanEmail, password);
-      else if (mode === 'signup') result = await signup(cleanEmail, password);
+      else if (mode === 'signup') result = await signup(cleanEmail, password, role === 'trainer' ? TRAINER_ROLE : undefined);
       else result = await requestPasswordReset(cleanEmail);
     } catch {
       result = { error: t('Não foi possível concluir agora. Tente de novo em instantes.') };
@@ -166,6 +169,8 @@ export default function AuthScreen() {
       return;
     }
     trackAuthEvent('google_click', mode);
+    // "Sou personal" atravessa o retorno do Google guardado no aparelho.
+    rememberSignupRole(mode === 'signup' && role === 'trainer' ? TRAINER_ROLE : null);
     setBusy(true);
     setGoogleError('');
     let result;
@@ -281,6 +286,21 @@ export default function AuthScreen() {
             </div>
           )}
           {mode !== 'forgot' && <h2 className={mode === 'signup' ? 'auth-form__title auth-form__title--hidden' : 'auth-form__title auth-form__title--center'}>{labels.title}</h2>}
+
+          {mode === 'signup' && (
+            <div className="auth-role-block">
+              <div className="auth-role" role="radiogroup" aria-label={t('Tipo de conta')}>
+                {[['student', t('Sou aluno')], ['trainer', t('Sou personal')]].map(([key, label]) => (
+                  <button
+                    key={key} type="button" role="radio" aria-checked={role === key}
+                    className={role === key ? 'auth-role__opt auth-role__opt--active' : 'auth-role__opt'}
+                    onClick={() => setRole(key)}
+                  >{label}</button>
+                ))}
+              </div>
+              {role === 'trainer' && <p className="auth-role__hint">{t('Depois de criar a conta, você pede o acesso de personal com seu CREF.')}</p>}
+            </div>
+          )}
 
           {mode !== 'forgot' && (
             <div className="auth-google-block">

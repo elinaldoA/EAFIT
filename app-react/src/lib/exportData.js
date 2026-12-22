@@ -26,6 +26,7 @@ import { fetchMyThread } from './trainerMessages';
 import { fetchMyAppointments } from './trainerAppointments';
 import { fetchMyCharges } from './trainerCharges';
 import { fetchMyLeagueResults } from './league';
+import { fetchMyTrainerRequest } from './trainerRequest';
 
 const PHOTO_BACKUP_TTL = 7 * 24 * 3600; // links das fotos no backup valem 7 dias
 
@@ -114,6 +115,7 @@ export async function gatherUserData(userId) {
     profile, workoutExercises, bodyMeasurements, dailyCheckins, sleepLogs, supplements, supplementLogs, fastingLogs, breathingSessions, injectionTreatments, injectionDoses, challenges,
     friendProfile, friends, feedback, notifications, trainer, trainerGoals, trainerMessages, appointments, charges, surveyAnswers, leagueResults,
     proteinLogs, customFoods, nutritionEntries, nutritionPlan, runs, runShoes, runComments, runClubs, walks, exerciseNotes, exerciseMuscles,
+    trainerRequest,
   ] = await Promise.all([
     safe('profile', fetchProfile, null),
     safe('workoutExercises', () => fetchWorkoutExercises(workoutIds), []),
@@ -149,6 +151,7 @@ export async function gatherUserData(userId) {
     safe('walks', () => fetchMyWalks(userId), []),
     safe('exerciseNotes', () => fetchAllExerciseNotes(userId), []),
     safe('exerciseMuscles', () => fetchAllMuscleRows(userId), []),
+    safe('trainerRequest', fetchMyTrainerRequest, null),
   ]);
 
   return {
@@ -160,7 +163,7 @@ export async function gatherUserData(userId) {
     progressPhotos: photos, waterLogs, proteinLogs, customFoods, nutritionEntries, nutritionPlan,
     discomfortReports, achievements, exerciseNotes, exerciseMuscles,
     challenges, friendProfile, friends,
-    trainer, trainerGoals, trainerMessages, appointments, charges,
+    trainer, trainerGoals, trainerMessages, appointments, charges, trainerRequest,
     feedback, notifications, surveyAnswers, leagueResults,
     incomplete,
   };

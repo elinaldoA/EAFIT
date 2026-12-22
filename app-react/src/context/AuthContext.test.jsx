@@ -294,6 +294,34 @@ describe('AuthProvider', () => {
     expect(localStorage.getItem('eafit_ref')).toBeNull();
   });
 
+  it('signup como personal grava só signupRole (nunca a chave personal, nome ou CREF)', async () => {
+    const { result } = renderHook(() => useAuth(), { wrapper });
+    await waitFor(() => expect(result.current.authLoading).toBe(false));
+
+    mockAuth.signUp.mockResolvedValue({ data: { session: null, user: { id: 'u6' } }, error: null });
+    await act(async () => { await result.current.signup('p@b.com', 'segredo123', 'trainer'); });
+    const data = mockAuth.signUp.mock.calls.at(-1)[0].options.data;
+    expect(data.signupRole).toBe('trainer');
+    expect(Object.keys(data).sort()).toEqual(['lang', 'signupRole', 'termsAcceptedAt']);
+
+    await act(async () => { await result.current.signup('a@b.com', 'segredo123'); });
+    expect(mockAuth.signUp.mock.calls.at(-1)[0].options.data).not.toHaveProperty('signupRole');
+  });
+
+  it('Google: a escolha "Sou personal" guardada vai para o metadado na primeira volta', async () => {
+    localStorage.setItem('eafit_signup_role', JSON.stringify({ role: 'trainer', at: Date.now() }));
+    const fresh = {
+      id: 'ug', created_at: new Date().toISOString(), email_confirmed_at: new Date().toISOString(),
+      app_metadata: { provider: 'google', providers: ['google'] }, user_metadata: {},
+    };
+    mockAuth.getSession.mockResolvedValue({ data: { session: { user: fresh } } });
+    mockAuth.updateUser.mockResolvedValue({ data: { user: { ...fresh, user_metadata: { signupRole: 'trainer' } } }, error: null });
+    const { result } = renderHook(() => useAuth(), { wrapper });
+    await waitFor(() => expect(result.current.user?.user_metadata?.signupRole).toBe('trainer'));
+    expect(mockAuth.updateUser).toHaveBeenCalledWith({ data: expect.objectContaining({ signupRole: 'trainer' }) });
+    expect(localStorage.getItem('eafit_signup_role')).toBeNull();
+  });
+
   it('signup leva a origem da chegada (utm) e limpa depois', async () => {
     localStorage.setItem('eafit_utm', JSON.stringify({ source: 'instagram', campaign: 'outubro_rosa', medium: 'story', content: '', at: Date.now() }));
     const { result } = renderHook(() => useAuth(), { wrapper });

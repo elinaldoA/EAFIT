@@ -135,7 +135,7 @@ describe('backup cobre as tabelas do usuário', () => {
     trainer_messages: 'a conversa vai em trainerMessages',
     admin_report_cards: 'cartões do relatório do admin no painel (preferência interna)',
     admin_access: 'permissões de admin no painel (controle interno da equipe)',
-    trainer_requests: 'pedido de acesso de personal (verificação interna do CREF)',
+    trainer_requests: 'o pedido mais recente vai em trainerRequest (pela função my_trainer_request)',
     league_members: 'só a adesão à liga; os resultados de cada mês vão em leagueResults',
     survey_answers: 'as respostas vão em surveyAnswers (pela função my_survey_answers, junto com a pergunta)',
     trainer_notes: 'notas do personal sobre o aluno (do personal)',

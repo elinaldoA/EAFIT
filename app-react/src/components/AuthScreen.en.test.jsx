@@ -22,6 +22,16 @@ describe('AuthScreen em inglês', () => {
     expect(document.documentElement.lang).toBe('en-US');
   });
 
+  it('escolha de tipo de conta em inglês', async () => {
+    localStorage.setItem('app_lang', 'en');
+    vi.resetModules();
+    const { default: AuthScreen } = await import('./AuthScreen');
+    render(<AuthScreen />);
+    expect(screen.getByRole('radiogroup', { name: 'Account type' })).toBeTruthy();
+    expect(screen.getByRole('radio', { name: 'I am a client' })).toBeTruthy();
+    expect(screen.getByRole('radio', { name: 'I am a trainer' })).toBeTruthy();
+  });
+
   it('sem conexão mostra a faixa em inglês', async () => {
     localStorage.setItem('app_lang', 'en');
     vi.resetModules();

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, cleanup, fireEvent, act } from '@testing-library/react';
+import { render, screen, cleanup, fireEvent, act, waitFor } from '@testing-library/react';
 
 const auth = vi.hoisted(() => ({ login: vi.fn(), loginWithGoogle: vi.fn(), signup: vi.fn(), requestPasswordReset: vi.fn(), resendConfirmation: vi.fn() }));
 vi.mock('../context/useAuth', () => ({ useAuth: () => auth }));
@@ -176,6 +176,49 @@ describe('AuthScreen', () => {
   });
 });
 
+describe('AuthScreen: Sou aluno / Sou personal', () => {
+  const fill = () => {
+    fireEvent.change(screen.getByLabelText('E-mail'), { target: { value: 'pro@gmail.com' } });
+    fireEvent.change(screen.getByLabelText('Senha'), { target: { value: 'segredo123' } });
+  };
+
+  it('só aparece no cadastro e começa em "Sou aluno"', () => {
+    render(<AuthScreen />);
+    expect(screen.getByRole('radio', { name: 'Sou aluno' }).getAttribute('aria-checked')).toBe('true');
+    expect(screen.getByRole('radio', { name: 'Sou personal' }).getAttribute('aria-checked')).toBe('false');
+    fireEvent.click(screen.getByRole('button', { name: 'Entrar' }));
+    expect(screen.queryByRole('radio', { name: 'Sou personal' })).toBeNull();
+  });
+
+  it('aluno cadastra sem papel; personal cadastra com "trainer"', async () => {
+    auth.signup.mockResolvedValue({ success: 'ok' });
+    render(<AuthScreen />);
+    fill();
+    fireEvent.click(screen.getByRole('button', { name: 'Criar conta' }));
+    await screen.findByRole('heading', { name: 'Confira seu e-mail' });
+    expect(auth.signup).toHaveBeenLastCalledWith('pro@gmail.com', 'segredo123', undefined);
+    cleanup();
+
+    render(<AuthScreen />);
+    fill();
+    fireEvent.click(screen.getByRole('radio', { name: 'Sou personal' }));
+    expect(screen.getByText(/pede o acesso de personal com seu CREF/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Criar conta' }));
+    await screen.findByRole('heading', { name: 'Confira seu e-mail' });
+    expect(auth.signup).toHaveBeenLastCalledWith('pro@gmail.com', 'segredo123', 'trainer');
+  });
+
+  it('no Google, "Sou personal" fica guardado para a volta; "Sou aluno" não guarda nada', async () => {
+    render(<AuthScreen />);
+    fireEvent.click(screen.getByRole('radio', { name: 'Sou personal' }));
+    fireEvent.click(screen.getByRole('button', { name: /Continuar com o Google/ }));
+    expect(JSON.parse(localStorage.getItem('eafit_signup_role')).role).toBe('trainer');
+    await waitFor(() => expect(screen.getByRole('button', { name: /Continuar com o Google/ }).disabled).toBe(false));
+    fireEvent.click(screen.getByRole('radio', { name: 'Sou aluno' }));
+    fireEvent.click(screen.getByRole('button', { name: /Continuar com o Google/ }));
+    expect(localStorage.getItem('eafit_signup_role')).toBeNull();
+  });
+});
 
 describe('AuthScreen: link de esporte ainda não liberado', () => {
   it('no cadastro avisa que a Caminhada abre em 01/01 e que o cadastro é em Musculação', () => {

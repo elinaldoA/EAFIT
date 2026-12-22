@@ -4,7 +4,7 @@ import Loading from '../components/Loading';
 import EmptyState from '../components/EmptyState';
 import { formatDate } from '../lib/userDetailHelpers';
 import {
-  CONFEF_URL, REJECT_REASONS, STATUS_BADGE, STATUS_LABELS,
+  CONFEF_URL, MANY_ATTEMPTS, REJECT_REASONS, STATUS_BADGE, STATUS_LABELS,
   decideRequest, fetchRequests, fetchTrainerCrefs, setTrainerCref, splitCref,
 } from '../lib/trainerVerification';
 import { useConfirm } from '../context/confirmContext';
@@ -21,6 +21,7 @@ function RequestRow({ r, onDone }) {
 
   async function decide(approve) {
     if (approve && !await ask(`Liberar o modo Personal para ${r.name} (CREF ${r.cref})?`)) return;
+    if (approve && r.crefInUse && !await ask(`ATENÇÃO: o CREF ${r.cref} já está cadastrado em outro usuário. Aprovar mesmo assim?`)) return;
     setBusy(true); setError('');
     try { await decideRequest(r.id, approve, approve ? '' : reason); onDone(); } catch (err) { setError(err.message); } finally { setBusy(false); }
   }
@@ -30,6 +31,8 @@ function RequestRow({ r, onDone }) {
       <td data-label="Pessoa">
         <Link to={`/users/${r.userId}`}>{r.name}</Link>
         <div className="user-detail__meta">{r.email} · conta desde {formatDate(r.accountCreated)}{r.previous ? ` · ${r.previous} pedido(s) antes` : ''}</div>
+        {r.status === 'pendente' && r.crefInUse && <div><span className="badge badge--danger">CREF já cadastrado em outro usuário</span></div>}
+        {r.previous >= MANY_ATTEMPTS && <div><span className="badge badge--warning">{r.previous} tentativas anteriores</span></div>}
         {r.note && <div className="user-detail__meta">“{r.note}”</div>}
       </td>
       <td data-label="CREF">

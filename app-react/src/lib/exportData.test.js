@@ -54,6 +54,7 @@ beforeEach(() => {
     my_trainer: [{ tc_name: 'Carlos', tc_since: '2026-09-01' }],
     my_trainer_goals: [{ goal_weekly: 5, goal_weight: '72', goal_note: 'Foco', goal_at: '2026-09-02' }],
     my_thread: [{ th_id: 1, th_from: 'trainer', th_body: 'Bom treino', th_kind: 'recado', th_at: '2026-10-05' }],
+    my_trainer_request: { status: 'recusado', cref: '012345-G/SP', reason: 'CREF não encontrado.', created_at: '2026-11-30T10:00:00Z' },
     my_appointments: [{ ap_id: 'a1', ap_client: 'u1', ap_name: 'Eu', ap_trainer: 'Carlos', ap_starts: '2026-10-10T20:00:00Z', ap_duration: 60, ap_place: 'Academia', ap_note: null, ap_status: 'confirmed' }],
   };
   state.failTables = new Set();
@@ -76,6 +77,7 @@ describe('backup completo', () => {
     expect(d.trainerMessages[0]).toMatchObject({ from: 'trainer', body: 'Bom treino' });
     expect(d.appointments[0]).toMatchObject({ status: 'confirmed', place: 'Academia' });
     expect(d.feedback[0]).toMatchObject({ kind: 'elogio' });
+    expect(d.trainerRequest).toEqual({ status: 'recusado', cref: '012345-G/SP', reason: 'CREF não encontrado.', created_at: '2026-11-30T10:00:00Z' });
     expect(d.notifications).toHaveLength(1);
     expect(d.incomplete).toEqual([]);
   });
@@ -97,6 +99,13 @@ describe('backup completo', () => {
     expect(d.incomplete.sort()).toEqual(['challenges', 'feedback']);
     expect(d.workouts).toHaveLength(1);
     expect(d.bodyMeasurements).toHaveLength(1);
+  });
+
+  it('falha na consulta do pedido de personal entra em incomplete, sem derrubar o backup', async () => {
+    state.failRpcs.add('my_trainer_request');
+    const d = await gatherUserData('u1');
+    expect(d.trainerRequest).toBeNull();
+    expect(d.incomplete).toEqual(['trainerRequest']);
   });
 
   it('falha numa seção principal (treinos) continua sendo erro', async () => {

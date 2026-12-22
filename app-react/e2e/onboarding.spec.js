@@ -16,8 +16,11 @@ const NEW_USER = {
 };
 
 // Supabase falso para conta nova. `modules`: módulos liberados no painel (app_settings).
-async function setup(context, { modules = [], session = true } = {}) {
-  const fake = new FakeSupabase({ user: structuredClone(NEW_USER) });
+async function setup(context, { modules = [], session = true, metadata = {} } = {}) {
+  const user = structuredClone(NEW_USER);
+  Object.assign(user.user_metadata, metadata);
+  user.email_confirmed_at = user.created_at;
+  const fake = new FakeSupabase({ user });
   if (modules.length) fake.seed('app_settings', [{ key: 'modules', value: { enabled: modules } }]);
   // create_workout_plan: o falso grava o plano enviado, como a RPC do banco faria.
   const original = fake.rpc.bind(fake);
@@ -38,7 +41,7 @@ async function setup(context, { modules = [], session = true } = {}) {
       const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
       localStorage.setItem(`eafit_checkin_skip:${userId}`, today);
     } catch { /* sem storage */ }
-  }, [SESSION_KEY, makeSession(NEW_USER), NEW_USER.id, session]);
+  }, [SESSION_KEY, makeSession(user), NEW_USER.id, session]);
   return fake;
 }
 
@@ -225,4 +228,39 @@ test('rascunho: fechar o app no meio do cadastro e reabrir mantém as respostas 
   await page.getByRole('button', { name: 'Gerar meu treino' }).click();
   await expect(page.getByRole('dialog').getByText('Seu plano está pronto')).toBeVisible();
   expect(await page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('onb_draft_')))).toEqual([]);
+});
+
+test('cadastro: "Sou personal" grava só signupRole no metadado (sem nome nem CREF)', async ({ page, context }) => {
+  await setup(context, { session: false });
+  await page.goto('/app/');
+  await page.getByRole('button', { name: 'Criar conta', exact: true }).click();
+
+  // Aluno é o padrão e tem alvo de 44px.
+  await expect(page.getByRole('radio', { name: 'Sou aluno' })).toHaveAttribute('aria-checked', 'true');
+  const box = await page.getByRole('radio', { name: 'Sou personal' }).boundingBox();
+  expect(box.height).toBeGreaterThanOrEqual(44);
+
+  await page.getByRole('radio', { name: 'Sou personal' }).click();
+  await expect(page.getByText(/pede o acesso de personal com seu CREF/)).toBeVisible();
+  await page.getByLabel('E-mail').fill('pro@eafit.test');
+  await page.getByRole('textbox', { name: 'Senha' }).fill('senha-segura-1');
+  const signup = page.waitForRequest(r => r.url().includes('/auth/v1/signup'));
+  await page.locator('form').getByRole('button', { name: 'Criar conta', exact: true }).click();
+  const data = (await signup).postDataJSON().data;
+  expect(data.signupRole).toBe('trainer');
+  expect(Object.keys(data)).not.toEqual(expect.arrayContaining(['nome', 'cref', 'personal']));
+  await expect(page.getByRole('heading', { name: 'Confira seu e-mail' })).toBeVisible();
+});
+
+test('conta com signupRole=trainer: depois do onboarding abre o pedido de personal e "Agora não" limpa a chave', async ({ page, context }) => {
+  const fake = await setup(context, { metadata: { signupRole: 'trainer', peso: 70, nome: 'Pro', esporte: 'musculacao' } });
+  fake.seedPlan({ exercises: [{ nome: 'Supino Reto', series: '3', reps: '8-10', descanso: '60s' }] });
+  await page.goto('/app/');
+
+  const dialog = page.getByRole('dialog', { name: /Peça o acesso de personal/ });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByLabel('CREF', { exact: true })).toBeVisible();
+  await dialog.getByRole('button', { name: 'Agora não' }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect.poll(() => fake.user.user_metadata.signupRole).toBeNull();
 });

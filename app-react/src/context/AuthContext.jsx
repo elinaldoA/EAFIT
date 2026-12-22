@@ -15,6 +15,7 @@ import { pendingRef, clearRef } from '../lib/ambassadorRef';
 import { pendingAttribution, clearAttribution } from '../lib/attribution';
 import { clearPartnerCampaign, pendingPartnerCampaign } from '../lib/partnerCampaign';
 import { pendingPersonalInvite } from '../lib/trainerInvite';
+import { SIGNUP_ROLE_KEY, TRAINER_ROLE, pendingSignupRole, clearPendingSignupRole } from '../lib/trainerRequest';
 import { syncLocalProfile } from '../lib/profileSync';
 import { noteFreshLogin } from '../lib/biometricLock';
 import { needsGoogleSignupFinish } from '../lib/googleAuth';
@@ -76,9 +77,11 @@ async function finishGoogleSignup(user) {
   const personal = pendingPersonalInvite();
   const utm = pendingAttribution();
   const partnerCampaign = pendingPartnerCampaign();
+  const signupRole = pendingSignupRole();
   const payload = {
     data: {
       termsAcceptedAt: new Date().toISOString(), lang,
+      ...(signupRole ? { [SIGNUP_ROLE_KEY]: signupRole } : {}),
       ...(ref ? { ref: ref.code, refSource: ref.source } : {}),
       ...(personal ? { personal } : {}),
       ...(utm ? { utm } : {}),
@@ -101,6 +104,7 @@ async function finishGoogleSignup(user) {
   clearRef();
   clearAttribution();
   clearPartnerCampaign();
+  clearPendingSignupRole();
   sendWelcomeEmail();
   return data?.user || user;
 }
@@ -283,7 +287,9 @@ export function AuthProvider({ children }) {
     return {};
   }
 
-  async function signup(email, password) {
+  // role 'trainer' ("Sou personal"): grava só signupRole; o pedido (nome, CREF)
+  // acontece depois do login, em TrainerSignupPrompt.
+  async function signup(email, password, role) {
     const problem = passwordProblem(password);
     if (problem) {
       trackAuthEvent('signup_error', password.length < MIN_PASSWORD ? 'senha_curta' : 'senha_longa');
@@ -301,7 +307,7 @@ export function AuthProvider({ children }) {
     const { data, error } = await db.auth.signUp({
       email, password,
       options: {
-        data: { termsAcceptedAt: new Date().toISOString(), lang, ...(ref ? { ref: ref.code, refSource: ref.source } : {}), ...(personal ? { personal } : {}), ...(utm ? { utm } : {}), ...(partnerCampaign ? { partnerCampaign } : {}) },
+        data: { termsAcceptedAt: new Date().toISOString(), lang, ...(ref ? { ref: ref.code, refSource: ref.source } : {}), ...(personal ? { personal } : {}), ...(utm ? { utm } : {}), ...(partnerCampaign ? { partnerCampaign } : {}), ...(role === TRAINER_ROLE ? { [SIGNUP_ROLE_KEY]: TRAINER_ROLE } : {}) },
         emailRedirectTo: appUrl(),
       },
     });

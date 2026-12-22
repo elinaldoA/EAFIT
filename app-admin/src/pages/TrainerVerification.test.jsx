@@ -31,7 +31,15 @@ describe('trainerVerification', () => {
     expect(splitCref('012345-G/SP')).toEqual({ number: '012345', category: 'G', uf: 'SP' });
     expect(splitCref('x')).toBeNull();
     expect(friendlyVerificationError(new Error('reason_required'))).toMatch(/motivo/);
-    expect(req).toMatchObject({ previous: 1, note: 'Academia X' });
+    expect(req).toMatchObject({ previous: 1, note: 'Academia X', crefInUse: false });
+    expect(friendlyVerificationError(new Error('rate_limited'))).toMatch(/Muitas tentativas/);
+    expect(friendlyVerificationError(new Error('email_not_confirmed'))).toMatch(/e-mail/);
+    expect(friendlyVerificationError(new Error('cref_em_uso'))).toMatch(/outro usuário/);
+  });
+
+  it('cref_em_uso ausente vale false e true é respeitado', () => {
+    expect(mapRequest({ tr_id: 'a' }).crefInUse).toBe(false);
+    expect(mapRequest({ tr_id: 'a', cref_em_uso: true }).crefInUse).toBe(true);
   });
 });
 
@@ -59,5 +67,40 @@ describe('TrainerVerification', () => {
 
     fireEvent.click(screen.getByText('Recusados'));
     await waitFor(() => expect(lib.fetchRequests).toHaveBeenLastCalledWith('recusado'));
+  });
+
+  it('alerta CREF em uso e pede confirmação extra ao aprovar', async () => {
+    const ask = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    lib.fetchRequests.mockResolvedValue([{ ...req, crefInUse: true }]);
+    render(<MemoryRouter><TrainerVerification /></MemoryRouter>);
+    expect(await screen.findByText('CREF já cadastrado em outro usuário')).toBeTruthy();
+    fireEvent.click(screen.getByText('Aprovar'));
+    await waitFor(() => expect(lib.decideRequest).toHaveBeenCalledWith('r1', true, ''));
+    expect(ask).toHaveBeenCalledTimes(2);
+  });
+
+  it('cancelar a confirmação extra não aprova', async () => {
+    const ask = vi.spyOn(window, 'confirm').mockReturnValueOnce(true).mockReturnValueOnce(false);
+    lib.fetchRequests.mockResolvedValue([{ ...req, crefInUse: true }]);
+    render(<MemoryRouter><TrainerVerification /></MemoryRouter>);
+    fireEvent.click(await screen.findByText('Aprovar'));
+    await waitFor(() => expect(ask).toHaveBeenCalledTimes(2));
+    expect(lib.decideRequest).not.toHaveBeenCalled();
+  });
+
+  it('sem alerta quando o CREF não está em uso; selo só com várias tentativas', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    lib.fetchRequests.mockResolvedValue([{ ...req, previous: 3 }]);
+    render(<MemoryRouter><TrainerVerification /></MemoryRouter>);
+    expect(await screen.findByText('3 tentativas anteriores')).toBeTruthy();
+    expect(screen.queryByText('CREF já cadastrado em outro usuário')).toBeNull();
+    fireEvent.click(screen.getByText('Aprovar'));
+    await waitFor(() => expect(lib.decideRequest).toHaveBeenCalled());
+  });
+
+  it('uma tentativa anterior não ganha selo', async () => {
+    render(<MemoryRouter><TrainerVerification /></MemoryRouter>);
+    await screen.findByText('Ana Souza');
+    expect(screen.queryByText(/tentativas anteriores/)).toBeNull();
   });
 });
