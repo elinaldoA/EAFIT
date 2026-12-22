@@ -179,7 +179,7 @@ function paintGround(ctx, ground, view, cam, tiles, plan, K) {
   ctx.fillStyle = base;
   ctx.fillRect(0, 0, cw, ch);
   ctx.imageSmoothingQuality = 'high';
-  for (let yd = 0; yd < ch; yd++) {
+  for (let yd = Math.max(0, Math.ceil(view.horizonY * k)); yd < ch; yd++) {
     const v0 = rowV(yd / k);
     const v1 = rowV((yd + 1) / k);
     const m = mAt(v0);
@@ -208,11 +208,12 @@ export function frameDrawer(ctx, { run, K, segs, plan, tiles, top, refCode }) {
     if (tiles.size) {
       // Neblina no fundo do mapa inclinado: o longe some devagar em vez de cortar seco.
       if (tilt > 0.01) {
-        const fog = ctx.createLinearGradient(0, 0, 0, 760);
-        fog.addColorStop(0, `rgba(242,239,233,${0.3 * tilt})`);
+        const hy = Math.max(0, view.horizonY);
+        const fog = ctx.createLinearGradient(0, hy, 0, hy + 560);
+        fog.addColorStop(0, `rgba(242,239,233,${0.95 * tilt})`);
         fog.addColorStop(1, 'rgba(242,239,233,0)');
         ctx.fillStyle = fog;
-        ctx.fillRect(0, 0, W, 760);
+        ctx.fillRect(0, 0, W, hy + 560);
       }
       ctx.fillStyle = 'rgba(5,10,18,0.24)';
       ctx.fillRect(0, 0, W, H);

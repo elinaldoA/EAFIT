@@ -11,8 +11,9 @@ export const VIDEO = {
   RUN0: 2.4, RUN1: 12, // segundos do vídeo em que o percurso se desenha
   FIT_W: 880, FIT_H: 930, // área do percurso inteiro na tela
   OVER_Y: 790, FOLLOW_Y: 860, // altura do centro da câmera, aberta e seguindo
-  TILT: 42 * Math.PI / 180, // inclinação da câmera seguindo a pessoa (0 = visto de cima)
-  EYE: 1500, // distância do olho ao chão, em unidades de tela: define a perspectiva
+  TILT: 55 * Math.PI / 180, // inclinação da câmera seguindo a pessoa (0 = visto de cima)
+  EYE: 2200, // distância do olho ao chão, em unidades de tela: define a perspectiva
+  FAR: 2400, // até onde o chão aparece à frente; mais longe é neblina (limita blocos e memória)
 };
 
 const MAX_TILES = 200;
@@ -151,9 +152,9 @@ export function viewMap(cam) {
   const toScreen = (u, v) => { const m = mAt(v); const vv = Math.min(v, D * 0.6 / Math.max(sin, 1e-6)); return [W / 2 + u * m, cam.sy + vv * cos * m, m]; };
   // Da linha da tela para o chão.
   const rowV = Y => { const a = Y - cam.sy; return a * D / (D * cos + a * sin); };
-  const vTop = rowV(0);
+  const vTop = Math.max(rowV(0), -VIDEO.FAR);
   const vBot = rowV(H);
-  return { phi, mAt, toScreen, rowV, vTop, vBot, halfU: W / 2 / mAt(vTop) };
+  return { phi, mAt, toScreen, rowV, vTop, vBot, halfU: W / 2 / mAt(vTop), horizonY: toScreen(0, vTop)[1] };
 }
 
 export function tilesInView(z, cam) {
