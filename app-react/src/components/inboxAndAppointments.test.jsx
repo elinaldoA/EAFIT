@@ -51,6 +51,40 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+describe('InboxBell: resultado do pedido de personal', () => {
+  const rejected = { kind: 'trainer_rejected', title: 'reserva', body: 'reserva', data: { reason: 'CREF <b>inválido</b>.' } };
+
+  it('em português mostra o texto traduzido e o motivo sem interpretar HTML', async () => {
+    h.api.fetchInbox.mockResolvedValue([item(1, rejected), item(2, { kind: 'trainer_approved', data: { cref: '012345-G/SP' } })]);
+    render(<InboxBell />);
+    await waitFor(() => expect(document.querySelector('.inbox-bell__badge')).toBeTruthy());
+    fireEvent.click(screen.getByRole('button', { name: /Avisos/ }));
+    expect(screen.getByText('Seu pedido de personal não foi aprovado')).toBeTruthy();
+    expect(screen.getByText(/Motivo: CREF <b>inválido<\/b>\. Você pode enviar um novo pedido em Perfil → Sou personal trainer\./)).toBeTruthy();
+    expect(document.querySelector('.inbox__body b')).toBeNull();
+    expect(screen.getByText('✅ Seu acesso de personal foi liberado')).toBeTruthy();
+    expect(screen.getByText(/CREF confirmado: 012345-G\/SP\./)).toBeTruthy();
+    expect(screen.queryByText('reserva')).toBeNull();
+  });
+
+  it('em inglês traduz o texto fixo e mantém o motivo do admin', async () => {
+    h.api.fetchInbox.mockResolvedValue([item(1, rejected), item(2, { kind: 'trainer_approved', data: { cref: '012345-G/SP' } })]);
+    localStorage.setItem('app_lang', 'en');
+    vi.resetModules();
+    vi.doMock('../lib/inbox', async importActual => ({ ...(await importActual()), fetchInbox: (...a) => h.api.fetchInbox(...a) }));
+    const { default: Bell } = await import('./InboxBell');
+    render(<Bell />);
+    await flush();
+    fireEvent.click(screen.getByRole('button', { name: /Notices/ }));
+    expect(screen.getByText('Your trainer request was not approved')).toBeTruthy();
+    expect(screen.getByText('Reason: CREF <b>inválido</b>. You can submit a new request in Profile → I am a personal trainer.')).toBeTruthy();
+    expect(screen.getByText('✅ Your trainer access is approved')).toBeTruthy();
+    expect(screen.getByText(/You can now use Trainer mode\. CREF confirmed: 012345-G\/SP\./)).toBeTruthy();
+    localStorage.clear();
+    vi.doUnmock('../lib/inbox');
+  });
+});
+
 describe('InboxBell', () => {
   it('sem avisos novos: sino simples, sem contador', async () => {
     render(<InboxBell />);

@@ -14,13 +14,24 @@ export const INBOX_PAGE = 30;
 // são sempre os recados dela.
 export const PROGRAM_MESSAGE_KINDS = ['embaixador', 'influenciador'];
 
-export async function fetchInbox(limit = INBOX_PAGE, { unreadOnly = true } = {}) {
-  let query = db.from('user_notifications')
-    .select('id, kind, title, body, created_at, read_at');
+const INBOX_COLUMNS = 'id, kind, title, body, created_at, read_at';
+
+function inboxQuery(columns, limit, unreadOnly) {
+  let query = db.from('user_notifications').select(columns);
   if (unreadOnly) query = query.is('read_at', null).not('kind', 'in', `(${PROGRAM_MESSAGE_KINDS.join(',')})`);
-  const { data, error } = await query
-    .order('created_at', { ascending: false })
-    .limit(limit);
+  return query.order('created_at', { ascending: false }).limit(limit);
+}
+
+// Coluna `data` (jsonb) leva os dados que o app traduz (CREF, motivo da recusa).
+// Em ambiente sem a migration a coluna não existe: refaz a consulta sem ela em
+// vez de derrubar o sino (42703 no Postgres, PGRST204/PGRST200 no PostgREST).
+const MISSING_COLUMN = /42703|PGRST20\d|column/i;
+
+export async function fetchInbox(limit = INBOX_PAGE, { unreadOnly = true } = {}) {
+  let { data, error } = await inboxQuery(`${INBOX_COLUMNS}, data`, limit, unreadOnly);
+  if (error && MISSING_COLUMN.test(`${error.code || ''} ${error.message || ''}`)) {
+    ({ data, error } = await inboxQuery(INBOX_COLUMNS, limit, unreadOnly));
+  }
   if (error) throw error;
   return data || [];
 }
@@ -66,6 +77,8 @@ const TARGET_LABELS = {
   semana: t('Ver minha semana'),
   corrida: t('Ver minha semana de corrida'),
   gravar: t('Gravar uma corrida'),
+  personal_alunos: t('Abrir o modo Personal'),
+  personal_pedido: t('Abrir meu pedido de personal'),
 };
 
 // Pra onde o aviso leva (destino de lib/pushTarget.js + o texto do link) ou
@@ -76,6 +89,34 @@ export function inboxTarget(item) {
     ? (item.title === FEEDBACK_REPLY_TITLE ? 'feedback' : null)
     : kindTargetKey(item.kind);
   return key ? { ...NAV_TARGETS[key], label: TARGET_LABELS[key] } : null;
+}
+
+// Título e corpo do aviso. Os de resultado do pedido de personal chegam com
+// kind + data (o banco guarda só um texto em português de reserva): traduz no
+// idioma do app na hora de exibir. O motivo da recusa é texto livre do admin e
+// entra como veio. Outros kinds, ou data ausente, mostram o texto do banco.
+export function inboxText(item) {
+  const title = item?.title ?? '';
+  const body = item?.body ?? '';
+  const data = item?.data && typeof item.data === 'object' ? item.data : null;
+  if (item?.kind === 'trainer_approved') {
+    const cref = typeof data?.cref === 'string' ? data.cref.trim() : '';
+    return {
+      title: t('✅ Seu acesso de personal foi liberado'),
+      body: cref
+        ? `${t('Agora você pode usar o modo Personal.')} ${t('CREF confirmado: {cref}.', { cref })}`
+        : t('Agora você pode usar o modo Personal.'),
+    };
+  }
+  if (item?.kind === 'trainer_rejected' && data) {
+    const reason = typeof data.reason === 'string' ? data.reason.trim() : '';
+    const retry = t('Você pode enviar um novo pedido em Perfil → Sou personal trainer.');
+    return {
+      title: t('Seu pedido de personal não foi aprovado'),
+      body: reason ? `${t('Motivo:')} ${reason} ${retry}` : `${t('Não conseguimos confirmar seu pedido.')} ${retry}`,
+    };
+  }
+  return { title, body };
 }
 
 // "agora", "há 5 min", "há 3 h", "ontem" ou a data.

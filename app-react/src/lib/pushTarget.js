@@ -50,6 +50,8 @@ export const NAV_TARGETS = {
   // Alertas, respostas e confirmações de aula aparecem na fila do Painel.
   personal_alunos: { mode: 'trainer', tab: 'painel' },
   personal_recados: { mode: 'trainer', tab: 'painel' },
+  // Pedido de personal recusado: Perfil → Meu personal, onde fica "Sou personal trainer".
+  personal_pedido: { mode: 'aluno', tab: 'perfil', profileCard: 'personal' },
   // Modo do programa (embaixador e influenciador): novos cadastros pelo link
   // (send-ambassador-alerts) e recados da equipe (admin-broadcast).
   programa: { mode: 'program', tab: 'resultados' },
@@ -66,6 +68,8 @@ export function kindTargetKey(kind) {
   if (kind === 'run_challenge') return 'desafios';
   if (kind === 'run_first' || kind === 'run_streak' || kind === 'run_comeback' || kind === 'run_today') return 'gravar';
   if (kind === 'progress_photo') return 'peso'; // fotos moram em Evolução → Corpo
+  if (kind === 'trainer_approved') return 'personal_alunos'; // acesso liberado: Painel do modo Personal
+  if (kind === 'trainer_rejected') return 'personal_pedido';
   if (kind === 'seguranca') return 'recordes'; // resposta automática a relato de dor: histórico em Dashboard → Recordes
   return WORKOUT_KINDS.includes(kind) ? 'treino' : null;
 }

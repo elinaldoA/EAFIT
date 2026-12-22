@@ -7,7 +7,7 @@ import { isReminderSupported } from '../lib/notifications';
 import { useBackToClose } from '../hooks/useBackToClose';
 import { getModalRoot } from '../lib/modalRoot';
 import {
-  INBOX_PAGE, fetchInbox, markInboxRead, markInboxItemRead, timeAgo, inboxTarget,
+  INBOX_PAGE, fetchInbox, markInboxRead, markInboxItemRead, timeAgo, inboxTarget, inboxText,
 } from '../lib/inbox';
 import { goTo } from '../lib/appNav';
 
@@ -44,10 +44,11 @@ function InboxModal({ items, hasMore, onMore, onClose, onReadOne, onReadAll, onG
           {items.length === 0 && <p className="dash-empty">{t('Nenhum aviso por enquanto.')}</p>}
           {items.map(i => {
             const target = inboxTarget(i);
+            const text = inboxText(i);
             return (
               <div key={i.id} className={`inbox__item${i.unread ? ' inbox__item--unread' : ''}`}>
-                <div className="inbox__title">{i.title}</div>
-                <p className="inbox__body">{i.body}</p>
+                <div className="inbox__title">{text.title}</div>
+                <p className="inbox__body">{text.body}</p>
                 <div className="inbox__foot">
                   <span className="inbox__time">{timeAgo(i.created_at)}</span>
                   <span className="inbox__actions">
