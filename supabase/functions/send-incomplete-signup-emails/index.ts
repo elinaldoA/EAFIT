@@ -61,11 +61,17 @@ Deno.serve(async (req) => {
 
   const { data: admins, error: adminsErr } = await supabase.from('profiles').select('id').eq('is_admin', true);
   if (adminsErr) return json({ error: adminsErr.message }, 500);
-  const adminIds = new Set((admins || []).map((a) => a.id as string));
+  const skipIds = new Set((admins || []).map((a) => a.id as string));
+
+  // Personal usa o app no modo Personal sem passar pelo onboarding de aluno (sem
+  // peso), então não está com o cadastro incompleto.
+  const { data: trainers, error: trainersErr } = await supabase.from('trainers').select('user_id');
+  if (trainersErr) return json({ error: trainersErr.message }, 500);
+  for (const t of trainers || []) skipIds.add(t.user_id as string);
 
   const now = new Date();
   const incomplete = (await loadEmailUsers(supabase)).filter((u) => {
-    if (!u.email || adminIds.has(u.id) || !emailOptedIn(u.meta)) return false;
+    if (!u.email || skipIds.has(u.id) || !emailOptedIn(u.meta)) return false;
     if (u.bannedUntil && new Date(u.bannedUntil).getTime() > now.getTime()) return false;
     return !!incompleteKind(u);
   });
