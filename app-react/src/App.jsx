@@ -194,7 +194,11 @@ function Shell() {
       {studentView && !needsOnboarding && <SeasonBanner />}
       {user && <TermsUpdateScreen />}
       {studentView && !needsOnboarding && <Suspense fallback={null}><HealthScreen /></Suspense>}
-      {(user || fromOldAddress) && <InstallScreen />}
+      {/* Só depois do onboarding: o convite é em tela cheia e "feche esta aba e
+          abra pelo ícone" tirava a pessoa do cadastro (dez/2026: 2 das 4 contas
+          que aceitaram instalar no Android ficaram sem terminar, e só 1 em 4
+          abriu o app instalado). */}
+      {((user && !needsOnboarding) || fromOldAddress) && <InstallScreen />}
       <UpdatePrompt aboveNav={!!user && !needsOnboarding} />
       {!user && <AuthScreen />}
       {user && needsOnboarding && <Suspense fallback={<PageFallback />}><OnboardingScreen /></Suspense>}
