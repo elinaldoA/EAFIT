@@ -23,7 +23,7 @@ const MODES = {
   // "Entrar" também é "participar" nos clubes/desafios (en/run.js traduz como
   // "Join"), então aqui o inglês vem direto em vez de passar pelo dicionário.
   login: lang === 'en'
-    ? { title: 'Log in', submit: 'Log in', busy: 'Logging in…' }
+    ? { title: 'Sign in', submit: 'Sign in', busy: 'Signing in…' }
     : { title: 'Entrar', submit: 'Entrar', busy: 'Entrando…' },
   signup: { title: t('Criar conta'), submit: t('Criar conta'), busy: t('Criando conta…') },
   forgot: { title: t('Recuperar senha'), submit: t('Enviar link'), busy: t('Enviando…') },
@@ -215,7 +215,7 @@ export default function AuthScreen() {
 
           {mode !== 'forgot' && (
             <div className="auth-google-block">
-              <button type="button" className="btn btn--outline btn--full auth-google" disabled={busy || offline}onClick={handleGoogle}>
+              <button type="button" className="btn btn--outline btn--full auth-google" disabled={busy || offline} onClick={handleGoogle}>
                 <svg className="auth-google__icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
                   <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
                   <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />

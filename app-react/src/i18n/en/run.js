@@ -138,7 +138,7 @@ export default {
   '📡 Sinal de GPS fraco — a distância pode atrasar': '📡 Weak GPS signal — distance may lag',
   '📡 Localização negada — libere para o EAFIT nas configurações do aparelho ou digite a distância no fim': '📡 Location denied — allow it for EAFIT in your device settings or enter the distance at the end',
   '📡 Localização negada — libere nas configurações do navegador ou digite a distância no fim': '📡 Location denied — allow it in your browser settings or enter the distance at the end',
-  '📡 GPS indisponível neste endereço — digite a distância no fim': '📡 GPS unavailable on this address — enter the distance at the end',
+  '📡 GPS indisponível neste endereço — digite a distância no fim': '📡 GPS unavailable at this address — enter the distance at the end',
   '📡 Não foi possível usar o GPS do aparelho — digite a distância no fim': '📡 Could not use the device GPS — enter the distance at the end',
   '📡 Este aparelho não tem GPS no navegador — digite a distância no fim': '📡 This device has no browser GPS — enter the distance at the end',
   '📡 Não foi possível ler a localização: confira se ela está ligada no celular': "📡 Couldn't read your location: check that it's turned on in your phone",

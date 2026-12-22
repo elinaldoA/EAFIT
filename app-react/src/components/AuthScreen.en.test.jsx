@@ -29,7 +29,17 @@ describe('AuthScreen em inglês', () => {
     const { default: AuthScreen } = await import('./AuthScreen');
     render(<AuthScreen />);
     expect(screen.getByText('No connection')).toBeTruthy();
-    expect(screen.getByText(/Creating an account and logging in need internet\./)).toBeTruthy();
+    expect(screen.getByText(/Creating an account and signing in need internet\./)).toBeTruthy();
     spy.mockRestore();
+  });
+
+  it('link de esporte ainda não liberado: aviso em inglês no cadastro', async () => {
+    localStorage.setItem('app_lang', 'en');
+    localStorage.setItem('eafit_sport_pref', JSON.stringify({ id: 'caminhada', at: Date.now() }));
+    vi.resetModules();
+    const { default: AuthScreen } = await import('./AuthScreen');
+    render(<AuthScreen />);
+    expect(screen.getByText('Walking opens on Jan 1. For now, you will be signed up for Weight training.')).toBeTruthy();
+    expect(localStorage.getItem('eafit_sport_pref')).not.toBeNull();
   });
 });
