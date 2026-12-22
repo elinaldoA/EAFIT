@@ -11,9 +11,11 @@ export const VIDEO = {
   RUN0: 2.4, RUN1: 12, // segundos do vídeo em que o percurso se desenha
   FIT_W: 880, FIT_H: 930, // área do percurso inteiro na tela
   OVER_Y: 790, FOLLOW_Y: 860, // altura do centro da câmera, aberta e seguindo
+  TILT: 42 * Math.PI / 180, // inclinação da câmera seguindo a pessoa (0 = visto de cima)
+  EYE: 1500, // distância do olho ao chão, em unidades de tela: define a perspectiva
 };
 
-const MAX_TILES = 160;
+const MAX_TILES = 200;
 const clamp01 = v => Math.min(1, Math.max(0, v));
 
 // Distância (km) e ritmo (s/km) num instante da corrida, pelos tempos de cada km.
@@ -132,17 +134,39 @@ export function cameraAt(plan, segs, run, t_) {
     x: lerp(plan.center[0], fx),
     y: lerp(plan.center[1], fy),
     sy: lerp(VIDEO.OVER_Y, VIDEO.FOLLOW_Y),
+    phi: VIDEO.TILT * k,
   };
 }
 
+// Câmera inclinada: o chão visto em perspectiva. (u, v) são unidades de tela do
+// chão em relação ao ponto de foco (u para a direita, v para baixo/perto).
+// Com phi 0 é o mapa reto de antes (X = W/2 + u, Y = sy + v).
+export function viewMap(cam) {
+  const { W, H, EYE: D } = VIDEO;
+  const phi = cam.phi || 0;
+  const sin = Math.sin(phi);
+  const cos = Math.cos(phi);
+  const mAt = v => D / (D - Math.min(v, D * 0.6 / Math.max(sin, 1e-6)) * sin);
+  // Do chão para a tela: [X, Y, m], m é o quanto o chão ali está ampliado.
+  const toScreen = (u, v) => { const m = mAt(v); const vv = Math.min(v, D * 0.6 / Math.max(sin, 1e-6)); return [W / 2 + u * m, cam.sy + vv * cos * m, m]; };
+  // Da linha da tela para o chão.
+  const rowV = Y => { const a = Y - cam.sy; return a * D / (D * cos + a * sin); };
+  const vTop = rowV(0);
+  const vBot = rowV(H);
+  return { phi, mAt, toScreen, rowV, vTop, vBot, halfU: W / 2 / mAt(vTop) };
+}
+
 export function tilesInView(z, cam) {
-  const left = cam.x - VIDEO.W / 2 / cam.scale;
-  const top = cam.y - cam.sy / cam.scale;
+  const { vTop, vBot, halfU } = viewMap(cam);
+  const left = cam.x - halfU / cam.scale;
+  const right = cam.x + halfU / cam.scale;
+  const top = cam.y + vTop / cam.scale;
+  const bottom = cam.y + vBot / cam.scale;
   const out = [];
   const count = 2 ** z;
-  for (let y = Math.floor(top / TILE_SIZE); y <= Math.floor((top + VIDEO.H / cam.scale) / TILE_SIZE); y++) {
+  for (let y = Math.floor(top / TILE_SIZE); y <= Math.floor(bottom / TILE_SIZE); y++) {
     if (y < 0 || y >= count) continue;
-    for (let x = Math.floor(left / TILE_SIZE); x <= Math.floor((left + VIDEO.W / cam.scale) / TILE_SIZE); x++) {
+    for (let x = Math.floor(left / TILE_SIZE); x <= Math.floor(right / TILE_SIZE); x++) {
       out.push({ z, x, y });
     }
   }

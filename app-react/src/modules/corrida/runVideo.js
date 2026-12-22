@@ -8,7 +8,7 @@ import { tileSrc } from './mapStyle';
 import { runTitle, formatPace, formatClock, formatKm, paceSeconds } from './runs';
 import { walkTitle } from '../caminhada/walkShareCard';
 import { formatSteps, walkSteps, formatKm as formatWalkKm, formatDuration } from '../caminhada/walks';
-import { VIDEO, progressAt, timedRoute, locate, clocks, videoMarks, cameraAt, tilesInView, planVideo } from './runVideoData';
+import { VIDEO, progressAt, timedRoute, locate, clocks, videoMarks, cameraAt, tilesInView, planVideo, viewMap } from './runVideoData';
 
 // Vídeo 9:16 da corrida ou da caminhada (~15 s), gerado no aparelho: o percurso se
 // desenha no mapa com a câmera seguindo a pessoa e fecha com os números.
@@ -98,6 +98,8 @@ const KINDS = {
 // Sem contador de passos o número é estimado pela distância, e o vídeo diz isso com o ≈.
 const stepsText = (walk, u) => (walk.steps == null ? '≈ ' : '') + formatSteps(walkSteps(walk) * u);
 
+// Altura (em px de tela) a que o percurso e o corredor flutuam sobre o chão na vista inclinada.
+const LIFT = 10;
 const clamp01 = v => Math.min(1, Math.max(0, v));
 const ease = v => { const x = clamp01(v); return x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2; };
 
@@ -143,35 +145,86 @@ async function topLayer(run, K) {
   return layer;
 }
 
+// Chão do mapa: os blocos são montados num canvas "visto de cima" (ground) e depois
+// copiados linha a linha para a tela, cada uma mais larga quanto mais longe: é isso que
+// dá a perspectiva sem WebGL. Sem inclinação, é o mapa reto de sempre.
+const GROUND_W = 1760;
+const GROUND_H = 2480;
+
+function paintGround(ctx, ground, view, cam, tiles, plan, K) {
+  const base = tiles.size ? '#f2efe9' : K.base;
+  const { vTop, vBot, halfU, rowV, mAt } = view;
+  const s = cam.scale;
+  // Pixels do canvas do chão por unidade de tela (1 = nítido; menos quando a vista é grande).
+  const g = Math.min(1, GROUND_W / (2 * halfU), GROUND_H / (vBot - vTop));
+  const gctx = ground.getContext('2d');
+  gctx.setTransform(1, 0, 0, 1, 0, 0);
+  gctx.fillStyle = base;
+  gctx.fillRect(0, 0, GROUND_W, GROUND_H);
+  gctx.setTransform(g * s, 0, 0, g * s, -g * (cam.x * s - halfU), -g * (cam.y * s + vTop));
+  gctx.imageSmoothingQuality = 'high';
+  const seam = 1.5 / (g * s);
+  for (const tile of tilesInView(plan.z, cam)) {
+    const img = tiles.get(`${tile.x}/${tile.y}`);
+    if (img) gctx.drawImage(img, tile.x * TILE_SIZE, tile.y * TILE_SIZE, TILE_SIZE + seam, TILE_SIZE + seam);
+  }
+
+  // Copia em pixels do aparelho (sem escala), uma linha inteira por vez: sem frestas.
+  const dev = ctx.getTransform();
+  const k = dev.a;
+  const cw = ctx.canvas.width;
+  const ch = ctx.canvas.height;
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = base;
+  ctx.fillRect(0, 0, cw, ch);
+  ctx.imageSmoothingQuality = 'high';
+  for (let yd = 0; yd < ch; yd++) {
+    const v0 = rowV(yd / k);
+    const v1 = rowV((yd + 1) / k);
+    const m = mAt(v0);
+    const sw = VIDEO.W / m * g;
+    const sx = (halfU - VIDEO.W / 2 / m) * g;
+    const sy = (v0 - vTop) * g;
+    ctx.drawImage(ground, sx, sy, sw, Math.max(0.5, (v1 - v0) * g), 0, yd, cw, 1);
+  }
+  ctx.restore();
+}
+
 export function frameDrawer(ctx, { run, K, segs, plan, tiles, top, refCode }) {
   const THEME = K.theme;
   const TXT = K.textAccent ? { ...THEME, accent: K.textAccent } : THEME;
   const marks = videoMarks(segs, run);
   const px = segs.map(seg => seg.map(p => worldPx(p[0] / 1e5, p[1] / 1e5, plan.z)));
+  const ground = document.createElement('canvas');
+  ground.width = GROUND_W;
+  ground.height = GROUND_H;
   return time => {
     const cam = cameraAt(plan, segs, run, time);
-    const s = cam.scale;
-    // Sob os tiles, a cor de fundo do OSM: se sobrar uma fresta entre dois tiles, ela some.
-    ctx.fillStyle = tiles.size ? '#f2efe9' : K.base;
-    ctx.fillRect(0, 0, W, H);
-
-    ctx.save();
-    ctx.translate(W / 2, cam.sy);
-    ctx.scale(s, s);
-    ctx.translate(-cam.x, -cam.y);
-    ctx.imageSmoothingQuality = 'high';
-    const seam = 1.5 / s;
-    for (const tile of tilesInView(plan.z, cam)) {
-      const img = tiles.get(`${tile.x}/${tile.y}`);
-      if (img) ctx.drawImage(img, tile.x * TILE_SIZE, tile.y * TILE_SIZE, TILE_SIZE + seam, TILE_SIZE + seam);
-    }
-    ctx.restore();
+    const view = viewMap(cam);
+    const { phi } = view;
+    const tilt = phi / VIDEO.TILT;
+    paintGround(ctx, ground, view, cam, tiles, plan, K);
     if (tiles.size) {
+      // Neblina no fundo do mapa inclinado: o longe some devagar em vez de cortar seco.
+      if (tilt > 0.01) {
+        const fog = ctx.createLinearGradient(0, 0, 0, 760);
+        fog.addColorStop(0, `rgba(242,239,233,${0.3 * tilt})`);
+        fog.addColorStop(1, 'rgba(242,239,233,0)');
+        ctx.fillStyle = fog;
+        ctx.fillRect(0, 0, W, 760);
+      }
       ctx.fillStyle = 'rgba(5,10,18,0.24)';
       ctx.fillRect(0, 0, W, H);
     }
 
-    const scr = ([x, y]) => [W / 2 + (x - cam.x) * s, cam.sy + (y - cam.y) * s];
+    const s = cam.scale;
+    // Do mapa para a tela, já em perspectiva. `lift` ergue o ponto (percurso e corredor
+    // flutuam um pouco acima do chão, com sombra embaixo).
+    const scr = ([x, y], lift = 0) => {
+      const [X, Y, m] = view.toScreen((x - cam.x) * s, (y - cam.y) * s);
+      return [X, Y - lift * m * tilt, m];
+    };
     const world = p => worldPx(p[0] / 1e5, p[1] / 1e5, plan.z);
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
@@ -184,12 +237,27 @@ export function frameDrawer(ctx, { run, K, segs, plan, tiles, top, refCode }) {
     const clock = clocks(segs, run, time);
     const here = locate(segs, clock.routeSec);
     if (clock.u > 0) {
-      ctx.beginPath();
-      for (let k = 0; k <= here.s; k++) {
-        const end = k === here.s ? here.i : px[k].length;
-        for (let i = 0; i < end; i++) { const [x, y] = scr(px[k][i]); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }
-        if (k === here.s) ctx.lineTo(...scr(world(here.p)));
+      // O trecho já corrido, desde o começo até o corredor.
+      const trace = lift => {
+        ctx.beginPath();
+        for (let k = 0; k <= here.s; k++) {
+          const end = k === here.s ? here.i : px[k].length;
+          for (let i = 0; i < end; i++) { const [x, y] = scr(px[k][i], lift); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }
+          if (k === here.s) ctx.lineTo(...scr(world(here.p), lift));
+        }
+      };
+      if (tilt > 0.01) {
+        // Sombra no chão, sob o traço que flutua.
+        trace(0);
+        ctx.save();
+        ctx.globalAlpha = 0.45 * tilt;
+        ctx.strokeStyle = '#000000';
+        ctx.lineWidth = 16;
+        ctx.filter = 'blur(7px)';
+        ctx.stroke();
+        ctx.restore();
       }
+      trace(LIFT);
       ctx.save();
       ctx.shadowColor = THEME.accent;
       ctx.shadowBlur = 34;
@@ -204,11 +272,12 @@ export function frameDrawer(ctx, { run, K, segs, plan, tiles, top, refCode }) {
 
     for (const m of marks) {
       if (time < m.at) continue;
-      const [x, y] = scr(world(m.p));
+      const [x, y, zoom] = scr(world(m.p), LIFT);
       const u = clamp01((time - m.at) / 0.45);
       const pop = 1 + 2.2 * (u - 1) ** 3 + 1.2 * (u - 1) ** 2;
       ctx.save();
       ctx.translate(x, y);
+      ctx.scale(Math.min(1.25, Math.max(0.8, zoom)), Math.min(1.25, Math.max(0.8, zoom)));
       ctx.globalAlpha = u;
       ctx.beginPath();
       ctx.arc(0, 0, 15, 0, Math.PI * 2);
@@ -234,10 +303,16 @@ export function frameDrawer(ctx, { run, K, segs, plan, tiles, top, refCode }) {
     }
 
     if (time > VIDEO.RUN0 - 0.3 && time < 13.2) {
-      const [x, y] = scr(world(here.p));
+      const [gx, gy, zoom] = scr(world(here.p));
+      const x = gx;
+      const y = gy - LIFT * zoom * tilt;
       const phase = (time * 1.3) % 1;
-      const dot = (r, fill) => { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = fill; ctx.fill(); };
-      dot(30 + 70 * phase, `rgba(${K.pulse},${0.4 * (1 - phase)})`);
+      const flat = Math.cos(phi);
+      // Sombra e onda ficam no chão (achatadas pela inclinação); o ponto flutua.
+      const ring = (r, fill) => { ctx.beginPath(); ctx.ellipse(gx, gy, r * zoom, r * zoom * flat, 0, 0, Math.PI * 2); ctx.fillStyle = fill; ctx.fill(); };
+      if (tilt > 0.01) ring(30, `rgba(0,0,0,${0.35 * tilt})`);
+      ring(30 + 70 * phase, `rgba(${K.pulse},${0.4 * (1 - phase)})`);
+      const dot = (r, fill) => { ctx.beginPath(); ctx.arc(x, y, r * Math.min(1.25, Math.max(0.8, zoom)), 0, Math.PI * 2); ctx.fillStyle = fill; ctx.fill(); };
       dot(27, '#ffffff');
       dot(18, THEME.deep);
     }
