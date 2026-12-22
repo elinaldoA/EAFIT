@@ -149,7 +149,8 @@ export function frameDrawer(ctx, { run, K, segs, plan, tiles, top, refCode }) {
   return time => {
     const cam = cameraAt(plan, segs, run, time);
     const s = cam.scale;
-    ctx.fillStyle = K.base;
+    // Sob os tiles, a cor de fundo do OSM: se sobrar uma fresta entre dois tiles, ela some.
+    ctx.fillStyle = tiles.size ? '#f2efe9' : K.base;
     ctx.fillRect(0, 0, W, H);
 
     ctx.save();
@@ -157,7 +158,7 @@ export function frameDrawer(ctx, { run, K, segs, plan, tiles, top, refCode }) {
     ctx.scale(s, s);
     ctx.translate(-cam.x, -cam.y);
     ctx.imageSmoothingQuality = 'high';
-    const seam = 0.6 / s;
+    const seam = 1.5 / s;
     for (const tile of tilesInView(plan.z, cam)) {
       const img = tiles.get(`${tile.x}/${tile.y}`);
       if (img) ctx.drawImage(img, tile.x * TILE_SIZE, tile.y * TILE_SIZE, TILE_SIZE + seam, TILE_SIZE + seam);
