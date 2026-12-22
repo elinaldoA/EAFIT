@@ -165,7 +165,7 @@ export function frameDrawer(ctx, { run, K, segs, plan, tiles, top, refCode }) {
     }
     ctx.restore();
     if (tiles.size) {
-      ctx.fillStyle = 'rgba(5,10,18,0.52)';
+      ctx.fillStyle = 'rgba(5,10,18,0.34)';
       ctx.fillRect(0, 0, W, H);
     }
 
@@ -241,12 +241,13 @@ export function frameDrawer(ctx, { run, K, segs, plan, tiles, top, refCode }) {
     }
 
     ctx.drawImage(top, 0, 0);
-    const shade = ctx.createLinearGradient(0, 1120, 0, H);
+    // Faixa de baixo só o bastante para os números ficarem legíveis; o mapa continua visível.
+    const shade = ctx.createLinearGradient(0, 1200, 0, H);
     shade.addColorStop(0, 'rgba(5,6,9,0)');
-    shade.addColorStop(0.38, 'rgba(5,6,9,0.8)');
-    shade.addColorStop(1, 'rgba(5,6,9,0.97)');
+    shade.addColorStop(0.5, 'rgba(5,6,9,0.38)');
+    shade.addColorStop(1, 'rgba(5,6,9,0.62)');
     ctx.fillStyle = shade;
-    ctx.fillRect(0, 1120, W, H - 1120);
+    ctx.fillRect(0, 1200, W, H - 1200);
 
     ctx.save();
     const intro = ease((time - 0.25) / 0.7) * (1 - ease((time - 1.9) / 0.5));
