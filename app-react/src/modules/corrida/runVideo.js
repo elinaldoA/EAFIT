@@ -135,7 +135,7 @@ async function topLayer(run, K) {
   layer.height = 330;
   const ctx = layer.getContext('2d');
   const shade = ctx.createLinearGradient(0, 0, 0, 330);
-  shade.addColorStop(0, 'rgba(5,6,9,0.85)');
+  shade.addColorStop(0, 'rgba(5,6,9,0.42)');
   shade.addColorStop(1, 'rgba(5,6,9,0)');
   ctx.fillStyle = shade;
   ctx.fillRect(0, 0, W, 330);
@@ -167,7 +167,7 @@ export function frameDrawer(ctx, { run, K, segs, plan, tiles, top, refCode }) {
     }
     ctx.restore();
     if (tiles.size) {
-      ctx.fillStyle = 'rgba(5,10,18,0.34)';
+      ctx.fillStyle = 'rgba(5,10,18,0.24)';
       ctx.fillRect(0, 0, W, H);
     }
 
@@ -246,8 +246,8 @@ export function frameDrawer(ctx, { run, K, segs, plan, tiles, top, refCode }) {
     // Faixa de baixo só o bastante para os números ficarem legíveis; o mapa continua visível.
     const shade = ctx.createLinearGradient(0, 1200, 0, H);
     shade.addColorStop(0, 'rgba(5,6,9,0)');
-    shade.addColorStop(0.5, 'rgba(5,6,9,0.38)');
-    shade.addColorStop(1, 'rgba(5,6,9,0.62)');
+    shade.addColorStop(0.5, 'rgba(5,6,9,0.28)');
+    shade.addColorStop(1, 'rgba(5,6,9,0.5)');
     ctx.fillStyle = shade;
     ctx.fillRect(0, 1200, W, H - 1200);
 
