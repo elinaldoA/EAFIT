@@ -2,6 +2,10 @@
 export default {
   'Caminhar': 'Walk',
   'Caminhada': 'Walking',
+  'A {sport} abre em {date}.': '{sport} opens on {date}.',
+  '{sport} chega em breve.': '{sport} is coming soon.',
+  'Por enquanto, seu cadastro será em Musculação.': 'For now, you will be signed up for Weight training.',
+  '01/01': 'Jan 1',
   'Meta diária, sequência de dias e histórico de caminhadas': 'Daily goal, day streak and walk history',
   'Meta diária de passos, sequência de dias e histórico de caminhadas': 'Daily step goal, day streak and walk history',
   // Início

@@ -207,6 +207,11 @@ export function markTutorialSeen(role, userId) {
   try { localStorage.setItem(key(role, userId), '1'); } catch { /* sem storage */ }
 }
 
+// Desfaz a marca (cadastro que falhou depois de marcar o tutorial como visto).
+export function unmarkTutorialSeen(role, userId) {
+  try { localStorage.removeItem(key(role, userId)); } catch { /* sem storage */ }
+}
+
 // Chamado pelos botões "Ver tutorial" (Perfil e Conta do personal).
 export function startTutorial() {
   window.dispatchEvent(new CustomEvent(TUTORIAL_EVENT));

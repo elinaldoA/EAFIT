@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach } from 'vitest';
-import { availableModules, resolveModule, brandName, applyModuleTheme, cachedModulesConfig, cacheModulesConfig, withBetaModules, canSwitchModule } from './sportModule';
+import { availableModules, resolveModule, brandName, applyModuleTheme, cachedModulesConfig, cacheModulesConfig, withBetaModules, canSwitchModule, unreleasedSportNotice } from './sportModule';
 import { MODULES, DEFAULT_MODULE_ID, BASE_TABS } from '../modules/registry';
 
 const REGISTRY = [
@@ -102,5 +102,25 @@ describe('canSwitchModule (acessos separados)', () => {
   it('quem já usava os dois (switch_modules) mantém a troca', () => {
     expect(canSwitchModule({ switch_modules: true })).toBe(true);
     expect(canSwitchModule({ switch_modules: 'true' })).toBe(false);
+  });
+});
+
+describe('unreleasedSportNotice', () => {
+  const released = [REGISTRY[0], REGISTRY[2]];
+  it('esporte ainda não liberado: aviso genérico "em breve"', () => {
+    expect(unreleasedSportNotice(released, 'corrida', REGISTRY)).toBe('Corrida chega em breve. Por enquanto, seu cadastro será em Musculação.');
+  });
+  it('módulo com data de abertura diz quando abre', () => {
+    const reg = [...REGISTRY, { id: 'caminhada', label: 'Caminhada', released: false, opensOn: '01/01' }];
+    expect(unreleasedSportNotice(released, 'caminhada', reg)).toBe('A Caminhada abre em 01/01. Por enquanto, seu cadastro será em Musculação.');
+  });
+  it('sem aviso para liberado, padrão, desconhecido ou sem link', () => {
+    expect(unreleasedSportNotice(released, 'luta', REGISTRY)).toBe('');
+    expect(unreleasedSportNotice(released, 'musculacao', REGISTRY)).toBe('');
+    expect(unreleasedSportNotice(released, 'natacao', REGISTRY)).toBe('');
+    expect(unreleasedSportNotice(released, null, REGISTRY)).toBe('');
+  });
+  it('liberado só por beta continua sem aviso se entrou na lista liberada', () => {
+    expect(unreleasedSportNotice([...released, REGISTRY[1]], 'corrida', REGISTRY)).toBe('');
   });
 });

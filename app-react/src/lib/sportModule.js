@@ -1,4 +1,6 @@
 import { DEFAULT_MODULE_ID, MODULES } from '../modules/registry';
+import { t } from './i18n';
+import { preferredSport } from './sportPreference';
 
 // Qual versão do app (módulo de esporte, modules/registry.js) cada pessoa vê.
 // Sem escolha, com escolha de um módulo que não existe mais ou que ainda não
@@ -79,4 +81,17 @@ export function cacheModulesConfig(modulesConfig) {
   try {
     localStorage.setItem(CACHE_KEY, JSON.stringify({ enabled: modulesConfig?.enabled || [] }));
   } catch { /* armazenamento bloqueado */ }
+}
+
+// Quem chega por ?esporte=<módulo> ainda não liberado para todos (`released` do
+// hook useSportModule) é cadastrado em Musculação; este é o aviso que explica
+// isso. Devolve '' se não há link, se o módulo não existe ou já está liberado.
+// A preferência guardada NÃO é apagada: quando o módulo abrir, ela vale.
+export function unreleasedSportNotice(releasedModules, pref = preferredSport(), registry = MODULES) {
+  const mod = registry.find(m => m.id === pref);
+  if (!mod || mod.id === DEFAULT_MODULE_ID || releasedModules.some(m => m.id === mod.id)) return '';
+  const base = mod.opensOn
+    ? t('A {sport} abre em {date}.', { sport: mod.label, date: mod.opensOn })
+    : t('{sport} chega em breve.', { sport: mod.label });
+  return `${base} ${t('Por enquanto, seu cadastro será em Musculação.')}`;
 }

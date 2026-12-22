@@ -167,3 +167,22 @@ test('validação: campos obrigatórios e idade inválida bloqueiam o "Próximo 
   expect(fake.created).toBe(0);
   expect(fake.user.user_metadata.peso).toBeUndefined();
 });
+
+test('link ?esporte=caminhada antes da abertura: aviso e cadastro em Musculação', async ({ page, context }) => {
+  const fake = await setup(context);
+  await page.goto('/app/?esporte=caminhada');
+
+  await expect(page.getByText('A Caminhada abre em 01/01. Por enquanto, seu cadastro será em Musculação.')).toBeVisible();
+  await step(page, 1, 3);
+  await fillAbout(page);
+  await next(page).click();
+  await fillBody(page);
+  await next(page).click();
+  await page.getByLabel('Nível de experiência').selectOption('iniciante');
+  await page.getByRole('button', { name: 'Gerar meu treino' }).click();
+
+  await expect(page.getByRole('dialog').getByText('Seu plano está pronto')).toBeVisible();
+  expect(fake.user.user_metadata.esporte).toBe('musculacao');
+  // A preferência fica guardada para valer quando o módulo abrir.
+  expect(await page.evaluate(() => localStorage.getItem('eafit_sport_pref'))).not.toBeNull();
+});

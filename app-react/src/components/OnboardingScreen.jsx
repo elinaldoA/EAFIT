@@ -12,8 +12,9 @@ import { heightToCm, bodyErrors, cleanName, NAME_MAX } from '../lib/profileValid
 import { firstNameFromAccount } from '../lib/namePrompt';
 import { invalidProps, focusFirstError } from '../lib/fieldErrors';
 import FieldError from './FieldError';
-import { markWelcomeWorkout } from '../lib/welcomeWorkout';
-import { markTutorialSeen } from '../lib/tutorial';
+import { markWelcomeWorkout, clearWelcomeWorkout } from '../lib/welcomeWorkout';
+import { markTutorialSeen, unmarkTutorialSeen, hasSeenTutorial } from '../lib/tutorial';
+import { unreleasedSportNotice } from '../lib/sportModule';
 import SportPicker from './SportPicker';
 import TrainingLimitsFields from './TrainingLimitsFields';
 import { useSportModule } from '../hooks/useSportModule';
@@ -58,6 +59,7 @@ export default function OnboardingScreen() {
   // marcado e 2 de 4 pessoas que chegaram ao botão travaram em "Escolha o seu
   // esporte" depois de preencher o resto (dez/2026); trocar continua a um toque.
   const [picked, setPicked] = useState(() => { const pref = preferredSport(); return sports.some(m => m.id === pref) ? pref : sport.id; });
+  const sportNotice = unreleasedSportNotice(sports);
   const choosing = sports.length > 1;
   const esporte = choosing ? (sports.some(m => m.id === picked) ? picked : '') : sport.id;
   function pickSport(id) {
@@ -140,7 +142,8 @@ export default function OnboardingScreen() {
 
   async function handleSubmit() {
     trackEvent('onboarding', 'submit');
-    const idadeNum = parseInt(idade, 10);
+    // Arredonda: "5e1" ou 28,6 do campo numérico não viram idade quebrada.
+    const idadeNum = Math.round(Number(idade));
     const pesoNum = parseFloat(peso);
     // Quem digita em metros (1,78) não deve travar: vira centímetros.
     const alturaCm = heightToCm(altura);
@@ -175,6 +178,8 @@ export default function OnboardingScreen() {
 
     setBusy(true);
     setMsg('');
+    let marked = false;
+    let tutorialWasSeen = false;
     try {
       // Semeia o plano ANTES de salvar o perfil: assim que o perfil grava
       // `peso`, o App.jsx desmonta esta tela e monta o WorkoutProvider, que
@@ -182,29 +187,42 @@ export default function OnboardingScreen() {
       // essa busca corre em paralelo com a criação do plano personalizado e
       // pode disparar o fallback de plano padrão antes dele existir,
       // gerando dois planos ativos.
-      if (!seeded.current && usesPlan) {
+      // `seeded` guarda a assinatura das respostas do plano já semeado: se a
+      // pessoa editar algo depois de uma falha no perfil, semeia de novo em vez
+      // de reaproveitar o plano velho.
+      const signature = JSON.stringify([sexo, idadeNum, pesoNum, alturaNum, meta, nivel, local, diasSemana, limitacoes]);
+      if (usesPlan && seeded.current !== signature) {
         const generatedDays = await generatePlan({ sexo, idade: idadeNum, peso: pesoNum, altura: alturaNum, meta, nivel, local, diasSemana, limitacoes });
         await seedGeneratedPlan(user.id, generatedDays);
-        seeded.current = true;
+        seeded.current = signature;
       }
 
       // Antes de salvar o perfil, que já troca de tela: o cartão do primeiro
-      // treino entra no lugar do tour.
+      // treino entra no lugar do tour. Se o perfil falhar, as marcas são desfeitas
+      // (o onboarding não conta como concluído).
       if (usesPlan) {
+        tutorialWasSeen = hasSeenTutorial('aluno', user.id);
         markWelcomeWorkout(user.id);
         markTutorialSeen('aluno', user.id);
+        marked = true;
       }
 
       const { error } = await updateProfile({ nome: cleanName(nome), sexo, idade: idadeNum, peso: pesoNum, altura: alturaNum, meta, nivel, local, esporte, diasSemana, limitacoes, ...(diasSemana && { weeklyGoal: diasSemana }) });
       if (error) throw error;
+      marked = false;
       // O peso do cadastro é o primeiro ponto do gráfico da Evolução (antes ia só
       // para o perfil, e a aba Corpo dizia "Nenhum peso registrado" para quem tinha
       // acabado de informar). Sem esperar: a tela já está saindo; sem rede, vai pela fila.
       const today = todayDate();
       upsertWeightLog(user.id, today, pesoNum).catch(() => enqueue('weight_log', { userId: user.id, date: today, peso: pesoNum }));
       trackEvent('onboarding', 'done');
-      clearSportPref();
+      // Link de um módulo que ainda não abriu: a preferência fica guardada para valer na abertura.
+      if (!sportNotice) clearSportPref();
     } catch (err) {
+      if (marked) {
+        clearWelcomeWorkout(user.id);
+        if (!tutorialWasSeen) unmarkTutorialSeen('aluno', user.id);
+      }
       trackEvent('onboarding', 'erro_plano');
       console.error('onboarding:', err);
       if (isNetworkError(err)) {
@@ -249,6 +267,7 @@ export default function OnboardingScreen() {
           <h2 className="onb-step__title" ref={titleRef} tabIndex={-1}>{titles[step]}</h2>
           {step === 0 && (
             <>
+              {sportNotice && <p className="auth-invite" role="status">{sportNotice}</p>}
               <SportPicker id="onbSport" value={esporte} onChange={pickSport} modules={sports} />
               <div className="profile-field">
                 <label className="profile-field__label" htmlFor={FIELD_IDS.nome}>{t('Como podemos te chamar?')}</label>

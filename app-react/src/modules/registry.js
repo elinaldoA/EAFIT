@@ -83,6 +83,8 @@ export const MODULES = Object.freeze([
     tabs: Object.freeze(['inicio', 'desafios', 'caminhar', 'voce', 'perfil']),
     defaultTab: 'inicio',
     released: false,
+    // Data mostrada no aviso de quem chega pelo link antes da abertura. Remover ao liberar.
+    opensOn: t('01/01'),
     navItems: WALK_NAV_ITEMS,
     pages: {
       inicio: lazy(() => importPage(() => import('./caminhada/WalkHomePage'))),

@@ -13,6 +13,8 @@ import InAppBrowserNotice from './InAppBrowserNotice';
 import { t, lang } from '../lib/i18n';
 import Wordmark from './Wordmark';
 import LogoMark from './LogoMark';
+import { useSportModule } from '../hooks/useSportModule';
+import { unreleasedSportNotice } from '../lib/sportModule';
 
 // Só o formato básico (algo@algo.algo); o resto o Supabase confere.
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -30,6 +32,9 @@ const MODES = {
 export default function AuthScreen() {
   const { login, loginWithGoogle, signup, requestPasswordReset, resendConfirmation, linkError } = useAuth();
   const emailId = useId();
+  // Link ?esporte=<módulo> de um esporte que ainda não abriu: avisa que o cadastro cai em Musculação.
+  const { released } = useSportModule();
+  const sportNotice = unreleasedSportNotice(released);
   const [mode, setMode] = useState(() => (isKnownUser() ? 'login' : 'signup'));
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -96,10 +101,15 @@ export default function AuthScreen() {
     setBusy(true);
     setNeedsConfirmation(false);
     let result;
-    if (mode === 'login') result = await login(cleanEmail, password);
-    else if (mode === 'signup') result = await signup(cleanEmail, password);
-    else result = await requestPasswordReset(cleanEmail);
-    setBusy(false);
+    try {
+      if (mode === 'login') result = await login(cleanEmail, password);
+      else if (mode === 'signup') result = await signup(cleanEmail, password);
+      else result = await requestPasswordReset(cleanEmail);
+    } catch {
+      result = { error: t('Não foi possível concluir agora. Tente de novo em instantes.') };
+    } finally {
+      setBusy(false);
+    }
 
     if (result.existingAccount) {
       // E-mail que já tem conta: volta para o login (e-mail mantido, senha limpa)
@@ -132,16 +142,28 @@ export default function AuthScreen() {
     trackAuthEvent('google_click', mode);
     setBusy(true);
     setGoogleError('');
-    const result = await loginWithGoogle();
-    // Deu certo: a página sai para o Google. Só volta aqui se falhar.
-    setBusy(false);
+    let result;
+    try {
+      result = await loginWithGoogle();
+    } catch {
+      result = { error: t('Não foi possível concluir agora. Tente de novo em instantes.') };
+    } finally {
+      // Deu certo: a página sai para o Google. Só volta aqui se falhar.
+      setBusy(false);
+    }
     if (result.error) setGoogleError(result.error);
   }
 
   async function handleResend() {
     setBusy(true);
-    const result = await resendConfirmation(email.trim());
-    setBusy(false);
+    let result;
+    try {
+      result = await resendConfirmation(email.trim());
+    } catch {
+      result = { error: t('Não foi possível concluir agora. Tente de novo em instantes.') };
+    } finally {
+      setBusy(false);
+    }
     setMsg(result.error ? { text: result.error, type: 'error' } : { text: result.success, type: 'success' });
     if (!result.error) setNeedsConfirmation(false);
   }
@@ -169,6 +191,7 @@ export default function AuthScreen() {
           ) : (
             <p className="auth-logo__tagline">{t('Seu treino, sempre com você')}</p>
           )}
+          {mode === 'signup' && sportNotice && <p className="auth-invite" role="status">{sportNotice}</p>}
           {inviter && (
             <p className="auth-invite">{t('🤝 {name} convidou você para treinar com acompanhamento. Crie sua conta (ou entre) para aceitar.', { name: inviter })}</p>
           )}

@@ -127,3 +127,18 @@ describe('AuthScreen', () => {
     expect(auth.loginWithGoogle).toHaveBeenCalledTimes(1);
   });
 });
+
+
+describe('AuthScreen: link de esporte ainda não liberado', () => {
+  it('no cadastro avisa que a Caminhada abre em 01/01 e que o cadastro é em Musculação', () => {
+    localStorage.setItem('eafit_sport_pref', JSON.stringify({ id: 'caminhada', at: Date.now() }));
+    render(<AuthScreen />);
+    expect(screen.getByText(/A Caminhada abre em 01\/01. Por enquanto, seu cadastro será em Musculação./)).toBeTruthy();
+    expect(localStorage.getItem('eafit_sport_pref')).not.toBeNull();
+  });
+
+  it('sem link, nenhum aviso', () => {
+    render(<AuthScreen />);
+    expect(screen.queryByText(/Por enquanto, seu cadastro será em Musculação/)).toBeNull();
+  });
+});

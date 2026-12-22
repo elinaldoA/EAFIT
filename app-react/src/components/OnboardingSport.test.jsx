@@ -21,6 +21,7 @@ vi.mock('../lib/tracking', () => ({ trackEvent: (...a) => h.track(...a) }));
 vi.mock('../hooks/useSportModule', () => ({ useSportModule: () => ({ module: h.sports[0], available: h.sports, released: h.released || h.sports }) }));
 
 import OnboardingScreen from './OnboardingScreen';
+import { seedGeneratedPlan } from '../lib/workoutPlans';
 
 const next = () => fireEvent.click(screen.getByRole('button', { name: 'Próximo passo' }));
 const fillStep1 = () => {
@@ -46,6 +47,7 @@ beforeEach(() => {
   localStorage.clear();
   h.updateProfile.mockReset().mockResolvedValue({});
   h.track.mockReset();
+  seedGeneratedPlan.mockClear();
 });
 afterEach(cleanup);
 
@@ -96,9 +98,49 @@ describe('onboarding: qual é a sua vibe?', () => {
     localStorage.setItem('eafit_sport_pref', JSON.stringify({ id: 'corrida', at: Date.now() }));
     render(<OnboardingScreen />);
     expect(screen.queryAllByRole('radio')).toHaveLength(0);
+    expect(screen.getByText(/Corrida chega em breve. Por enquanto, seu cadastro será em Musculação./)).toBeTruthy();
     fill();
     fireEvent.click(screen.getByRole('button', { name: /Gerar meu treino|Começar/ }));
     await waitFor(() => expect(h.updateProfile).toHaveBeenCalledWith(expect.objectContaining({ esporte: 'musculacao' })));
+    // O link fica guardado: quando o módulo abrir, a preferência vale.
+    expect(localStorage.getItem('eafit_sport_pref')).not.toBeNull();
+  });
+
+  it('caminhada antes da abertura: aviso com a data e cadastro em Musculação', async () => {
+    h.released = [h.sports[0]];
+    localStorage.setItem('eafit_sport_pref', JSON.stringify({ id: 'caminhada', at: Date.now() }));
+    render(<OnboardingScreen />);
+    expect(screen.getByText(/A Caminhada abre em 01\/01. Por enquanto, seu cadastro será em Musculação./)).toBeTruthy();
+    fill();
+    fireEvent.click(screen.getByRole('button', { name: /Gerar meu treino/ }));
+    await waitFor(() => expect(h.updateProfile).toHaveBeenCalledWith(expect.objectContaining({ esporte: 'musculacao' })));
+    expect(localStorage.getItem('eafit_sport_pref')).not.toBeNull();
+  });
+
+  it('se o perfil falha, desfaz as marcas e não semeia de novo sem editar as respostas', async () => {
+    h.updateProfile.mockResolvedValueOnce({ error: new Error('falhou') });
+    render(<OnboardingScreen />);
+    fill();
+    fireEvent.click(screen.getByRole('button', { name: 'Gerar meu treino' }));
+    await waitFor(() => expect(h.updateProfile).toHaveBeenCalledTimes(1));
+    await screen.findByRole('alert');
+    expect(localStorage.getItem('eafit_welcome_workout_u1')).toBeNull();
+    expect(seedGeneratedPlan).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Gerar meu treino' }));
+    await waitFor(() => expect(h.updateProfile).toHaveBeenCalledTimes(2));
+    expect(seedGeneratedPlan).toHaveBeenCalledTimes(1);
+  });
+
+  it('editar as respostas depois da falha semeia um plano novo', async () => {
+    h.updateProfile.mockResolvedValueOnce({ error: new Error('falhou') });
+    render(<OnboardingScreen />);
+    fill();
+    fireEvent.click(screen.getByRole('button', { name: 'Gerar meu treino' }));
+    await waitFor(() => expect(h.updateProfile).toHaveBeenCalledTimes(1));
+    fireEvent.change(screen.getByLabelText('Nível de experiência'), { target: { value: 'avancado' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Gerar meu treino' }));
+    await waitFor(() => expect(h.updateProfile).toHaveBeenCalledTimes(2));
+    expect(seedGeneratedPlan).toHaveBeenCalledTimes(2);
   });
 
   it('o primeiro passo pede só esporte e nome; sexo, idade, peso e altura ficam no segundo', () => {
