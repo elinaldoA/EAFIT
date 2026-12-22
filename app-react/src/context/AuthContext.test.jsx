@@ -161,7 +161,7 @@ describe('AuthProvider', () => {
     vi.spyOn(accountStatus, 'isAccountDeactivated').mockResolvedValue(false);
     const known = {
       id: 'g2', created_at: new Date().toISOString(),
-      app_metadata: { provider: 'google', providers: ['google'] }, user_metadata: { termsAcceptedAt: '2026-01-01T00:00:00Z' },
+      app_metadata: { provider: 'google', providers: ['google'], welcome_email_at: '2026-01-01T00:00:00Z' }, user_metadata: { termsAcceptedAt: '2026-01-01T00:00:00Z' },
     };
     mockAuth.getSession.mockResolvedValue({ data: { session: { user: known } } });
 
@@ -171,6 +171,37 @@ describe('AuthProvider', () => {
     expect(mockAuth.updateUser).not.toHaveBeenCalled();
     expect(mockFunctions.invoke).not.toHaveBeenCalled();
     expect(result.current.user).toEqual(known);
+  });
+
+  it('conta nova com termos mas sem a marca de boas-vindas (envio anterior falhou): tenta o e-mail de novo ao abrir o app', async () => {
+    vi.spyOn(adminGuard, 'isAdminAccount').mockResolvedValue(false);
+    vi.spyOn(accountStatus, 'isAccountDeactivated').mockResolvedValue(false);
+    const user = {
+      id: 'g5', created_at: new Date().toISOString(),
+      app_metadata: { provider: 'google', providers: ['google'] }, user_metadata: { termsAcceptedAt: '2026-01-01T00:00:00Z' },
+    };
+    mockAuth.getSession.mockResolvedValue({ data: { session: { user } } });
+
+    const { result } = renderHook(() => useAuth(), { wrapper });
+    await waitFor(() => expect(result.current.authLoading).toBe(false));
+
+    expect(mockAuth.updateUser).not.toHaveBeenCalled();
+    expect(mockFunctions.invoke).toHaveBeenCalledWith('send-welcome');
+  });
+
+  it('conta antiga sem a marca de boas-vindas não dispara o e-mail', async () => {
+    vi.spyOn(adminGuard, 'isAdminAccount').mockResolvedValue(false);
+    vi.spyOn(accountStatus, 'isAccountDeactivated').mockResolvedValue(false);
+    const old = {
+      id: 'g6', created_at: '2026-01-01T00:00:00Z',
+      app_metadata: { provider: 'google', providers: ['google'] }, user_metadata: { termsAcceptedAt: '2026-01-01T00:00:00Z' },
+    };
+    mockAuth.getSession.mockResolvedValue({ data: { session: { user: old } } });
+
+    const { result } = renderHook(() => useAuth(), { wrapper });
+    await waitFor(() => expect(result.current.authLoading).toBe(false));
+
+    expect(mockFunctions.invoke).not.toHaveBeenCalled();
   });
 
   it('volta do Google e a gravação falha: tenta de novo na hora, entra mesmo assim e registra a falha', async () => {

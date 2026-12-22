@@ -39,9 +39,30 @@ function appUrl() {
 }
 
 // E-mail de boas-vindas (melhor esforço). A função send-welcome só envia pra
-// conta recém-criada e uma vez só, então chamar de novo não duplica.
-async function sendWelcomeEmail() {
-  try { await db.functions.invoke('send-welcome'); } catch { /* sem e-mail, o cadastro segue */ }
+// conta recém-criada e uma vez só, então chamar de novo não duplica. Chamadas
+// que chegam juntas (cadastro e login ao mesmo tempo) viram uma só: a marca de
+// "já enviado" só é gravada depois do envio, e duas em paralelo mandariam dois.
+let welcomeInFlight = null;
+function sendWelcomeEmail() {
+  if (welcomeInFlight) return welcomeInFlight;
+  // invoke devolve o erro em vez de lançar; a falha só some daqui, e o
+  // retryWelcomeEmail tenta de novo na próxima abertura do app.
+  welcomeInFlight = Promise.resolve(db.functions.invoke('send-welcome'))
+    .catch(() => { /* sem e-mail, o cadastro segue */ })
+    .finally(() => { welcomeInFlight = null; });
+  return welcomeInFlight;
+}
+
+const WELCOME_RETRY_MS = 24 * 60 * 60 * 1000;
+
+// Conta nova que ainda não tem a marca de boas-vindas (o envio da volta do
+// cadastro falhou, ou o app fechou antes): tenta de novo ao abrir o app. A
+// função confere a janela e a marca, então repetir não manda e-mail em dobro.
+function retryWelcomeEmail(user) {
+  if (!user || user.app_metadata?.welcome_email_at) return;
+  const since = [user.created_at, user.email_confirmed_at].map(d => (d ? Date.parse(d) : NaN)).filter(Number.isFinite);
+  if (!since.length || Date.now() - Math.max(...since) > WELCOME_RETRY_MS) return;
+  sendWelcomeEmail();
 }
 
 // Primeira volta do Google: grava o que o cadastro por e-mail grava (aceite dos
@@ -119,8 +140,10 @@ export function AuthProvider({ children }) {
       }
       if (!active) return;
       if (session) claimLocalData(session.user.id);
+      const finishing = !!session && needsGoogleSignupFinish(session.user);
       const accepted = session ? await finishGoogleSignup(session.user) : null;
       if (!active) return;
+      if (!finishing) retryWelcomeEmail(accepted);
       setUser(accepted);
       setAuthLoading(false);
     }
