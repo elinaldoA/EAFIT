@@ -117,8 +117,8 @@ const ease = v => { const x = clamp01(v); return x < 0.5 ? 4 * x ** 3 : 1 - (-2 
 
 // Câmera no segundo `t_` do vídeo: abre no percurso inteiro, desce até o
 // corredor, segue e se afasta de novo no fim. Coordenadas em px do mapa no zoom do plano.
-export function cameraAt(plan, segs, run, t_) {
-  const k = ease((t_ - 1.6) / 1.4) * (1 - ease((t_ - 11.7) / 1.5));
+// Onde a câmera mira no segundo `t_`: a posição do corredor, suavizada.
+function focusAt(plan, segs, run, t_) {
   let fx = 0;
   let fy = 0;
   for (let i = -12; i <= 12; i++) {
@@ -126,6 +126,34 @@ export function cameraAt(plan, segs, run, t_) {
     const [x, y] = worldPx(at.p[0] / 1e5, at.p[1] / 1e5, plan.z);
     fx += x / 25;
     fy += y / 25;
+  }
+  return [fx, fy];
+}
+
+const wrapAngle = a => Math.atan2(Math.sin(a), Math.cos(a));
+
+// Direção do movimento no segundo `t_` (0 = norte, leste = +90°). Sem andar
+// (começo parado), usa o sentido geral do percurso.
+function headingAt(plan, segs, run, t_, from, to) {
+  const a = focusAt(plan, segs, run, t_ - 0.8);
+  const b = focusAt(plan, segs, run, t_ + 0.8);
+  let dx = b[0] - a[0];
+  let dy = b[1] - a[1];
+  if (Math.hypot(dx, dy) < 0.5) { dx = to[0] - from[0]; dy = to[1] - from[1]; }
+  return Math.atan2(dx, -dy);
+}
+
+export function cameraAt(plan, segs, run, t_) {
+  const k = ease((t_ - 1.6) / 1.4) * (1 - ease((t_ - 11.7) / 1.5));
+  const [fx, fy] = focusAt(plan, segs, run, t_);
+  // A câmera gira para o sentido da corrida ficar sempre para cima da tela. O ângulo é
+  // reduzido a ±180° e entra pelo k: abre e fecha de norte para cima, pelo lado mais curto.
+  let rot = 0;
+  if (k > 0) {
+    const pts = segs.flat();
+    const first = worldPx(pts[0][0] / 1e5, pts[0][1] / 1e5, plan.z);
+    const last = worldPx(pts.at(-1)[0] / 1e5, pts.at(-1)[1] / 1e5, plan.z);
+    rot = k * wrapAngle(headingAt(plan, segs, run, t_, first, last));
   }
   const drift = 1 + 0.04 * (1 - clamp01(t_ / 2));
   const lerp = (a, b) => a + (b - a) * k;
@@ -136,6 +164,7 @@ export function cameraAt(plan, segs, run, t_) {
     y: lerp(plan.center[1], fy),
     sy: lerp(VIDEO.OVER_Y, VIDEO.FOLLOW_Y),
     phi: VIDEO.TILT * k,
+    rot,
   };
 }
 
@@ -154,20 +183,39 @@ export function viewMap(cam) {
   const rowV = Y => { const a = Y - cam.sy; return a * D / (D * cos + a * sin); };
   const vTop = Math.max(rowV(0), -VIDEO.FAR);
   const vBot = rowV(H);
-  return { phi, mAt, toScreen, rowV, vTop, vBot, halfU: W / 2 / mAt(vTop), horizonY: toScreen(0, vTop)[1] };
+  // O mapa gira em volta do foco: do mapa (dx, dy, em px do mapa) para o chão (u, v).
+  const rot = cam.rot || 0;
+  const rc = Math.cos(rot);
+  const rs = Math.sin(rot);
+  const ground = (dx, dy) => [(dx * rc + dy * rs) * cam.scale, (-dx * rs + dy * rc) * cam.scale];
+  return { phi, rot, mAt, toScreen, rowV, ground, vTop, vBot, halfU: W / 2 / mAt(vTop), horizonY: toScreen(0, vTop)[1] };
 }
 
 export function tilesInView(z, cam) {
-  const { vTop, vBot, halfU } = viewMap(cam);
-  const left = cam.x - halfU / cam.scale;
-  const right = cam.x + halfU / cam.scale;
-  const top = cam.y + vTop / cam.scale;
-  const bottom = cam.y + vBot / cam.scale;
+  const { vTop, vBot, halfU, ground } = viewMap(cam);
+  const rot = cam.rot || 0;
+  const rc = Math.cos(rot);
+  const rs = Math.sin(rot);
+  const s = cam.scale;
+  // Caixa (no mapa) que contém a vista, girada ou não.
+  let left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity;
+  for (const [u, v] of [[-halfU, vTop], [halfU, vTop], [-halfU, vBot], [halfU, vBot]]) {
+    const x = cam.x + (u * rc - v * rs) / s;
+    const y = cam.y + (u * rs + v * rc) / s;
+    left = Math.min(left, x); right = Math.max(right, x);
+    top = Math.min(top, y); bottom = Math.max(bottom, y);
+  }
   const out = [];
   const count = 2 ** z;
+  const reach = TILE_SIZE * 0.7072 * s; // raio do bloco na tela
   for (let y = Math.floor(top / TILE_SIZE); y <= Math.floor(bottom / TILE_SIZE); y++) {
     if (y < 0 || y >= count) continue;
     for (let x = Math.floor(left / TILE_SIZE); x <= Math.floor(right / TILE_SIZE); x++) {
+      if (rot) {
+        // Girado, a caixa tem cantos vazios: só entram os blocos que tocam a vista.
+        const [u, v] = ground((x + 0.5) * TILE_SIZE - cam.x, (y + 0.5) * TILE_SIZE - cam.y);
+        if (Math.abs(u) > halfU + reach || v < vTop - reach || v > vBot + reach) continue;
+      }
       out.push({ z, x, y });
     }
   }

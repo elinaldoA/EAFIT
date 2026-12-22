@@ -79,7 +79,7 @@ describe('planVideo', () => {
     const r = { ...run, duration_s: 1990, route: loop(d) };
     const plan = planVideo(r.route, r);
     expect(plan.tiles.length).toBeGreaterThan(0);
-    expect(plan.tiles.length).toBeLessThanOrEqual(160);
+    expect(plan.tiles.length).toBeLessThanOrEqual(200);
   });
   it('corrida longa usa um mapa mais aberto que a curta', () => {
     const short = { ...run, duration_s: 1990, route: loop(500) };

@@ -161,7 +161,11 @@ function paintGround(ctx, ground, view, cam, tiles, plan, K) {
   gctx.setTransform(1, 0, 0, 1, 0, 0);
   gctx.fillStyle = base;
   gctx.fillRect(0, 0, GROUND_W, GROUND_H);
-  gctx.setTransform(g * s, 0, 0, g * s, -g * (cam.x * s - halfU), -g * (cam.y * s + vTop));
+  // Mapa -> canvas do chão, já girado: u = s(dx·cos + dy·sen), v = s(-dx·sen + dy·cos).
+  const rc = Math.cos(view.rot);
+  const rs = Math.sin(view.rot);
+  const [u0, v0] = view.ground(-cam.x, -cam.y);
+  gctx.setTransform(g * s * rc, -g * s * rs, g * s * rs, g * s * rc, g * (u0 + halfU), g * (v0 - vTop));
   gctx.imageSmoothingQuality = 'high';
   const seam = 1.5 / (g * s);
   for (const tile of tilesInView(plan.z, cam)) {
@@ -219,11 +223,10 @@ export function frameDrawer(ctx, { run, K, segs, plan, tiles, top, refCode }) {
       ctx.fillRect(0, 0, W, H);
     }
 
-    const s = cam.scale;
     // Do mapa para a tela, já em perspectiva. `lift` ergue o ponto (percurso e corredor
     // flutuam um pouco acima do chão, com sombra embaixo).
     const scr = ([x, y], lift = 0) => {
-      const [X, Y, m] = view.toScreen((x - cam.x) * s, (y - cam.y) * s);
+      const [X, Y, m] = view.toScreen(...view.ground(x - cam.x, y - cam.y));
       return [X, Y - lift * m * tilt, m];
     };
     const world = p => worldPx(p[0] / 1e5, p[1] / 1e5, plan.z);
