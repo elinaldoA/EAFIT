@@ -28,6 +28,7 @@ const KINDS = {
     core: '#e0f2fe',
     pulse: '56,189,248',
     base: '#06101a',
+    textAccent: '#fb923c', // textos pequenos: o azul some sobre o mapa claro
     label: () => t('Corrida'),
     date: run => (run.started_at ? new Date(run.started_at) : new Date(`${run.run_date}T12:00:00`)),
     kicker: () => t('MINHA CORRIDA'),
@@ -144,6 +145,7 @@ async function topLayer(run, K) {
 
 export function frameDrawer(ctx, { run, K, segs, plan, tiles, top, refCode }) {
   const THEME = K.theme;
+  const TXT = K.textAccent ? { ...THEME, accent: K.textAccent } : THEME;
   const marks = videoMarks(segs, run);
   const px = segs.map(seg => seg.map(p => worldPx(p[0] / 1e5, p[1] / 1e5, plan.z)));
   return time => {
@@ -254,30 +256,30 @@ export function frameDrawer(ctx, { run, K, segs, plan, tiles, top, refCode }) {
     if (intro > 0) {
       ctx.globalAlpha = intro;
       const dy = 40 * (1 - ease((time - 0.25) / 0.7));
-      drawStoryKicker(ctx, THEME, K.kicker(), 1530 + dy);
+      drawStoryKicker(ctx, TXT, K.kicker(), 1530 + dy);
       drawStoryTitle(ctx, K.title(run), 1650 + dy, 96);
     }
     const live = ease((time - 2.1) / 0.5) * (1 - ease((time - 11.9) / 0.4));
     if (live > 0) {
       ctx.globalAlpha = live;
       const now = K.live(run, clock);
-      drawStoryHero(ctx, THEME, now.value, now.unit, 1640, 260);
-      drawStoryStats(ctx, THEME, now.stats, 1688);
+      drawStoryHero(ctx, TXT, now.value, now.unit, 1640, 260);
+      drawStoryStats(ctx, TXT, now.stats, 1688);
     }
     const outro = ease((time - 12.5) / 0.8);
     if (outro > 0) {
       ctx.globalAlpha = outro;
       const dy = 50 * (1 - outro);
       const end = K.final(run, ease((time - 12.5) / 1.2));
-      drawStoryKicker(ctx, THEME, K.done(), 1328 + dy);
-      drawStoryHero(ctx, THEME, end.value, end.unit, 1620 + dy, 320);
-      drawStoryStats(ctx, THEME, end.stats, 1680 + dy, { size: 64 });
+      drawStoryKicker(ctx, TXT, K.done(), 1328 + dy);
+      drawStoryHero(ctx, TXT, end.value, end.unit, 1620 + dy, 320);
+      drawStoryStats(ctx, TXT, end.stats, 1680 + dy, { size: 64 });
       ctx.textAlign = 'left';
       ctx.font = `800 28px ${FONT}`;
       ctx.fillStyle = '#ffffff';
       ctx.fillText(K.cta(), PAD_X, 1868);
       ctx.textAlign = 'right';
-      ctx.fillStyle = THEME.accent;
+      ctx.fillStyle = TXT.accent;
       ctx.font = `600 26px ${FONT}`;
       ctx.fillText(refCode ? refCode.toUpperCase() + ' · eafit.com.br' : 'eafit.com.br', W - PAD_X, 1868);
     }
