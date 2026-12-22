@@ -39,6 +39,16 @@ export default function AuthScreen() {
   const [googleError, setGoogleError] = useState('');
   const [blockedGoogle, setBlockedGoogle] = useState(false);
 
+  // Criar conta e entrar dependem do servidor: avisa e trava os envios sem rede.
+  const [offline, setOffline] = useState(() => typeof navigator !== 'undefined' && navigator.onLine === false);
+  useEffect(() => {
+    const on = () => setOffline(false);
+    const off = () => setOffline(true);
+    window.addEventListener('online', on);
+    window.addEventListener('offline', off);
+    return () => { window.removeEventListener('online', on); window.removeEventListener('offline', off); };
+  }, []);
+
   // Topo do funil do painel admin: quem chega aqui sem sessão.
   useEffect(() => { recordVisit('acesso'); }, []);
 
@@ -165,6 +175,12 @@ export default function AuthScreen() {
           <a className="auth-logo__more" href="../">{t('Conheça o app →')}</a>
         </div>
 
+        {offline && (
+          <p className="auth-offline" role="status">
+            <strong>{t('Sem conexão')}</strong> · {t('Criar conta e entrar precisam de internet.')}
+          </p>
+        )}
+
         <form className="auth-form" onSubmit={handleSubmit} noValidate>
           {mode === 'forgot' && (
             <div className="auth-form__intro">
@@ -176,7 +192,7 @@ export default function AuthScreen() {
 
           {mode !== 'forgot' && (
             <div className="auth-google-block">
-              <button type="button" className="btn btn--outline btn--full auth-google" disabled={busy} onClick={handleGoogle}>
+              <button type="button" className="btn btn--outline btn--full auth-google" disabled={busy || offline}onClick={handleGoogle}>
                 <svg className="auth-google__icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
                   <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
                   <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
@@ -219,7 +235,7 @@ export default function AuthScreen() {
             </button>
           )}
 
-          <button type="submit" className="btn btn--primary btn--full" disabled={busy}>
+          <button type="submit" className="btn btn--primary btn--full" disabled={busy || offline}>
             {busy ? labels.busy : labels.submit}
           </button>
 
@@ -235,7 +251,7 @@ export default function AuthScreen() {
           </p>
 
           {needsConfirmation && (
-            <button type="button" className="btn btn--outline btn--full" disabled={busy} onClick={handleResend}>
+            <button type="button" className="btn btn--outline btn--full" disabled={busy || offline} onClick={handleResend}>
               {t('Reenviar link de confirmação')}
             </button>
           )}

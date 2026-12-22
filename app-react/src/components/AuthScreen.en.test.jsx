@@ -21,4 +21,15 @@ describe('AuthScreen em inglês', () => {
     expect(screen.getByLabelText('Language')).toBeTruthy();
     expect(document.documentElement.lang).toBe('en-US');
   });
+
+  it('sem conexão mostra a faixa em inglês', async () => {
+    localStorage.setItem('app_lang', 'en');
+    vi.resetModules();
+    const spy = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    const { default: AuthScreen } = await import('./AuthScreen');
+    render(<AuthScreen />);
+    expect(screen.getByText('No connection')).toBeTruthy();
+    expect(screen.getByText(/Creating an account and logging in need internet\./)).toBeTruthy();
+    spy.mockRestore();
+  });
 });

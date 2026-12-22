@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, cleanup, fireEvent } from '@testing-library/react';
+import { render, screen, cleanup, fireEvent, act } from '@testing-library/react';
 
 const auth = vi.hoisted(() => ({ login: vi.fn(), loginWithGoogle: vi.fn(), signup: vi.fn(), requestPasswordReset: vi.fn(), resendConfirmation: vi.fn() }));
 vi.mock('../context/useAuth', () => ({ useAuth: () => auth }));
@@ -31,6 +31,20 @@ describe('AuthScreen', () => {
     expect(screen.getByLabelText('E-mail').value).toBe('ana@gmail.com');
     expect(screen.getByLabelText('Senha').value).toBe('');
     expect(screen.queryByRole('checkbox')).toBeNull();
+  });
+
+  it('sem conexão mostra a faixa e desativa os botões de envio', () => {
+    const spy = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    render(<AuthScreen />);
+    expect(screen.getByText('Sem conexão')).toBeTruthy();
+    expect(screen.getByText(/precisam de internet/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Criar conta' }).disabled).toBe(true);
+    expect(screen.getByRole('button', { name: /Continuar com o Google/ }).disabled).toBe(true);
+    spy.mockReturnValue(true);
+    act(() => { window.dispatchEvent(new Event('online')); });
+    expect(screen.queryByText('Sem conexão')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Criar conta' }).disabled).toBe(false);
+    spy.mockRestore();
   });
 
   it('cadastro com outro erro continua na tela de cadastro', async () => {

@@ -20,6 +20,7 @@ import { useSportModule } from '../hooks/useSportModule';
 import { preferredSport, clearSportPref } from '../lib/sportPreference';
 
 import { t } from '../lib/i18n';
+import { isNetworkError } from '../lib/authErrors';
 import Wordmark from './Wordmark';
 import LogoMark from './LogoMark';
 // Na ordem da tela: o foco vai para o primeiro com erro.
@@ -206,8 +207,13 @@ export default function OnboardingScreen() {
     } catch (err) {
       trackEvent('onboarding', 'erro_plano');
       console.error('onboarding:', err);
-      setMsg(t('⚠️ Não foi possível gerar seu plano — tente novamente.'));
-      toast(t('⚠️ Erro ao criar seu plano personalizado'));
+      if (isNetworkError(err)) {
+        setMsg(t('⚠️ Sem conexão com a internet. Seus dados continuam preenchidos — é só tocar de novo quando voltar a conexão.'));
+        toast(t('⚠️ Sem conexão com a internet'));
+      } else {
+        setMsg(t('⚠️ Não foi possível gerar seu plano — tente novamente.'));
+        toast(t('⚠️ Erro ao criar seu plano personalizado'));
+      }
     } finally {
       setBusy(false);
     }

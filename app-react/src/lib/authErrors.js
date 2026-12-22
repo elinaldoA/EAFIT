@@ -53,6 +53,12 @@ export function isSpecificAuthError(error) {
   return /failed to fetch|network ?error|load failed|for security purposes|rate limit|too many requests/i.test(String(error?.message || ''));
 }
 
+// Falha de rede: aparelho sem conexão ou fetch que não chegou ao servidor.
+export function isNetworkError(error) {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return true;
+  return /failed to fetch|network ?error|load failed/i.test(String(error?.message || error || ''));
+}
+
 export function isEmailNotConfirmed(error) {
   return error?.code === 'email_not_confirmed' || /email not confirmed/i.test(String(error?.message || ''));
 }

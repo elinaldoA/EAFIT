@@ -524,6 +524,17 @@ describe('OnboardingScreen', () => {
     expect(screen.getByText('Gerar meu treino').disabled).toBe(false);
   });
 
+  it('seedGeneratedPlan falhando com "Failed to fetch" mostra o texto de conexão', async () => {
+    h.tpl.generatePlan.mockResolvedValue([{ dia: 'Seg' }]);
+    h.plans.seedGeneratedPlan.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    render(<OnboardingScreen />);
+    fill();
+    submit();
+    expect(await screen.findByText(/Sem conexão com a internet\. Seus dados continuam preenchidos/)).toBeTruthy();
+    expect(h.toast).toHaveBeenCalledWith('⚠️ Sem conexão com a internet');
+    expect(h.auth.updateProfile).not.toHaveBeenCalled();
+  });
+
   it('erro do updateProfile também é tratado', async () => {
     h.auth.updateProfile.mockResolvedValue({ error: new Error('rls') });
     render(<OnboardingScreen />);

@@ -459,6 +459,10 @@ export default {
 
   // Onboarding
   '⚠️ Não foi possível gerar seu plano — tente novamente.': '⚠️ Could not generate your plan — try again.',
+  '⚠️ Sem conexão com a internet. Seus dados continuam preenchidos — é só tocar de novo quando voltar a conexão.': '⚠️ No internet connection. Your answers are still filled in — just tap again once you are back online.',
+  '⚠️ Sem conexão com a internet': '⚠️ No internet connection',
+  'Sem conexão': 'No connection',
+  'Criar conta e entrar precisam de internet.': 'Creating an account and logging in need internet.',
   '⚠️ Erro ao criar seu plano personalizado': '⚠️ Error creating your personalized plan',
   'Vamos montar seu treino personalizado': "Let's build your personalized workout",
   'Sexo biológico': 'Biological sex',
