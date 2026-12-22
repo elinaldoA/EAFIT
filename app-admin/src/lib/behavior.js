@@ -169,6 +169,7 @@ const AUTH_ERROR_LABELS = {
   access_denied: 'Cancelou no Google',
   inicio: 'Não abriu o Google',
   retorno_app: 'Falhou na volta ao app Android',
+  fechamento: 'Entrou, mas não gravou o cadastro (termos e origem)',
 };
 
 export function authErrorLabel(detail) {

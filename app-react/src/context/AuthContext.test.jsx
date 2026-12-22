@@ -173,7 +173,7 @@ describe('AuthProvider', () => {
     expect(result.current.user).toEqual(known);
   });
 
-  it('volta do Google e a gravação falha: entra mesmo assim e tenta de novo depois', async () => {
+  it('volta do Google e a gravação falha: tenta de novo na hora, entra mesmo assim e registra a falha', async () => {
     vi.spyOn(adminGuard, 'isAdminAccount').mockResolvedValue(false);
     vi.spyOn(accountStatus, 'isAccountDeactivated').mockResolvedValue(false);
     const fresh = {
@@ -184,8 +184,9 @@ describe('AuthProvider', () => {
     mockAuth.updateUser.mockResolvedValue({ data: null, error: { message: 'network' } });
 
     const { result } = renderHook(() => useAuth(), { wrapper });
-    await waitFor(() => expect(result.current.authLoading).toBe(false));
+    await waitFor(() => expect(result.current.authLoading).toBe(false), { timeout: 4000 });
 
+    expect(mockAuth.updateUser).toHaveBeenCalledTimes(2);
     expect(result.current.user).toEqual(fresh);
     expect(mockFunctions.invoke).not.toHaveBeenCalled();
   });

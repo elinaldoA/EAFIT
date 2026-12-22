@@ -55,7 +55,7 @@ async function finishGoogleSignup(user) {
   const personal = pendingPersonalInvite();
   const utm = pendingAttribution();
   const partnerCampaign = pendingPartnerCampaign();
-  const { data, error } = await db.auth.updateUser({
+  const payload = {
     data: {
       termsAcceptedAt: new Date().toISOString(), lang,
       ...(ref ? { ref: ref.code, refSource: ref.source } : {}),
@@ -63,8 +63,19 @@ async function finishGoogleSignup(user) {
       ...(utm ? { utm } : {}),
       ...(partnerCampaign ? { partnerCampaign } : {}),
     },
-  });
-  if (error) return user;
+  };
+  // Uma segunda tentativa na hora (rede instável logo na volta do Google) e,
+  // se ainda falhar, registro no painel: antes o erro sumia e a conta ficava
+  // sem aceite, origem e e-mail de boas-vindas.
+  let { data, error } = await db.auth.updateUser(payload);
+  if (error) {
+    await new Promise(resolve => setTimeout(resolve, 1500));
+    ({ data, error } = await db.auth.updateUser(payload));
+  }
+  if (error) {
+    trackAuthEvent('google_error', 'fechamento');
+    return user;
+  }
   trackAuthEvent('signup_ok');
   clearRef();
   clearAttribution();
