@@ -50,15 +50,12 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('onboarding: qual é a sua vibe?', () => {
-  it('abre sem nenhum esporte marcado e pede a escolha antes de continuar', () => {
+  it('abre com o esporte padrão marcado e deixa trocar com um toque', () => {
     render(<OnboardingScreen />);
-    expect(screen.getAllByRole('radio').every(r => r.getAttribute('aria-checked') === 'false')).toBe(true);
+    expect(screen.getByRole('radio', { name: /Musculação/ }).getAttribute('aria-checked')).toBe('true');
     fillStep1();
     next();
-    expect(screen.getByText('Escolha o seu esporte para continuar.')).toBeTruthy();
-    expect(screen.getByText('Passo 1 de 3')).toBeTruthy();
-    expect(h.updateProfile).not.toHaveBeenCalled();
-    expect(h.track).toHaveBeenCalledWith('onboarding', 'erro_esporte');
+    expect(screen.getByText('Passo 2 de 3')).toBeTruthy();
   });
 
   it('o Enter / Ir do teclado envia o formulário (é um <form>)', async () => {
@@ -78,7 +75,8 @@ describe('onboarding: qual é a sua vibe?', () => {
   it('link de um esporte que não está liberado é ignorado', () => {
     localStorage.setItem('eafit_sport_pref', JSON.stringify({ id: 'natacao', at: Date.now() }));
     render(<OnboardingScreen />);
-    expect(screen.getAllByRole('radio').every(r => r.getAttribute('aria-checked') === 'false')).toBe(true);
+    expect(screen.getByRole('radio', { name: /Musculação/ }).getAttribute('aria-checked')).toBe('true');
+    expect(screen.getByRole('radio', { name: /Corrida/ }).getAttribute('aria-checked')).toBe('false');
   });
 
   it('escolher corrida salva o esporte, registra a métrica e limpa a sugestão do link', async () => {

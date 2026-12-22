@@ -52,9 +52,11 @@ export default function OnboardingScreen() {
   // A pergunta de esporte só existe com o módulo liberado para todos (`released`);
   // antes disso o cadastro é só de musculação, como sempre foi.
   const { module: sport, available, released: sports } = useSportModule();
-  // Com mais de um esporte a pessoa escolhe de verdade: nada vem marcado, a não
-  // ser o esporte do link de divulgação (?esporte=corrida, lib/sportPreference.js).
-  const [picked, setPicked] = useState(() => preferredSport() || '');
+  // Vem marcado o esporte do link de divulgação (?esporte=corrida,
+  // lib/sportPreference.js) ou, sem link, o padrão do app. Antes nada vinha
+  // marcado e 2 de 4 pessoas que chegaram ao botão travaram em "Escolha o seu
+  // esporte" depois de preencher o resto (dez/2026); trocar continua a um toque.
+  const [picked, setPicked] = useState(() => { const pref = preferredSport(); return sports.some(m => m.id === pref) ? pref : sport.id; });
   const choosing = sports.length > 1;
   const esporte = choosing ? (sports.some(m => m.id === picked) ? picked : '') : sport.id;
   function pickSport(id) {
