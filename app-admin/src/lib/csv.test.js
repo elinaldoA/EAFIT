@@ -19,4 +19,13 @@ describe('toCsv', () => {
     const csv = toCsv([{ x: null, y: undefined }], [{ key: 'x', label: 'X' }, { key: 'y', label: 'Y' }]);
     expect(csv).toBe('X,Y\n,');
   });
+
+  it('neutraliza fórmulas em texto e deixa números intactos', () => {
+    const cols = [{ key: 'v', label: 'V' }];
+    const cell = v => toCsv([{ v }], cols).slice(2);
+    expect(cell('=1+1')).toBe('\'=1+1');
+    expect(cell('Ana;=1+1')).toBe('"Ana;\'=1+1"');
+    expect(cell(-5)).toBe('-5');
+    expect(cell('a@b.com')).toBe('a@b.com');
+  });
 });

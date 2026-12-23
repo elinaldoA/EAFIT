@@ -70,7 +70,7 @@ export default function HealthForm({ meta = {}, updateProfile, onSaved, onSkip }
       <label className="health-form__consent">
         <input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} />
         <span>
-          {t('Autorizo o EAFIT a guardar estas respostas de saúde, que são dados sensíveis, para orientar meu treino. Só o personal que eu vincular as vê, e só enquanto o vínculo existir.')}{' '}
+          {t('Autorizo o EAFIT a guardar estas respostas de saúde, que são dados sensíveis, para orientar meu treino. O personal que eu vincular as vê só enquanto o vínculo existir, e a equipe autorizada do EAFIT também tem acesso a elas.')}{' '}
           <a href="legal/privacidade.html" target="_blank" rel="noopener noreferrer">{t('Política de Privacidade')}</a>
         </span>
       </label>

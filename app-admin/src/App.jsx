@@ -11,6 +11,7 @@ import RequireArea from './components/RequireArea';
 import Layout from './components/Layout/Layout';
 import Login from './pages/Login';
 import ResetPassword from './pages/ResetPassword';
+const Activities = lazy(() => import('./pages/Activities'));
 const Dashboard = lazy(() => import('./pages/Dashboard'));
 const MyReport = lazy(() => import('./pages/MyReport'));
 const UsersList = lazy(() => import('./pages/UsersList'));
@@ -90,6 +91,7 @@ function AppShell() {
             <Route path="/meu-relatorio" element={<MyReport />} />
             <Route path="/users" element={<UsersList />} />
             <Route path="/users/:id" element={<UserDetail />} />
+            <Route path="/atividades" element={<Activities />} />
             <Route path="/uso-por-modulo" element={<ModuleUsage />} />
             <Route path="/analise-planos" element={<PlanAnalytics />} />
             <Route path="/comportamento" element={<Behavior />} />

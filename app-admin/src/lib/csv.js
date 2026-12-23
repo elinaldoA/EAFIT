@@ -1,6 +1,11 @@
 function escapeCell(value) {
-  const str = value === null || value === undefined ? '' : String(value);
-  return /[",\n]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
+  let str = value === null || value === undefined ? '' : String(value);
+  // Texto digitado pelo usuário não pode virar fórmula na planilha, nem depois
+  // de um ";" (separador do Excel em português). Números passam intactos.
+  if (typeof value === 'string' && !/^[+-]?\d+([.,]\d+)?$/.test(str)) {
+    str = str.replace(/(^|[;,\t\r\n])(\s*[=+\-@])/g, "$1'$2");
+  }
+  return /[",;\t\r\n]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
 }
 
 export function toCsv(rows, columns) {

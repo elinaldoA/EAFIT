@@ -15,6 +15,7 @@ const KEYWORDS = {
   '/bem-estar': 'checkin sono humor energia agua proteina nutricao calorias',
   '/conquistas': 'badges medalhas recordes pr',
   '/users': 'usuarios contas clientes alunos banir email',
+  '/atividades': 'treinos executados corridas caminhadas uso ativos parados controle quem usa historico',
   '/uso-por-modulo': 'musculacao corrida run caminhada walk modulo esporte ambos flag',
   '/personais': 'personal trainer professor',
   '/verificacao-cref': 'cref personal documento aprovar',

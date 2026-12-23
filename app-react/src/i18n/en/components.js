@@ -257,7 +257,7 @@ export default {
   'Restrições (opcional)': 'Restrictions (optional)',
   'Ex: hipertensão, evitar impacto': 'E.g. hypertension, avoid impact',
   'Medicamentos de uso contínuo (opcional)': 'Ongoing medication (optional)',
-  'Autorizo o EAFIT a guardar estas respostas de saúde, que são dados sensíveis, para orientar meu treino. Só o personal que eu vincular as vê, e só enquanto o vínculo existir.': 'I authorize EAFIT to store these health answers, which are sensitive data, to guide my training. Only the personal trainer I link can see them, and only while the link exists.',
+  'Autorizo o EAFIT a guardar estas respostas de saúde, que são dados sensíveis, para orientar meu treino. O personal que eu vincular as vê só enquanto o vínculo existir, e a equipe autorizada do EAFIT também tem acesso a elas.': 'I authorize EAFIT to store these health answers, which are sensitive data, to guide my training. The personal trainer I link can see them only while the link exists, and the authorized EAFIT team can also access them.',
   'Este questionário orienta, mas não substitui a avaliação de um médico.': 'This questionnaire is a guide and does not replace a doctor\'s assessment.',
   'Salvar respostas': 'Save answers',
   'Pular por agora': 'Skip for now',
