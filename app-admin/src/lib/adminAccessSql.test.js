@@ -54,3 +54,13 @@ describe('admin_set_is_admin: remoção zera papel e áreas', () => {
     expect(f).toMatch(/jsonb_build_object\('role', v_role, 'extraAreas'/);
   });
 });
+
+describe('workouts e exercise_sets só do dono', () => {
+  const s = read('migrations/20270423010000_workouts_sets_owner_only_writes.sql').split('\n').filter(l => !l.startsWith('--')).join('\n');
+  it('não usa admin_can nas escritas e mantém o dono', () => {
+    expect(s).not.toMatch(/admin_can/);
+    expect(s).toMatch(/create policy "workouts_insert_m"/);
+    expect(s).toMatch(/create policy "exercise_sets_update_m"/);
+    expect(s).toMatch(/drop policy if exists "exercise_sets_delete_m"/);
+  });
+});
