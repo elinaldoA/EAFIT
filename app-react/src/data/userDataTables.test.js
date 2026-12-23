@@ -43,6 +43,9 @@ const HANDLED_ELSEWHERE = new Set([
 ]);
 // Autoria de admin: o registro fica, sem o autor (FK vira set null na migration 20261025020000).
 const ADMIN_AUTHORSHIP = new Set(['admin_audit_log.admin_id', 'scheduled_broadcasts.created_by']);
+// Ficam depois da exclusão da conta, por prazo certo. O lote é a prova do aceite do
+// personal (12 meses); a migration 20270424050000 tira o FK criado em 20270424030000.
+const RETAINED = new Set(['trainer_invite_batches.trainer_id']);
 
 describe('exclusão de conta cobre todas as tabelas do usuário', () => {
   const fks = userForeignKeys();
@@ -56,7 +59,7 @@ describe('exclusão de conta cobre todas as tabelas do usuário', () => {
     const missing = fks
       .filter(([, , action]) => action !== 'set null')
       .map(([t, c]) => `${t}.${c}`)
-      .filter(k => !listed.has(k) && !HANDLED_ELSEWHERE.has(k) && !ADMIN_AUTHORSHIP.has(k));
+      .filter(k => !listed.has(k) && !HANDLED_ELSEWHERE.has(k) && !ADMIN_AUTHORSHIP.has(k) && !RETAINED.has(k));
     expect(missing).toEqual([]);
   });
 
@@ -68,6 +71,11 @@ describe('exclusão de conta cobre todas as tabelas do usuário', () => {
     // os dois de admin ficam "no action" no CREATE TABLE e são corrigidos pela migration de FKs
     expect(blockers.sort()).toEqual([...ADMIN_AUTHORSHIP].sort());
     expect(sql).toMatch(/admin_audit_log[\s\S]*set null/);
+  });
+
+  it('o que é retido não entra na lista de exclusão e perdeu o FK em cascata', () => {
+    expect([...RETAINED].filter(k => listed.has(k))).toEqual([]);
+    expect(sql).toMatch(/alter table public\.trainer_invite_batches drop constraint/);
   });
 
   it('a lista não aponta para tabela que não existe mais', () => {
@@ -146,7 +154,6 @@ describe('backup cobre as tabelas do usuário', () => {
     trainer_scheduled_messages: 'recados agendados pelo personal (modo personal); os enviados ja viram trainer_messages',
     trainer_settings: 'ajustes do personal (modo personal)',
     trainer_invites: 'convites pendentes da importação por planilha (modo personal); dados de terceiros que o aluno ainda não aceitou, apagados em 30 dias',
-    trainer_invite_batches: 'aceite e contagem dos lotes de importação do personal (modo personal)',
     trainers: 'flag de acesso ao modo personal',
   };
 

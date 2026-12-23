@@ -37,7 +37,7 @@ const USER_COLUMNS: [table: string, column: string][] = [
   ['trainer_client_meta', 'client_id'], ['trainer_client_meta', 'trainer_id'],
   ['trainer_clients', 'client_id'], ['trainer_clients', 'trainer_id'],
   ['trainer_invite_signups', 'user_id'], ['trainer_invite_signups', 'trainer_id'],
-  ['trainer_invites', 'trainer_id'], ['trainer_invite_batches', 'trainer_id'], // convites da importação por planilha (20270424030000); apaga os convites antes dos lotes
+  ['trainer_invites', 'trainer_id'], // convites da importação por planilha; os lotes (prova do aceite) ficam 12 meses, ver 20270424050000
   ['trainer_templates', 'trainer_id'], ['trainer_quick_replies', 'trainer_id'], ['trainer_scheduled_messages', 'trainer_id'], // o id do aluno em client_ids sai por trigger ao apagar trainer_clients (migration 20270202)
   ['trainer_settings', 'trainer_id'],
   ['trainers', 'user_id'],

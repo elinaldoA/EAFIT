@@ -1,5 +1,6 @@
--- Teste da importação de alunos (migration 20270424030000_trainer_import_invites.sql).
--- Rodar DEPOIS da migration aplicada, no SQL Editor ou psql. Tudo dentro de
+-- Teste da importação de alunos (migrations 20270424030000_trainer_import_invites.sql
+-- e 20270424050000_trainer_consent_proof.sql).
+-- Rodar DEPOIS das duas migrations aplicadas, no SQL Editor ou psql. Tudo dentro de
 -- begin ... rollback: nada fica gravado e nenhum e-mail é enviado (o envio é da Edge
 -- Function). Cria personais e alunos fictícios (@exemplo.invalid) só dentro da
 -- transação e esvazia a fila de convites dela. Falha = exceção com a causa.
@@ -68,7 +69,8 @@ declare
     'public.trainer_import_guard(boolean)', 'public.trainer_import_remaining(uuid)',
     'public.trainer_invite_mark_accepted()', 'public.ops_claim_trainer_invites(integer,integer)',
     'public.ops_finish_trainer_invite(uuid,text)', 'public.ops_trainer_invite_optout(text,text,uuid)',
-    'public.ops_forget_trainer_invites(uuid)', 'public.ops_purge_trainer_invites()'];
+    'public.ops_forget_trainer_invites(uuid)', 'public.ops_purge_trainer_invites()',
+    'public.trainer_invite_keep_consent_proof()'];
 begin
   -- 1. Higiene (paridade com TS e front)
   assert public.trainer_invite_clean_email('  Maria@Exemplo.Invalid ') = 'maria@exemplo.invalid', 'email: minusculas e trim';
@@ -327,6 +329,29 @@ begin
   assert not exists (select 1 from public.trainer_invite_reports), 'denuncias antigas apagadas';
   assert exists (select 1 from public.trainer_invite_optouts
                  where email_hash = public.trainer_invite_hash('d1@exemplo.invalid')), 'descadastro permanece';
+
+  -- 12. Prova do aceite: sobrevive à exclusão da conta do personal por 12 meses
+  select count(*) into n from public.trainer_invite_batches where trainer_id = a;
+  assert n > 0, 'ha lotes do personal';
+  assert not exists (select 1 from public.trainer_invite_batches where trainer_email is not null), 'e-mail so na exclusao';
+  delete from auth.users where id = a;
+  assert not exists (select 1 from auth.users where id = a), 'a exclusao nao e impedida';
+  assert not exists (select 1 from public.trainer_invites where trainer_id = a), 'convites saem com a conta';
+  assert (select count(*) from public.trainer_invite_batches
+          where trainer_id = a and trainer_email = 'personal.a@exemplo.invalid'
+            and consent_version = 'v2' and consent_at is not null) = n, 'prova do aceite preservada com o e-mail';
+  assert not exists (select 1 from public.trainer_invite_batches where trainer_id <> a and trainer_email is not null),
+    'so os lotes da conta excluida';
+
+  -- Passados 12 meses a limpeza apaga o lote, sem travar em convite que aponte para ele
+  select id into v_id from public.trainer_invite_batches where trainer_id = b limit 1;
+  insert into public.trainer_invites (trainer_id, batch_id, email_hint, email_hash)
+  values (b, v_id, 'l***@exemplo.invalid', public.trainer_invite_hash('lote@exemplo.invalid'));
+  update public.trainer_invite_batches set created_at = now() - interval '13 months' where trainer_id = a or id = v_id;
+  perform public.ops_purge_trainer_invites();
+  assert not exists (select 1 from public.trainer_invite_batches where trainer_id = a or id = v_id), 'lote vencido apagado';
+  assert exists (select 1 from public.trainer_invites where batch_id is null
+                 and email_hash = public.trainer_invite_hash('lote@exemplo.invalid')), 'convite fica, sem o lote';
 end $$;
 
 rollback;
