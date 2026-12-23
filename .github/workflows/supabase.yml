@@ -29,9 +29,13 @@ on:
         type: boolean
         default: false
       deploy_functions:
-        description: 'Implantar todas as Edge Functions em produção'
+        description: 'Implantar Edge Functions em produção'
         type: boolean
         default: false
+      functions:
+        description: 'Quais funções (nomes separados por espaço; vazio = todas)'
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -113,8 +117,24 @@ jobs:
       # Verify JWT espelha o que está em produção: desligado só nas funções
       # chamadas pelo pg_cron (autenticadas pelo header x-cron-secret).
       - name: Deploy
+        env:
+          ONLY: ${{ inputs.functions }}
         run: |
-          deploy() { supabase functions deploy "$1" --remote="$SUPABASE_PROJECT_ID" --yes "${@:2}"; }
+          # "functions" preenchido é sempre um filtro (separadores: espaço, vírgula,
+          # tab ou quebra de linha): se não casar com nada, falha em vez de
+          # implantar todas.
+          FILTER="$ONLY"
+          ONLY="$(printf '%s' "$ONLY" | tr ',\t\r\n' '    ')"
+          set -f
+          for fn in $ONLY; do
+            test -f "supabase/functions/$fn/index.ts" || { echo "Função inexistente: $fn"; exit 1; }
+          done
+          count=0
+          deploy() {
+            if [ -n "$FILTER" ] && [[ " $ONLY " != *" $1 "* ]]; then return 0; fi
+            supabase functions deploy "$1" --remote="$SUPABASE_PROJECT_ID" --yes "${@:2}"
+            count=$((count + 1))
+          }
           deploy send-reminders --no-verify-jwt
           deploy send-scheduled-broadcast --no-verify-jwt
           deploy send-engagement --no-verify-jwt
@@ -145,3 +165,5 @@ jobs:
           for fn in send-push send-welcome delete-account admin-users admin-broadcast admin-generate-plan trainer-push reply-push friend-nudge-push; do
             deploy "$fn"
           done
+          echo "Funções implantadas: $count"
+          [ "$count" -gt 0 ] || { echo "Nada foi implantado: confira o campo functions"; exit 1; }

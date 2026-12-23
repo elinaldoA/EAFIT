@@ -5,24 +5,43 @@ import { toCsv, downloadCsv } from './csv';
 // Importação de alunos por planilha (Modo Personal): o arquivo é lido aqui no
 // navegador e só as linhas (nome e e-mail) vão ao servidor, que pré-visualiza e
 // enfileira CONVITES (nenhum vínculo nasce sem o aceite do aluno). Banco em
-// supabase/migrations/20270424010000_trainer_import_invites.sql.
+// supabase/migrations/20270424030000_trainer_import_invites.sql.
 
 export const MAX_ROWS = 200;
 // Arquivo de planilha comum cabe folgado; o teto evita travar o celular.
 export const MAX_FILE_BYTES = 512 * 1024;
 
+// --- Aceite do personal ------------------------------------------------------
+// Versão do texto exibido na tela, enviada ao confirmar (o servidor recusa com
+// consent_required se não for a que ele espera). Mudou o texto: suba a versão
+// aqui e em trainer_import_config. O teste confere o texto exato de cada versão.
+export const CONSENT_VERSION = 'v2';
+export const consentTerms = days => [
+  t('Você é o controlador dos dados das pessoas desta lista (LGPD). O EAFIT envia o convite em seu nome e cuida do envio e do descadastro.'),
+  t('Use só nomes e e-mails de pessoas que você atende ou com quem já conversou sobre treino, e que esperam receber este convite. Não use listas compradas, de terceiros ou de pessoas que nunca falaram com você.'),
+  t('O EAFIT envia um único e-mail por pessoa, com seu nome. Depois do envio, apagamos o e-mail completo. O nome e o e-mail abreviado ficam na sua lista até o convite vencer, e guardamos uma marca codificada (hash) para evitar repetição e respeitar o descadastro.'),
+  t('Ninguém vira seu aluno sem aceitar o vínculo no app. Quem não aceitar não recebe mais nada, e o convite vence em {n} dias.', { n: days }),
+  t('Quem pedir para não receber nunca mais receberá convites de nenhum personal. Se várias pessoas disserem que não conhecem você, suas importações são bloqueadas.'),
+  t('Você não verá quem se descadastrou nem quem já tem personal.'),
+];
+export const consentDeclaration = () => t('Declaro que cada pessoa desta lista tem relação comigo ou espera meu contato, que tenho o direito de convidá-la, e que sou responsável por este uso.');
+
 // --- Higiene (espelha trainer_invite_clean_name/clean_email do banco e
 // sanitizeInviteName da edge function; casos em trainerInviteCases.json) -------
+// Lista branca: letra, marca de acento, espaço, apóstrofo e hífen (sem dígitos,
+// para o nome não virar telefone ou endereço no e-mail). Cortes por caractere,
+// não por unidade UTF-16, como o left() do banco.
+const NAME_MAX = 40;
+const firstChars = (s, n) => Array.from(s).slice(0, n).join('');
+const trimName = s => s.replace(/^[ '’-]+|[ '’-]+$/g, '');
+
 export function cleanName(raw) {
   if (typeof raw !== 'string') return '';
-  const s = raw
-    .slice(0, 200)
-    // eslint-disable-next-line no-control-regex -- remove controles, como o servidor
-    .replace(/[\u0000-\u001f\u007f-\u009f]|\./g, ' ')
-    .replace(/[<>"`\\{}|=@;:/[\]()$%&*#!?~^+]/g, '')
-    .replace(/\s+/g, ' ')
-    .replace(/^[-' ]+/, '');
-  return s.slice(0, 60).trim();
+  const s = firstChars(raw, 200)
+    .normalize('NFC')
+    .replace(/[^\p{L}\p{M} '’-]/gu, ' ')
+    .replace(/ +/g, ' ');
+  return trimName(firstChars(trimName(s), NAME_MAX));
 }
 
 const EMAIL_RE = /^[a-z0-9_]([a-z0-9._%+-]{0,62}[a-z0-9_])?@([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$/;
@@ -165,7 +184,7 @@ export function friendlyImportError(err) {
     not_authenticated: () => t('Entre na sua conta para importar alunos.'),
     not_authorized: () => t('A importação de alunos está disponível só para personais aprovados.'),
     email_not_confirmed: () => t('Confirme o seu e-mail para importar alunos.'),
-    import_blocked: () => t('A importação está bloqueada porque vários convidados disseram não conhecer você. Fale com o suporte do EAFIT.'),
+    import_blocked: () => t('A importação de alunos está bloqueada para esta conta. Se você acha que é um engano, escreva para contato.eafit@gmail.com para contestar.'),
     empty: () => t('Nenhuma linha para importar.'),
     too_many_rows: () => t('O arquivo passa de {n} linhas. Divida em arquivos menores.', { n: MAX_ROWS }),
     consent_required: () => t('Marque o aceite para continuar. Se já marcou, atualize o app.'),
@@ -191,8 +210,8 @@ async function rpc(name, args) {
 
 export const fetchImportLimits = () => rpc('trainer_import_limits');
 export const previewImport = rows => rpc('trainer_import_preview', { p_rows: rows });
-export const confirmImport = (rows, consentVersion, language = lang) =>
-  rpc('trainer_import_confirm', { p_rows: rows, p_consent_version: consentVersion, p_lang: language === 'en' ? 'en' : 'pt' });
+export const confirmImport = (rows, language = lang) =>
+  rpc('trainer_import_confirm', { p_rows: rows, p_consent_version: CONSENT_VERSION, p_lang: language === 'en' ? 'en' : 'pt' });
 export const cancelInvites = ids => rpc('trainer_import_cancel', { p_ids: ids });
 
 export async function fetchImportInvites(limit = 300) {
@@ -209,9 +228,7 @@ export const INVITE_STATUS_LABEL = {
   sending: () => t('Enviando'),
   sent: () => t('Enviado'),
   accepted: () => t('Aceitou'),
-  opted_out: () => t('Pediu para não receber'),
   cancelled: () => t('Cancelado'),
-  skipped: () => t('Não enviado'),
   failed: () => t('Falhou'),
   expired: () => t('Venceu'),
 };

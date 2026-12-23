@@ -17,7 +17,10 @@ import { tagAppLinks } from './emailTracking.ts';
 
 const FROM_NAME = 'EAFIT';
 
-type Transport = { sendMail: (message: Record<string, unknown>) => Promise<unknown> };
+type Transport = {
+  sendMail: (message: Record<string, unknown>) => Promise<unknown>;
+  verify: () => Promise<unknown>;
+};
 let transport: Transport | null = null;
 
 function getTransport(user: string, pass: string): Transport {
@@ -27,8 +30,30 @@ function getTransport(user: string, pass: string): Transport {
     port: 465,
     secure: true,
     auth: { user, pass },
+    // Sem isto, um SMTP travado segura a função até ela ser morta. O de socket é
+    // folgado de propósito: estourar depois de a mensagem sair faz a rotina achar
+    // que falhou e mandar de novo.
+    connectionTimeout: 10_000,
+    greetingTimeout: 10_000,
+    socketTimeout: 45_000,
   }) as Transport;
   return transport;
+}
+
+// Conecta e faz login sem enviar nada: para quem não deve reservar fila com o
+// SMTP fora do ar. false também quando os secrets não estão configurados.
+export async function verifyEmailTransport(): Promise<boolean> {
+  const user = Deno.env.get('GMAIL_USER');
+  const pass = Deno.env.get('GMAIL_APP_PASSWORD');
+  if (!user || !pass) return false;
+  try {
+    await getTransport(user, pass).verify();
+    return true;
+  } catch (err) {
+    const { code, responseCode } = (err ?? {}) as { code?: string; responseCode?: number };
+    console.error('verifyEmailTransport error:', code ?? '-', responseCode ?? '-');
+    return false;
+  }
 }
 
 export type SendOptions = {
@@ -53,14 +78,24 @@ async function logEmail(kind: string | undefined, status: 'sent' | 'error' | 'sk
   }
 }
 
+export type SendResult = {
+  status: 'sent' | 'skipped' | 'error';
+  // Só em 'error': o que o nodemailer diz sobre a falha, sem o destinatário.
+  failure?: { code?: string; command?: string; responseCode?: number };
+};
+
 // Retorna 'sent', 'skipped' (secrets não configurados — o chamador segue sem
 // e-mail) ou 'error' (falha no envio, só loga).
-export async function sendEmail(to: string, email: RenderedEmail, options: SendOptions = {}): Promise<'sent' | 'skipped' | 'error'> {
+export async function sendEmail(to: string, email: RenderedEmail, options: SendOptions = {}): Promise<SendResult['status']> {
+  return (await sendEmailDetailed(to, email, options)).status;
+}
+
+export async function sendEmailDetailed(to: string, email: RenderedEmail, options: SendOptions = {}): Promise<SendResult> {
   const user = Deno.env.get('GMAIL_USER');
   const pass = Deno.env.get('GMAIL_APP_PASSWORD');
   if (!user || !pass) {
     await logEmail(options.kind, 'skipped');
-    return 'skipped';
+    return { status: 'skipped' };
   }
   const kind = options.kind;
   try {
@@ -75,11 +110,13 @@ export async function sendEmail(to: string, email: RenderedEmail, options: SendO
         : undefined,
     });
     await logEmail(kind, 'sent');
-    return 'sent';
+    return { status: 'sent' };
   } catch (err) {
-    console.error('sendEmail error:', err);
+    // Só os códigos: o erro inteiro do nodemailer traz o endereço recusado.
+    const { code, command, responseCode } = (err ?? {}) as NonNullable<SendResult['failure']>;
+    console.error('sendEmail error:', kind ?? '-', code ?? '-', command ?? '-', responseCode ?? '-');
     await logEmail(kind, 'error');
-    return 'error';
+    return { status: 'error', failure: { code, command, responseCode } };
   }
 }
 

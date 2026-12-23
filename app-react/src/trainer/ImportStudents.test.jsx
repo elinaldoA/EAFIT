@@ -18,7 +18,7 @@ vi.mock('../lib/trainerImport', async (importActual) => ({
 
 import ImportStudents from './ImportStudents';
 
-const LIMITS = { max_rows: 200, daily: 100, open_max: 300, expires_days: 30, report_block: 3, consent_version: 'v1', remaining: 100 };
+const LIMITS = { max_rows: 200, daily: 20, open_max: 300, expires_days: 30, report_block: 3, consent_version: 'v1', remaining: 20 };
 const csvFile = text => new File([text], 'alunos.csv', { type: 'text/csv' });
 const previewOf = rows => ({
   limits: LIMITS,
@@ -31,7 +31,7 @@ beforeEach(() => {
   h.api = {
     limits: vi.fn().mockResolvedValue(LIMITS),
     preview: vi.fn(),
-    confirm: vi.fn().mockResolvedValue({ batch_id: 'b', queued: 1, not_sent: 1, skipped: { invalid_email: 1 } }),
+    confirm: vi.fn().mockResolvedValue({ batch_id: 'b', queued: 1, skipped: { invalid_email: 1 } }),
     cancel: vi.fn().mockResolvedValue(1),
     list: vi.fn().mockResolvedValue([]),
   };
@@ -40,7 +40,7 @@ afterEach(cleanup);
 
 async function pick(text) {
   render(<ImportStudents onBack={() => {}} />);
-  await screen.findByText(/Você ainda pode convidar 100 hoje/);
+  await screen.findByText(/Você ainda pode convidar 20 hoje/);
   fireEvent.change(screen.getByLabelText('Arquivo CSV de alunos'), { target: { files: [csvFile(text)] } });
 }
 
@@ -63,18 +63,19 @@ describe('ImportStudents', () => {
     expect(h.download).toHaveBeenCalled();
   });
 
-  it('confirmar exige o aceite; envia versão e idioma e mostra o resultado sem detalhar o que o servidor não revela', async () => {
+  it('confirmar exige o aceite; mostra o aceite v2, envia o idioma e não fala de quem ficou de fora', async () => {
     h.api.preview.mockResolvedValue(previewOf([{ line: 2, name: 'Ana', email: 'ana@x.com', status: 'ok' }]));
     await pick('Nome;E-mail\nAna;ana@x.com\n');
     const confirm = await screen.findByRole('button', { name: 'Confirmar e enviar 1 convite' });
     expect(confirm.disabled).toBe(true);
-    fireEvent.click(screen.getByRole('checkbox'));
+    expect(screen.getByText(/convite vence em 30 dias/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('checkbox', { name: /tem relação comigo ou espera meu contato/ }));
     fireEvent.click(screen.getByLabelText('Inglês'));
     expect(confirm.disabled).toBe(false);
     fireEvent.click(confirm);
     expect(await screen.findByText('1 convite entrou na fila de envio.')).toBeTruthy();
-    expect(h.api.confirm).toHaveBeenCalledWith([{ line: 2, name: 'Ana', email: 'ana@x.com' }], 'v1', 'en');
-    expect(screen.getByText(/1 pessoa não recebeu convite por regras de privacidade/)).toBeTruthy();
+    expect(h.api.confirm).toHaveBeenCalledWith([{ line: 2, name: 'Ana', email: 'ana@x.com' }], 'en');
+    expect(screen.queryByText(/não recebeu convite/)).toBeNull();
     expect(h.api.list).toHaveBeenCalledTimes(2);
   });
 
@@ -92,7 +93,16 @@ describe('ImportStudents', () => {
   it('erro do servidor aparece traduzido', async () => {
     h.api.preview.mockRejectedValue({ message: 'import_blocked' });
     await pick('Nome;E-mail\nAna;ana@x.com\n');
-    expect(await screen.findByText(/importação está bloqueada/)).toBeTruthy();
+    expect(await screen.findByText(/importação de alunos está bloqueada/)).toBeTruthy();
+  });
+
+  it('bloqueado: vê o canal de contestação e ainda lista e cancela convites', async () => {
+    h.api.limits.mockRejectedValue({ message: 'import_blocked' });
+    h.api.list.mockResolvedValue([{ id: 'i1', name: 'Ana', hint: 'a***@x.com', status: 'queued', created: '2026-12-01T10:00:00Z', sent: null }]);
+    render(<ImportStudents onBack={() => {}} />);
+    expect(await screen.findByText(/contato\.eafit@gmail\.com para contestar/)).toBeTruthy();
+    fireEvent.click(await screen.findByRole('button', { name: 'Cancelar convite de Ana' }));
+    await waitFor(() => expect(h.api.cancel).toHaveBeenCalledWith(['i1']));
   });
 
   it('arquivo sem cabeçalho de e-mail não chama o servidor', async () => {

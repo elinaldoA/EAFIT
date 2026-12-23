@@ -9,6 +9,7 @@ vi.mock('./supabase', () => ({ db: { rpc, functions: { invoke } } }));
 import {
   cleanName, cleanEmail, parseImportCsv, decodeCsvBuffer, templateCsv, problemsCsv, friendlyImportError,
   importFileError, takeInviteOptoutToken, sendInviteOptout, fetchImportInvites, confirmImport, MAX_ROWS,
+  CONSENT_VERSION, consentTerms, consentDeclaration, inviteStatusLabel,
 } from './trainerImport';
 
 const cases = JSON.parse(readFileSync(resolve(process.cwd(), '../supabase/functions/_shared/trainerInviteCases.json'), 'utf8'));
@@ -22,8 +23,17 @@ describe('higiene (paridade com banco e edge function)', () => {
   it.each(cases.emails)('e-mail $in', ({ in: input, out }) => {
     expect(cleanEmail(input)).toBe(out);
   });
-  it('corta o nome em 60 caracteres', () => {
-    expect(cleanName('a'.repeat(100))).toHaveLength(60);
+  it('nome: só letras, acentos, espaço, apóstrofo e hífen', () => {
+    expect(cleanName('PIX-pendente-ligue-11999999999')).toBe('PIX-pendente-ligue');
+    expect(cleanName(" -'’Ana D’Ávila’- ")).toBe('Ana D’Ávila');
+    expect(cleanName('Ana\u202Eavlis\u200Bx．／')).toBe('Ana avlis x');
+    expect(cleanName('Jose\u0301')).toBe('José');
+    expect(cleanName(null)).toBe('');
+  });
+  it('corta o nome em 40 caracteres e apara de novo', () => {
+    expect(cleanName('a'.repeat(100))).toHaveLength(40);
+    expect(cleanName(`${'a'.repeat(39)} bcd`)).toBe('a'.repeat(39));
+    expect(cleanName(`${'a'.repeat(38)}-'bcd`)).toBe('a'.repeat(38));
   });
 });
 
@@ -39,13 +49,13 @@ describe('parseImportCsv', () => {
 
   it('lê vírgula, aspas e variações de cabeçalho; ignora colunas extras com aviso', () => {
     const out = parseImportCsv('Telefone,"E-mail do aluno",Nome completo\n119,a@x.com,"Silva, Ana"\n');
-    expect(out.rows).toEqual([{ line: 2, name: 'Silva, Ana', email: 'a@x.com' }]);
+    expect(out.rows).toEqual([{ line: 2, name: 'Silva Ana', email: 'a@x.com' }]);
     expect(out.ignoredColumns).toEqual(['Telefone']);
   });
 
   it('higieniza o nome como o servidor', () => {
     const out = parseImportCsv('nome;email\n=HYPERLINK("x");a@x.com\n');
-    expect(out.rows[0].name).toBe('HYPERLINKx');
+    expect(out.rows[0].name).toBe('HYPERLINK x');
   });
 
   it('só e-mail: nome vazio', () => {
@@ -107,15 +117,35 @@ describe('erros', () => {
   });
 });
 
+describe('aceite do personal', () => {
+  // Mudou o texto? Suba CONSENT_VERSION (e trainer_import_config) junto.
+  it('texto exato da versão v2', () => {
+    expect(CONSENT_VERSION).toBe('v2');
+    expect([...consentTerms(30), consentDeclaration()]).toEqual([
+      'Você é o controlador dos dados das pessoas desta lista (LGPD). O EAFIT envia o convite em seu nome e cuida do envio e do descadastro.',
+      'Use só nomes e e-mails de pessoas que você atende ou com quem já conversou sobre treino, e que esperam receber este convite. Não use listas compradas, de terceiros ou de pessoas que nunca falaram com você.',
+      'O EAFIT envia um único e-mail por pessoa, com seu nome. Depois do envio, apagamos o e-mail completo. O nome e o e-mail abreviado ficam na sua lista até o convite vencer, e guardamos uma marca codificada (hash) para evitar repetição e respeitar o descadastro.',
+      'Ninguém vira seu aluno sem aceitar o vínculo no app. Quem não aceitar não recebe mais nada, e o convite vence em 30 dias.',
+      'Quem pedir para não receber nunca mais receberá convites de nenhum personal. Se várias pessoas disserem que não conhecem você, suas importações são bloqueadas.',
+      'Você não verá quem se descadastrou nem quem já tem personal.',
+      'Declaro que cada pessoa desta lista tem relação comigo ou espera meu contato, que tenho o direito de convidá-la, e que sou responsável por este uso.',
+    ]);
+  });
+  it('a lista não traz estados que revelem descadastro', () => {
+    expect(inviteStatusLabel('opted_out')).toBe('opted_out');
+    expect(inviteStatusLabel('skipped')).toBe('skipped');
+  });
+});
+
 describe('RPCs e descadastro', () => {
   it('confirmImport manda versão e idioma; lista mapeia colunas', async () => {
     rpc.mockResolvedValue({ data: { queued: 1 }, error: null });
-    await confirmImport([{ line: 2 }], 'v1', 'en');
-    expect(rpc).toHaveBeenCalledWith('trainer_import_confirm', { p_rows: [{ line: 2 }], p_consent_version: 'v1', p_lang: 'en' });
+    await confirmImport([{ line: 2 }], 'en');
+    expect(rpc).toHaveBeenCalledWith('trainer_import_confirm', { p_rows: [{ line: 2 }], p_consent_version: 'v2', p_lang: 'en' });
     rpc.mockResolvedValue({ data: [{ iv_id: 'i', iv_name: null, iv_hint: 'a***@x.com', iv_status: 'sent', iv_created: 'c', iv_sent: 's', iv_expires: 'e' }], error: null });
     expect((await fetchImportInvites())[0]).toMatchObject({ id: 'i', name: '', hint: 'a***@x.com', status: 'sent' });
     rpc.mockResolvedValue({ data: null, error: new Error('rate_limited') });
-    await expect(confirmImport([], 'v1')).rejects.toThrow('rate_limited');
+    await expect(confirmImport([])).rejects.toThrow('rate_limited');
   });
 
   it('takeInviteOptoutToken tira o código da barra de endereço', () => {

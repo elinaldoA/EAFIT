@@ -1,7 +1,7 @@
 // Importação de alunos por planilha (Modo Personal) com as RPCs simuladas: nada vai a um servidor real.
 import { test, expect, USER } from './support/fixtures.js';
 
-const LIMITS = { max_rows: 200, daily: 100, open_max: 300, expires_days: 30, report_block: 3, consent_version: 'v1', remaining: 100 };
+const LIMITS = { max_rows: 200, daily: 20, open_max: 300, expires_days: 30, report_block: 3, consent_version: 'v1', remaining: 20 };
 const PREVIEW = {
   limits: LIMITS,
   summary: { ok: 1, invalid_email: 1 },
@@ -16,7 +16,7 @@ test('personal: importa planilha, aceita o aviso e vê o resultado (360px)', asy
   const answers = {
     is_trainer: true, trainer_my_code: 'ABC123', trainer_roster: [],
     trainer_import_limits: LIMITS, trainer_import_preview: PREVIEW,
-    trainer_import_confirm: { batch_id: 'b1', queued: 1, not_sent: 0, skipped: { invalid_email: 1 } },
+    trainer_import_confirm: { batch_id: 'b1', queued: 1, skipped: { invalid_email: 1 } },
     trainer_import_list: [],
   };
   const original = fake.rpc.bind(fake);

@@ -5,7 +5,7 @@ import { t, lang } from '../lib/i18n';
 import {
   readImportFile, downloadTemplate, downloadProblems, previewImport, confirmImport, cancelInvites,
   fetchImportLimits, fetchImportInvites, friendlyImportError, importFileError, statusLabel,
-  inviteStatusLabel, OPEN_STATUSES, MAX_ROWS,
+  inviteStatusLabel, consentTerms, consentDeclaration, OPEN_STATUSES, MAX_ROWS,
 } from '../lib/trainerImport';
 
 const nConvites = n => (n === 1 ? t('1 convite') : t('{n} convites', { n }));
@@ -74,7 +74,7 @@ export default function ImportStudents({ onBack }) {
     if (!online) { setError(friendlyImportError()); return; }
     setBusy(true); setError('');
     try {
-      const out = await confirmImport(parsed.rows, limits?.consent_version || preview?.limits?.consent_version, emailLang);
+      const out = await confirmImport(parsed.rows, emailLang);
       setResult(out);
       setPreview(null); setParsed(null); setAccepted(false);
       if (fileRef.current) fileRef.current.value = '';
@@ -185,15 +185,11 @@ export default function ImportStudents({ onBack }) {
           <div className="import__consent">
             <h3 className="import__title">{t('Antes de enviar')}</h3>
             <ul className="import__terms">
-              <li>{t('Você é o responsável pelos dados das pessoas desta lista.')}</li>
-              <li>{t('Importe só quem você conhece e que espera ouvir de você.')}</li>
-              <li>{t('Ninguém vira seu aluno sem aceitar o vínculo no app. Quem não aceitar não recebe mais nada, e o convite vence em {n} dias.', { n: limits?.expires_days || 30 })}</li>
-              <li>{t('Qualquer pessoa pode pedir para não receber. Se várias disserem que não conhecem você, as suas importações são bloqueadas.')}</li>
-              <li>{t('Os e-mails saem aos poucos, em horário comercial, então podem levar até alguns dias.')}</li>
+              {consentTerms(limits?.expires_days || 30).map(term => <li key={term}>{term}</li>)}
             </ul>
             <label className="health-form__consent import__check">
               <input type="checkbox" checked={accepted} onChange={e => setAccepted(e.target.checked)} />
-              <span>{t('Li e aceito: conheço as pessoas desta lista e sou responsável por convidá-las.')}</span>
+              <span>{consentDeclaration()}</span>
             </label>
             <fieldset className="import__lang">
               <legend className="profile-field__label">{t('Idioma do e-mail')}</legend>
@@ -204,6 +200,7 @@ export default function ImportStudents({ onBack }) {
                 </label>
               ))}
             </fieldset>
+            <p className="profile-field__hint">{t('Os e-mails saem aos poucos, em horário comercial, então podem levar até alguns dias.')}</p>
             <button type="button" className="btn btn--primary btn--full" disabled={!canConfirm} onClick={handleConfirm}>
               {busy ? t('Enviando…') : t('Confirmar e enviar {n}', { n: nConvites(okCount) })}
             </button>
@@ -216,11 +213,6 @@ export default function ImportStudents({ onBack }) {
         <div className="dash-card import__card" role="status">
           <h3 className="import__title">{t('Importação confirmada')}</h3>
           <p className="import__summary">{result.queued === 1 ? t('1 convite entrou na fila de envio.') : t('{n} convites entraram na fila de envio.', { n: result.queued })}</p>
-          {result.not_sent > 0 && (
-            <p className="profile-field__hint">
-              {result.not_sent === 1 ? t('1 pessoa não recebeu convite por regras de privacidade ou por já ter vínculo.') : t('{n} pessoas não receberam convite por regras de privacidade ou por já terem vínculo.', { n: result.not_sent })}
-            </p>
-          )}
           <p className="profile-field__hint">{t('Acompanhe o andamento na lista abaixo.')}</p>
           <button type="button" className="btn btn--outline btn--sm" style={{ alignSelf: 'flex-start' }} onClick={reset}>{t('Importar outro arquivo')}</button>
         </div>

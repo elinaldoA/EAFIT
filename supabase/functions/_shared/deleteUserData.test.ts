@@ -46,8 +46,13 @@ function makeFakeAdmin(opts: FakeAdminOpts = {}) {
   const eqCalls: string[] = [];
   let removedPaths: string[] = [];
   const removedRunPaths: string[] = [];
+  const rpcCalls: [string, unknown][] = [];
 
   const admin = {
+    rpc(name: string, args: unknown) {
+      rpcCalls.push([name, args]);
+      return Promise.resolve({ data: 0, error: null });
+    },
     from(table: string) {
       calledTables.push(table);
       const onEq = (column: string) => eqCalls.push(`${table}.${column}`);
@@ -78,7 +83,7 @@ function makeFakeAdmin(opts: FakeAdminOpts = {}) {
     },
   };
 
-  return { admin, calledTables, eqCalls, getRemovedPaths: () => removedPaths, getRemovedRunPaths: () => removedRunPaths };
+  return { admin, calledTables, eqCalls, rpcCalls, getRemovedPaths: () => removedPaths, getRemovedRunPaths: () => removedRunPaths };
 }
 
 const DIRECT_TABLES = [
@@ -195,4 +200,12 @@ Deno.test('deleteUserData limpa o conteúdo do log de auditoria sobre o usuário
 
   assert(calledTables.includes('admin_audit_log'));
   assert(eqCalls.includes('admin_audit_log.target_user_id'));
+});
+
+Deno.test('deleteUserData apaga os convites de personal feitos para o e-mail da pessoa', async () => {
+  const { admin, rpcCalls } = makeFakeAdmin();
+
+  await deleteUserData(admin as unknown as SupabaseClient, 'user-1');
+
+  assertEquals(rpcCalls, [['ops_forget_trainer_invites', { p_user: 'user-1' }]]);
 });

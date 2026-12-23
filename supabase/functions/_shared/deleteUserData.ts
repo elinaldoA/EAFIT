@@ -37,7 +37,7 @@ const USER_COLUMNS: [table: string, column: string][] = [
   ['trainer_client_meta', 'client_id'], ['trainer_client_meta', 'trainer_id'],
   ['trainer_clients', 'client_id'], ['trainer_clients', 'trainer_id'],
   ['trainer_invite_signups', 'user_id'], ['trainer_invite_signups', 'trainer_id'],
-  ['trainer_invites', 'trainer_id'], ['trainer_invite_batches', 'trainer_id'], // convites da importação por planilha (20270424010000); apaga os convites antes dos lotes
+  ['trainer_invites', 'trainer_id'], ['trainer_invite_batches', 'trainer_id'], // convites da importação por planilha (20270424030000); apaga os convites antes dos lotes
   ['trainer_templates', 'trainer_id'], ['trainer_quick_replies', 'trainer_id'], ['trainer_scheduled_messages', 'trainer_id'], // o id do aluno em client_ids sai por trigger ao apagar trainer_clients (migration 20270202)
   ['trainer_settings', 'trainer_id'],
   ['trainers', 'user_id'],
@@ -77,6 +77,11 @@ export async function deleteUserData(admin: SupabaseClient, userId: string): Pro
     const { error } = await admin.from(table).delete().eq(column, userId);
     if (error) throw error;
   }
+
+  // Convites que um personal fez para o e-mail desta pessoa (não têm o id dela:
+  // o banco acha pelo HMAC do e-mail). Precisa vir antes de apagar o login.
+  const { error: inviteErr } = await admin.rpc('ops_forget_trainer_invites', { p_user: userId });
+  if (inviteErr) throw inviteErr;
 
   // O registro de auditoria fica (é do admin), mas o conteúdo das ações sobre
   // esta pessoa (ex.: campos de perfil editados) é dado pessoal: limpa.
