@@ -1,4 +1,7 @@
 -- Auditoria do painel só por RPC: o navegador deixa de inserir em admin_audit_log.
+-- ESTA migration só CRIA as funções (compatível com o painel antigo e o novo). Os
+-- drops de policy e revokes ficam em 20270420020000_admin_direct_writes_lockdown.sql,
+-- que só vai depois que o painel novo estiver publicado.
 --
 -- Até aqui nove pontos do painel (configurações, mídia de exercícios, promover/
 -- remover admin, campanhas, materiais, correção de treino, exportações e
@@ -148,7 +151,7 @@ as $$
 declare
   v_id uuid;
 begin
-  if not public.admin_can('content') then raise exception 'not_authorized' using errcode = '42501'; end if;
+  if not (public.admin_can('content') or public.admin_can('marketing')) then raise exception 'not_authorized' using errcode = '42501'; end if;
 
   insert into public.promo_materials
     (title, description, storage_path, file_name, mime_type, size_bytes, created_by, audience, caption, campaign_id, source_media_id)
@@ -179,7 +182,7 @@ declare
   v_title text;
   v_path text;
 begin
-  if not public.admin_can('content') then raise exception 'not_authorized' using errcode = '42501'; end if;
+  if not (public.admin_can('content') or public.admin_can('marketing')) then raise exception 'not_authorized' using errcode = '42501'; end if;
   delete from public.promo_materials m where m.id = p_id returning m.title, m.storage_path into v_title, v_path;
   if not found then raise exception 'material_not_found' using errcode = 'P0002'; end if;
   insert into public.admin_audit_log (admin_id, target_user_id, action, details)
@@ -327,6 +330,7 @@ declare
   v_code text;
 begin
   if not public.admin_can('users') then raise exception 'not_authorized' using errcode = '42501'; end if;
+  if p_on is null then raise exception 'invalid_value' using errcode = '22023'; end if;
   v_code := public.admin_set_trainer(p_user, p_on);
   insert into public.admin_audit_log (admin_id, target_user_id, action, details)
   values (auth.uid(), p_user, case when p_on then 'promoteTrainer' else 'demoteTrainer' end, null);
@@ -336,6 +340,27 @@ $$;
 
 revoke execute on function public.admin_set_trainer_audited(uuid, boolean) from public, anon;
 grant execute on function public.admin_set_trainer_audited(uuid, boolean) to authenticated;
+
+-- admin_set_trainer: p_on nulo cairia no ramo "remover" sem pedir o código recente.
+do $$
+declare
+  v_def text := pg_get_functiondef('public.admin_set_trainer(uuid,boolean)'::regprocedure);
+  v_new text;
+begin
+  if position('invalid_value' in v_def) > 0 then
+    return; -- rodada repetida
+  end if;
+  v_new := replace(
+    v_def,
+    'if not public.admin_can(''users'') then raise exception ''not_authorized''; end if;',
+    'if not public.admin_can(''users'') then raise exception ''not_authorized''; end if;'
+      || E'\n  if p_on is null then raise exception ''invalid_value'' using errcode = ''22023''; end if;'
+  );
+  if v_new = v_def then
+    raise exception 'não achei a checagem de área em admin_set_trainer';
+  end if;
+  execute v_new;
+end $$;
 
 -- ---------------------------------------------------------------------------
 -- Suporte no histórico de treino (área users)
@@ -354,6 +379,9 @@ declare
 begin
   if not public.admin_can('users') then raise exception 'not_authorized' using errcode = '42501'; end if;
   if p_fields is null or jsonb_typeof(p_fields) <> 'object' or not (p_fields ? 'carga' or p_fields ? 'reps') then
+    raise exception 'invalid_fields' using errcode = '22023';
+  end if;
+  if exists (select 1 from jsonb_object_keys(p_fields) k where k not in ('carga', 'reps')) then
     raise exception 'invalid_fields' using errcode = '22023';
   end if;
   v_carga := nullif(p_fields ->> 'carga', '')::numeric;
@@ -376,7 +404,8 @@ begin
   values (auth.uid(), v_user, 'fixWorkoutSet',
           jsonb_build_object('exercise', v_set.exercise_name, 'set', v_set.set_number,
                              'from', jsonb_build_object('carga', v_set.carga, 'reps', v_set.reps),
-                             'to', p_fields));
+                             'to', coalesce(case when p_fields ? 'carga' then jsonb_build_object('carga', v_carga) end, '{}'::jsonb)
+                                   || coalesce(case when p_fields ? 'reps' then jsonb_build_object('reps', v_reps) end, '{}'::jsonb)));
 end;
 $$;
 
@@ -418,6 +447,7 @@ set search_path = public
 as $$
 begin
   if not public.admin_can('users') then raise exception 'not_authorized' using errcode = '42501'; end if;
+  if p_name is null or length(btrim(p_name)) not between 1 and 80 then raise exception 'invalid_name' using errcode = '22023'; end if;
   if p_summary is not null and (jsonb_typeof(p_summary) <> 'object' or length(p_summary::text) > 2000) then
     raise exception 'invalid_details' using errcode = '22023';
   end if;
@@ -426,15 +456,9 @@ begin
 
   insert into public.admin_audit_log (admin_id, target_user_id, action, details)
   values (auth.uid(), p_user_id, 'importWorkoutPlan',
-          jsonb_build_object('name', p_name, 'activated', p_activate) || coalesce(p_summary, '{}'::jsonb));
+          coalesce(p_summary, '{}'::jsonb) || jsonb_build_object('name', p_name, 'activated', p_activate));
 end;
 $$;
 
 revoke execute on function public.admin_import_workout_plan(uuid, text, jsonb, boolean, date, int, jsonb) from public, anon;
 grant execute on function public.admin_import_workout_plan(uuid, text, jsonb, boolean, date, int, jsonb) to authenticated;
-
--- ---------------------------------------------------------------------------
--- Fim do insert direto: a auditoria só entra pelas funções acima (e pelas Edge
--- Functions, que usam service_role e não passam pela policy).
--- ---------------------------------------------------------------------------
-drop policy if exists "admin writes own audit entries" on public.admin_audit_log;

@@ -25,7 +25,7 @@ set search_path = public
 as $$
 begin
   if array_position(p_extra, null) is not null
-     or not p_extra <@ array['users', 'notifications', 'segments', 'content', 'settings']::text[] then
+     or not p_extra <@ array['users', 'notifications', 'segments', 'content', 'settings', 'marketing']::text[] then
     raise exception 'invalid_area' using errcode = '22023';
   end if;
   if cardinality(p_hidden) > 100 then
