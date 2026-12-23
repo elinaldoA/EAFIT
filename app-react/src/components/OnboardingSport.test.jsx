@@ -72,7 +72,8 @@ describe('onboarding: qual é a sua vibe?', () => {
     localStorage.setItem('eafit_sport_pref', JSON.stringify({ id: 'corrida', at: Date.now() }));
     render(<OnboardingScreen />);
     fill();
-    fireEvent.submit(screen.getByLabelText('Nível de experiência').closest('form'));
+    next(); // Corrida tem o passo opcional "Seu objetivo" depois do nível
+    fireEvent.submit(screen.getByLabelText('Dias de corrida por semana').closest('form'));
     await waitFor(() => expect(h.updateProfile).toHaveBeenCalled());
   });
 
@@ -96,7 +97,8 @@ describe('onboarding: qual é a sua vibe?', () => {
     fireEvent.click(screen.getByRole('radio', { name: /Corrida/ }));
     expect(h.track).toHaveBeenCalledWith('onboarding', 'esporte_corrida');
     fill();
-    fireEvent.click(screen.getByRole('button', { name: /Gerar meu treino|Começar/ }));
+    next();
+    fireEvent.click(screen.getByRole('button', { name: 'Começar' }));
     await waitFor(() => expect(h.updateProfile).toHaveBeenCalledWith(expect.objectContaining({ esporte: 'corrida' })));
     expect(localStorage.getItem('eafit_sport_pref')).toBeNull();
   });
@@ -183,18 +185,123 @@ describe('onboarding: qual é a sua vibe?', () => {
     expect(h.updateProfile).not.toHaveBeenCalled();
   });
 
-  it('corrida (sem plano) tem 2 passos e pede o nível no segundo', async () => {
+  it('corrida (sem plano) pede o nível no segundo passo e tem o passo opcional "Seu objetivo"', async () => {
     localStorage.setItem('eafit_sport_pref', JSON.stringify({ id: 'corrida', at: Date.now() }));
     render(<OnboardingScreen />);
     fillStep1();
     next();
-    expect(screen.getByText('Passo 2 de 2')).toBeTruthy();
+    expect(screen.getByText('Passo 2 de 3')).toBeTruthy();
     fillStep2();
-    fireEvent.click(screen.getByRole('button', { name: 'Começar' }));
+    next();
     expect(screen.getByText('Escolha o seu nível de experiência.')).toBeTruthy();
     fireEvent.change(screen.getByLabelText('Nível de experiência'), { target: { value: 'avancado' } });
+    next();
+    expect(screen.getByText('Passo 3 de 3')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Seu objetivo' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Começar' }));
     await waitFor(() => expect(h.updateProfile).toHaveBeenCalledWith(expect.objectContaining({ nivel: 'avancado', esporte: 'corrida' })));
+  });
+
+  describe('passo "Seu objetivo" (Corrida e Caminhada)', () => {
+    const toGoalStep = (sport, nivel = 'iniciante') => {
+      localStorage.setItem('eafit_sport_pref', JSON.stringify({ id: sport, at: Date.now() }));
+      h.sports = [...h.sports.slice(0, 2), { id: 'caminhada', label: 'Caminhada', icon: '🚶', blurb: 'Passos', workoutPlan: false }];
+      render(<OnboardingScreen />);
+      fillStep1();
+      next();
+      fillStep2();
+      fireEvent.change(screen.getByLabelText('Nível de experiência'), { target: { value: nivel } });
+      next();
+    };
+    afterEach(() => { h.sports = h.sports.slice(0, 2); });
+
+    it('corrida: o nível sugere os dias por semana e o objetivo grava o programa', async () => {
+      toGoalStep('corrida', 'intermediario');
+      expect(screen.getByRole('option', { name: 'Sugerido pelo seu nível (4 dias)' })).toBeTruthy();
+      fireEvent.click(screen.getByRole('button', { name: '5K' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Começar' }));
+      await waitFor(() => expect(h.updateProfile).toHaveBeenCalled());
+      expect(h.updateProfile.mock.calls[0][0]).toEqual(expect.objectContaining({
+        esporte: 'corrida', weeklyGoal: '4', runWeeklyRuns: 4, runGoal: '5k', runNivel: 'intermediario', runStart: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+      }));
+    });
+
+    it('corrida iniciante não vê meia maratona nem maratona; dias escolhidos valem no lugar da sugestão', async () => {
+      toGoalStep('corrida', 'iniciante');
+      expect(screen.queryByRole('button', { name: 'Maratona' })).toBeNull();
+      expect(screen.getByRole('option', { name: 'Sugerido pelo seu nível (3 dias)' })).toBeTruthy();
+      fireEvent.change(screen.getByLabelText('Dias de corrida por semana'), { target: { value: '2' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Começar' }));
+      await waitFor(() => expect(h.updateProfile).toHaveBeenCalled());
+      expect(h.updateProfile.mock.calls[0][0]).toEqual(expect.objectContaining({ weeklyGoal: '2', runWeeklyRuns: 2 }));
+      expect(h.updateProfile.mock.calls[0][0].runGoal).toBeUndefined();
+    });
+
+    it('"Pular e começar" não grava objetivo, dias nem meta, e marca o cartão final', async () => {
+      toGoalStep('corrida');
+      fireEvent.click(screen.getByRole('button', { name: 'Pular e começar' }));
+      await waitFor(() => expect(h.updateProfile).toHaveBeenCalled());
+      const sent = h.updateProfile.mock.calls[0][0];
+      expect(sent.weeklyGoal).toBeUndefined();
+      expect(sent.runGoal).toBeUndefined();
+      expect(localStorage.getItem('eafit_welcome_workout_u1')).toBe('1');
+    });
+
+    it('caminhada: grava os dias e a meta diária de passos (no aparelho); sem plano de musculação', async () => {
+      toGoalStep('caminhada');
+      expect(screen.queryByRole('button', { name: '5K' })).toBeNull();
+      fireEvent.change(screen.getByLabelText('Dias de caminhada por semana'), { target: { value: '5' } });
+      fireEvent.change(screen.getByLabelText('Meta diária de passos'), { target: { value: '10000' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Começar' }));
+      await waitFor(() => expect(h.updateProfile).toHaveBeenCalled());
+      expect(h.updateProfile.mock.calls[0][0]).toEqual(expect.objectContaining({ esporte: 'caminhada', weeklyGoal: '5' }));
+      expect(h.updateProfile.mock.calls[0][0].runWeeklyRuns).toBeUndefined();
+      expect(localStorage.getItem('eafit_walk_step_goal')).toBe('10000');
+      expect(seedGeneratedPlan).not.toHaveBeenCalled();
+    });
+
+    it('se o perfil falha, a marca do cartão final é desfeita e a meta de passos não é gravada', async () => {
+      h.updateProfile.mockResolvedValueOnce({ error: new Error('falhou') });
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+      toGoalStep('caminhada');
+      fireEvent.change(screen.getByLabelText('Meta diária de passos'), { target: { value: '10000' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Começar' }));
+      await screen.findByRole('alert');
+      expect(localStorage.getItem('eafit_welcome_workout_u1')).toBeNull();
+      expect(localStorage.getItem('eafit_walk_step_goal')).toBeNull();
+    });
+  });
+
+  it('passo do corpo explica por que pedimos os dados e avisa (sem bloquear) IMC fora do comum', () => {
+    render(<OnboardingScreen />);
+    fillStep1();
+    next();
+    expect(screen.getByText(/Usamos sexo, idade e peso só para calcular/)).toBeTruthy();
+    fillStep2();
+    expect(screen.queryByText(/IMC/)).toBeNull();
+    fireEvent.change(screen.getByLabelText('Peso (kg)'), { target: { value: '300' } });
+    fireEvent.change(screen.getByLabelText('Altura (cm)'), { target: { value: '150' } });
+    expect(screen.getByText(/Esses valores dão um IMC de 133,3, fora do comum/)).toBeTruthy();
+    next(); // só avisa: continua para o passo seguinte
+    expect(screen.getByText('Passo 3 de 3')).toBeTruthy();
+  });
+
+  it('limites do corpo nos campos vêm de BODY_LIMITS', () => {
+    render(<OnboardingScreen />);
+    fillStep1();
+    next();
+    expect(screen.getByLabelText('Idade').getAttribute('min')).toBe('14');
+    expect(screen.getByLabelText('Peso (kg)').getAttribute('max')).toBe('300');
+    expect(screen.getByLabelText('Altura (cm)').getAttribute('min')).toBe('100');
+  });
+
+  it('"Seu treino" avisa que o que não é o nível pode ser pulado', () => {
+    render(<OnboardingScreen />);
+    fillStep1();
+    next();
+    fillStep2();
+    next();
+    expect(screen.getByText(/Só o nível é obrigatório\. O resto é opcional/)).toBeTruthy();
   });
 });
 

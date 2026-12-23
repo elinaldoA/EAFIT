@@ -66,6 +66,7 @@ const PerfilPage = lazy(() => importPage(() => import('./pages/PerfilPage')));
 // baixa esse código nem os dados que elas puxam.
 const OnboardingScreen = lazy(() => importPage(() => import('./components/OnboardingScreen')));
 const Tutorial = lazy(() => importPage(() => import('./components/Tutorial')));
+const FirstSportWelcome = lazy(() => importPage(() => import('./components/FirstSportWelcome')));
 const HealthScreen = lazy(() => importPage(() => import('./components/HealthScreen')));
 const TrainerShell = lazy(() => importPage(() => import('./trainer/TrainerShell')));
 const ProgramShell = lazy(() => importPage(() => import('./program/ProgramShell')));
@@ -243,6 +244,7 @@ function Shell() {
 
               <BottomNav active={page} onChange={setPage} badges={{ perfil: unreadMessages }} tabs={tabs} moreTabs={moreTabs} extraItems={sport.navItems} />
               {sport.tutorial && <Suspense fallback={null}><Tutorial role="aluno" userId={user.id} onNavigate={setPage} /></Suspense>}
+              {sport.workoutPlan === false && <Suspense fallback={null}><FirstSportWelcome sportId={sport.id} userId={user.id} onNavigate={setPage} /></Suspense>}
             </div>
           </WorkoutProvider>
         </AvatarProvider>

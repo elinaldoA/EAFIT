@@ -87,26 +87,40 @@ test('musculação: login de conta nova, 3 passos e cartão "Seu plano está pro
   expect(fake.user.user_metadata).toMatchObject({ nome: 'Ana', sexo: 'F', idade: 28, peso: 62, altura: 165, nivel: 'iniciante', esporte: 'musculacao' });
 });
 
-test('módulo sem plano de treino (corrida): 2 passos e sem gerar treino', async ({ page, context }) => {
+test('módulo sem plano de treino (corrida): passo opcional "Seu objetivo", sem gerar treino e cartão final de corrida', async ({ page, context }) => {
   const fake = await setup(context, { modules: ['corrida'] });
+  await page.setViewportSize({ width: 360, height: 640 });
   await page.goto('/app/');
 
   await expect(page.getByRole('radio', { name: /Corrida/ })).toBeVisible();
   await page.getByRole('radio', { name: /Corrida/ }).click();
-  await step(page, 1, 2);
+  await step(page, 1, 3);
   await fillAbout(page);
+  // Barra de ações fixa: o botão fica à vista mesmo com o formulário mais alto que a tela.
+  await expect(next(page)).toBeInViewport();
   await next(page).click();
 
-  await step(page, 2, 2);
+  await step(page, 2, 3);
+  await expect(page.getByText(/Usamos sexo, idade e peso só para calcular/)).toBeVisible();
   await fillBody(page);
   await page.getByLabel('Nível de experiência').selectOption('intermediario');
   await expect(page.getByRole('button', { name: 'Gerar meu treino' })).toHaveCount(0);
+  await expect(next(page)).toBeInViewport();
+  await next(page).click();
+
+  await step(page, 3, 3);
+  await expect(page.getByRole('heading', { name: 'Seu objetivo' })).toBeVisible();
+  await page.getByRole('button', { name: '5K' }).click();
+  await expect(page.getByRole('button', { name: 'Começar' })).toBeInViewport();
   await page.getByRole('button', { name: 'Começar' }).click();
 
   await expect.poll(() => fake.user.user_metadata.esporte).toBe('corrida');
-  expect(fake.user.user_metadata).toMatchObject({ peso: 62, nivel: 'intermediario' });
+  expect(fake.user.user_metadata).toMatchObject({ peso: 62, nivel: 'intermediario', runGoal: '5k', runNivel: 'intermediario', weeklyGoal: '4' });
   expect(fake.created).toBe(0); // corrida não semeia plano de musculação
   await expect(page.getByLabel('Como podemos te chamar?')).toHaveCount(0); // saiu do onboarding
+  // Cartão final do módulo: próximo passo é gravar a primeira corrida (não o texto de musculação).
+  await expect(page.getByRole('dialog', { name: /Tudo pronto para correr/ })).toBeVisible();
+  await expect(page.getByText('Seu plano está pronto')).toHaveCount(0);
 });
 
 test('erro de rede no passo final mostra aviso e deixa tentar de novo sem duplicar o plano', async ({ page, context }) => {

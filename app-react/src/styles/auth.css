@@ -271,6 +271,17 @@ h1.auth-logo__name { margin: 0; }
 .onb-progress__bar i { display: block; height: 100%; border-radius: inherit; background: var(--primary); transition: width .25s ease; }
 .onb-progress__label { margin: 6px 0 0; font-size: var(--fs-sm); color: var(--text-muted); text-align: center; }
 .onb-step__title { margin: 4px 0 2px; font-size: 1.25rem; text-align: center; outline: none; }
-.onb-actions { display: flex; gap: 10px; }
+/* Frase curta do passo (por que pedimos, o que dá para pular) e aviso suave de IMC. */
+.onb-why { margin: 0; font-size: var(--fs-sm); line-height: 1.4; color: var(--text-muted); text-align: center; }
+.onb-warn { margin: 0; padding: 8px var(--sp-3); border-radius: var(--r-md, 8px); background: var(--surface-2); color: var(--text); border: 1px solid var(--warning); }
+/* Voltar e Continuar fixos no rodapé da tela rolável (a mensagem de erro vem logo acima).
+   --onb-kb sobe a barra do tamanho do teclado (OnboardingScreen mede pelo visualViewport). */
+.onb-actions {
+  display: flex; gap: 10px;
+  position: sticky; bottom: var(--onb-kb, 0px); z-index: 2;
+  margin-top: 4px; padding: 10px 0 calc(6px + env(safe-area-inset-bottom, 0px));
+  background: var(--bg); box-shadow: 0 -8px 8px -6px var(--bg);
+}
+.onb-actions .btn { min-height: 44px; }
 .onb-actions .btn--primary { flex: 1; }
 @media (prefers-reduced-motion: reduce) { .onb-progress__bar i { transition: none; } }
