@@ -33,6 +33,7 @@ export const NAV_GROUPS = [
         key: 'pessoas', label: 'Pessoas', icon: 'users',
         tabs: [
           { to: '/users', label: 'Usuários' },
+          { to: '/usuarios-novos', label: 'Usuários novos' },
           { to: '/personais', label: 'Personais', group: 'Personais' },
           { to: '/verificacao-cref', label: 'Verificação de CREF', group: 'Personais' },
           { to: '/embaixadores', label: 'Embaixadores e influenciadores', group: 'Parcerias' },
@@ -160,6 +161,7 @@ export const TAB_HINTS = {
   '/bem-estar': 'Check-ins de sono, humor, água e nutrição dos alunos.',
   '/conquistas': 'Medalhas liberadas e recordes pessoais.',
   '/users': 'Lista e detalhe das contas: buscar, banir, ver treinos e dados.',
+  '/usuarios-novos': 'Quem se cadastrou há pouco e se já começou a usar o app.',
   '/atividades': 'Treinos, corridas e caminhadas executados: quem usa o app e quem parou.',
   '/uso-por-modulo': 'Quem usa musculação, só o Run ou os dois.',
   '/personais': 'Personais cadastrados, seus alunos e convites.',

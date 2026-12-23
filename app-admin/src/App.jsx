@@ -15,6 +15,7 @@ const Activities = lazy(() => import('./pages/Activities'));
 const Dashboard = lazy(() => import('./pages/Dashboard'));
 const MyReport = lazy(() => import('./pages/MyReport'));
 const UsersList = lazy(() => import('./pages/UsersList'));
+const NewUsers = lazy(() => import('./pages/NewUsers'));
 const Engagement = lazy(() => import('./pages/Engagement'));
 const AutoNotifications = lazy(() => import('./pages/AutoNotifications'));
 const SystemHealth = lazy(() => import('./pages/SystemHealth'));
@@ -90,6 +91,7 @@ function AppShell() {
             <Route index element={<Dashboard />} />
             <Route path="/meu-relatorio" element={<MyReport />} />
             <Route path="/users" element={<UsersList />} />
+            <Route path="/usuarios-novos" element={<NewUsers />} />
             <Route path="/users/:id" element={<UserDetail />} />
             <Route path="/atividades" element={<Activities />} />
             <Route path="/uso-por-modulo" element={<ModuleUsage />} />

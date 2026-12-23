@@ -183,7 +183,7 @@ describe('Layout', () => {
     expect(await screen.findByText(/não tem acesso a esta tela/)).toBeTruthy();
     expect(screen.queryByText('detalhe')).toBeNull();
     const pessoas = screen.getAllByRole('link', { name: /Pessoas/ })[0];
-    expect(pessoas.getAttribute('href')).toBe('/personais');
+    expect(pessoas.getAttribute('href')).toBe('/usuarios-novos');
   });
 
   it('topbar mostra e-mail e o menu da conta tem perfil, links e sair', () => {
