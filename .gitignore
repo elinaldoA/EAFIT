@@ -13,5 +13,6 @@ app-admin/public/song.mp3
 !.claude/CLAUDE.md
 .agents/
 .impeccable/
+.vscode/
 skills-lock.json
 marketing/videos/
