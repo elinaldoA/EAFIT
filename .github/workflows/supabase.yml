@@ -70,6 +70,8 @@ jobs:
           supabase/functions/send-weekly-emails/index.ts
           supabase/functions/send-incomplete-signup-emails/index.ts
           supabase/functions/email-unsubscribe/index.ts
+          supabase/functions/trainer-invite-optout/index.ts
+          supabase/functions/send-trainer-invites/index.ts
           supabase/functions/inactivity-reason/index.ts
           supabase/functions/resolve-geo/index.ts
           supabase/functions/marketing/index.ts
@@ -122,6 +124,8 @@ jobs:
           deploy resolve-geo --no-verify-jwt
           # email-unsubscribe: aberto de propósito, quem autoriza é o código assinado do e-mail.
           deploy email-unsubscribe --no-verify-jwt
+          # trainer-invite-optout: idem, pelo código assinado do convite de personal.
+          deploy trainer-invite-optout --no-verify-jwt
           # inactivity-reason: idem, pelo código assinado dos links da pesquisa de inatividade.
           deploy inactivity-reason --no-verify-jwt
           # push-event: aberto de propósito (o service worker não tem sessão); quem autoriza é o endpoint da inscrição push.
@@ -132,6 +136,7 @@ jobs:
           # Chamadas pelo pg_cron (x-cron-secret), como as de cima.
           deploy send-activation-emails --no-verify-jwt
           deploy send-incomplete-signup-emails --no-verify-jwt
+          deploy send-trainer-invites --no-verify-jwt
           deploy send-admin-digest --no-verify-jwt
           deploy send-ambassador-alerts --no-verify-jwt
           deploy send-charge-reminders --no-verify-jwt

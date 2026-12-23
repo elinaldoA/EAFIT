@@ -1,0 +1,22 @@
+{
+  "_doc": "Casos de paridade da importação de alunos: mesmos resultados no SQL (trainer_invite_clean_name/clean_email), em trainerInvites.ts e no front. Nome vazio = sem nome (null no banco).",
+  "names": [
+    { "in": "  Maria   da  Silva ", "out": "Maria da Silva" },
+    { "in": "=HYPERLINK(\"http://x.com\",\"a\")", "out": "HYPERLINKhttpx com,a" },
+    { "in": "-2+3", "out": "23" },
+    { "in": "@joao", "out": "joao" },
+    { "in": "Ana.Silva", "out": "Ana Silva" },
+    { "in": "José Ângelo O'Brien", "out": "José Ângelo O'Brien" },
+    { "in": "x\ty", "out": "x y" },
+    { "in": "   ", "out": "" }
+  ],
+  "emails": [
+    { "in": "  Maria@Exemplo.Invalid ", "out": "maria@exemplo.invalid" },
+    { "in": "a@b", "out": null },
+    { "in": "a..b@exemplo.invalid", "out": null },
+    { "in": "=cmd@exemplo.invalid", "out": null },
+    { "in": "josé@exemplo.invalid", "out": null },
+    { "in": "a b@exemplo.invalid", "out": null },
+    { "in": "", "out": null }
+  ]
+}
