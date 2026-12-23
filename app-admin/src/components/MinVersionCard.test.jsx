@@ -43,7 +43,7 @@ describe('versão mínima', () => {
     fireEvent.change(screen.getByLabelText('Abaixo dela'), { target: { value: 'block' } });
     fireEvent.click(screen.getByRole('button', { name: 'Salvar' }));
     expect(window.confirm).toHaveBeenCalledWith(expect.stringContaining('(1 pessoa(s)'));
-    await waitFor(() => expect(upsert).toHaveBeenCalledWith(expect.objectContaining({ key: 'min_version', value: { version: '0.3.4', mode: 'block', message: '' } })));
+    await waitFor(() => expect(mockRpc).toHaveBeenCalledWith('admin_save_setting', { p_key: 'min_version', p_value: { version: '0.3.4', mode: 'block', message: '' } }));
     expect(onSaved).toHaveBeenCalled();
   });
 

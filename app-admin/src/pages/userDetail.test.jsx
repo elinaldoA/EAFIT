@@ -508,23 +508,22 @@ describe('UserDetail', () => {
     expect(await screen.findByText('Erro: proibido')).toBeTruthy();
   });
 
-  it('aba Ações: tornar admin atualiza profiles e registra auditoria', async () => {
+  it('aba Ações: tornar admin usa a RPC admin_set_is_admin (auditoria no servidor)', async () => {
     renderPage();
     await screen.findByRole('heading', { name: 'Ana' });
     goTab('Ações');
     fireEvent.click(screen.getByText('Tornar admin'));
     expect(await screen.findByText('Ação concluída.')).toBeTruthy();
-    const tablesUsed = mockFrom.mock.calls.map(c => c[0]);
-    expect(tablesUsed).toContain('profiles');
-    expect(tablesUsed).toContain('admin_audit_log');
+    expect(mockRpc).toHaveBeenCalledWith('admin_set_is_admin', { p_target: 'u1', p_on: true });
+    expect(mockFrom.mock.calls.map(c => c[0])).not.toContain('admin_audit_log');
   });
 
-  it('aba Ações: liberar personal usa a RPC admin_set_trainer', async () => {
+  it('aba Ações: liberar personal usa a RPC admin_set_trainer_audited', async () => {
     renderPage();
     await screen.findByRole('heading', { name: 'Ana' });
     goTab('Ações');
     fireEvent.click(screen.getByText('Tornar personal trainer'));
-    await waitFor(() => expect(mockRpc).toHaveBeenCalledWith('admin_set_trainer', { p_user: 'u1', p_on: true }));
+    await waitFor(() => expect(mockRpc).toHaveBeenCalledWith('admin_set_trainer_audited', { p_user: 'u1', p_on: true }));
   });
 
   it('aba Ações: remover personal existente', async () => {
@@ -533,7 +532,7 @@ describe('UserDetail', () => {
     await screen.findByRole('heading', { name: 'Ana' });
     goTab('Ações');
     fireEvent.click(await screen.findByText('Remover personal (código XYZ)'));
-    await waitFor(() => expect(mockRpc).toHaveBeenCalledWith('admin_set_trainer', { p_user: 'u1', p_on: false }));
+    await waitFor(() => expect(mockRpc).toHaveBeenCalledWith('admin_set_trainer_audited', { p_user: 'u1', p_on: false }));
   });
 
   it('aba Ações: gerar plano chama admin-generate-plan', async () => {

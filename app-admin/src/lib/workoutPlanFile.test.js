@@ -1,9 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-const { mockRpc, mockInsert } = vi.hoisted(() => ({ mockRpc: vi.fn(), mockInsert: vi.fn() }));
-vi.mock('./supabase', () => ({ db: { rpc: mockRpc, from: () => ({ insert: mockInsert }) } }));
+const { mockRpc } = vi.hoisted(() => ({ mockRpc: vi.fn() }));
+vi.mock('./supabase', () => ({ db: { rpc: mockRpc } }));
 
-import { buildPlanExport, parsePlanFile, summarizePlan, importPlanForUser } from './workoutPlanFile';
+import { buildPlanExport, parsePlanFile, summarizePlan, importPlanForUser, logPlanExport } from './workoutPlanFile';
 
 const active = {
   name: 'Plano A', duration_weeks: 4,
@@ -16,7 +16,7 @@ const active = {
   ],
 };
 
-beforeEach(() => { vi.clearAllMocks(); mockInsert.mockResolvedValue({ error: null }); });
+beforeEach(() => { vi.clearAllMocks(); });
 
 describe('workoutPlanFile', () => {
   it('exporta e reimporta o mesmo plano', () => {
@@ -48,17 +48,23 @@ describe('workoutPlanFile', () => {
     mockRpc.mockResolvedValue({ error: null });
     const { plan } = parsePlanFile(JSON.stringify(buildPlanExport(active)));
     await importPlanForUser('u1', plan, { activate: true, adminId: 'a1' });
-    expect(mockRpc).toHaveBeenCalledWith('create_workout_plan', expect.objectContaining({
+    expect(mockRpc).toHaveBeenCalledTimes(1);
+    expect(mockRpc).toHaveBeenCalledWith('admin_import_workout_plan', expect.objectContaining({
       p_user_id: 'u1', p_name: 'Plano A', p_activate: true, p_duration_weeks: 4,
+      p_summary: expect.objectContaining({ days: expect.any(Number), exercises: expect.any(Number) }),
     }));
-    expect(mockInsert).toHaveBeenCalledWith(expect.objectContaining({ action: 'importWorkoutPlan', target_user_id: 'u1' }));
+  });
+
+  it('logPlanExport registra o evento pela RPC admin_log_event', async () => {
+    mockRpc.mockResolvedValue({ error: null });
+    await logPlanExport('u1', 'a1', 'Plano A');
+    expect(mockRpc).toHaveBeenCalledWith('admin_log_event', { p_action: 'exportWorkoutPlan', p_target: 'u1', p_details: { name: 'Plano A' } });
   });
 
   it('propaga erro do RPC sem auditar', async () => {
     mockRpc.mockResolvedValue({ error: new Error('boom') });
     const { plan } = parsePlanFile(JSON.stringify(buildPlanExport(active)));
     await expect(importPlanForUser('u1', plan, { activate: false, adminId: 'a1' })).rejects.toThrow('boom');
-    expect(mockInsert).not.toHaveBeenCalled();
   });
 });
 

@@ -21,31 +21,16 @@ describe('administradores', () => {
     expect(await fetchAdmins()).toEqual([{ id: 'a1', email: 'adm@x.com', name: 'Adm', createdAt: 't1', lastSignIn: null }]);
   });
 
-  it('removeAdmin tira is_admin e registra na auditoria', async () => {
-    const eq = vi.fn().mockResolvedValue({ error: null });
-    const update = vi.fn(() => ({ eq }));
-    const insert = vi.fn().mockResolvedValue({ error: null });
-    mockFrom.mockImplementation(table => (table === 'profiles' ? { update } : { insert }));
+  it('removeAdmin chama a RPC que remove e audita na mesma transação', async () => {
+    mockRpc.mockResolvedValue({ data: null, error: null });
     await removeAdmin('u2', 'adm1');
-    expect(update).toHaveBeenCalledWith({ is_admin: false });
-    expect(eq).toHaveBeenCalledWith('id', 'u2');
-    expect(insert).toHaveBeenCalledWith({ admin_id: 'adm1', target_user_id: 'u2', action: 'demoteAdmin', details: null });
+    expect(mockRpc).toHaveBeenCalledWith('admin_set_is_admin', { p_target: 'u2', p_on: false });
+    expect(mockFrom).not.toHaveBeenCalled();
   });
 
-  it('removeAdmin falha se o update falhar e não registra auditoria', async () => {
-    const insert = vi.fn();
-    mockFrom.mockImplementation(table => (table === 'profiles'
-      ? { update: () => ({ eq: () => Promise.resolve({ error: new Error('not_authorized') }) }) }
-      : { insert }));
-    await expect(removeAdmin('u2', 'adm1')).rejects.toThrow('not_authorized');
-    expect(insert).not.toHaveBeenCalled();
-  });
-
-  it('falha só na auditoria não desfaz a remoção', async () => {
-    mockFrom.mockImplementation(table => (table === 'profiles'
-      ? { update: () => ({ eq: () => Promise.resolve({ error: null }) }) }
-      : { insert: () => Promise.resolve({ error: new Error('rls') }) }));
-    await expect(removeAdmin('u2', 'adm1')).resolves.toBeUndefined();
+  it('removeAdmin propaga o erro da RPC (ex.: último superadmin)', async () => {
+    mockRpc.mockResolvedValue({ data: null, error: new Error('last_superadmin') });
+    await expect(removeAdmin('u2', 'adm1')).rejects.toThrow('last_superadmin');
   });
 });
 

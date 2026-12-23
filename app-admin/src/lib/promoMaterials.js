@@ -62,7 +62,7 @@ export async function fetchPromoMaterials() {
 // texto pronto (o app junta o link do parceiro); sourceMediaId, o item da
 // Biblioteca de mídia de onde veio.
 export async function uploadPromoMaterial({
-  title, description, audience = 'todos', file, adminId, campaignId = null, caption = '', sourceMediaId = null,
+  title, description, audience = 'todos', file, adminId: _adminId, campaignId = null, caption = '', sourceMediaId = null,
 }) {
   const path = storagePathFor(file);
   const { error: upErr } = await db.storage.from(BUCKET).upload(path, file, { contentType: file.type, upsert: false });
@@ -82,7 +82,7 @@ export async function uploadPromoMaterial({
   }
 }
 
-export async function removePromoMaterial({ item, adminId }) {
+export async function removePromoMaterial({ item, adminId: _adminId }) {
   const { error } = await db.rpc('admin_remove_promo_material', { p_id: item.id });
   if (error) throw error;
   await db.storage.from(BUCKET).remove([item.storage_path]);

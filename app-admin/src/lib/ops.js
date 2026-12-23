@@ -17,7 +17,7 @@ export async function fetchAdmins() {
 
 // RPC admin_set_is_admin: confere superadmin, código recente e último superadmin,
 // e grava a auditoria na mesma transação.
-export async function removeAdmin(userId, adminId) {
+export async function removeAdmin(userId, _adminId) {
   const { error } = await db.rpc('admin_set_is_admin', { p_target: userId, p_on: false });
   if (error) throw error;
 }

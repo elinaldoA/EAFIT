@@ -92,28 +92,19 @@ describe('correção de treino', () => {
   });
 
   it('fixWorkoutSet grava e registra o antes e o depois na auditoria', async () => {
-    const eq = vi.fn().mockResolvedValue({ error: null });
-    const update = vi.fn(() => ({ eq }));
-    const insert = vi.fn().mockResolvedValue({ error: null });
-    mockFrom.mockImplementation(t => (t === 'exercise_sets' ? { update } : { insert }));
+    mockRpc.mockResolvedValue({ data: null, error: null });
     await fixWorkoutSet({ id: 's1', exercise_name: 'Supino', set_number: 2, carga: 800, reps: 8 }, { carga: 80, reps: 8 }, 'adm1', 'u1');
-    expect(update.mock.calls[0][0]).toMatchObject({ carga: 80, reps: 8 });
-    expect(eq).toHaveBeenCalledWith('id', 's1');
-    expect(insert).toHaveBeenCalledWith({
-      admin_id: 'adm1', target_user_id: 'u1', action: 'fixWorkoutSet',
-      details: { exercise: 'Supino', set: 2, from: { carga: 800, reps: 8 }, to: { carga: 80, reps: 8 } },
-    });
+    // O antes/depois e a auditoria são montados no servidor, na mesma transação.
+    expect(mockRpc).toHaveBeenCalledWith('admin_fix_workout_set', { p_set: 's1', p_fields: { carga: 80, reps: 8 } });
+    expect(mockFrom).not.toHaveBeenCalled();
   });
 
-  it('deleteWorkout apaga e audita; erro não audita', async () => {
-    const insert = vi.fn().mockResolvedValue({ error: null });
-    let result = { error: null };
-    mockFrom.mockImplementation(t => (t === 'workouts' ? { delete: () => ({ eq: () => Promise.resolve(result) }) } : { insert }));
+  it('deleteWorkout chama a RPC; o erro sobe', async () => {
+    mockRpc.mockResolvedValue({ data: null, error: null });
     await deleteWorkout({ id: 'w1', workout_date: '2026-10-07', day_of_week: 'Quarta' }, 'adm1', 'u1');
-    expect(insert).toHaveBeenCalledTimes(1);
-    result = { error: new Error('rls') };
+    expect(mockRpc).toHaveBeenCalledWith('admin_delete_workout', { p_id: 'w1' });
+    mockRpc.mockResolvedValue({ data: null, error: new Error('rls') });
     await expect(deleteWorkout({ id: 'w1' }, 'adm1', 'u1')).rejects.toThrow('rls');
-    expect(insert).toHaveBeenCalledTimes(1);
   });
 
   it('UserWorkoutsTab: corrige uma série e apaga um treino', async () => {

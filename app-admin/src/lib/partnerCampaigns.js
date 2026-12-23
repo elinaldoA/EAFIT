@@ -194,7 +194,7 @@ function friendlyError(error) {
 }
 
 // Apaga a campanha e os arquivos dela.
-export async function deleteCampaign(c, adminId) {
+export async function deleteCampaign(c, _adminId) {
   const { data: paths, error } = await db.rpc('admin_delete_partner_campaign', { p_id: c.id });
   if (error) throw error;
   if (paths?.length) await db.storage.from('promo-materials').remove(paths);

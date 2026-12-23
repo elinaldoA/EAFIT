@@ -42,7 +42,7 @@ describe('PushCapCard', () => {
     expect(screen.getByText(/já estariam no limite/).closest('p').textContent).toContain('Com teto de 3, 4 pessoa(s)');
     fireEvent.click(screen.getByRole('button', { name: 'Salvar' }));
     await waitFor(() => expect(screen.getByText(/Salvo: no máximo 3/)).toBeTruthy());
-    expect(upsert).toHaveBeenCalledWith(expect.objectContaining({ key: 'push_cap', value: { maxPerWeek: 3 }, updated_by: 'adm1' }));
+    expect(mockRpc).toHaveBeenCalledWith('admin_save_setting', { p_key: 'push_cap', p_value: { maxPerWeek: 3 } });
   });
 
   it('vazio = sem limite; número inválido bloqueia o botão', async () => {

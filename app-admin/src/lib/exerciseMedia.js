@@ -79,7 +79,7 @@ export async function fetchMediaScreen() {
   return buildRows(lib, media);
 }
 
-export async function uploadExerciseMedia({ nome, file, previousPath, adminId }) {
+export async function uploadExerciseMedia({ nome, file, previousPath, adminId: _adminId }) {
   const path = storagePathFor(nome, file);
   const { error: upErr } = await db.storage.from(BUCKET).upload(path, file, { contentType: file.type, upsert: false });
   if (upErr) throw upErr;
@@ -96,7 +96,7 @@ export async function uploadExerciseMedia({ nome, file, previousPath, adminId })
   if (previousPath) await db.storage.from(BUCKET).remove([previousPath]);
 }
 
-export async function removeExerciseMedia({ nome, path, adminId }) {
+export async function removeExerciseMedia({ nome, path, adminId: _adminId }) {
   const { error } = await db.rpc('admin_remove_exercise_media', { p_nome: nome });
   if (error) throw error;
   await db.storage.from(BUCKET).remove([path]);

@@ -73,7 +73,7 @@ export async function gatherUserExport(userId, detail) {
 }
 
 // Gera e baixa o arquivo. Devolve as seções que ficaram de fora.
-export async function downloadUserExport(userId, detail, adminId) {
+export async function downloadUserExport(userId, detail, _adminId) {
   const data = await gatherUserExport(userId, detail);
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);

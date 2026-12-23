@@ -205,13 +205,13 @@ export function parseSetNumber(raw) {
   return Number.isFinite(n) && n >= 0 && n <= 2000 ? { ok: true, value: n } : { ok: false };
 }
 
-export async function fixWorkoutSet(set, fields, adminId, userId) {
+export async function fixWorkoutSet(set, fields, _adminId, _userId) {
   const { error } = await db.rpc('admin_fix_workout_set', { p_set: set.id, p_fields: fields });
   if (error) throw error;
 }
 
 // Apaga o treino e as séries dele (exercise_sets/exercise_logs caem em cascata).
-export async function deleteWorkout(workout, adminId, userId) {
+export async function deleteWorkout(workout, _adminId, _userId) {
   const { error } = await db.rpc('admin_delete_workout', { p_id: workout.id });
   if (error) throw error;
 }

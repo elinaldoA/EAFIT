@@ -286,7 +286,7 @@ export async function fetchSettings() {
 }
 
 // Grava a chave e registra no log de auditoria (quem mudou o quê).
-export async function saveSetting(key, value, adminId) {
+export async function saveSetting(key, value, _adminId) {
   // A RPC grava a chave e a auditoria na mesma transação (adminId vem do JWT).
   const { error } = await db.rpc('admin_save_setting', { p_key: key, p_value: value });
   if (error) throw error;

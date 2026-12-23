@@ -1,12 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-const h = vi.hoisted(() => ({ upload: vi.fn(), remove: vi.fn(), insert: vi.fn(), del: vi.fn(), audit: vi.fn() }));
+const h = vi.hoisted(() => ({ upload: vi.fn(), remove: vi.fn(), rpc: vi.fn() }));
 vi.mock('./supabase', () => ({
   db: {
     storage: { from: () => ({ upload: h.upload, remove: h.remove }) },
-    from: table => (table === 'admin_audit_log'
-      ? { insert: h.audit }
-      : { insert: h.insert, delete: () => ({ eq: h.del }) }),
+    rpc: h.rpc,
   },
 }));
 
@@ -41,12 +39,14 @@ describe('promoMaterials (admin)', () => {
   it('sobe o arquivo, grava a linha e registra na auditoria', async () => {
     await uploadPromoMaterial({ title: ' Logo ', description: ' PNG ', audience: 'embaixador', file: file('logo.png', 'image/png'), adminId: 'adm' });
     expect(h.upload).toHaveBeenCalled();
-    expect(h.insert).toHaveBeenCalledWith(expect.objectContaining({ title: 'Logo', description: 'PNG', file_name: 'logo.png', created_by: 'adm', audience: 'embaixador' }));
-    expect(h.audit).toHaveBeenCalledWith(expect.objectContaining({ action: 'promoMaterialUpload' }));
+    // Linha e auditoria saem numa RPC só; o navegador não grava mais o log.
+    expect(h.rpc).toHaveBeenCalledWith('admin_add_promo_material', expect.objectContaining({
+      p_title: 'Logo', p_description: 'PNG', p_file_name: 'logo.png', p_audience: 'embaixador', p_campaign_id: null, p_source_media_id: null,
+    }));
   });
 
   it('se a linha falhar, apaga o arquivo enviado', async () => {
-    h.insert.mockResolvedValue({ error: new Error('rls') });
+    h.rpc.mockResolvedValue({ error: new Error('rls') });
     await expect(uploadPromoMaterial({ title: 'x', description: '', file: file('a.png', 'image/png'), adminId: 'adm' })).rejects.toThrow('rls');
     expect(h.remove).toHaveBeenCalled();
   });
@@ -66,14 +66,14 @@ describe('promoMaterials (admin)', () => {
     const media = { id: 'mm1', kind: 'video', url: 'https://cdn/123-reels-liga.mp4', storage_path: '123-reels-liga.mp4' };
     await sendMediaToPartners({ media, title: 'Liga do mês', description: 'Vídeo', audience: 'todos', caption: ' Bora? ', adminId: 'adm', fetchFn });
     expect(fetchFn).toHaveBeenCalledWith('https://cdn/123-reels-liga.mp4');
-    expect(h.insert).toHaveBeenCalledWith(expect.objectContaining({
-      title: 'Liga do mês', file_name: 'reels-liga.mp4', mime_type: 'video/mp4', caption: 'Bora?', source_media_id: 'mm1', audience: 'todos',
+    expect(h.rpc).toHaveBeenCalledWith('admin_add_promo_material', expect.objectContaining({
+      p_title: 'Liga do mês', p_file_name: 'reels-liga.mp4', p_mime_type: 'video/mp4', p_caption: 'Bora?', p_source_media_id: 'mm1', p_audience: 'todos',
     }));
   });
 
   it('remove a linha e o arquivo', async () => {
     await removePromoMaterial({ item: { id: 'm1', title: 'Logo', storage_path: 'p.png' }, adminId: 'adm' });
-    expect(h.del).toHaveBeenCalledWith('id', 'm1');
+    expect(h.rpc).toHaveBeenCalledWith('admin_remove_promo_material', { p_id: 'm1' });
     expect(h.remove).toHaveBeenCalledWith(['p.png']);
   });
 });

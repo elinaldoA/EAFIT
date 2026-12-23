@@ -8,7 +8,7 @@ vi.mock('../lib/adminAccess', async orig => ({ ...(await orig()), ...lib }));
 
 import AdminAccessEditor from './AdminAccessEditor';
 import { NAV_GROUPS } from './Layout/nav';
-import { EXTRA_AREAS, SCREENS, accessErrorMessage, effectiveAreas, isHidden, visibleNav } from '../lib/adminAccess';
+import { AREA_LABELS, EXTRA_AREAS, SCREENS, accessErrorMessage, effectiveAreas, isHidden, visibleNav } from '../lib/adminAccess';
 
 const ADMIN = { id: 'u1', email: 'ana@x.com', role: 'suporte', extraAreas: [], hiddenScreens: ['/lgpd'] };
 
@@ -33,7 +33,8 @@ describe('adminAccess', () => {
 
 describe('erros e áreas extras', () => {
   it('lista só as áreas aceitas pela constraint', () => {
-    expect(EXTRA_AREAS).toEqual(['users', 'notifications', 'segments', 'content', 'settings']);
+    expect(EXTRA_AREAS).toEqual(['users', 'notifications', 'segments', 'content', 'settings', 'marketing']);
+    for (const a of EXTRA_AREAS) expect(AREA_LABELS[a]).toBeTruthy();
   });
   it('traduz os códigos de erro das RPCs', () => {
     for (const c of ['invalid_area', 'target_not_admin', 'last_superadmin', 'reauth_required', 'not_authorized']) {
@@ -64,11 +65,11 @@ describe('AdminAccessEditor', () => {
     expect(onSaved).toHaveBeenCalled();
   });
 
-  it('não oferece marketing nem admins como área extra e mostra erro em português', async () => {
+  it('oferece marketing mas não admins como área extra e mostra erro em português', async () => {
     lib.saveAdmin.mockRejectedValue(new Error('Precisa existir ao menos um superadmin.'));
     vi.spyOn(window, 'confirm').mockReturnValue(true);
     render(<AdminAccessEditor admin={ADMIN} adminId="adm1" canEdit onSaved={() => {}} />);
-    expect(screen.queryByLabelText(/Pode alterar: Marketing/)).toBeNull();
+    expect(screen.getByLabelText(/Pode alterar: Marketing/)).toBeTruthy();
     expect(screen.queryByLabelText(/Pode alterar: Sistema/)).toBeNull();
     fireEvent.click(screen.getByText('Salvar permissões'));
     expect((await screen.findByRole('alert')).textContent).toContain('Erro: Precisa existir');

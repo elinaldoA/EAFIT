@@ -56,6 +56,6 @@ describe('moderation', () => {
     expect(await screen.findByText('Treino idiota 2')).toBeTruthy();
     fireEvent.change(screen.getByLabelText('Palavras bloqueadas'), { target: { value: 'idiota\nburro' } });
     fireEvent.click(screen.getByRole('button', { name: 'Salvar' }));
-    await waitFor(() => expect(upsert).toHaveBeenCalledWith(expect.objectContaining({ key: 'feed_blocked_words', value: { words: ['idiota', 'burro'] } })));
+    await waitFor(() => expect(mockRpc).toHaveBeenCalledWith('admin_save_setting', { p_key: 'feed_blocked_words', p_value: { words: ['idiota', 'burro'] } }));
   });
 });

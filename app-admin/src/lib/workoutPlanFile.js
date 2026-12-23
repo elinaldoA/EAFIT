@@ -119,7 +119,7 @@ export function summarizePlan(plan) {
 
 // Cria o plano para o usuário e registra na auditoria na mesma transação
 // (RPC admin_import_workout_plan, área users).
-export async function importPlanForUser(userId, plan, { activate, adminId }) {
+export async function importPlanForUser(userId, plan, { activate, adminId: _adminId }) {
   const today = new Date();
   const start = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
   const { error } = await db.rpc('admin_import_workout_plan', {
