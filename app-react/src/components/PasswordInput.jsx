@@ -3,7 +3,8 @@ import { useId, useState } from 'react';
 import { t } from '../lib/i18n';
 // Campo de senha com botão de mostrar/ocultar — no celular, sem ver o que foi
 // digitado, errar a senha no cadastro é o motivo nº 1 de "não consigo entrar".
-export default function PasswordInput({ label, value, onChange, autoComplete, autoFocus, minLength, hint }) {
+// `invalid` + `errorId`: o campo fica aria-invalid e descrito pela mensagem de erro do formulário.
+export default function PasswordInput({ label, value, onChange, autoComplete, autoFocus, minLength, hint, invalid = false, errorId }) {
   const id = useId();
   const [visible, setVisible] = useState(false);
   return (
@@ -20,7 +21,8 @@ export default function PasswordInput({ label, value, onChange, autoComplete, au
           autoFocus={autoFocus}
           minLength={minLength}
           required
-          aria-describedby={hint ? `${id}-hint` : undefined}
+          aria-invalid={invalid || undefined}
+          aria-describedby={[invalid ? errorId : null, hint ? `${id}-hint` : null].filter(Boolean).join(' ') || undefined}
         />
         <button
           type="button"

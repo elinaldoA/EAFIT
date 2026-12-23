@@ -1,5 +1,5 @@
 import { t, decimal, locale } from '../lib/i18n';
-import { heightToCm, BODY_FIELD_IDS } from '../lib/profileValidation';
+import { heightToCm, BODY_FIELD_IDS, BODY_LIMITS } from '../lib/profileValidation';
 import { invalidProps } from '../lib/fieldErrors';
 import FieldError from './FieldError';
 
@@ -32,7 +32,7 @@ export default function ProfileBodySection({
           <label className="profile-field__label" htmlFor="profileIdade">{t('Idade')}</label>
           <input
             type="number" id={ID.idade} inputMode="numeric" className="input input--sm" placeholder={t('Ex: 28')}
-            min="14" max="100" value={idade} {...invalidProps(ID.idade, errors.idade)} onChange={change('idade', setIdade)}
+            min={BODY_LIMITS.idade[0]} max={BODY_LIMITS.idade[1]} value={idade} {...invalidProps(ID.idade, errors.idade)} onChange={change('idade', setIdade)}
           />
           <FieldError id={ID.idade} message={errors.idade} />
         </div>
@@ -42,7 +42,7 @@ export default function ProfileBodySection({
           <label className="profile-field__label" htmlFor="profilePeso">{t('Peso (kg)')}</label>
           <input
             type="number" id={ID.peso} inputMode="decimal" className="input input--sm" placeholder={t('Ex: 85')}
-            min="30" max="300" step="0.1" value={peso} {...invalidProps(ID.peso, errors.peso)} onChange={change('peso', setPeso)}
+            min={BODY_LIMITS.peso[0]} max={BODY_LIMITS.peso[1]} step="0.1" value={peso} {...invalidProps(ID.peso, errors.peso)} onChange={change('peso', setPeso)}
           />
           <FieldError id={ID.peso} message={errors.peso} />
         </div>
@@ -50,7 +50,7 @@ export default function ProfileBodySection({
           <label className="profile-field__label" htmlFor="profileAltura">{t('Altura (cm)')}</label>
           <input
             type="number" id={ID.altura} inputMode="numeric" className="input input--sm" placeholder={t('Ex: 178')}
-            min="100" max="250" value={altura} {...invalidProps(ID.altura, errors.altura)} onChange={change('altura', setAltura)}
+            min={BODY_LIMITS.altura[0]} max={BODY_LIMITS.altura[1]} value={altura} {...invalidProps(ID.altura, errors.altura)} onChange={change('altura', setAltura)}
             onBlur={e => setAltura(heightToCm(e.target.value))}
           />
           <FieldError id={ID.altura} message={errors.altura} />
@@ -60,7 +60,7 @@ export default function ProfileBodySection({
         <label className="profile-field__label" htmlFor="profilePesoAlvo">{t('Peso alvo (kg)')}</label>
         <input
           type="number" id={ID.pesoAlvo} inputMode="decimal" className="input input--sm" placeholder={t('Ex: 80')}
-          min="30" max="300" step="0.1" value={pesoAlvo} {...invalidProps(ID.pesoAlvo, errors.pesoAlvo)} onChange={change('pesoAlvo', setPesoAlvo)}
+          min={BODY_LIMITS.peso[0]} max={BODY_LIMITS.peso[1]} step="0.1" value={pesoAlvo} {...invalidProps(ID.pesoAlvo, errors.pesoAlvo)} onChange={change('pesoAlvo', setPesoAlvo)}
         />
         <FieldError id={ID.pesoAlvo} message={errors.pesoAlvo} />
       </div>

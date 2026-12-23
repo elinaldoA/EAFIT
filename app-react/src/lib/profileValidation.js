@@ -35,11 +35,28 @@ export function heightToCm(value) {
 export function bodyErrors({ sexo, idade, peso, altura, pesoAlvo }, { onboarding = false } = {}) {
   const errors = {};
   if (onboarding ? !['M', 'F'].includes(sexo) : sexo && !['M', 'F'].includes(sexo)) errors.sexo = t('Selecione o sexo biológico.');
-  if ((onboarding || filled(idade)) && !inRange(idade, BODY_LIMITS.idade)) errors.idade = t('Informe uma idade válida (14–100).');
-  if (!inRange(peso, BODY_LIMITS.peso)) errors.peso = t('Informe um peso entre 30 e 300 kg.');
-  if (!inRange(altura, BODY_LIMITS.altura)) errors.altura = t('Informe a altura entre 100 e 250 cm.');
-  if (filled(pesoAlvo) && !inRange(pesoAlvo, BODY_LIMITS.peso)) errors.pesoAlvo = t('Informe um peso alvo entre 30 e 300 kg.');
+  const [idadeMin, idadeMax] = BODY_LIMITS.idade;
+  const [pesoMin, pesoMax] = BODY_LIMITS.peso;
+  const [alturaMin, alturaMax] = BODY_LIMITS.altura;
+  if ((onboarding || filled(idade)) && !inRange(idade, BODY_LIMITS.idade)) errors.idade = t('Informe uma idade válida ({min}–{max}).', { min: idadeMin, max: idadeMax });
+  if (!inRange(peso, BODY_LIMITS.peso)) errors.peso = t('Informe um peso entre {min} e {max} kg.', { min: pesoMin, max: pesoMax });
+  if (!inRange(altura, BODY_LIMITS.altura)) errors.altura = t('Informe a altura entre {min} e {max} cm.', { min: alturaMin, max: alturaMax });
+  if (filled(pesoAlvo) && !inRange(pesoAlvo, BODY_LIMITS.peso)) errors.pesoAlvo = t('Informe um peso alvo entre {min} e {max} kg.', { min: pesoMin, max: pesoMax });
   return errors;
+}
+
+// IMC fora desta faixa quase sempre é erro de digitação (peso em libras, altura
+// sem um dígito). Só avisa: quem está mesmo nessa faixa continua normalmente.
+export const BMI_PLAUSIBLE = [13, 60];
+
+// IMC (uma casa decimal) quando peso e altura estão dentro dos limites e o valor
+// é incomum; senão null. `altura` em centímetros (ou metros, como no cadastro).
+export function unusualBmi(peso, altura) {
+  const cm = heightToCm(altura);
+  if (!inRange(peso, BODY_LIMITS.peso) || !inRange(cm, BODY_LIMITS.altura)) return null;
+  const m = num(cm) / 100;
+  const bmi = num(peso) / (m * m);
+  return bmi < BMI_PLAUSIBLE[0] || bmi > BMI_PLAUSIBLE[1] ? Math.round(bmi * 10) / 10 : null;
 }
 
 // Nome, sobrenome e apelido sem espaços nas pontas e com tamanho limitado.

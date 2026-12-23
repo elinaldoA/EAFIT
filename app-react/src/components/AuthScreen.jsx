@@ -36,12 +36,14 @@ const MODES = {
 export default function AuthScreen() {
   const { login, loginWithGoogle, signup, requestPasswordReset, resendConfirmation, linkError } = useAuth();
   const emailId = useId();
+  const msgId = `${emailId}-msg`;
   // Link ?esporte=<módulo> de um esporte que ainda não abriu: avisa que o cadastro cai em Musculação.
   const { released } = useSportModule();
   const sportNotice = unreleasedSportNotice(released);
   const [mode, setMode] = useState(() => (isKnownUser() ? 'login' : 'signup'));
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  // `field` (email | password): campo que causou o erro, marcado como inválido.
   const [msg, setMsg] = useState(() => (linkError ? { text: linkError, type: 'error' } : { text: '', type: '' }));
   const [needsConfirmation, setNeedsConfirmation] = useState(false);
   // "Sou aluno" (padrão) ou "Sou personal": só liga o pedido de acesso depois do login.
@@ -93,6 +95,11 @@ export default function AuthScreen() {
     if (mode === 'signup' && (email || password)) trackAuthEvent('signup_start');
   }, [mode, email, password]);
 
+  // Mexeu no campo que causou o erro: a mensagem (e a marca de inválido) some.
+  function clearFieldError(field) {
+    if (msg.field === field) setMsg({ text: '', type: '' });
+  }
+
   function switchMode(next) {
     setMode(next);
     setMsg({ text: '', type: '' });
@@ -108,15 +115,15 @@ export default function AuthScreen() {
     if (signingUp) trackAuthEvent('signup_submit');
     if (!cleanEmail) {
       if (signingUp) trackAuthEvent('signup_error', 'sem_email');
-      setMsg({ text: t('Informe seu e-mail.'), type: 'error' }); return;
+      setMsg({ text: t('Informe seu e-mail.'), type: 'error', field: 'email' }); return;
     }
     if (!EMAIL_RE.test(cleanEmail)) {
       if (signingUp) trackAuthEvent('signup_error', 'email_invalido');
-      setMsg({ text: t('E-mail inválido.'), type: 'error' }); return;
+      setMsg({ text: t('E-mail inválido.'), type: 'error', field: 'email' }); return;
     }
     if (mode !== 'forgot' && !password) {
       if (signingUp) trackAuthEvent('signup_error', 'sem_senha');
-      setMsg({ text: t('Informe sua senha.'), type: 'error' }); return;
+      setMsg({ text: t('Informe sua senha.'), type: 'error', field: 'password' }); return;
     }
 
     setBusy(true);
@@ -139,7 +146,7 @@ export default function AuthScreen() {
       setPassword('');
       setNeedsConfirmation(false);
       setGoogleError('');
-      setMsg({ text: result.error, type: 'error' });
+      setMsg({ text: result.error, type: 'error', field: 'email' });
     } else if (result.error) {
       setMsg({ text: result.error, type: 'error' });
       setNeedsConfirmation(!!result.needsConfirmation);
@@ -229,6 +236,7 @@ export default function AuthScreen() {
   }
 
   const labels = MODES[mode];
+  const emailInvalid = msg.type === 'error' && msg.field === 'email';
 
   return (
     <div id="authScreen" className="auth-screen">
@@ -273,7 +281,7 @@ export default function AuthScreen() {
             <button type="button" className="btn btn--outline btn--full" disabled={busy || offline || resendIn > 0} onClick={handleResendFromCheck}>
               {resendIn > 0 ? t('Reenviar link em {s}s', { s: resendIn }) : t('Reenviar link de confirmação')}
             </button>
-            <p className={`auth-form__msg${confirmMsg.type ? ' auth-form__msg--' + confirmMsg.type : ''}`} role="status" aria-live="polite">{confirmMsg.text}</p>
+            <p key={confirmMsg.type} className={`auth-form__msg${confirmMsg.type ? ' auth-form__msg--' + confirmMsg.type : ''}`} role={confirmMsg.type === 'error' ? 'alert' : 'status'}>{confirmMsg.text}</p>
             <button type="button" className="auth-form__link" onClick={backToSignup}>{t('E-mail errado? Usar outro e-mail')}</button>
             <button type="button" className="auth-form__link" onClick={goToLogin}>{t('Já confirmei: entrar')}</button>
           </div>
@@ -325,7 +333,8 @@ export default function AuthScreen() {
             <input
               id={emailId} type="email" className="input" inputMode="email"
               autoComplete={mode === 'signup' ? 'email' : 'username'} autoCapitalize="none" spellCheck={false}
-              value={email} onChange={e => setEmail(e.target.value)} required
+              value={email} onChange={e => { setEmail(e.target.value); clearFieldError('email'); }} required
+              aria-invalid={emailInvalid || undefined} aria-describedby={emailInvalid ? msgId : undefined}
             />
           </div>
 
@@ -334,10 +343,11 @@ export default function AuthScreen() {
               key={mode}
               label={t('Senha')}
               value={password}
-              onChange={setPassword}
+              onChange={value => { setPassword(value); clearFieldError('password'); }}
               autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
               minLength={mode === 'signup' ? MIN_PASSWORD : undefined}
               hint={mode === 'signup' ? t('Mínimo de 8 caracteres.') : undefined}
+              invalid={msg.type === 'error' && msg.field === 'password'} errorId={msgId}
             />
           )}
 
@@ -358,7 +368,7 @@ export default function AuthScreen() {
             </p>
           )}
 
-          <p className={`auth-form__msg${msg.type ? ' auth-form__msg--' + msg.type : ''}`} role="status" aria-live="polite">
+          <p key={msg.type} id={msgId} className={`auth-form__msg${msg.type ? ' auth-form__msg--' + msg.type : ''}`} role={msg.type === 'error' ? 'alert' : 'status'}>
             {msg.text}
           </p>
 
