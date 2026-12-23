@@ -3,6 +3,7 @@ import { useToast } from '../context/useToast';
 import { updateClientProfile, friendlyTrainerError } from '../lib/trainer';
 
 import { t } from '../lib/i18n';
+import { ageError } from '../lib/profileValidation';
 import IconText from '../components/IconText';
 const GOALS = {
   massa: t('Ganho de massa'), forca: t('Aumento de força'), emagrecer: t('Emagrecimento'),
@@ -29,6 +30,8 @@ export default function ClientProfileEdit({ clientId, profile, onSaved }) {
 
   async function handleSave() {
     if (!f.nome.trim()) { setError(t('Informe o nome do aluno.')); return; }
+    // Só cobra a idade que o personal mudou: cadastro antigo fora da faixa não trava os outros campos.
+    if (f.idade.trim() && f.idade !== num(profile.idade) && ageError(f.idade)) { setError(ageError(f.idade)); return; }
     if (!PHONE_OK.test(f.emergenciaTel.trim())) { setError(t('Telefone de emergência: use só números, +, parênteses, espaço, ponto ou traço (até 20).')); return; }
     setBusy(true); setError('');
     try {

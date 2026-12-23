@@ -12,7 +12,7 @@ type Text = { title: string; body: string };
 const PROTEIN_PER_KG: Record<string, number> = {
   massa: 2.0, forca: 1.8, emagrecer: 2.0, definicao: 2.2, saude: 1.4, resistencia: 1.5,
 };
-const BODY_LIMITS = { idade: [14, 100], peso: [30, 300], altura: [100, 250] } as const;
+const BODY_LIMITS = { idade: [16, 100], peso: [30, 300], altura: [100, 250] } as const;
 
 const inRange = (v: number, [min, max]: readonly [number, number]) => Number.isFinite(v) && v >= min && v <= max;
 

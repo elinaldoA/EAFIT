@@ -6,7 +6,9 @@ import { t } from './i18n';
 // que semeava outro plano por cima do atual; altura em metros (1.78) ou peso
 // 3 distorciam o IMC e o treino gerado.
 
-export const BODY_LIMITS = { idade: [14, 100], peso: [30, 300], altura: [100, 250] };
+// Idade mínima do EAFIT: 16. Abaixo disso o ECA Digital pede conta vinculada a um responsável, que o app não tem.
+export const MIN_AGE = 16;
+export const BODY_LIMITS = { idade: [MIN_AGE, 100], peso: [30, 300], altura: [100, 250] };
 export const NAME_MAX = 50;
 
 // Ids dos campos do "Meu corpo" no Perfil (ProfileBodySection), na ordem da tela:
@@ -26,6 +28,15 @@ export function heightToCm(value) {
   return String(Math.round(n * 100));
 }
 
+// Mensagem do campo idade; vazia quando o valor vale. Abaixo do mínimo, diz a regra em vez de só a faixa.
+export function ageError(idade) {
+  if (inRange(idade, BODY_LIMITS.idade)) return '';
+  const n = num(idade);
+  if (filled(idade) && n > 0 && n < MIN_AGE) return t('O EAFIT é para quem tem {min} anos ou mais.', { min: MIN_AGE });
+  const [min, max] = BODY_LIMITS.idade;
+  return t('Informe uma idade válida ({min}–{max}).', { min, max });
+}
+
 // Todos os problemas de uma vez, por campo ({ sexo: 'mensagem', … }; vazio = tudo
 // certo). `onboarding` exige sexo e idade; no Perfil eles podem ficar vazios
 // (contas antigas), mas se preenchidos precisam valer. Peso e altura são sempre
@@ -35,10 +46,9 @@ export function heightToCm(value) {
 export function bodyErrors({ sexo, idade, peso, altura, pesoAlvo }, { onboarding = false } = {}) {
   const errors = {};
   if (onboarding ? !['M', 'F'].includes(sexo) : sexo && !['M', 'F'].includes(sexo)) errors.sexo = t('Selecione o sexo biológico.');
-  const [idadeMin, idadeMax] = BODY_LIMITS.idade;
   const [pesoMin, pesoMax] = BODY_LIMITS.peso;
   const [alturaMin, alturaMax] = BODY_LIMITS.altura;
-  if ((onboarding || filled(idade)) && !inRange(idade, BODY_LIMITS.idade)) errors.idade = t('Informe uma idade válida ({min}–{max}).', { min: idadeMin, max: idadeMax });
+  if ((onboarding || filled(idade)) && ageError(idade)) errors.idade = ageError(idade);
   if (!inRange(peso, BODY_LIMITS.peso)) errors.peso = t('Informe um peso entre {min} e {max} kg.', { min: pesoMin, max: pesoMax });
   if (!inRange(altura, BODY_LIMITS.altura)) errors.altura = t('Informe a altura entre {min} e {max} cm.', { min: alturaMin, max: alturaMax });
   if (filled(pesoAlvo) && !inRange(pesoAlvo, BODY_LIMITS.peso)) errors.pesoAlvo = t('Informe um peso alvo entre {min} e {max} kg.', { min: pesoMin, max: pesoMax });

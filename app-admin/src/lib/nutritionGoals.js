@@ -9,7 +9,7 @@ const GOAL_PLAN = {
   resistencia: { kcalFactor: 1.00, proteinPerKg: 1.5 },
 };
 const MIN_KCAL = { M: 1500, F: 1200 };
-const LIMITS = { idade: [14, 100], peso: [30, 300], altura: [100, 250] };
+const LIMITS = { idade: [16, 100], peso: [30, 300], altura: [100, 250] };
 
 function activityFactor(weeklyGoal) {
   const days = parseInt(weeklyGoal, 10) || 5;

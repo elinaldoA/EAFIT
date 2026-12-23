@@ -3,10 +3,15 @@ import { heightToCm, bodyErrors, cleanName, validWeeklyGoal, validWaterGoal, unu
 
 describe('mensagens de limite e IMC incomum', () => {
   it('as mensagens saem de BODY_LIMITS', () => {
-    const e = bodyErrors({ sexo: 'M', idade: '5', peso: '5', altura: '5' }, { onboarding: true });
+    const e = bodyErrors({ sexo: 'M', idade: '120', peso: '5', altura: '5' }, { onboarding: true });
     expect(e.idade).toContain(`${BODY_LIMITS.idade[0]}–${BODY_LIMITS.idade[1]}`);
     expect(e.peso).toContain(`${BODY_LIMITS.peso[0]} e ${BODY_LIMITS.peso[1]}`);
     expect(e.altura).toContain(`${BODY_LIMITS.altura[0]} e ${BODY_LIMITS.altura[1]}`);
+  });
+  it('idade mínima de 16: abaixo diz a regra, a partir dela passa', () => {
+    const at = idade => bodyErrors({ sexo: 'M', idade, peso: '80', altura: '180' }, { onboarding: true }).idade;
+    expect(at('15')).toBe('O EAFIT é para quem tem 16 anos ou mais.');
+    expect(at('16')).toBeUndefined();
   });
   it('unusualBmi só devolve o IMC fora da faixa plausível e aceita altura em metros', () => {
     expect(unusualBmi('80', '180')).toBeNull();

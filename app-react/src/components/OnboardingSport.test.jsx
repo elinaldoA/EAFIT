@@ -290,7 +290,7 @@ describe('onboarding: qual é a sua vibe?', () => {
     render(<OnboardingScreen />);
     fillStep1();
     next();
-    expect(screen.getByLabelText('Idade').getAttribute('min')).toBe('14');
+    expect(screen.getByLabelText('Idade').getAttribute('min')).toBe('16');
     expect(screen.getByLabelText('Peso (kg)').getAttribute('max')).toBe('300');
     expect(screen.getByLabelText('Altura (cm)').getAttribute('min')).toBe('100');
   });

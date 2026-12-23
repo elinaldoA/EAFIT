@@ -164,7 +164,7 @@ test('validação: campos obrigatórios e idade inválida bloqueiam o "Próximo 
   await next(page).click();
   await step(page, 2, 3);
   await expect(page.getByText('Selecione o sexo biológico.')).toBeVisible();
-  await expect(page.getByText('Informe uma idade válida (14–100).')).toBeVisible();
+  await expect(page.getByText('Informe uma idade válida (16–100).')).toBeVisible();
   await expect(page.getByText('Informe um peso entre 30 e 300 kg.')).toBeVisible();
   await expect(page.getByText('Informe a altura entre 100 e 250 cm.')).toBeVisible();
 
@@ -172,7 +172,7 @@ test('validação: campos obrigatórios e idade inválida bloqueiam o "Próximo 
   await page.getByLabel('Idade').fill('10');
   await next(page).click();
   await step(page, 2, 3);
-  await expect(page.getByText('Informe uma idade válida (14–100).')).toBeVisible();
+  await expect(page.getByText('O EAFIT é para quem tem 16 anos ou mais.')).toBeVisible();
 
   await page.getByLabel('Idade').fill('28');
   await next(page).click();

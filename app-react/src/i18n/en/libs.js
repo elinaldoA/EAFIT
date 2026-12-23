@@ -290,6 +290,7 @@ export default {
   // Validação do cadastro (lib/profileValidation.js, Perfil, cadastro)
   'Selecione o sexo biológico.': 'Select your biological sex.',
   'Informe uma idade válida ({min}–{max}).': 'Enter a valid age ({min}–{max}).',
+  'O EAFIT é para quem tem {min} anos ou mais.': 'EAFIT is for people aged {min} or older.',
   'Informe um peso entre {min} e {max} kg.': 'Enter a weight between {min} and {max} kg.',
   'Informe a altura entre {min} e {max} cm.': 'Enter a height between {min} and {max} cm.',
   'Informe um peso alvo entre {min} e {max} kg.': 'Enter a target weight between {min} and {max} kg.',

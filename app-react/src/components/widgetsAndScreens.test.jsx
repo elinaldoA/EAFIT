@@ -389,7 +389,9 @@ describe('OnboardingScreen', () => {
   it.each([
     [{ nome: '   ' }, 'Como podemos te chamar?', 'Diga como podemos te chamar.'],
     [{ sexo: '' }, 'Sexo biológico', 'Selecione o sexo biológico.'],
-    [{ idade: '10' }, 'Idade', 'Informe uma idade válida (14–100).'],
+    [{ idade: '10' }, 'Idade', 'O EAFIT é para quem tem 16 anos ou mais.'],
+    [{ idade: '15' }, 'Idade', 'O EAFIT é para quem tem 16 anos ou mais.'],
+    [{ idade: '120' }, 'Idade', 'Informe uma idade válida (16–100).'],
     [{ peso: '10' }, 'Peso (kg)', 'Informe um peso entre 30 e 300 kg.'],
     [{ altura: '50' }, 'Altura (cm)', 'Informe a altura entre 100 e 250 cm.'],
   ])('valida %j: marca o campo, com a mensagem junto dele', (values, label, message) => {
@@ -408,7 +410,7 @@ describe('OnboardingScreen', () => {
     fill({ sexo: '', idade: '3', peso: '850' });
     submit();
     expect(screen.getByText('Selecione o sexo biológico.')).toBeTruthy();
-    expect(screen.getByText('Informe uma idade válida (14–100).')).toBeTruthy();
+    expect(screen.getByText('O EAFIT é para quem tem 16 anos ou mais.')).toBeTruthy();
     expect(screen.getByText('Informe um peso entre 30 e 300 kg.')).toBeTruthy();
     expect(screen.queryByLabelText('Nível de experiência')).toBeNull(); // trava no passo 2
     expect(document.activeElement).toBe(screen.getByLabelText('Sexo biológico'));
@@ -416,7 +418,7 @@ describe('OnboardingScreen', () => {
     fireEvent.change(screen.getByLabelText('Sexo biológico'), { target: { value: 'F' } });
     fireEvent.change(screen.getByLabelText('Idade'), { target: { value: '30' } });
     expect(screen.queryByText('Selecione o sexo biológico.')).toBeNull();
-    expect(screen.queryByText('Informe uma idade válida (14–100).')).toBeNull();
+    expect(screen.queryByText('O EAFIT é para quem tem 16 anos ou mais.')).toBeNull();
     expect(screen.getByLabelText('Idade').getAttribute('aria-invalid')).toBeNull();
     expect(screen.getByText('Informe um peso entre 30 e 300 kg.')).toBeTruthy();
 
