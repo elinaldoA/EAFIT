@@ -9,18 +9,28 @@
 // Verify JWT desativado, age via service role e só aceita o header
 // x-cron-secret. Fica de fora quem se descadastrou, admin e conta suspensa.
 //
+// Push (complemento, só quem já entrou no app e tem aparelho cadastrado): ver
+// _shared/incompleteSignup.ts. O passo é registrado se algum canal entregou.
+//
 // Com ?dry=1 na URL, só conta quem receberia hoje e não envia nada.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { isAuthorizedCronRequest } from '../_shared/cronAuth.ts';
 import { sendEmailBatch } from '../_shared/email.ts';
+import { configureVapid, sendWebPush } from '../_shared/webpush.ts';
+import { loadLangs } from '../_shared/lang.ts';
+import type { Quiet } from '../_shared/quietHours.ts';
+import type { NotifyLevel } from '../_shared/notifyLevel.ts';
 import { type BulkEmailItem, bulkEmailItem, loadEmailUsers } from '../_shared/emailRecipients.ts';
 import { emailOptedIn } from '../_shared/emailPrefs.ts';
-import { incompleteSignupEmail } from '../_shared/emailTexts.ts';
+import { firstNameOf, incompleteSignupEmail } from '../_shared/emailTexts.ts';
 import { nowInSaoPaulo } from '../_shared/engagement.ts';
 import {
   type IncompleteKind,
   type IncompleteStep,
   incompleteKind,
+  incompletePushDecision,
+  incompletePushText,
+  incompletePushWanted,
   incompleteStepFor,
   type SentStep,
 } from '../_shared/incompleteSignup.ts';
@@ -29,6 +39,8 @@ import { MAX_BULK_EMAILS } from '../_shared/weeklyEmails.ts';
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const CRON_SECRET = Deno.env.get('CRON_SECRET');
+
+configureVapid();
 
 const supabase = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
 
@@ -53,11 +65,31 @@ async function sentSteps(ids: string[]): Promise<Map<string, SentStep[]>> {
   return out;
 }
 
+type Sub = { user_id: string; endpoint: string; p256dh: string; auth: string };
+
+// Aparelhos cadastrados (push) das contas dadas.
+async function subsByUser(ids: string[]): Promise<Map<string, Sub[]>> {
+  const out = new Map<string, Sub[]>();
+  for (let i = 0; i < ids.length; i += 200) {
+    const { data, error } = await supabase
+      .from('push_subscriptions')
+      .select('user_id, endpoint, p256dh, auth')
+      .in('user_id', ids.slice(i, i + 200));
+    if (error) throw new Error(`push_subscriptions: ${error.message}`);
+    for (const r of (data || []) as Sub[]) {
+      const list = out.get(r.user_id) || [];
+      list.push(r);
+      out.set(r.user_id, list);
+    }
+  }
+  return out;
+}
+
 Deno.serve(async (req) => {
   if (!isAuthorizedCronRequest(req, CRON_SECRET)) return new Response('Unauthorized', { status: 401 });
 
   const dry = new URL(req.url).searchParams.get('dry') === '1';
-  const { date: today } = nowInSaoPaulo();
+  const { date: today, hour } = nowInSaoPaulo();
 
   const { data: admins, error: adminsErr } = await supabase.from('profiles').select('id').eq('is_admin', true);
   if (adminsErr) return json({ error: adminsErr.message }, 500);
@@ -69,13 +101,15 @@ Deno.serve(async (req) => {
   if (trainersErr) return json({ error: trainersErr.message }, 500);
   for (const t of trainers || []) skipIds.add(t.user_id as string);
 
+  // Candidatas: cadastro incompleto, fora admin/personal/conta suspensa. Cada canal
+  // tem o seu opt-out: o e-mail respeita notifyEmail; o push, a central de notificações.
   const now = new Date();
   const incomplete = (await loadEmailUsers(supabase)).filter((u) => {
-    if (!u.email || skipIds.has(u.id) || !emailOptedIn(u.meta)) return false;
+    if (skipIds.has(u.id)) return false;
     if (u.bannedUntil && new Date(u.bannedUntil).getTime() > now.getTime()) return false;
     return !!incompleteKind(u);
   });
-  if (!incomplete.length) return json({ incomplete: 0, eligible: 0, sent: 0 });
+  if (!incomplete.length) return json({ incomplete: 0, eligible: 0, sent: 0, pushed: 0 });
 
   let sent: Map<string, SentStep[]>;
   try {
@@ -85,7 +119,7 @@ Deno.serve(async (req) => {
   }
 
   // Contas mais novas primeiro: são as que ainda têm mais chance de voltar.
-  const targets = incomplete
+  const dueAll = incomplete
     .map((u) => ({
       user: u,
       kind: incompleteKind(u) as IncompleteKind,
@@ -94,11 +128,24 @@ Deno.serve(async (req) => {
     .filter((t): t is typeof t & { step: IncompleteStep } => t.step !== null)
     .sort((a, b) => b.user.createdAt.localeCompare(a.user.createdAt));
 
+  // Push só entra onde há aparelho; sem e-mail possível nem aparelho, não há o que enviar.
+  const pushCandidates = dueAll.filter((t) => incompletePushWanted(t.kind, t.step));
+  let subs = new Map<string, Sub[]>();
+  try {
+    subs = await subsByUser(pushCandidates.map((t) => t.user.id));
+  } catch (err) {
+    console.error('send-incomplete-signup-emails:', (err as Error).message); // push é complemento: segue só com e-mail
+  }
+  const canEmail = (t: (typeof dueAll)[number]) => !!t.user.email && t.user.confirmed && emailOptedIn(t.user.meta);
+  const canPush = (t: (typeof dueAll)[number]) => incompletePushWanted(t.kind, t.step) && (subs.get(t.user.id)?.length || 0) > 0;
+  const targets = dueAll.filter((t) => canEmail(t) || canPush(t));
+
   const counts = {
     incomplete: incomplete.length,
     eligible: targets.length,
     confirm: targets.filter((t) => t.kind === 'confirm').length,
     profile: targets.filter((t) => t.kind === 'profile').length,
+    pushDevices: targets.filter(canPush).length,
   };
   if (dry) return json({ dry: true, ...counts });
   if (targets.length > MAX_BULK_EMAILS) {
@@ -107,22 +154,45 @@ Deno.serve(async (req) => {
 
   const batch = targets.slice(0, MAX_BULK_EMAILS);
   const env = { supabaseUrl: SUPABASE_URL, secret: SERVICE_ROLE_KEY };
+
+  // E-mail.
+  const emailTargets = batch.filter(canEmail);
   const queue: BulkEmailItem[] = [];
-  for (const t of batch) {
+  for (const t of emailTargets) {
     queue.push(await bulkEmailItem(t.user, (lang, name) => incompleteSignupEmail(lang, t.kind, t.step, name), env, 'cadastro-incompleto'));
   }
+  const emailed = new Set<string>();
+  const sentCount = await sendEmailBatch(queue, undefined, (index) => emailed.add(emailTargets[index].user.id));
 
-  const delivered: { user_id: string; step: number; kind: string; sent_on: string }[] = [];
-  const sentCount = await sendEmailBatch(queue, undefined, (index) => {
-    const t = batch[index];
-    delivered.push({ user_id: t.user.id, step: t.step, kind: t.kind, sent_on: today });
-  });
+  // Push.
+  const pushTargets = batch.filter(canPush);
+  const pushed = new Set<string>();
+  if (pushTargets.length) {
+    const quiet = new Map<string, Quiet>();
+    const levels = new Map<string, NotifyLevel>();
+    const langs = await loadLangs(supabase, pushTargets.map((t) => t.user.id), quiet, levels);
+    for (const t of pushTargets) {
+      if (incompletePushDecision(levels.get(t.user.id), quiet.get(t.user.id), hour) !== 'send') continue;
+      const text = incompletePushText(langs.get(t.user.id) || 'pt', t.step as 1 | 2, firstNameOf(t.user.meta));
+      for (const sub of subs.get(t.user.id) || []) {
+        const result = await sendWebPush(sub, { ...text, tag: `incomplete-signup-${t.step}` });
+        if (result === 'sent') pushed.add(t.user.id);
+        else if (result === 'stale') await supabase.rpc('push_drop_stale', { p_endpoints: [sub.endpoint] });
+      }
+    }
+  }
 
   // Registra só o que saiu; se falhar aqui, o passo é tentado de novo amanhã.
+  const delivered = batch
+    .filter((t) => emailed.has(t.user.id) || pushed.has(t.user.id))
+    .map((t) => ({
+      user_id: t.user.id, step: t.step, kind: t.kind, sent_on: today,
+      email_sent: emailed.has(t.user.id), push_sent: pushed.has(t.user.id),
+    }));
   if (delivered.length) {
     const { error } = await supabase.from('incomplete_signup_emails').upsert(delivered, { onConflict: 'user_id,step', ignoreDuplicates: true });
     if (error) console.error('send-incomplete-signup-emails: registro dos envios falhou:', error.message);
   }
 
-  return json({ ...counts, sent: sentCount });
+  return json({ ...counts, sent: sentCount, pushed: pushed.size });
 });
