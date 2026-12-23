@@ -58,11 +58,6 @@ export async function fetchPromoMaterials() {
   return data || [];
 }
 
-async function audit(adminId, action, details) {
-  const { error } = await db.from('admin_audit_log').insert({ admin_id: adminId, target_user_id: null, action, details });
-  if (error) console.warn('admin_audit_log:', error);
-}
-
 // Com campaignId, o material é da campanha e segue o público dela. caption é o
 // texto pronto (o app junta o link do parceiro); sourceMediaId, o item da
 // Biblioteca de mídia de onde veio.
@@ -73,25 +68,24 @@ export async function uploadPromoMaterial({
   const { error: upErr } = await db.storage.from(BUCKET).upload(path, file, { contentType: file.type, upsert: false });
   if (upErr) throw upErr;
 
-  const { error } = await db.from('promo_materials').insert({
-    title: title.trim(), description: description.trim(), storage_path: path,
-    file_name: String(file.name).slice(0, 120), mime_type: file.type, size_bytes: file.size, created_by: adminId, audience,
-    caption: String(caption || '').trim().slice(0, 1000),
-    ...(campaignId ? { campaign_id: campaignId } : {}),
-    ...(sourceMediaId ? { source_media_id: sourceMediaId } : {}),
+  // A RPC insere o material e a auditoria juntos (created_by vem do JWT).
+  const { error } = await db.rpc('admin_add_promo_material', {
+    p_title: title.trim(), p_description: description.trim(), p_storage_path: path,
+    p_file_name: String(file.name).slice(0, 120), p_mime_type: file.type, p_size_bytes: file.size, p_audience: audience,
+    p_caption: String(caption || '').trim().slice(0, 1000),
+    p_campaign_id: campaignId || null,
+    p_source_media_id: sourceMediaId || null,
   });
   if (error) {
     await db.storage.from(BUCKET).remove([path]); // não deixa arquivo órfão
     throw error;
   }
-  await audit(adminId, 'promoMaterialUpload', { title: title.trim(), path, audience, ...(campaignId ? { campaignId } : {}) });
 }
 
 export async function removePromoMaterial({ item, adminId }) {
-  const { error } = await db.from('promo_materials').delete().eq('id', item.id);
+  const { error } = await db.rpc('admin_remove_promo_material', { p_id: item.id });
   if (error) throw error;
   await db.storage.from(BUCKET).remove([item.storage_path]);
-  await audit(adminId, 'promoMaterialRemove', { title: item.title, path: item.storage_path });
 }
 
 // "Reels · Liga do mês" → "Liga do mês" (o prefixo é só organização da biblioteca).

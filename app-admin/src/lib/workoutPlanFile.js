@@ -117,31 +117,25 @@ export function summarizePlan(plan) {
   };
 }
 
-// Cria o plano para o usuário (RPC transacional; o admin passa pela policy
-// "admin full access") e registra na auditoria.
+// Cria o plano para o usuário e registra na auditoria na mesma transação
+// (RPC admin_import_workout_plan, área users).
 export async function importPlanForUser(userId, plan, { activate, adminId }) {
   const today = new Date();
   const start = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
-  const { error } = await db.rpc('create_workout_plan', {
+  const { error } = await db.rpc('admin_import_workout_plan', {
     p_user_id: userId,
     p_name: plan.name,
     p_days: plan.days,
     p_activate: activate,
     p_start_date: activate && plan.durationWeeks ? start : null,
     p_duration_weeks: activate ? plan.durationWeeks : null,
+    p_summary: summarizePlan(plan),
   });
   if (error) throw error;
-  const { error: auditErr } = await db.from('admin_audit_log').insert({
-    admin_id: adminId, target_user_id: userId, action: 'importWorkoutPlan',
-    details: { name: plan.name, activated: activate, ...summarizePlan(plan) },
-  });
-  if (auditErr) console.error('audit log:', auditErr.message);
 }
 
 export async function logPlanExport(userId, adminId, name) {
-  const { error } = await db.from('admin_audit_log').insert({
-    admin_id: adminId, target_user_id: userId, action: 'exportWorkoutPlan', details: { name },
-  });
+  const { error } = await db.rpc('admin_log_event', { p_action: 'exportWorkoutPlan', p_target: userId, p_details: { name } });
   if (error) console.error('audit log:', error.message);
 }
 

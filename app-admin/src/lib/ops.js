@@ -15,15 +15,11 @@ export async function fetchAdmins() {
   }));
 }
 
-// Mesmo caminho de UserDetail: update direto em profiles (a trigger
-// guard_profiles_is_admin só deixa um admin mudar is_admin) + auditoria.
+// RPC admin_set_is_admin: confere superadmin, código recente e último superadmin,
+// e grava a auditoria na mesma transação.
 export async function removeAdmin(userId, adminId) {
-  const { error } = await db.from('profiles').update({ is_admin: false }).eq('id', userId);
+  const { error } = await db.rpc('admin_set_is_admin', { p_target: userId, p_on: false });
   if (error) throw error;
-  const { error: auditError } = await db.from('admin_audit_log').insert({
-    admin_id: adminId, target_user_id: userId, action: 'demoteAdmin', details: null,
-  });
-  if (auditError) console.error('audit log:', auditError.message);
 }
 
 // ---------------------------------------------------------------------------

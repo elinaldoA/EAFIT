@@ -195,14 +195,8 @@ export async function withSignedPhotos(rows) {
   return list.map(r => ({ ...r, image_data: r.storage_path ? links[r.storage_path] || null : r.image_data }));
 }
 
-// Correções de suporte no histórico de treino. O admin já tem acesso total a
-// workouts/exercise_sets pela policy "admin full access"; aqui só se garante
-// que toda correção fica na auditoria.
-async function audit(adminId, userId, action, details) {
-  const { error } = await db.from('admin_audit_log').insert({ admin_id: adminId, target_user_id: userId, action, details });
-  if (error) console.error('audit log:', error.message);
-}
-
+// Correções de suporte no histórico de treino: as RPCs gravam a mudança e a
+// auditoria na mesma transação.
 // Aceita vírgula decimal; vazio vira null (apaga o valor); inválido/negativo é recusado.
 export function parseSetNumber(raw) {
   const s = String(raw ?? '').trim().replace(',', '.');
@@ -212,18 +206,12 @@ export function parseSetNumber(raw) {
 }
 
 export async function fixWorkoutSet(set, fields, adminId, userId) {
-  const { error } = await db.from('exercise_sets')
-    .update({ ...fields, updated_at: new Date().toISOString() }).eq('id', set.id);
+  const { error } = await db.rpc('admin_fix_workout_set', { p_set: set.id, p_fields: fields });
   if (error) throw error;
-  await audit(adminId, userId, 'fixWorkoutSet', {
-    exercise: set.exercise_name, set: set.set_number,
-    from: { carga: set.carga, reps: set.reps }, to: fields,
-  });
 }
 
 // Apaga o treino e as séries dele (exercise_sets/exercise_logs caem em cascata).
 export async function deleteWorkout(workout, adminId, userId) {
-  const { error } = await db.from('workouts').delete().eq('id', workout.id);
+  const { error } = await db.rpc('admin_delete_workout', { p_id: workout.id });
   if (error) throw error;
-  await audit(adminId, userId, 'deleteWorkout', { workout_date: workout.workout_date, day: workout.day_of_week });
 }

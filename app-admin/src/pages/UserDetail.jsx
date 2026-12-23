@@ -180,21 +180,17 @@ export default function UserDetail() {
     await runAction('updateProfile', { fields: rest, email: (email || '').trim() });
   }
 
-  // Vai direto em public.profiles (permitido pela policy "admin full access"
-  // já existente) em vez de passar pela edge function admin-users — não é
-  // uma ação da GoTrue Admin API, só um update de coluna comum.
+  // RPC admin_set_is_admin (em vez da edge function admin-users: não é ação da
+  // GoTrue Admin API): confere superadmin, código recente e último superadmin
+  // e grava a auditoria na mesma transação.
   async function handleToggleAdmin() {
     const makeAdmin = !detail.is_admin;
     if (!await confirm({ title: makeAdmin ? 'Tornar administrador' : 'Remover administrador', message: makeAdmin ? 'Tornar este usuário admin? Ele passa a ver dados de todos os usuários.' : 'Remover acesso de admin deste usuário?', confirmLabel: makeAdmin ? 'Tornar admin' : 'Remover acesso', danger: !makeAdmin, reauth: true })) return;
     setBusy(true);
     setActionMsg('');
     try {
-      const { error } = await db.from('profiles').update({ is_admin: makeAdmin }).eq('id', id);
+      const { error } = await db.rpc('admin_set_is_admin', { p_target: id, p_on: makeAdmin });
       if (error) throw error;
-      await db.from('admin_audit_log').insert({
-        admin_id: adminUser.id, target_user_id: id,
-        action: makeAdmin ? 'promoteAdmin' : 'demoteAdmin', details: null,
-      });
       setActionMsg('Ação concluída.');
       await load();
     } catch (err) {
@@ -219,12 +215,8 @@ export default function UserDetail() {
     setBusy(true);
     setActionMsg('');
     try {
-      const { error } = await db.rpc('admin_set_trainer', { p_user: id, p_on: makeTrainer });
+      const { error } = await db.rpc('admin_set_trainer_audited', { p_user: id, p_on: makeTrainer });
       if (error) throw error;
-      await db.from('admin_audit_log').insert({
-        admin_id: adminUser.id, target_user_id: id,
-        action: makeTrainer ? 'promoteTrainer' : 'demoteTrainer', details: null,
-      });
       setActionMsg('Ação concluída.');
       await loadTrainer();
     } catch (err) {

@@ -79,34 +79,27 @@ export async function fetchMediaScreen() {
   return buildRows(lib, media);
 }
 
-async function audit(adminId, action, details) {
-  const { error } = await db.from('admin_audit_log').insert({ admin_id: adminId, target_user_id: null, action, details });
-  if (error) console.warn('admin_audit_log:', error);
-}
-
 export async function uploadExerciseMedia({ nome, file, previousPath, adminId }) {
   const path = storagePathFor(nome, file);
   const { error: upErr } = await db.storage.from(BUCKET).upload(path, file, { contentType: file.type, upsert: false });
   if (upErr) throw upErr;
 
-  const { error } = await db.from('exercise_media').upsert({
-    nome, storage_path: path, media_type: mediaKindFor(file),
-    updated_at: new Date().toISOString(), updated_by: adminId,
-  }, { onConflict: 'nome' });
+  // Grava a linha e a auditoria (upload ou troca) juntas.
+  const { error } = await db.rpc('admin_save_exercise_media', {
+    p_nome: nome, p_storage_path: path, p_media_type: mediaKindFor(file),
+  });
   if (error) {
     await db.storage.from(BUCKET).remove([path]); // não deixa arquivo órfão
     throw error;
   }
   // O arquivo antigo só sai depois que a linha já aponta pro novo.
   if (previousPath) await db.storage.from(BUCKET).remove([previousPath]);
-  await audit(adminId, previousPath ? 'exerciseMediaReplace' : 'exerciseMediaUpload', { nome, path });
 }
 
 export async function removeExerciseMedia({ nome, path, adminId }) {
-  const { error } = await db.from('exercise_media').delete().eq('nome', nome);
+  const { error } = await db.rpc('admin_remove_exercise_media', { p_nome: nome });
   if (error) throw error;
   await db.storage.from(BUCKET).remove([path]);
-  await audit(adminId, 'exerciseMediaRemove', { nome, path });
 }
 
 // Mapa nome -> { url, type } das mídias próprias (mesmo formato que o app usa

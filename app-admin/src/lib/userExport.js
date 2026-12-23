@@ -85,9 +85,7 @@ export async function downloadUserExport(userId, detail, adminId) {
   a.remove();
   URL.revokeObjectURL(url);
 
-  const { error } = await db.from('admin_audit_log').insert({
-    admin_id: adminId, target_user_id: userId, action: 'exportUserData', details: null,
-  });
+  const { error } = await db.rpc('admin_log_event', { p_action: 'exportUserData', p_target: userId, p_details: null });
   if (error) console.error('audit log:', error.message);
   return data.incomplete;
 }

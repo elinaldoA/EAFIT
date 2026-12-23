@@ -146,11 +146,6 @@ export function linkExample(slug, kind = 'embaixador') {
   return `https://eafit.com.br/app/${base}&utm_campaign=${slug || '…'}`;
 }
 
-async function audit(adminId, action, details) {
-  const { error } = await db.from('admin_audit_log').insert({ admin_id: adminId, target_user_id: null, action, details });
-  if (error) console.warn('admin_audit_log:', error);
-}
-
 export async function fetchCampaigns() {
   const [{ data, error }, totals] = await Promise.all([
     db.from('partner_campaigns').select('*').order('created_at', { ascending: false }),
@@ -181,14 +176,13 @@ export async function saveCampaign(d, adminId, publish) {
     title: d.title.trim(), slug: d.slug, description: d.description.trim(), caption: d.caption.trim(), goal: d.goal.trim(),
     audiences: AUDIENCES.map(a => a.key).filter(k => d.audiences.includes(k)), starts_on: d.startsOn, ends_on: d.endsOn || null,
   };
-  if (publish === true) row.published_at = new Date().toISOString();
-  if (publish === false) row.published_at = null;
-  const query = d.id
-    ? db.from('partner_campaigns').update(row).eq('id', d.id).select().single()
-    : db.from('partner_campaigns').insert({ ...row, created_by: adminId }).select().single();
-  const { data, error } = await query;
+  // A RPC grava a campanha e a auditoria juntas; publish segue como acima.
+  const { data, error } = await db.rpc('admin_save_partner_campaign', {
+    p_id: d.id || null,
+    p_fields: row,
+    p_publish: publish === true ? true : publish === false ? false : null,
+  });
   if (error) throw friendlyError(error);
-  await audit(adminId, d.id ? 'partnerCampaignUpdate' : 'partnerCampaignCreate', { slug: data.slug, title: data.title, published: !!data.published_at });
   return data;
 }
 
@@ -201,11 +195,9 @@ function friendlyError(error) {
 
 // Apaga a campanha e os arquivos dela.
 export async function deleteCampaign(c, adminId) {
-  const { data: files } = await db.from('promo_materials').select('storage_path').eq('campaign_id', c.id);
-  const { error } = await db.from('partner_campaigns').delete().eq('id', c.id);
+  const { data: paths, error } = await db.rpc('admin_delete_partner_campaign', { p_id: c.id });
   if (error) throw error;
-  if (files?.length) await db.storage.from('promo-materials').remove(files.map(f => f.storage_path));
-  await audit(adminId, 'partnerCampaignDelete', { slug: c.slug, title: c.title });
+  if (paths?.length) await db.storage.from('promo-materials').remove(paths);
 }
 
 export async function fetchCampaignMaterials(id) {
