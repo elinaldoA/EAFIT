@@ -1,0 +1,99 @@
+name: Android AAB (Play Store)
+
+# Gera o pacote assinado (AAB) para enviar ao Play Console. Só pelo botão "Run workflow".
+# Baixe em: aba Actions > esta execucao > Artifacts > EAFIT-release.
+#
+# Secrets do repositorio necessarios:
+#   ANDROID_UPLOAD_KEYSTORE_BASE64  (o arquivo .p12 da chave de envio, em base64)
+#   ANDROID_UPLOAD_PASSWORD         (a senha dele)
+#
+# Nao renomear este arquivo: o versionCode vem do numero da execucao e a Play recusa
+# um numero menor ou igual ao ja enviado.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-release
+  cancel-in-progress: false
+
+jobs:
+  aab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app-react/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Grava a chave de envio
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 }}
+          PASSWORD: ${{ secrets.ANDROID_UPLOAD_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$PASSWORD" ]; then
+            echo "Faltam os secrets ANDROID_UPLOAD_KEYSTORE_BASE64 e ANDROID_UPLOAD_PASSWORD"; exit 1
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/eafit-upload.p12"
+
+      - name: Build do app (modo nativo) e copia para o Android
+        working-directory: app-react
+        run: |
+          npm ci
+          npm run build:native
+          npx cap sync android
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          VITE_VAPID_PUBLIC_KEY: ${{ secrets.VITE_VAPID_PUBLIC_KEY }}
+
+      - name: Gera o AAB assinado
+        working-directory: app-react/android
+        env:
+          EAFIT_UPLOAD_STORE_FILE: ${{ runner.temp }}/eafit-upload.p12
+          EAFIT_UPLOAD_PASSWORD: ${{ secrets.ANDROID_UPLOAD_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew bundleRelease --no-daemon
+
+      # Mesma conferencia do APK de teste: o Health Connect e somente leitura.
+      - name: Confere as permissoes do Health Connect
+        run: |
+          MANIFEST=$(find app-react/android/app/build/intermediates -path '*merged_manifest*' -path '*release*' -name AndroidManifest.xml | head -1)
+          test -n "$MANIFEST"
+          grep -o 'android\.permission\.health\.[A-Z_]*' "$MANIFEST" | sort -u > health.txt
+          cat health.txt
+          printf '%s\n' \
+            android.permission.health.READ_HEART_RATE \
+            android.permission.health.READ_STEPS \
+            android.permission.health.READ_WEIGHT | diff - health.txt
+
+      - name: Confere a assinatura
+        run: |
+          AAB=app-react/android/app/build/outputs/bundle/release/app-release.aab
+          jarsigner -verify "$AAB" | grep "jar verified"
+          keytool -printcert -jarfile "$AAB" | grep "SHA256:"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: EAFIT-release
+          path: app-react/android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Apaga a chave
+        if: always()
+        run: rm -f "$RUNNER_TEMP/eafit-upload.p12"

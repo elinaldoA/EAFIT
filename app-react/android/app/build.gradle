@@ -1,5 +1,10 @@
 apply plugin: 'com.android.application'
 
+// Chave de envio da Play: só por variável de ambiente (secrets do CI), nunca no repositório.
+def releaseStore = System.getenv('EAFIT_UPLOAD_STORE_FILE')
+def releasePassword = System.getenv('EAFIT_UPLOAD_PASSWORD')
+def appVersion = new groovy.json.JsonSlurper().parse(file('../../package.json')).version
+
 android {
     namespace = "br.com.eafit.app"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -8,9 +13,10 @@ android {
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         // No CI, cada build sobe o número (o Android só atualiza por cima de um app
-        // igual ou mais novo); no PC fica 1.
+        // igual ou mais novo); no PC fica 1. Cada workflow tem sua contagem: a da loja é
+        // a do android-release.yml, que por isso não pode ser renomeado nem recriado.
         versionCode Integer.parseInt(System.getenv('GITHUB_RUN_NUMBER') ?: '1')
-        versionName "1.0"
+        versionName appVersion
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -29,9 +35,19 @@ android {
             keyAlias 'eafitdebug'
             keyPassword 'eafit-debug'
         }
+        if (releaseStore) {
+            release {
+                storeFile file(releaseStore)
+                storeType 'pkcs12'
+                storePassword releasePassword
+                keyAlias 'eafit-upload'
+                keyPassword releasePassword
+            }
+        }
     }
     buildTypes {
         release {
+            if (releaseStore) signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

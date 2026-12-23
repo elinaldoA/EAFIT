@@ -54,8 +54,12 @@ captures/
 
 # Keystore files
 # Uncomment the following lines if you do not want to check your keystore files in.
-#*.jks
-#*.keystore
+# O repositório é público: chave de assinatura nunca entra. A única exceção é a de
+# debug, que já é versionada de propósito e não serve para a loja.
+*.jks
+*.keystore
+*.p12
+!app/eafit-debug.p12
 
 # External native build folder generated in Android Studio 2.2 and later
 .externalNativeBuild
