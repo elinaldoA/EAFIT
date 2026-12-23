@@ -41,7 +41,8 @@ export default function LiveWalkHost() {
   const walk = useLiveWalk();
   const now = useNow(walk);
   const toast = useToast();
-  const [finishing, setFinishing] = useState(false);
+  // Guarda qual caminhada está sendo finalizada: descartar não deixa a próxima abrir na tela de fim.
+  const [finishingId, setFinishingId] = useState(null);
   const [saved, setSaved] = useState(null); // a caminhada que acabou de ser salva (WalkSaved)
   const [guardKey, setGuardKey] = useState(0);
   const running = !!walk && !isPaused(walk);
@@ -119,8 +120,8 @@ export default function LiveWalkHost() {
   // Caminhada salva: a em andamento já acabou, mas o resumo (com o compartilhar) segue aberto.
   if (!walk) return saved ? <WalkSaved record={saved} onClose={() => setSaved(null)} /> : null;
 
-  if (finishing) {
-    return <WalkFinish walk={walk} now={now} onBack={() => setFinishing(false)} onSaved={record => { setFinishing(false); setSaved(record); }} />;
+  if (finishingId === walk.id) {
+    return <WalkFinish walk={walk} now={now} onBack={() => setFinishingId(null)} onSaved={record => { setFinishingId(null); setSaved(record); }} />;
   }
 
   const totalS = Math.floor(elapsedMs(walk, now) / 1000);
@@ -174,7 +175,7 @@ export default function LiveWalkHost() {
           : <button type="button" className="btn btn--ghost run-live__btn" onClick={() => { buzz('pause'); updateLiveWalk(s => pauseRun(s)); }}>{t('⏸ Pausar')}</button>}
         <button
           type="button" className="btn btn--primary run-live__btn run-live__finish"
-          onClick={() => { buzz('done'); updateLiveWalk(s => pauseRun(s)); setFinishing(true); }}
+          onClick={() => { buzz('done'); updateLiveWalk(s => pauseRun(s)); setFinishingId(walk.id); }}
         >{t('⏹ Parar')}</button>
       </div>
     </div>
