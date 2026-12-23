@@ -145,6 +145,8 @@ describe('backup cobre as tabelas do usuário', () => {
     trainer_quick_replies: 'respostas prontas do personal (modo personal)',
     trainer_scheduled_messages: 'recados agendados pelo personal (modo personal); os enviados ja viram trainer_messages',
     trainer_settings: 'ajustes do personal (modo personal)',
+    trainer_invites: 'convites pendentes da importação por planilha (modo personal); dados de terceiros que o aluno ainda não aceitou, apagados em 30 dias',
+    trainer_invite_batches: 'aceite e contagem dos lotes de importação do personal (modo personal)',
     trainers: 'flag de acesso ao modo personal',
   };
 
