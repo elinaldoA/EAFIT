@@ -4,7 +4,7 @@
 // concluir o cadastro ou ao sair da conta (prefixo em lib/localData.js).
 const PREFIX = 'onb_draft_';
 const TTL_MS = 14 * 24 * 60 * 60 * 1000;
-const FIELDS = ['nome', 'sexo', 'idade', 'peso', 'altura', 'meta', 'nivel', 'local', 'diasSemana', 'picked'];
+const FIELDS = ['nome', 'sexo', 'idade', 'peso', 'altura', 'meta', 'nivel', 'local', 'diasSemana', 'picked', 'runGoal', 'diasObj', 'stepGoal'];
 
 const keyOf = userId => `${PREFIX}${userId}`;
 

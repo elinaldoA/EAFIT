@@ -8,7 +8,7 @@ import { enqueue } from '../lib/syncQueue';
 import { todayDate } from '../data/treinoData';
 import logoMark from '../assets/app-icon.webp';
 import { trackEvent } from '../lib/tracking';
-import { heightToCm, bodyErrors, cleanName, NAME_MAX } from '../lib/profileValidation';
+import { heightToCm, bodyErrors, cleanName, unusualBmi, BODY_LIMITS, NAME_MAX } from '../lib/profileValidation';
 import { firstNameFromAccount } from '../lib/namePrompt';
 import { invalidProps, focusFirstError } from '../lib/fieldErrors';
 import FieldError from './FieldError';
@@ -17,13 +17,16 @@ import { markTutorialSeen, unmarkTutorialSeen, hasSeenTutorial } from '../lib/tu
 import { unreleasedSportNotice } from '../lib/sportModule';
 import SportPicker from './SportPicker';
 import TrainingLimitsFields from './TrainingLimitsFields';
+import OnboardingGoalStep from './OnboardingGoalStep';
+import { hasGoalStep, goalProfileFields } from '../lib/onboardingGoals';
+import { writeStepGoal } from '../modules/caminhada/walks';
 import { useSportModule } from '../hooks/useSportModule';
 import { preferredSport, clearSportPref } from '../lib/sportPreference';
 
 import { loadOnboardingDraft, saveOnboardingDraft, clearOnboardingDraft } from '../lib/onboardingDraft';
 import { visibleInvite, fetchInviteName, invitedSkipsPlanStep } from '../lib/trainerInvite';
 
-import { t } from '../lib/i18n';
+import { t, decimal } from '../lib/i18n';
 import { isNetworkError } from '../lib/authErrors';
 import Wordmark from './Wordmark';
 import LogoMark from './LogoMark';
@@ -35,6 +38,8 @@ const FIELD_IDS = { nome: 'onbNome', sexo: 'onbSexo', idade: 'onbIdade', peso: '
 const STEP_FIELDS = {
   plan: [['nome'], ['sexo', 'idade', 'peso', 'altura'], ['nivel']],
   noPlan: [['nome'], ['sexo', 'idade', 'peso', 'altura', 'nivel']],
+  // Corrida e Caminhada: o passo "Seu objetivo" é opcional (nada a validar).
+  goal: [['nome'], ['sexo', 'idade', 'peso', 'altura', 'nivel'], []],
 };
 
 export default function OnboardingScreen() {
@@ -65,6 +70,10 @@ export default function OnboardingScreen() {
   const [local, setLocal] = useState(draft?.local ?? 'academia');
   const [diasSemana, setDiasSemana] = useState(draft?.diasSemana ?? '');
   const [limitacoes, setLimitacoes] = useState(draft?.limitacoes ?? []);
+  // Passo "Seu objetivo" (Corrida e Caminhada): objetivo, dias por semana e meta de passos.
+  const [runGoal, setRunGoal] = useState(draft?.runGoal ?? '');
+  const [diasObj, setDiasObj] = useState(draft?.diasObj ?? '');
+  const [stepGoal, setStepGoal] = useState(draft?.stepGoal ?? '');
   // Esporte = versão do app (modules/registry.js); só pergunta com mais de um liberado.
   // A pergunta de esporte só existe com o módulo liberado para todos (`released`);
   // antes disso o cadastro é só de musculação, como sempre foi.
@@ -83,7 +92,8 @@ export default function OnboardingScreen() {
   }
   // Módulo sem plano de musculação (ex.: EAFIT Run): sem objetivo, local nem treino gerado.
   const usesPlan = available.find(m => m.id === esporte)?.workoutPlan !== false && !invitedSkipsPlanStep(inviteCode);
-  const stepFields = usesPlan ? STEP_FIELDS.plan : STEP_FIELDS.noPlan;
+  const hasGoal = !usesPlan && hasGoalStep(esporte);
+  const stepFields = usesPlan ? STEP_FIELDS.plan : hasGoal ? STEP_FIELDS.goal : STEP_FIELDS.noPlan;
   const total = stepFields.length;
   const [step, setStep] = useState(() => Math.min(draft?.step || 0, total - 1));
   const last = step >= total - 1;
@@ -102,8 +112,22 @@ export default function OnboardingScreen() {
 
   // Rascunho: a cada resposta nova, guarda no aparelho (limpo ao concluir).
   useEffect(() => {
-    saveOnboardingDraft(user?.id, { nome, sexo, idade, peso, altura, meta, nivel, local, diasSemana, limitacoes, picked, step });
-  }, [user?.id, nome, sexo, idade, peso, altura, meta, nivel, local, diasSemana, limitacoes, picked, step]);
+    saveOnboardingDraft(user?.id, { nome, sexo, idade, peso, altura, meta, nivel, local, diasSemana, limitacoes, picked, runGoal, diasObj, stepGoal, step });
+  }, [user?.id, nome, sexo, idade, peso, altura, meta, nivel, local, diasSemana, limitacoes, picked, runGoal, diasObj, stepGoal, step]);
+
+  // Teclado aberto no celular: o navegador não encolhe a tela, só cobre a parte de baixo.
+  // Mede quanto e sobe a barra de ações (CSS --onb-kb) para Voltar/Continuar nunca ficarem escondidos.
+  const screenRef = useRef(null);
+  useEffect(() => {
+    const vv = typeof window !== 'undefined' ? window.visualViewport : null;
+    const el = screenRef.current;
+    if (!vv || !el) return undefined;
+    const update = () => el.style.setProperty('--onb-kb', `${Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop))}px`);
+    update();
+    vv.addEventListener('resize', update);
+    vv.addEventListener('scroll', update);
+    return () => { vv.removeEventListener('resize', update); vv.removeEventListener('scroll', update); };
+  }, []);
 
   // Métrica do painel: até onde cada pessoa chega no preenchimento.
   useEffect(() => { trackEvent('onboarding', 'view'); }, []);
@@ -160,7 +184,7 @@ export default function OnboardingScreen() {
     setStep(Math.max(0, step - 1));
   }
 
-  async function handleSubmit() {
+  async function handleSubmit(skipGoal = false) {
     trackEvent('onboarding', 'submit');
     // Arredonda: "5e1" ou 28,6 do campo numérico não viram idade quebrada.
     const idadeNum = Math.round(Number(idade));
@@ -200,6 +224,8 @@ export default function OnboardingScreen() {
     setMsg('');
     let marked = false;
     let tutorialWasSeen = false;
+    // Corrida e Caminhada: o cartão final (FirstSportWelcome) leva à primeira gravação.
+    const welcomeSport = !usesPlan && hasGoalStep(esporte);
     try {
       // Semeia o plano ANTES de salvar o perfil: assim que o perfil grava
       // `peso`, o App.jsx desmonta esta tela e monta o WorkoutProvider, que
@@ -225,11 +251,17 @@ export default function OnboardingScreen() {
         markWelcomeWorkout(user.id);
         markTutorialSeen('aluno', user.id);
         marked = true;
+      } else if (welcomeSport) {
+        markWelcomeWorkout(user.id);
+        marked = true;
       }
 
-      const { error } = await updateProfile({ nome: cleanName(nome), sexo, idade: idadeNum, peso: pesoNum, altura: alturaNum, meta, nivel, local, esporte, diasSemana, limitacoes, ...(diasSemana && { weeklyGoal: diasSemana }) });
+      // Objetivo, dias e nível da Corrida/Caminhada (só campos que a conta já tem); pulado = nada.
+      const goalFields = welcomeSport && !skipGoal ? goalProfileFields({ esporte, nivel, runGoal, days: diasObj, today: todayDate() }) : {};
+      const { error } = await updateProfile({ nome: cleanName(nome), sexo, idade: idadeNum, peso: pesoNum, altura: alturaNum, meta, nivel, local, esporte, diasSemana, limitacoes, ...(diasSemana && { weeklyGoal: diasSemana }), ...goalFields });
       if (error) throw error;
       marked = false;
+      if (welcomeSport && !skipGoal && esporte === 'caminhada' && stepGoal) writeStepGoal(stepGoal);
       clearOnboardingDraft(user.id);
       // O peso do cadastro é o primeiro ponto do gráfico da Evolução (antes ia só
       // para o perfil, e a aba Corpo dizia "Nenhum peso registrado" para quem tinha
@@ -242,7 +274,7 @@ export default function OnboardingScreen() {
     } catch (err) {
       if (marked) {
         clearWelcomeWorkout(user.id);
-        if (!tutorialWasSeen) unmarkTutorialSeen('aluno', user.id);
+        if (usesPlan && !tutorialWasSeen) unmarkTutorialSeen('aluno', user.id);
       }
       trackEvent('onboarding', 'erro_plano');
       console.error('onboarding:', err);
@@ -258,7 +290,9 @@ export default function OnboardingScreen() {
     }
   }
 
-  const titles = usesPlan ? [t('Sobre você'), t('Seu corpo'), t('Seu treino')] : [t('Sobre você'), t('Seu corpo')];
+  const titles = usesPlan ? [t('Sobre você'), t('Seu corpo'), t('Seu treino')]
+    : hasGoal ? [t('Sobre você'), t('Seu corpo'), t('Seu objetivo')] : [t('Sobre você'), t('Seu corpo')];
+  const bmi = unusualBmi(peso, altura);
   const nivelField = (
     <div className="profile-field">
       <label className="profile-field__label" htmlFor={FIELD_IDS.nivel}>{t('Nível de experiência')}</label>
@@ -273,7 +307,7 @@ export default function OnboardingScreen() {
   );
 
   return (
-    <div className="auth-screen">
+    <div className="auth-screen" ref={screenRef}>
       <div className="auth-inner">
         <div className="auth-logo">
           <LogoMark className="auth-logo__icon" src={logoMark} alt="EAFIT" />
@@ -306,6 +340,7 @@ export default function OnboardingScreen() {
           )}
           {step === 1 && (
             <>
+              <p className="onb-why">{t('Usamos sexo, idade e peso só para calcular suas calorias, água e ritmo com mais precisão.')}</p>
               <div className="profile-field">
                 <label className="profile-field__label" htmlFor="onbSexo">{t('Sexo biológico')}</label>
                 <select id="onbSexo" className="input" value={sexo} {...invalidProps(FIELD_IDS.sexo, errors.sexo)} onChange={e => { setSexo(e.target.value); clearError('sexo'); }}>
@@ -319,7 +354,7 @@ export default function OnboardingScreen() {
                 <label className="profile-field__label" htmlFor="onbIdade">{t('Idade')}</label>
                 <input
                   type="number" id="onbIdade" inputMode="numeric" enterKeyHint="next" className="input" placeholder={t('Ex: 28')}
-                  min="14" max="100" value={idade} {...invalidProps(FIELD_IDS.idade, errors.idade)}
+                  min={BODY_LIMITS.idade[0]} max={BODY_LIMITS.idade[1]} value={idade} {...invalidProps(FIELD_IDS.idade, errors.idade)}
                   onChange={e => { setIdade(e.target.value); clearError('idade'); }}
                 />
                 <FieldError id={FIELD_IDS.idade} message={errors.idade} />
@@ -328,7 +363,7 @@ export default function OnboardingScreen() {
                 <label className="profile-field__label" htmlFor="onbPeso">{t('Peso (kg)')}</label>
                 <input
                   type="number" id="onbPeso" inputMode="decimal" enterKeyHint="next" className="input" placeholder={t('Ex: 85')}
-                  min="30" max="300" step="0.1" value={peso} {...invalidProps(FIELD_IDS.peso, errors.peso)}
+                  min={BODY_LIMITS.peso[0]} max={BODY_LIMITS.peso[1]} step="0.1" value={peso} {...invalidProps(FIELD_IDS.peso, errors.peso)}
                   onChange={e => { setPeso(e.target.value); clearError('peso'); }}
                 />
                 <FieldError id={FIELD_IDS.peso} message={errors.peso} />
@@ -337,17 +372,19 @@ export default function OnboardingScreen() {
                 <label className="profile-field__label" htmlFor="onbAltura">{t('Altura (cm)')}</label>
                 <input
                   type="number" id="onbAltura" inputMode="numeric" enterKeyHint={last ? 'go' : 'next'} className="input" placeholder={t('Ex: 178')}
-                  min="100" max="250" value={altura} {...invalidProps(FIELD_IDS.altura, errors.altura)}
+                  min={BODY_LIMITS.altura[0]} max={BODY_LIMITS.altura[1]} value={altura} {...invalidProps(FIELD_IDS.altura, errors.altura)}
                   onChange={e => { setAltura(e.target.value); clearError('altura'); }}
                   onBlur={e => setAltura(heightToCm(e.target.value))}
                 />
                 <FieldError id={FIELD_IDS.altura} message={errors.altura} />
               </div>
+              {bmi && <p className="profile-field__hint onb-warn" role="status">{t('Esses valores dão um IMC de {imc}, fora do comum. Confira o peso e a altura; se estiverem certos, é só continuar.', { imc: decimal(bmi) })}</p>}
               {!usesPlan && nivelField}
             </>
           )}
           {step === 2 && usesPlan && (
             <>
+              <p className="onb-why">{t('Só o nível é obrigatório. O resto é opcional: se pular, o app sugere e você ajusta depois no Perfil.')}</p>
               <div className="profile-field">
                 <label className="profile-field__label" htmlFor="onbMeta">{t('Objetivo principal')}</label>
                 <select id="onbMeta" className="input" value={meta} onChange={e => setMeta(e.target.value)}>
@@ -374,6 +411,18 @@ export default function OnboardingScreen() {
               />
             </>
           )}
+          {step === 2 && hasGoal && (
+            <>
+              <OnboardingGoalStep
+                esporte={esporte} nivel={nivel} runGoal={runGoal} setRunGoal={setRunGoal}
+                days={diasObj} setDays={setDiasObj} stepGoal={stepGoal} setStepGoal={setStepGoal}
+              />
+              <button type="button" className="auth-form__link" disabled={busy} onClick={() => handleSubmit(true)}>{t('Pular e começar')}</button>
+            </>
+          )}
+          <p className="auth-form__msg auth-form__msg--error" role="alert">
+            {Object.values(errors).some(Boolean) ? t('Corrija os campos marcados acima.') : msg}
+          </p>
           <div className="onb-actions">
             {step > 0 && (
               <button type="button" className="btn btn--outline" disabled={busy} onClick={goBack}>{t('Voltar')}</button>
@@ -384,9 +433,6 @@ export default function OnboardingScreen() {
                 : t('Próximo passo')}
             </button>
           </div>
-          <p className="auth-form__msg auth-form__msg--error" role="alert">
-            {Object.values(errors).some(Boolean) ? t('Corrija os campos marcados acima.') : msg}
-          </p>
         </form>
       </div>
     </div>
