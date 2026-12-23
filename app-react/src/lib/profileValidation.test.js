@@ -1,5 +1,22 @@
 import { describe, it, expect } from 'vitest';
-import { heightToCm, bodyErrors, cleanName, validWeeklyGoal, validWaterGoal } from './profileValidation';
+import { heightToCm, bodyErrors, cleanName, validWeeklyGoal, validWaterGoal, unusualBmi, BODY_LIMITS } from './profileValidation';
+
+describe('mensagens de limite e IMC incomum', () => {
+  it('as mensagens saem de BODY_LIMITS', () => {
+    const e = bodyErrors({ sexo: 'M', idade: '5', peso: '5', altura: '5' }, { onboarding: true });
+    expect(e.idade).toContain(`${BODY_LIMITS.idade[0]}–${BODY_LIMITS.idade[1]}`);
+    expect(e.peso).toContain(`${BODY_LIMITS.peso[0]} e ${BODY_LIMITS.peso[1]}`);
+    expect(e.altura).toContain(`${BODY_LIMITS.altura[0]} e ${BODY_LIMITS.altura[1]}`);
+  });
+  it('unusualBmi só devolve o IMC fora da faixa plausível e aceita altura em metros', () => {
+    expect(unusualBmi('80', '180')).toBeNull();
+    expect(unusualBmi('300', '150')).toBe(133.3);
+    expect(unusualBmi('30', '200')).toBe(7.5);
+    expect(unusualBmi('300', '1,5')).toBe(133.3);
+    expect(unusualBmi('10', '180')).toBeNull();
+    expect(unusualBmi('', '')).toBeNull();
+  });
+});
 
 const ok = { sexo: 'M', idade: '30', peso: '80', altura: '180' };
 

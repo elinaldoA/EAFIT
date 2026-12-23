@@ -122,6 +122,36 @@ describe('AuthScreen', () => {
     expect(auth.signup).not.toHaveBeenCalled();
   });
 
+  it('erro de e-mail: anuncia como alerta e liga o campo à mensagem (aria-invalid/aria-describedby)', () => {
+    render(<AuthScreen />);
+    const email = screen.getByLabelText('E-mail');
+    expect(email.getAttribute('aria-invalid')).toBeNull();
+    fireEvent.change(email, { target: { value: 'ana@gmail' } });
+    fireEvent.change(screen.getByLabelText('Senha'), { target: { value: '12345678' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Criar conta' }));
+    const alert = screen.getByRole('alert');
+    expect(alert.textContent).toBe('E-mail inválido.');
+    expect(email.getAttribute('aria-invalid')).toBe('true');
+    expect(email.getAttribute('aria-describedby')).toBe(alert.id);
+    expect(screen.getByLabelText('Senha').getAttribute('aria-invalid')).toBeNull();
+    fireEvent.change(email, { target: { value: 'ana@gmail.com' } });
+    expect(email.getAttribute('aria-invalid')).toBeNull();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('erro de senha vazia marca só o campo de senha, mantendo a dica ligada', () => {
+    render(<AuthScreen />);
+    fireEvent.change(screen.getByLabelText('E-mail'), { target: { value: 'ana@gmail.com' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Criar conta' }));
+    const alert = screen.getByRole('alert');
+    expect(alert.textContent).toBe('Informe sua senha.');
+    const senha = screen.getByLabelText('Senha');
+    expect(senha.getAttribute('aria-invalid')).toBe('true');
+    expect(senha.getAttribute('aria-describedby')).toContain(alert.id);
+    expect(senha.getAttribute('aria-describedby')).toContain('-hint');
+    expect(screen.getByLabelText('E-mail').getAttribute('aria-invalid')).toBeNull();
+  });
+
   it('o campo de senha do cadastro exige os mesmos 8 caracteres que o aviso e o servidor', () => {
     render(<AuthScreen />);
     expect(screen.getByLabelText('Senha').getAttribute('minlength')).toBe('8');
