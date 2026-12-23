@@ -66,7 +66,7 @@ describe('workouts e exercise_sets só do dono', () => {
 });
 
 describe('workout_plans só do dono', () => {
-  const s = read('migrations/20270424010000_workout_plans_owner_only_writes.sql').split('\n').filter(l => !l.startsWith('--')).join('\n');
+  const s = read('migrations/20270424020000_workout_plans_owner_only_writes.sql').split('\n').filter(l => !l.startsWith('--')).join('\n');
   it('não usa admin_can nas escritas e mantém o dono', () => {
     expect(s).not.toMatch(/admin_can/);
     expect(s).toMatch(/create policy "workout_plans_insert_m"/);
