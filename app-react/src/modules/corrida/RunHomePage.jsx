@@ -19,6 +19,7 @@ import {
   formatPace, fetchShoes, cachedShoes, defaultShoeId, rememberShoe, shoeUsage, shoeWearNotice,
 } from './runs';
 import { requestMotionPermission } from './cadence';
+import { usePermissionPrimer } from '../../hooks/usePermissionPrimer';
 import { ShoePicker } from './Shoes';
 import GuidedSetup from './GuidedSetup';
 import GpxImport from './GpxImport';
@@ -199,6 +200,7 @@ export function ManualRunForm({ userId, onClose }) {
 export default function RunHomePage() {
   const { user, updateProfile } = useAuth();
   const toast = useToast();
+  const { ensure, primer } = usePermissionPrimer();
   const md = user?.user_metadata || {};
   const program = programFromMetadata(md);
   const today = todayDate();
@@ -283,26 +285,30 @@ export default function RunHomePage() {
   const pace = planned ? suggestedPace(session, runs, today) : null;
 
   // Correr de novo numa rota já feita: o fantasma é a melhor corrida dela.
-  function runAgainst(ghost) {
+  async function runAgainst(ghost) {
     if (getLiveRun()) return toast(t('Já existe uma corrida em andamento'));
     writePref(GPS_KEY, gps);
     requestMotionPermission();
+    if (gps) await ensure(['location']);
     setCountdown({ start: () => { setLiveRun(startRun({ gps, ghost })); trackEvent('run_start', 'fantasma'); } });
   }
 
   // custom: sessão montada no treino guiado (GuidedSetup).
-  function begin(withSession, custom = null) {
+  async function begin(withSession, custom = null) {
     if (getLiveRun()) return;
     writePref(GPS_KEY, gps);
     const s = custom || (withSession && planned ? { ...session, week: where.week || null, dayIndex: where.dayIndex } : null);
     setGuidedOpen(false);
     // iPhone: a permissão do acelerômetro (cadência) só pode ser pedida no toque.
     requestMotionPermission();
+    // Explica a localização antes do pedido do sistema (o GPS esquenta já na contagem).
+    if (gps) await ensure(['location']);
     setCountdown({ start: () => { setLiveRun(startRun({ gps, session: s })); trackEvent('run_start', s ? s.type : 'livre'); } });
   }
 
   return (
     <section id="page-gravar" className="page active">
+      {primer}
       {countdown && !live && (
         <StartCountdown
           onCancel={() => setCountdown(null)}

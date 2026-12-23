@@ -1,7 +1,8 @@
 import { registerPlugin } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
+import { wasRecentlyAnswered } from './permissionPrimer';
 
-const BackgroundGeolocation = registerPlugin('BackgroundGeolocation');
+export const BackgroundGeolocation = registerPlugin('BackgroundGeolocation');
 
 // Rastreio de GPS que segue com a tela apagada (serviço em primeiro plano no
 // Android, com notificação fixa). Mesma forma do navegador: onPosition recebe
@@ -25,7 +26,8 @@ export function watchNativePosition(onPosition, onError, { title, message } = {}
     {
       backgroundTitle: title || 'Corrida em andamento',
       backgroundMessage: message || 'O EAFIT está registrando o seu percurso.',
-      requestPermissions: true,
+      // Já explicou e a pessoa respondeu (ou disse "Agora não"): não reabre o pedido do sistema.
+      requestPermissions: !wasRecentlyAnswered('location'),
       stale: false,
       distanceFilter: 0,
     },

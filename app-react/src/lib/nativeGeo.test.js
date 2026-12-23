@@ -9,6 +9,20 @@ import { watchNativePosition } from './nativeGeo';
 
 const flush = async () => { for (let i = 0; i < 6; i++) await Promise.resolve(); };
 
+describe('watchNativePosition: permissão já explicada', () => {
+  it('depois da explicação (ou do "Agora não") não reabre o pedido do sistema', async () => {
+    const store = {};
+    vi.stubGlobal('localStorage', { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); } });
+    notif.checkPermissions.mockReset().mockResolvedValue({ display: 'granted' });
+    plugin.addWatcher.mockReset().mockResolvedValue('w1');
+    store.eafit_perm_primer_location = String(Date.now());
+    watchNativePosition(vi.fn(), vi.fn());
+    await flush();
+    expect(plugin.addWatcher.mock.calls[0][0].requestPermissions).toBe(false);
+    vi.unstubAllGlobals();
+  });
+});
+
 describe('watchNativePosition', () => {
   let cb;
   beforeEach(() => {

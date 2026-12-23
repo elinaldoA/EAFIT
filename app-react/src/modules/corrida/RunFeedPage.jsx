@@ -25,6 +25,7 @@ import { startRun, setLiveRun, getLiveRun } from './liveRun';
 import { geoSupported, useGeoTracker } from './useGeoTracker';
 import { gpsStatusText } from './gpsStatus';
 import { requestMotionPermission } from './cadence';
+import { usePermissionPrimer } from '../../hooks/usePermissionPrimer';
 import { GPS_KEY, readPref } from './runPrefs';
 
 import { t, nCorridas } from '../../lib/i18n';
@@ -135,6 +136,7 @@ function RunCard({ run, feed, onToggleKudos }) {
 export default function RunFeedPage() {
   const { user } = useAuth();
   const toast = useToast();
+  const { ensure, primer } = usePermissionPrimer();
   const [feed, setFeed] = useState(null);
   const [error, setError] = useState(false);
   const [more, setMore] = useState(false);
@@ -234,10 +236,12 @@ export default function RunFeedPage() {
   // Começar na hora, depois da contagem 3-2-1: o treino do programa de hoje, se houver,
   // senão corrida livre; o GPS vem do que a pessoa deixou na aba Gravar. Quem quer
   // escolher treino guiado ou GPS usa a aba Gravar.
-  function quickStart(session) {
+  async function quickStart(session) {
     if (getLiveRun()) return toast(t('Já existe uma corrida em andamento'));
     // iPhone: a permissão do acelerômetro (cadência) só pode ser pedida no toque.
     requestMotionPermission();
+    // Explica a localização antes do pedido do sistema (o GPS esquenta já na contagem).
+    if (gpsWanted) await ensure(['location']);
     setCountdown({ session });
   }
   function launch() {
@@ -251,6 +255,7 @@ export default function RunFeedPage() {
   const hasFriendsRuns = feed.some(r => !r.isMe);
   return (
     <section id="page-inicio" className="page active">
+      {primer}
       {countdown && <StartCountdown onCancel={() => setCountdown(null)} onDone={launch} note={gpsWanted ? gpsStatusText(warm.status, warm.accuracy) : ''} />}
       {/* Atalho para começar: sem corridas o estado vazio abaixo já tem o botão de gravar. */}
       {feed.length > 0 && (

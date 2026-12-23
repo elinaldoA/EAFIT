@@ -143,6 +143,19 @@
   cursor: pointer;
 }
 
+/* Explicação antes do pedido de permissão (PermissionPrimer): reaproveita o painel do
+   .rating-modal, mas ancorado embaixo da tela para o polegar alcançar os botões. */
+.perm-primer { align-items: flex-end; }
+.perm-primer__panel { max-width: 420px; padding-bottom: max(18px, env(safe-area-inset-bottom, 0px)); }
+.perm-primer__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-3); }
+.perm-primer__item { display: flex; gap: var(--sp-3); align-items: flex-start; }
+.perm-primer__icon { font-size: 1.5rem; line-height: 1.2; flex-shrink: 0; }
+.perm-primer__item p { margin: 2px 0 0; font-size: var(--fs-sm); line-height: 1.4; color: var(--text-muted); overflow-wrap: anywhere; }
+.perm-primer__deny strong { color: var(--text); }
+.perm-primer__note { margin: 0; font-size: var(--fs-xs, var(--fs-sm)); color: var(--text-dim); }
+.perm-primer__actions { display: flex; flex-direction: column; gap: var(--sp-2); }
+.perm-primer__actions .btn { min-height: 48px; }
+
 /* Avaliação do app: reaproveita o painel do .rating-modal */
 .app-rating__text { margin: 0; font-size: var(--fs-md); line-height: 1.45; color: var(--text-muted); }
 

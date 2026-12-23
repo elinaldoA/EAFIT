@@ -44,6 +44,7 @@ import { ghostFrom, bestOnSameRoute } from './ghost';
 import { startRun, setLiveRun, getLiveRun } from './liveRun';
 import { geoSupported } from './useGeoTracker';
 import { requestMotionPermission } from './cadence';
+import { usePermissionPrimer } from '../../hooks/usePermissionPrimer';
 import { GPS_KEY, readPref } from './runPrefs';
 import { trackEvent } from '../../lib/tracking';
 import { runCalories, weightFromMeta } from '../../lib/calories';
@@ -55,6 +56,7 @@ const gap = run => gradeAdjustedPace(run.splits, run.km_elev);
 
 function RunItem({ run, runs, shoe, onDelete }) {
   const toast = useToast();
+  const { ensure, primer } = usePermissionPrimer();
   const [open, setOpen] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [photoOpen, setPhotoOpen] = useState(false);
@@ -91,17 +93,21 @@ function RunItem({ run, runs, shoe, onDelete }) {
   const best = useMemo(() => (open && !run.pending ? bestOnSameRoute(runs, run) : run), [open, runs, run]);
 
   // Começa uma corrida nova contra `target` (o fantasma), pelo mesmo caminho da aba Gravar.
-  function runAgainst(target) {
+  async function runAgainst(target) {
     if (getLiveRun()) return toast(t('Já existe uma corrida em andamento'));
     const ghost = ghostFrom(target);
     if (!ghost) return;
     requestMotionPermission();
-    setLiveRun(startRun({ gps: geoSupported() && (!!run.gps || readPref(GPS_KEY)), ghost }));
+    const gps = geoSupported() && (!!run.gps || readPref(GPS_KEY));
+    if (gps) await ensure(['location']);
+    if (getLiveRun()) return;
+    setLiveRun(startRun({ gps, ghost }));
     trackEvent('run_start', 'fantasma');
   }
   const canRepeat = !run.pending && !!ghostFrom(run);
   return (
     <li className={`run-item${open ? ' run-item--open' : ''}`}>
+      {primer}
       <button type="button" className="run-item__head" aria-expanded={open} onClick={() => setOpen(o => !o)}>
         <span className="run-item__date">{fmtDate(run.run_date)}</span>
         <span className="run-item__main">

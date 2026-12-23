@@ -866,7 +866,8 @@ describe('RunFeedPage (aba Início)', () => {
       await screen.findByText('Corrida da manhã');
       expect(watch.watchPosition).not.toHaveBeenCalled(); // só na contagem: ficar na tela não liga o GPS
       fireEvent.click(screen.getByRole('button', { name: '▶ Começar corrida' }));
-      expect(watch.watchPosition).toHaveBeenCalledTimes(1);
+      // O toque passa antes pela checagem da explicação de permissões (assíncrona).
+      await waitFor(() => expect(watch.watchPosition).toHaveBeenCalledTimes(1));
       expect(screen.getByText(/Procurando GPS/)).toBeTruthy();
     });
 
@@ -875,7 +876,7 @@ describe('RunFeedPage (aba Início)', () => {
       render(<RunFeedPage />);
       await screen.findByText('Corrida da manhã');
       fireEvent.click(screen.getByRole('button', { name: '▶ Começar corrida' }));
-      fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
+      fireEvent.click(await screen.findByRole('button', { name: 'Cancelar' }));
       expect(watch.clearWatch).toHaveBeenCalledWith(5);
     });
 

@@ -10,7 +10,8 @@ import {
   dayTotals, walkStreak, weekTrail, weekSummary, readStepGoal, formatSteps, formatKm, WEEKLY_GOAL_MIN, dayMet,
 } from './walks';
 import WalkTrail from './WalkTrail';
-import { setLiveWalk, startWalk } from './liveWalk';
+import { setLiveWalk, startWalk, getLiveWalk } from './liveWalk';
+import { usePermissionPrimer } from '../../hooks/usePermissionPrimer';
 
 // Aba Início do EAFIT Walk: passos de hoje contra a meta, a semana em trilha,
 // a sequência de dias e os minutos da semana.
@@ -20,6 +21,7 @@ export default function WalkHomePage() {
   const [today, setToday] = useState(todayDate);
   const goal = readStepGoal();
   const health = useDeviceSteps();
+  const { ensure, primer } = usePermissionPrimer();
   const device = health.steps;
 
   // Virou a meia-noite com o app aberto: o "hoje" acompanha.
@@ -44,7 +46,8 @@ export default function WalkHomePage() {
 
   const pause = activePause(user?.user_metadata, today);
   const record = () => goTo({ tab: 'caminhar' });
-  const start = () => setLiveWalk(startWalk());
+  // Explica localização e atividade física antes dos pedidos do sistema.
+  const start = async () => { await ensure(['location', 'activity']); if (!getLiveWalk()) setLiveWalk(startWalk()); };
 
   if (error && !walks) {
     return <section id="page-inicio" className="page active"><p className="walk-note" role="alert">{t('Não foi possível carregar suas caminhadas. Tente de novo em instantes.')}</p></section>;
@@ -54,6 +57,7 @@ export default function WalkHomePage() {
   const left = Math.max(0, goal - view.steps);
   return (
     <section id="page-inicio" className="page active walk-page">
+      {primer}
       <div className="walk-hero">
         <span className="walk-hero__label">{t('Passos hoje')}</span>
         <strong className="walk-hero__value">{formatSteps(view.steps)}</strong>

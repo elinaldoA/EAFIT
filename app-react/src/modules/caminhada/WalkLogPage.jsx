@@ -6,7 +6,8 @@ import { goTo } from '../../lib/appNav';
 import { t } from '../../lib/i18n';
 import { isNative } from '../../lib/native';
 import { manualWalk, saveWalk, addDays } from './walks';
-import { setLiveWalk, startWalk } from './liveWalk';
+import { setLiveWalk, startWalk, getLiveWalk } from './liveWalk';
+import { usePermissionPrimer } from '../../hooks/usePermissionPrimer';
 import { geoSupported } from '../corrida/useGeoTracker';
 import { useWalks } from './useWalks';
 import WalkRoutes from './WalkRoutes';
@@ -35,6 +36,7 @@ export default function WalkLogPage() {
   const { user } = useAuth();
   const { walks } = useWalks();
   const toast = useToast();
+  const { ensure, primer } = usePermissionPrimer();
   const [when, setWhen] = useState('hoje');
   const [otherDate, setOtherDate] = useState('');
   const [dur, setDur] = useState(30);
@@ -69,10 +71,11 @@ export default function WalkLogPage() {
 
   return (
     <section id="page-caminhar" className="page active walk-page">
+      {primer}
       <div className="walk-card walk-live-start">
         <strong>{t('Caminhar agora')}</strong>
         <span className="walk-card__hint">{geoSupported() ? t('O GPS mede a distância e o sensor do aparelho conta os passos. Mantenha o app aberto.') : (isNative() ? t('Não foi possível usar o GPS do aparelho: o tempo conta e você informa a distância no fim.') : t('Este aparelho não tem GPS no navegador: o tempo conta e você informa a distância no fim.'))}</span>
-        <button type="button" className="btn btn--primary btn--block" onClick={() => setLiveWalk(startWalk())}>{t('Iniciar caminhada')}</button>
+        <button type="button" className="btn btn--primary btn--block" onClick={async () => { await ensure(['location', 'activity']); if (!getLiveWalk()) setLiveWalk(startWalk()); }}>{t('Iniciar caminhada')}</button>
       </div>
       <WalkRoutes walks={walks} />
       <h2 className="walk-title">{t('Registrar caminhada')}</h2>
