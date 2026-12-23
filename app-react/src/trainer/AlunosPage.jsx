@@ -12,6 +12,7 @@ import { rosterCsv, downloadCsv, csvFileName } from '../lib/trainerTools';
 import Skeleton from '../components/Skeleton';
 import MessageComposer from './MessageComposer';
 import ClientDetail from './ClientDetail';
+import ImportStudents from './ImportStudents';
 
 import { t, nAlunos } from '../lib/i18n';
 import IconText from '../components/IconText';
@@ -35,6 +36,7 @@ export default function AlunosPage({ onClientsLoaded, openClient, onClientOpened
   const [bulk, setBulk] = useState(null); // 'recado' | 'etiqueta' | null
   const [bulkTag, setBulkTag] = useState('');
   const [busy, setBusy] = useState(false);
+  const [importing, setImporting] = useState(false);
   const today = todayDate();
 
   function handleExportCsv() {
@@ -105,6 +107,8 @@ export default function AlunosPage({ onClientsLoaded, openClient, onClientOpened
     reload();
   }
 
+  if (importing) return <ImportStudents onBack={() => { setImporting(false); reload(); }} />;
+
   if (selected) {
     return (
       <ClientDetail
@@ -170,6 +174,9 @@ export default function AlunosPage({ onClientsLoaded, openClient, onClientOpened
               </button>
             </div>
           </div>
+          <button type="button" className="btn btn--ghost btn--sm" style={{ alignSelf: 'flex-start' }} onClick={() => setImporting(true)}>
+            <IconText>{t('📄 Importar alunos por planilha')}</IconText>
+          </button>
           {legacy && <p className="profile-field__hint">{t('Plano, etiquetas e últimos dias aparecem quando o servidor for atualizado.')}</p>}
         </>
       )}
@@ -179,6 +186,7 @@ export default function AlunosPage({ onClientsLoaded, openClient, onClientOpened
         <div className="dash-card">
           <p className="dash-empty">{t('Nenhum aluno vinculado ainda. Compartilhe seu código para começar.')}</p>
           <button type="button" className="btn btn--primary btn--sm" disabled={!code} onClick={handleShare}><IconText>{t('📤 Convidar aluno')}</IconText></button>
+          <button type="button" className="btn btn--ghost btn--sm" onClick={() => setImporting(true)}><IconText>{t('📄 Importar alunos por planilha')}</IconText></button>
         </div>
       )}
       {roster && roster.length > 0 && visible.length === 0 && <p className="dash-empty">{t('Nenhum aluno neste filtro.')}</p>}

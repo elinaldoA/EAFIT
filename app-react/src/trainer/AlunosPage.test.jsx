@@ -17,6 +17,9 @@ vi.mock('./ClientDetail', () => ({
     </div>
   ),
 }));
+vi.mock('./ImportStudents', () => ({
+  default: ({ onBack }) => <div data-testid="import"><button type="button" onClick={onBack}>voltar da importação</button></div>,
+}));
 vi.mock('./MessageComposer', () => ({
   default: (props) => { h.composer(props); return <div data-testid="composer">{props.label}</div>; },
 }));
@@ -231,5 +234,15 @@ describe('AlunosPage', () => {
     expect(h.api.setClientTags).toHaveBeenCalledWith('c3', ['VIP']);
     expect(h.toast).toHaveBeenCalledWith('🏷️ Etiqueta "VIP" aplicada');
     await waitFor(() => expect(h.api.fetchRoster).toHaveBeenCalledTimes(2));
+  });
+});
+
+describe('AlunosPage: importação por planilha', () => {
+  it('abre a tela de importação e volta para a lista', async () => {
+    render(<AlunosPage />);
+    fireEvent.click(await screen.findByRole('button', { name: /Importar alunos por planilha/ }));
+    expect(screen.getByTestId('import')).toBeTruthy();
+    fireEvent.click(screen.getByText('voltar da importação'));
+    expect(await screen.findByText('Ana')).toBeTruthy();
   });
 });

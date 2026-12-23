@@ -31,6 +31,8 @@ import { isOutdated } from './lib/appVersion';
 import MovedScreen from './components/MovedScreen';
 import EmailUnsubscribeScreen from './components/EmailUnsubscribeScreen';
 import { takeUnsubscribeToken } from './lib/emailUnsubscribe';
+import InviteOptoutScreen from './components/InviteOptoutScreen';
+import { takeInviteOptoutToken } from './lib/trainerImport';
 import InactivitySurveyScreen from './components/InactivitySurveyScreen';
 import { takeSurveyLink } from './lib/inactivitySurvey';
 import { movedTarget } from './lib/appConfig';
@@ -116,6 +118,8 @@ function Shell() {
   const [fromOldAddress] = useState(cameFromOldAddress);
   // Aberto pelo link de descadastro de um e-mail (lib/emailUnsubscribe.js).
   const [unsubscribeToken, setUnsubscribeToken] = useState(takeUnsubscribeToken);
+  // Aberto pelo link de descadastro de convite de personal (lib/trainerImport.js).
+  const [inviteOptoutToken, setInviteOptoutToken] = useState(takeInviteOptoutToken);
   // Aberto por um motivo da pesquisa de inatividade do e-mail (lib/inactivitySurvey.js).
   const [surveyLink, setSurveyLink] = useState(takeSurveyLink);
   useEffect(() => {
@@ -177,6 +181,7 @@ function Shell() {
   if (outdated && config.minVersion.mode === 'block' && !moduleBusy) return <ForceUpdateScreen message={config.minVersion.message} />;
 
   if (unsubscribeToken) return <EmailUnsubscribeScreen token={unsubscribeToken} onClose={() => setUnsubscribeToken(null)} />;
+  if (inviteOptoutToken) return <InviteOptoutScreen token={inviteOptoutToken} onClose={() => setInviteOptoutToken(null)} />;
   if (surveyLink) return <InactivitySurveyScreen token={surveyLink.token} reason={surveyLink.reason} onClose={() => setSurveyLink(null)} />;
 
   if (authLoading) return <BootSplash />;
