@@ -111,8 +111,8 @@ test('módulo sem plano de treino (corrida): passo opcional "Seu objetivo", sem 
   await step(page, 3, 3);
   await expect(page.getByRole('heading', { name: 'Seu objetivo' })).toBeVisible();
   await page.getByRole('button', { name: '5K' }).click();
-  await expect(page.getByRole('button', { name: 'Começar' })).toBeInViewport();
-  await page.getByRole('button', { name: 'Começar' }).click();
+  await expect(page.getByRole('button', { name: 'Começar', exact: true })).toBeInViewport();
+  await page.getByRole('button', { name: 'Começar', exact: true }).click();
 
   await expect.poll(() => fake.user.user_metadata.esporte).toBe('corrida');
   expect(fake.user.user_metadata).toMatchObject({ peso: 62, nivel: 'intermediario', runGoal: '5k', runNivel: 'intermediario', weeklyGoal: '4' });
