@@ -2,7 +2,7 @@ import { db } from '../lib/supabase';
 import { treinoData } from './treinoData';
 import { computeImcBracket, applyImcAdjustment, applyLevelAdjustment, NIVEIS, getSaferAlternative } from './workoutAdjustments';
 import { withLibraryExercises } from './exerciseLibrary';
-import { applyDaysPerWeek, applyAgeAdjustment, applyCardioLast, applySafeCardio } from './planPersonalization';
+import { applyDaysPerWeek, applyAgeAdjustment, applyCardioLast, applySafeCardio, applySafePos, applyVolumeLimits } from './planPersonalization';
 
 export { computeImcBracket, applyImcAdjustment, applyLevelAdjustment, NIVEIS, getSaferAlternative };
 
@@ -231,11 +231,12 @@ async function fetchBaseTemplate(meta) {
 }
 
 // O sexo não muda a prescrição: as regras de volume e progressão são as mesmas.
-export async function generatePlan({ peso, altura, meta, nivel, local, idade, diasSemana, limitacoes }) {
-    const base = applyDaysPerWeek(await fetchBaseTemplate(meta), diasSemana, meta);
-    const withLibrary = await withLibraryExercises(base, nivel, local, { meta, idade, limitacoes });
-    const leveled = applyLevelAdjustment(withLibrary, nivel, local, limitacoes, idade);
+export async function generatePlan({ peso, altura, meta, nivel, local, idade, diasSemana, limitacoes, temBarra }) {
     const bracket = computeImcBracket(peso, altura);
+    const week = applyDaysPerWeek(await fetchBaseTemplate(meta), diasSemana, meta);
+    const base = applySafePos(week, { nivel, idade, bracket, limitacoes, local, temBarra });
+    const withLibrary = await withLibraryExercises(base, nivel, local, { meta, idade, limitacoes, nivel, bracket, temBarra });
+    const leveled = applyVolumeLimits(applyLevelAdjustment(withLibrary, nivel, local, limitacoes, idade));
     const safe = applySafeCardio(applyImcAdjustment(leveled, bracket, nivel), { nivel, idade, bracket });
     return applyCardioLast(applyAgeAdjustment(safe, idade));
 }

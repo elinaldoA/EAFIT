@@ -1,4 +1,6 @@
 import { todayDate } from '../data/treinoData';
+import { exerciseFitsLimits } from '../data/planPersonalization';
+import { needsLowImpact } from '../data/workoutAdjustments';
 
 // Mobilidade e alongamento guiados, montados pelos músculos do dia.
 // Os movimentos são os de grupo "mobilidade" de public.exercise_library, com
@@ -137,15 +139,20 @@ export const RUN_DRILLS = [
 // Antes da corrida: polichinelo, mobilidade dinâmica de perna feita em pé
 // (marcada com `corrida`, dá para fazer na calçada) e os educativos.
 // Depois: só os alongamentos de perna da musculação, fechando com a respiração.
-export function buildRunRoutine(phase, minutes = 5, seed = dateSeed()) {
+// `md`: user_metadata. Para quem pede baixo impacto o aquecimento não tem
+// polichinelo nem educativos: fica só a mobilidade em pé.
+export function buildRunRoutine(phase, minutes = 5, seed = dateSeed(), md = {}) {
+  const fits = m => exerciseFitsLimits(m.nome, md.limitacoes, md.idade);
   if (phase !== 'pre') {
     const closer = MOBILITY_MOVES.find(m => m.fase === 'pos' && m.fecha);
-    const legs = rotate(MOBILITY_MOVES.filter(m => m.fase === 'pos' && !m.fecha && m.musculos.some(x => RUN_MUSCLES.includes(x))), seed);
+    const legs = rotate(MOBILITY_MOVES.filter(m => m.fase === 'pos' && !m.fecha && fits(m) && m.musculos.some(x => RUN_MUSCLES.includes(x))), seed);
     return [...fillByMuscle([], legs, RUN_MUSCLES, minutes * 60 - routineSeconds([closer])), closer];
   }
-  const pool = rotate(MOBILITY_MOVES.filter(m => m.fase === 'pre' && m.corrida), seed);
-  const budget = minutes * 60 - routineSeconds(RUN_DRILLS);
-  return [...fillByMuscle([RUN_OPENER], pool, RUN_MUSCLES, budget), ...RUN_DRILLS];
+  const pool = rotate(MOBILITY_MOVES.filter(m => m.fase === 'pre' && m.corrida && fits(m)), seed);
+  if (needsLowImpact(md)) return fillByMuscle([], pool, RUN_MUSCLES, minutes * 60);
+  const drills = RUN_DRILLS.filter(fits);
+  const budget = minutes * 60 - routineSeconds(drills);
+  return [...fillByMuscle([RUN_OPENER].filter(fits), pool, RUN_MUSCLES, budget), ...drills];
 }
 
 const DONE_KEY = phase => `mobility_${todayDate()}_${phase}`;

@@ -52,7 +52,7 @@ describe('pickExercisesForFoco', () => {
   it('retorna o formato de exercício esperado pelo resto do app (nome/series/reps/descanso/tecnica)', () => {
     const candidates = [{ nome: 'X', tipo: 'composto', series: '4', reps: '8-10', descanso: '90s', tecnica: 'foo' }];
     const [picked] = pickExercisesForFoco(candidates, { count: 1, compostoCount: 1 });
-    expect(picked).toEqual({ nome: 'X', series: '4', reps: '8-10', descanso: '90s', tecnica: 'foo' });
+    expect(picked).toEqual({ nome: 'X', series: '4', reps: '8-10', descanso: '90s', tecnica: 'foo', tipo: 'composto' });
   });
 
   it('cobre todos os grupos do dia, mesmo com um grupo dominando o pool', () => {

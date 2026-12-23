@@ -12,7 +12,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeadersFor } from '../_shared/cors.ts';
 import { computeImcBracket, applyImcAdjustment, applyLevelAdjustment, type Day } from '../_shared/workoutAdjustments.ts';
 import { withLibraryExercises, type LibraryClient } from '../_shared/exerciseLibrary.ts';
-import { applyDaysPerWeek, applyAgeAdjustment, applyCardioLast, applySafeCardio } from '../_shared/planPersonalization.ts';
+import { applyDaysPerWeek, applyAgeAdjustment, applyCardioLast, applySafeCardio, applySafePos, applyVolumeLimits } from '../_shared/planPersonalization.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY')!;
@@ -85,10 +85,12 @@ Deno.serve(async (req) => {
       .from('workout_templates').select('days').eq('meta', meta).single();
     if (tplErr || !tpl?.days) throw tplErr || new Error('Template não encontrado.');
 
-    const base = applyDaysPerWeek(tpl.days as Day[], md.diasSemana, meta);
-    const withLibrary = await withLibraryExercises(admin as unknown as LibraryClient, base, nivel, local, { meta, idade, limitacoes });
-    const leveled = applyLevelAdjustment(withLibrary, nivel, local, limitacoes, idade);
+    const temBarra = md.temBarra === true;
     const bracket = computeImcBracket(peso, altura);
+    const week = applyDaysPerWeek(tpl.days as Day[], md.diasSemana, meta);
+    const base = applySafePos(week, { nivel, idade, bracket, limitacoes, local, temBarra });
+    const withLibrary = await withLibraryExercises(admin as unknown as LibraryClient, base, nivel, local, { meta, idade, limitacoes, nivel, bracket, temBarra });
+    const leveled = applyVolumeLimits(applyLevelAdjustment(withLibrary, nivel, local, limitacoes, idade));
     const safe = applySafeCardio(applyImcAdjustment(leveled, bracket, nivel), { nivel, idade, bracket });
     const generatedDays = applyCardioLast(applyAgeAdjustment(safe, idade));
 

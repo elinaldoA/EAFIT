@@ -5,7 +5,7 @@ import TrainingLimitsFields from './TrainingLimitsFields';
 // Preferências de treino (cartão "Meu treino"): meta, nível e onde treina. São
 // o que o treino automático usa, junto com o peso e a altura do "Meu corpo".
 export default function ProfileWorkoutPrefsSection({
-  meta, setMeta, nivel, setNivel, local, setLocal,
+  meta, setMeta, nivel, setNivel, local, setLocal, temBarra, setTemBarra,
   diasSemana, setDiasSemana, limitacoes, setLimitacoes,
   onSave, regenerating, onRegeneratePlan,
 }) {
@@ -40,6 +40,7 @@ export default function ProfileWorkoutPrefsSection({
       </div>
       <TrainingLimitsFields
         idPrefix="profile" inputClass="input input--sm"
+        local={local} temBarra={temBarra} setTemBarra={setTemBarra}
         diasSemana={diasSemana} setDiasSemana={setDiasSemana} limitacoes={limitacoes} setLimitacoes={setLimitacoes}
       />
       <button className="btn btn--primary btn--full" onClick={onSave}>{t('Salvar treino')}</button>

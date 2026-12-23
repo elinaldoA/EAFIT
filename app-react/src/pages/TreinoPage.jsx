@@ -159,7 +159,7 @@ export default function TreinoPage() {
   // uma janela só para dizer isso). Já enxugado, o link segue para voltar ao completo.
   const canQuick = quickOn && !travel && !!fullToday && (!!quickMinutes || QUICK_OPTIONS.some(m => m < estimateMinutes(fullToday)));
   // Trocas só de hoje (lib/daySwap.js) entram depois do enxugamento por tempo.
-  const today = applyDaySwaps(travel ? travelDay(fullToday) : quickMinutes ? fitDayToTime(fullToday, quickMinutes).day : fullToday);
+  const today = applyDaySwaps(travel ? travelDay(fullToday, user?.user_metadata) : quickMinutes ? fitDayToTime(fullToday, quickMinutes).day : fullToday);
   const planDays = sourceDays.map(d => (d === fullToday ? today : d));
   const todaySets = today ? countSets(gatherExerciseDetails(today)) : { done: 0, total: 0 };
   const todayDone = today && localStorage.getItem(`treino_${today.dia}`) === 'true';

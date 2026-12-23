@@ -7,7 +7,7 @@
 // também. workoutAdjustments.test.ts cobre este arquivo isoladamente; os
 // testes de app-react/src/data/workoutTemplates.test.js cobrem só o lado
 // app-react — não há verificação automática de que os dois lados batem.
-import { exerciseFitsLimits } from './planPersonalization.ts';
+import { exerciseFitsLimits, exerciseNeedsBar } from './planPersonalization.ts';
 export type Exercise = { nome: string; series: string; reps: string; descanso: string; tecnica: string };
 export type Day = { dia: string; foco: string; exercicios: Exercise[]; pos: Exercise[] };
 
@@ -36,8 +36,9 @@ const SO_COM_POLIA = /polia|puxada|pulley/i;
 // Versão com elástico/faixa (ex.: Tríceps Pulley com Elástico) funciona em casa.
 const COM_ELASTICO = /el[aá]stico|faixa|band/i;
 
-export function exerciseFitsLocal(nome: string, local?: string): boolean {
+export function exerciseFitsLocal(nome: string, local?: string, temBarra?: boolean): boolean {
   if (local !== 'condominio' && local !== 'casa') return true;
+  if (local === 'casa' && !temBarra && exerciseNeedsBar(nome)) return false;
   if (FORA_DA_ACADEMIA.test(nome)) return false;
   if (local === 'casa' && SO_COM_POLIA.test(nome) && !COM_ELASTICO.test(nome)) return false;
   return true;
@@ -76,6 +77,31 @@ function lightCardioDay(dia: string): Day {
   };
 }
 
+// Padrões de movimento de um dia, pelo foco.
+function padroesDo(foco: string) {
+  return [
+    ['empurrar', /Peito|Ombro|Superiores/],
+    ['puxar', /Costas|Superiores/],
+    ['joelho', /Pernas|Quadríceps|Força \/ Estabilidade/],
+    ['quadril', /Posterior|Glúteos|Força \/ Estabilidade/],
+  ].filter(([, re]) => (re as RegExp).test(foco)).map(([nome]) => nome as string);
+}
+
+// Até duas sessões (do fim da semana) viram cardio, e só as que não levam
+// nenhum padrão de movimento embora: tudo o que elas treinam aparece em outro
+// dia que fica. Corrida e cross-training não têm padrão de força.
+function diasRedundantes(days: Day[], trainingIdx: number[]) {
+  const fora = new Set<number>();
+  for (const i of [...trainingIdx].reverse()) {
+    if (fora.size === 2) break;
+    const padroes = padroesDo(days[i].foco);
+    const outros = new Set(trainingIdx.filter(j => j !== i && !fora.has(j)).flatMap(j => padroesDo(days[j].foco)));
+    const redundante = padroes.length ? padroes.every(p => outros.has(p)) : /Corrida|Cross/.test(days[i].foco);
+    if (redundante) fora.add(i);
+  }
+  return fora;
+}
+
 export function applyImcAdjustment(templateDays: Day[], bracket: string, nivel?: string): Day[] {
   const days = templateDays.map(cloneDay);
 
@@ -96,10 +122,10 @@ export function applyImcAdjustment(templateDays: Day[], bracket: string, nivel?:
     if (trainingIdx.length < 4) {
       return days.map(d => (isRestOrCardioDay(d) ? d : ensureCardio(reduceVolume(d))));
     }
-    const toDowngrade = new Set(trainingIdx.slice(-2));
+    const toDowngrade = diasRedundantes(days, trainingIdx);
     return days.map((d, i) => {
       if (toDowngrade.has(i)) return lightCardioDay(d.dia);
-      if (trainingIdx.includes(i)) return reduceVolume(d);
+      if (trainingIdx.includes(i)) return ensureCardio(reduceVolume(d));
       return d;
     });
   }

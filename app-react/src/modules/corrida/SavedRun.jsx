@@ -90,7 +90,7 @@ export default function SavedRun({ record, onClose }) {
         )}
         <button type="button" className="btn btn--outline run-live__btn" onClick={() => setSheetOpen(true)}>{t('🎨 Personalizar cartão')}</button>
         <MobilityButton
-          kind="pos" routine={buildRunRoutine('pos', 6)} doneKey="run_pos"
+          kind="pos" routine={buildRunRoutine('pos', 6, undefined, user?.user_metadata)} doneKey="run_pos"
           label={t('🧘 Alongamento pós-corrida')}
           className="btn btn--outline run-live__btn"
         />

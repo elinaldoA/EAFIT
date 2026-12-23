@@ -1,4 +1,6 @@
 import { todayDate } from '../data/treinoData';
+import { exerciseFitsLimits } from '../data/planPersonalization';
+import { needsLowImpact } from '../data/workoutAdjustments';
 
 // Modo viagem: troca o treino de hoje por um circuito sem equipamento. Vale só
 // hoje e só neste aparelho (chave travel_workout com a data); o plano salvo não
@@ -7,17 +9,32 @@ const STORAGE_KEY = 'travel_workout';
 
 const item = (nome, reps, tecnica) => ({ nome, series: '3', reps, descanso: '45s', tecnica, grupo: 'A', aquecimento: 0 });
 
+const impacto = ex => ({ ...ex, impacto: true });
+// Limitações que o nome sozinho não denuncia.
+const evitar = (ex, ...limitacoes) => ({ ...ex, evita: limitacoes });
+const DEAD_BUG = item('Dead Bug (Core Anti-Extensão)', '10 cada', 'Lombar sempre no chão');
+
+// Cada posição do circuito tem o exercício de sempre e as trocas: vale o
+// primeiro que cabe nas limitações, na idade e no nível.
 const CIRCUIT = [
-  item('Corrida com Joelhos Altos', '30s', 'Ritmo constante'),
-  item('Afundo com Alcance Lateral', '10 cada', 'Controle o movimento'),
-  item('Minhoca (Inchworm)', '8', 'Controle o movimento'),
-  item('Agachamento Isométrico na Parede', '30s', 'Costas apoiadas'),
-  item('Prancha Frontal Estática', '30s', 'Abdômen firme'),
-  item('Tesoura (Scissor Kicks)', '20s', 'Lombar no chão'),
+  [impacto(item('Corrida com Joelhos Altos', '30s', 'Ritmo constante')), evitar(item('Caminhada Abraçando o Joelho', '10 cada', 'A cada passo, abraça um joelho no peito'), 'joelho'), item('Balanço de Pernas Frontal', '12 cada', 'Apoiado, a perna balança pra frente e pra trás')],
+  [item('Afundo com Alcance Lateral', '10 cada', 'Controle o movimento'), item('Ponte de Posterior', '12', 'Controle o movimento')],
+  [evitar(item('Minhoca (Inchworm)', '8', 'Controle o movimento'), 'ombro', 'lombar'), item('Bird Dog', '10 cada', 'Braço e perna opostos, sem girar o quadril')],
+  [item('Agachamento Isométrico na Parede', '30s', 'Costas apoiadas'), item('Caminhada do Soldado', '10 cada', 'Chuta a perna estendida até a mão oposta')],
+  [item('Prancha Frontal Estática', '30s', 'Abdômen firme')],
+  [item('Tesoura (Scissor Kicks)', '20s', 'Lombar no chão'), DEAD_BUG],
 ];
 
-export function travelDay(day) {
-  return { ...day, foco: 'Viagem: sem equipamento', exercicios: CIRCUIT.map(ex => ({ ...ex })), pos: [] };
+// `md`: user_metadata (nivel, idade, peso, altura, limitacoes).
+export function travelDay(day, md = {}) {
+  const semImpacto = needsLowImpact(md);
+  const exercicios = CIRCUIT.flatMap(opcoes => {
+    const escolha = opcoes.find(ex => !(semImpacto && ex.impacto) && !ex.evita?.some(l => md.limitacoes?.includes(l)) && exerciseFitsLimits(ex.nome, md.limitacoes, md.idade));
+    if (!escolha) return [];
+    const { impacto: _impacto, evita: _evita, ...ex } = escolha;
+    return [ex];
+  });
+  return { ...day, foco: 'Viagem: sem equipamento', exercicios, pos: [] };
 }
 
 export function isTravelOn(dia, date = todayDate()) {

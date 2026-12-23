@@ -235,6 +235,7 @@ export const exerciseNames: Record<string, string> = {
   "Caminhada nos Calcanhares": "Heel Walk",
   "Canoa Grupada": "Tuck Hollow Hold",
   "Caranguejo com Toque no Pé": "Crab Toe Touch",
+  "Cardio — Bicicleta": "Cardio — Bike",
   "Cardio — Caminhada (6km/h)": "Cardio — Walk (6 km/h)",
   "Cardio — Caminhada Inclinada": "Cardio — Incline Walk",
   "Cardio — Caminhada Leve": "Cardio — Easy Walk",

@@ -59,14 +59,16 @@ Deno.test('applyImcAdjustment - "sobrepeso" garante cardio (🏃) nos dias de tr
   assertEquals(terca.pos.some(p => p.nome.startsWith('🏃')), true);
 });
 
-Deno.test('applyImcAdjustment - "obesidade" rebaixa os 2 últimos dias de treino pra cardio leve e reduz volume dos demais', () => {
+Deno.test('applyImcAdjustment - "obesidade" só troca por cardio dias cujo padrão fica em outro dia e reduz volume dos demais', () => {
   const result = applyImcAdjustment(fixtureDays(), 'obesidade');
   const quinta = result.find(d => d.dia === 'Quinta')!;
   const sexta = result.find(d => d.dia === 'Sexta')!;
   const segunda = result.find(d => d.dia === 'Segunda')!;
 
   assertEquals(quinta.foco, 'Cardio Leve / Recuperação');
-  assertEquals(sexta.foco, 'Cardio Leve / Recuperação');
+  // Sexta é o único dia de posterior: fica.
+  assertEquals(sexta.foco, 'Posterior');
+  assertEquals(sexta.exercicios[0].series, '3');
   assertEquals(segunda.exercicios[0].series, '3'); // 4 - 1
 });
 

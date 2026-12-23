@@ -1205,4 +1205,7 @@ export default {
   '🚶 Tudo pronto para caminhar': '🚶 All set to walk',
   'Seu próximo passo é gravar a primeira caminhada: o GPS e o sensor do aparelho contam distância e passos para a sua meta.': 'Your next step is recording your first walk: GPS and the device sensor count distance and steps toward your goal.',
   'Gravar minha primeira caminhada': 'Record my first walk',
+  // TrainingLimitsFields: barra fixa em casa
+  'Tenho barra fixa em casa': 'I have a pull-up bar at home',
+  'Sem barra, o treino não usa barra fixa, paralelas nem remada invertida. A puxada com elástico precisa de um ponto alto e firme para prender o elástico.': 'Without a bar, your workout skips pull-ups, dips and inverted rows. Band pulldowns need a high, sturdy anchor point for the band.',
 };

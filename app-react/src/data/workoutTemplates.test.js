@@ -65,14 +65,16 @@ describe('applyImcAdjustment', () => {
     expect(terca.pos.some(p => p.nome.startsWith('🏃'))).toBe(true);
   });
 
-  it('"obesidade" rebaixa os 2 últimos dias de treino para cardio leve e reduz volume dos demais', () => {
+  it('"obesidade" só troca por cardio dias cujo padrão fica em outro dia e reduz volume dos demais', () => {
     const result = applyImcAdjustment(fixtureDays(), 'obesidade');
     const quinta = result.find(d => d.dia === 'Quinta');
     const sexta = result.find(d => d.dia === 'Sexta');
     const segunda = result.find(d => d.dia === 'Segunda');
 
     expect(quinta.foco).toBe('Cardio Leve / Recuperação');
-    expect(sexta.foco).toBe('Cardio Leve / Recuperação');
+    // Sexta é o único dia de posterior: fica.
+    expect(sexta.foco).toBe('Posterior');
+    expect(sexta.exercicios[0].series).toBe('3');
     expect(segunda.exercicios[0].series).toBe('3'); // 4 - 1
   });
 });

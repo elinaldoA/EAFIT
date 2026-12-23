@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { fetchSwapContext, pickAlternatives } from '../lib/exerciseSwap';
 import { substituteExercise } from '../lib/workoutPlans';
 import { logExerciseSwap } from '../lib/tracking';
-import { exerciseFitsLimits } from '../data/planPersonalization';
+import { exerciseFitsLimits, exerciseNeedsBar } from '../data/planPersonalization';
+import { computeImcBracket } from '../data/workoutAdjustments';
 import { saveDaySwap, clearDaySwap } from '../lib/daySwap';
 import { isFlagOn } from '../lib/appConfig';
 import { useAppConfig } from '../context/useAppConfig';
@@ -28,9 +29,13 @@ export default function ExerciseSwap({ ex, day, user, toast, onSwapped, onSwappe
     setState({ loading: true, known: true, options: [], error: '' });
     try {
       const { library, avoidNames } = await fetchSwapContext(user.id);
+      const md = user.user_metadata || {};
+      const limits = { nivel: md.nivel, bracket: computeImcBracket(md.peso, md.altura) };
+      const semBarra = md.local === 'casa' && !md.temBarra;
       const { known, options } = pickAlternatives({
-        current: ex, nivel: user.user_metadata?.nivel, local: user.user_metadata?.local,
-        library: library.filter(r => exerciseFitsLimits(r.nome, user.user_metadata?.limitacoes, user.user_metadata?.idade)),
+        current: ex, nivel: md.nivel, local: md.local,
+        library: library.filter(r => exerciseFitsLimits(r.nome, md.limitacoes, md.idade, limits)
+          && !(semBarra && exerciseNeedsBar(r.nome))),
         dayNames: [...day.exercicios, ...day.pos].map(e => e.nome), avoidNames,
       });
       setState({ loading: false, known, options, error: '' });

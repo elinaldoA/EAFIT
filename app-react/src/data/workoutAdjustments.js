@@ -10,7 +10,7 @@
 // applyImcAdjustment — replique a mudança lá também. Os testes de
 // app-react/src/data/workoutTemplates.test.js cobrem este arquivo e
 // _shared/workoutAdjustments.test.ts cobre o port (rodam os dois no CI).
-import { exerciseFitsLimits } from './planPersonalization';
+import { exerciseFitsLimits, exerciseNeedsBar, needsCare } from './planPersonalization';
 export function computeImcBracket(peso, altura) {
     const p = parseFloat(peso);
     const a = parseFloat(altura);
@@ -36,8 +36,9 @@ const SO_COM_POLIA = /polia|puxada|pulley/i;
 // Versão com elástico/faixa (ex.: Tríceps Pulley com Elástico) funciona em casa.
 const COM_ELASTICO = /el[aá]stico|faixa|band/i;
 
-export function exerciseFitsLocal(nome, local) {
+export function exerciseFitsLocal(nome, local, temBarra) {
     if (local !== 'condominio' && local !== 'casa') return true;
+    if (local === 'casa' && !temBarra && exerciseNeedsBar(nome)) return false;
     if (FORA_DA_ACADEMIA.test(nome)) return false;
     if (local === 'casa' && SO_COM_POLIA.test(nome) && !COM_ELASTICO.test(nome)) return false;
     return true;
@@ -76,6 +77,31 @@ function lightCardioDay(dia) {
     };
 }
 
+// Padrões de movimento de um dia, pelo foco.
+function padroesDo(foco) {
+    return [
+        ['empurrar', /Peito|Ombro|Superiores/],
+        ['puxar', /Costas|Superiores/],
+        ['joelho', /Pernas|Quadríceps|Força \/ Estabilidade/],
+        ['quadril', /Posterior|Glúteos|Força \/ Estabilidade/],
+    ].filter(([, re]) => (re).test(foco)).map(([nome]) => nome);
+}
+
+// Até duas sessões (do fim da semana) viram cardio, e só as que não levam
+// nenhum padrão de movimento embora: tudo o que elas treinam aparece em outro
+// dia que fica. Corrida e cross-training não têm padrão de força.
+function diasRedundantes(days, trainingIdx) {
+    const fora = new Set();
+    for (const i of [...trainingIdx].reverse()) {
+        if (fora.size === 2) break;
+        const padroes = padroesDo(days[i].foco);
+        const outros = new Set(trainingIdx.filter(j => j !== i && !fora.has(j)).flatMap(j => padroesDo(days[j].foco)));
+        const redundante = padroes.length ? padroes.every(p => outros.has(p)) : /Corrida|Cross/.test(days[i].foco);
+        if (redundante) fora.add(i);
+    }
+    return fora;
+}
+
 // Ajusta o template base por faixa de IMC, sempre preservando as 7 entradas
 // (uma por dia da semana) — várias telas (heatmap, TreinoPage) assumem isso.
 export function applyImcAdjustment(templateDays, bracket, nivel) {
@@ -98,14 +124,21 @@ export function applyImcAdjustment(templateDays, bracket, nivel) {
         if (trainingIdx.length < 4) {
             return days.map(d => (isRestOrCardioDay(d) ? d : ensureCardio(reduceVolume(d))));
         }
-        const toDowngrade = new Set(trainingIdx.slice(-2)); // as duas últimas sessões de treino da semana
+        const toDowngrade = diasRedundantes(days, trainingIdx); // as duas últimas sessões de treino da semana
         return days.map((d, i) => {
             if (toDowngrade.has(i)) return lightCardioDay(d.dia);
-            if (trainingIdx.includes(i)) return reduceVolume(d);
+            if (trainingIdx.includes(i)) return ensureCardio(reduceVolume(d));
             return d;
         });
     }
     return days; // normal — sem ajuste
+}
+
+// Circuito de viagem e rotina de corrida: versões sem salto nem corrida parada
+// para iniciante, menores de 18, 60+, obesidade e limitação de joelho.
+export function needsLowImpact(md = {}) {
+    return md.nivel === 'iniciante' || needsCare(md.idade) || computeImcBracket(md.peso, md.altura) === 'obesidade'
+        || !!md.limitacoes?.includes('joelho');
 }
 
 export const NIVEIS = ['iniciante', 'intermediario', 'avancado'];

@@ -70,6 +70,7 @@ export default function OnboardingScreen() {
   const [local, setLocal] = useState(draft?.local ?? 'academia');
   const [diasSemana, setDiasSemana] = useState(draft?.diasSemana ?? '');
   const [limitacoes, setLimitacoes] = useState(draft?.limitacoes ?? []);
+  const [temBarra, setTemBarra] = useState(draft?.temBarra ?? false);
   // Passo "Seu objetivo" (Corrida e Caminhada): objetivo, dias por semana e meta de passos.
   const [runGoal, setRunGoal] = useState(draft?.runGoal ?? '');
   const [diasObj, setDiasObj] = useState(draft?.diasObj ?? '');
@@ -112,8 +113,8 @@ export default function OnboardingScreen() {
 
   // Rascunho: a cada resposta nova, guarda no aparelho (limpo ao concluir).
   useEffect(() => {
-    saveOnboardingDraft(user?.id, { nome, sexo, idade, peso, altura, meta, nivel, local, diasSemana, limitacoes, picked, runGoal, diasObj, stepGoal, step });
-  }, [user?.id, nome, sexo, idade, peso, altura, meta, nivel, local, diasSemana, limitacoes, picked, runGoal, diasObj, stepGoal, step]);
+    saveOnboardingDraft(user?.id, { nome, sexo, idade, peso, altura, meta, nivel, local, temBarra, diasSemana, limitacoes, picked, runGoal, diasObj, stepGoal, step });
+  }, [user?.id, nome, sexo, idade, peso, altura, meta, nivel, local, temBarra, diasSemana, limitacoes, picked, runGoal, diasObj, stepGoal, step]);
 
   // Teclado aberto no celular: o navegador não encolhe a tela, só cobre a parte de baixo.
   // Mede quanto e sobe a barra de ações (CSS --onb-kb) para Voltar/Continuar nunca ficarem escondidos.
@@ -236,9 +237,9 @@ export default function OnboardingScreen() {
       // `seeded` guarda a assinatura das respostas do plano já semeado: se a
       // pessoa editar algo depois de uma falha no perfil, semeia de novo em vez
       // de reaproveitar o plano velho.
-      const signature = JSON.stringify([sexo, idadeNum, pesoNum, alturaNum, meta, nivel, local, diasSemana, limitacoes]);
+      const signature = JSON.stringify([sexo, idadeNum, pesoNum, alturaNum, meta, nivel, local, temBarra, diasSemana, limitacoes]);
       if (usesPlan && seeded.current !== signature) {
-        const generatedDays = await generatePlan({ sexo, idade: idadeNum, peso: pesoNum, altura: alturaNum, meta, nivel, local, diasSemana, limitacoes });
+        const generatedDays = await generatePlan({ sexo, idade: idadeNum, peso: pesoNum, altura: alturaNum, meta, nivel, local, diasSemana, limitacoes, ...(local === 'casa' && temBarra && { temBarra }) });
         await seedGeneratedPlan(user.id, generatedDays);
         seeded.current = signature;
       }
@@ -258,7 +259,7 @@ export default function OnboardingScreen() {
 
       // Objetivo, dias e nível da Corrida/Caminhada (só campos que a conta já tem); pulado = nada.
       const goalFields = welcomeSport && !skipGoal ? goalProfileFields({ esporte, nivel, runGoal, days: diasObj, today: todayDate() }) : {};
-      const { error } = await updateProfile({ nome: cleanName(nome), sexo, idade: idadeNum, peso: pesoNum, altura: alturaNum, meta, nivel, local, esporte, diasSemana, limitacoes, ...(diasSemana && { weeklyGoal: diasSemana }), ...goalFields });
+      const { error } = await updateProfile({ nome: cleanName(nome), sexo, idade: idadeNum, peso: pesoNum, altura: alturaNum, meta, nivel, local, ...(local === 'casa' && temBarra && { temBarra }), esporte, diasSemana, limitacoes, ...(diasSemana && { weeklyGoal: diasSemana }), ...goalFields });
       if (error) throw error;
       marked = false;
       if (welcomeSport && !skipGoal && esporte === 'caminhada' && stepGoal) writeStepGoal(stepGoal);
@@ -407,6 +408,7 @@ export default function OnboardingScreen() {
               </div>
               <TrainingLimitsFields
                 idPrefix="onb"
+                local={local} temBarra={temBarra} setTemBarra={setTemBarra}
                 diasSemana={diasSemana} setDiasSemana={setDiasSemana} limitacoes={limitacoes} setLimitacoes={setLimitacoes}
               />
             </>

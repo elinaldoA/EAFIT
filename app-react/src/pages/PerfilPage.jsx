@@ -59,6 +59,7 @@ export default function PerfilPage({ active }) {
   const [meta, setMeta] = useState(md.meta || localStorage.getItem('profile_meta') || DEFAULT_META);
   const [nivel, setNivel] = useState(md.nivel || localStorage.getItem('profile_nivel') || 'intermediario');
   const [local, setLocal] = useState(md.local || localStorage.getItem('profile_local') || 'academia');
+  const [temBarra, setTemBarra] = useState(md.temBarra === true);
   const [diasSemana, setDiasSemana] = useState(md.diasSemana || '');
   const [limitacoes, setLimitacoes] = useState(md.limitacoes || []);
   const [pesoAlvo, setPesoAlvo] = useState(md.pesoAlvo || localStorage.getItem('profile_pesoAlvo') || '');
@@ -128,7 +129,7 @@ export default function PerfilPage({ active }) {
   async function generateAndActivatePlan() {
     let previous = null;
     try { previous = (await listPlans(user.id)).find(p => p.is_active) || null; } catch { /* sem o anterior, só não oferece desfazer */ }
-    const generatedDays = await generatePlan({ peso: parseFloat(peso), altura: parseFloat(altura), meta, nivel, local, idade: parseInt(idade, 10) || undefined, diasSemana, limitacoes });
+    const generatedDays = await generatePlan({ peso: parseFloat(peso), altura: parseFloat(altura), meta, nivel, local, idade: parseInt(idade, 10) || undefined, diasSemana, limitacoes, ...(local === 'casa' && { temBarra }) });
     const generated = await createGeneratedPlan(user.id, t('Plano gerado {v1}', { v1: new Date().toLocaleDateString(locale) }), generatedDays);
     await refreshPlan();
     return { previous, generated };
@@ -193,7 +194,7 @@ export default function PerfilPage({ active }) {
   // "Meu treino" salva só as preferências: um peso digitado e não salvo no outro
   // cartão não vai junto.
   async function handleSaveTraining() {
-    const { error } = await updateProfile({ meta, nivel, local, diasSemana, limitacoes, ...(diasSemana && { weeklyGoal: diasSemana }) });
+    const { error } = await updateProfile({ meta, nivel, local, ...(local === 'casa' && { temBarra }), diasSemana, limitacoes, ...(diasSemana && { weeklyGoal: diasSemana }) });
     if (error) return toast(t('⚠️ Não foi possível salvar — tente novamente'));
     localStorage.setItem('profile_meta', meta);
     localStorage.setItem('profile_nivel', nivel);
@@ -330,6 +331,7 @@ export default function PerfilPage({ active }) {
           <CollapsibleCard icon="🏋" title={t('Meu treino')} summary={trainingSummary}>
             <ProfileWorkoutPrefsSection
               meta={meta} setMeta={setMeta} nivel={nivel} setNivel={setNivel} local={local} setLocal={setLocal}
+              temBarra={temBarra} setTemBarra={setTemBarra}
               diasSemana={diasSemana} setDiasSemana={setDiasSemana} limitacoes={limitacoes} setLimitacoes={setLimitacoes}
               onSave={handleSaveTraining} regenerating={regenerating} onRegeneratePlan={handleRegeneratePlan}
             />

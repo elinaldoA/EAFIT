@@ -6,7 +6,7 @@ import { exerciseFitsLocal, isRestOrCardioDay } from './workoutAdjustments';
 // compartilha build com o app (ver "Convenções" no README). Se mudar
 // FOCO_TO_GRUPOS, allowedNiveis, EQUIPAMENTOS_POR_LOCAL, pickExercisesForFoco ou as constantes abaixo,
 // replique a mudança lá também.
-import { applyGoalToRow, exerciseFitsLimits } from './planPersonalization';
+import { applyGoalToRow, exerciseFitsLimits, exerciseNeedsBar } from './planPersonalization';
 
 // Mapeia o `foco` (texto exibido no dia do treino) pros grupos musculares de
 // public.exercise_library — só cobre os focos de dia de treino de força dos
@@ -21,7 +21,7 @@ export const FOCO_TO_GRUPOS = {
   'Costas / Bíceps': ['costas', 'biceps'],
   'Pernas / Quadríceps': ['quadriceps'],
   'Superiores / Força': ['peito', 'costas', 'ombro', 'biceps', 'triceps'],
-  'Ombro / Força': ['ombro'],
+  'Ombro / Força': ['ombro', 'costas'],
   'Posterior / Glúteos': ['posterior_coxa', 'gluteos'],
   'Superiores': ['peito', 'costas', 'ombro', 'biceps', 'triceps'],
   'Força / Estabilidade': ['quadriceps', 'posterior_coxa', 'gluteos'],
@@ -34,11 +34,21 @@ const COMPOSTO_COUNT = 2;
 // do que gerar um dia repetitivo.
 const MIN_POOL_SIZE = 3;
 
+// Puxar pelo menos tanto quanto empurrar na semana: os dias com costas
+// garantem puxada vertical e remada, e têm espaço para mais compostos.
+const PUXADA = /^(puxada|pulldown|barra fixa)/i;
+const REMADA = /^remada(?! alta)/i;
+const DESENVOLVIMENTO = /^desenvolvimento/i;
 // Dia "Superiores" (4 dias por semana: cada grupo aparece só duas vezes na
-// semana): mais exercícios, 3 compostos e garantia de um desenvolvimento de
-// ombro e de uma puxada vertical, que o sorteio puro podia deixar de fora.
-const DIA_SUPERIORES = { count: 7, compostoCount: 3, garantir: [/^(puxada|pulldown|barra fixa)/i, /^desenvolvimento/i], garantirIsolado: [/^eleva[cç][aã]o lateral/i] };
-const OPCOES_POR_FOCO = { 'Superiores': DIA_SUPERIORES };
+// semana): mais exercícios e, nos compostos, 2 de costas, 1 de peito e 1 de ombro.
+const DIA_SUPERIORES = { count: 7, compostoCount: 4, garantir: [PUXADA, REMADA, DESENVOLVIMENTO], garantirIsolado: [/^eleva[cç][aã]o lateral/i] };
+const OPCOES_POR_FOCO = {
+  'Superiores': DIA_SUPERIORES,
+  'Superiores / Força': { count: 6, compostoCount: 4, garantir: [PUXADA, REMADA, DESENVOLVIMENTO] },
+  'Costas / Bíceps': { count: 5, compostoCount: 3, garantir: [PUXADA, REMADA] },
+  // Sem remada ou puxada aqui, a semana de força empurra mais do que puxa.
+  'Ombro / Força': { compostoCount: 3, garantir: [DESENVOLVIMENTO, new RegExp(`${PUXADA.source}|${REMADA.source}`, 'i')] },
+};
 
 const NIVEL_ORDER = ['iniciante', 'intermediario', 'avancado'];
 
@@ -87,7 +97,7 @@ const PADROES = [
 const padraoDe = (nome) => PADROES.findIndex(re => re.test(nome));
 
 function toExerciseShape(row) {
-  return { nome: row.nome, series: row.series, reps: row.reps, descanso: row.descanso, tecnica: row.tecnica };
+  return { nome: row.nome, series: row.series, reps: row.reps, descanso: row.descanso, tecnica: row.tecnica, ...(row.tipo && { tipo: row.tipo }), ...(row.teto && { teto: row.teto }) };
 }
 
 // Sorteia até `count` exercícios de `candidates` (linhas de exercise_library
@@ -184,7 +194,7 @@ export function pickExercisesForFoco(candidates, { count = TARGET_COUNT, compost
 // exercícios originais (dia vazio seria pior).
 function fitDayToLocal(day, local, rows, fromLibrary, prefs) {
   if (isRestOrCardioDay(day)) return day;
-  const fits = (nome) => exerciseFitsLocal(nome, local) && exerciseFitsLimits(nome, prefs.limitacoes, prefs.idade);
+  const fits = (nome) => exerciseFitsLocal(nome, local, prefs.temBarra) && exerciseFitsLimits(nome, prefs.limitacoes, prefs.idade, prefs);
   const pos = day.pos.filter(p => fits(p.nome));
   if (fromLibrary) return { ...day, pos };
   const keep = day.exercicios.filter(e => fits(e.nome));
@@ -239,7 +249,8 @@ export async function withLibraryExercises(days, nivel, local, prefs = {}) {
   let rows;
   try {
     rows = (await fetchLibraryRows(allGrupos, nivel, local))
-      .filter(r => exerciseFitsLimits(r.nome, prefs.limitacoes, prefs.idade))
+      .filter(r => exerciseFitsLimits(r.nome, prefs.limitacoes, prefs.idade, { nivel, bracket: prefs.bracket })
+        && !(local === 'casa' && !prefs.temBarra && exerciseNeedsBar(r.nome)))
       .map(r => applyGoalToRow(r, prefs.meta, nivel));
   } catch (err) {
     console.warn('withLibraryExercises:', err);

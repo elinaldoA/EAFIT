@@ -16,6 +16,7 @@ export function loadOnboardingDraft(userId, now = Date.now()) {
     const draft = {};
     FIELDS.forEach(f => { if (typeof saved[f] === 'string') draft[f] = saved[f]; });
     if (Array.isArray(saved.limitacoes)) draft.limitacoes = saved.limitacoes.filter(x => typeof x === 'string');
+    if (saved.temBarra === true) draft.temBarra = true;
     draft.step = Number.isInteger(saved.step) && saved.step > 0 ? saved.step : 0;
     return draft;
   } catch {
@@ -30,7 +31,7 @@ export function saveOnboardingDraft(userId, answers, now = Date.now()) {
     || (answers.limitacoes || []).length > 0;
   try {
     if (!filled) { localStorage.removeItem(keyOf(userId)); return; }
-    const out = { at: now, step: answers.step || 0, limitacoes: answers.limitacoes || [] };
+    const out = { at: now, step: answers.step || 0, limitacoes: answers.limitacoes || [], ...(answers.temBarra && { temBarra: true }) };
     FIELDS.forEach(f => { if (typeof answers[f] === 'string') out[f] = answers[f]; });
     localStorage.setItem(keyOf(userId), JSON.stringify(out));
   } catch { /* sem armazenamento: só não guarda o rascunho */ }

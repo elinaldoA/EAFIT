@@ -364,7 +364,7 @@ export default function RunHomePage() {
       {!live && (
         <div className="run-tools" role="group" aria-label={t('Mais opções')}>
           <MobilityButton
-            kind="pre" routine={buildRunRoutine('pre', 5)} doneKey="run_pre" className="run-tool"
+            kind="pre" routine={buildRunRoutine('pre', 5, undefined, md)} doneKey="run_pre" className="run-tool"
             label={t('🔥 Aquecimento')}
             doneLead={t('Corpo aquecido — boa corrida!')}
           />
