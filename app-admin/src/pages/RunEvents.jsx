@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   EVENT_STATUS, EMPTY_EVENT, toDraft, validateEvent, filterEvents, friendlyEventError, distancesToText,
   fetchRunEventsAdmin, saveRunEvent, setEventsStatus, deleteRunEvent,
@@ -100,16 +100,25 @@ export default function RunEvents() {
   const ask = useConfirm();
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState('');
   const [msg, setMsg] = useState('');
   const [form, setForm] = useState(null);
   const [filters, setFilters] = useState({ search: '', status: 'draft' });
   const [shown, setShown] = useState(PAGE);
+  const firstLoad = useRef(true);
 
   const load = useCallback(async () => {
     try {
-      setRows(await fetchRunEventsAdmin());
+      const data = await fetchRunEventsAdmin();
+      setRows(data);
+      setLoaded(true);
       setError('');
+      // Sem rascunho para revisar, abrir em "Rascunhos" parece calendário vazio.
+      if (firstLoad.current) {
+        firstLoad.current = false;
+        if (!data.some(r => r.status === 'draft')) setFilters(f => ({ ...f, status: '' }));
+      }
     } catch (err) {
       setError(friendlyEventError(err));
     } finally {
@@ -121,6 +130,9 @@ export default function RunEvents() {
   const filtered = useMemo(() => filterEvents(rows, filters), [rows, filters]);
   const counts = useMemo(() => rows.reduce((acc, r) => ({ ...acc, [r.status]: (acc[r.status] || 0) + 1 }), {}), [rows]);
   const setFilter = (k, v) => { setFilters(f => ({ ...f, [k]: v })); setShown(PAGE); };
+  let emptyLabel = 'Nenhuma prova com esses filtros.';
+  if (!rows.length) emptyLabel = 'Nenhuma prova cadastrada ainda. Crie uma em "Nova prova" ou aguarde a próxima importação.';
+  else if (filters.status === 'draft' && !filters.search && !counts.draft) emptyLabel = 'Nenhum rascunho para revisar: todas as provas importadas já foram aprovadas ou descartadas.';
 
   async function changeStatus(list, status, label) {
     setMsg('');
@@ -157,7 +169,8 @@ export default function RunEvents() {
   }
 
   if (loading) return <Loading />;
-  if (error) return <LoadError message={error} />;
+  // Tela cheia só quando nada foi carregado; num recarregamento que falha, a lista fica.
+  if (error && !loaded) return <LoadError message={error} />;
 
   return (
     <div className="stack">
@@ -178,6 +191,8 @@ export default function RunEvents() {
 
       {msg && <p className={`form-msg ${msg.startsWith('Erro') ? 'form-msg--error' : 'form-msg--ok'}`} role={msg.startsWith('Erro') ? 'alert' : 'status'}>{msg}</p>}
 
+      {error && <LoadError message={`Não deu para atualizar a lista; mostrando a última versão carregada. Motivo: ${error}`} onRetry={load} />}
+
       <div className="actions-row">
         <input className="input search-input" placeholder="Buscar por nome ou cidade…" aria-label="Buscar por nome ou cidade…" value={filters.search} onChange={e => setFilter('search', e.target.value)} />
         <select className="input" value={filters.status} onChange={e => setFilter('status', e.target.value)} aria-label="Situação">
@@ -191,7 +206,14 @@ export default function RunEvents() {
 
       <div className="card">
         {!filtered.length ? (
-          <EmptyState icon="🏃" label="Nenhuma prova com esses filtros." />
+          <>
+            <EmptyState icon="🏃" label={emptyLabel} />
+            {rows.length > 0 && (filters.status || filters.search) && (
+              <div className="actions-row" style={{ justifyContent: 'center' }}>
+                <button className="btn btn--small" onClick={() => { setFilters({ search: '', status: '' }); setShown(PAGE); }}>Ver todas as provas</button>
+              </div>
+            )}
+          </>
         ) : (
           <div className="table-wrap">
             <table className="resp-table" aria-label="Provas de corrida">

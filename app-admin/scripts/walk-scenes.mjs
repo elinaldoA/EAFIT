@@ -243,7 +243,7 @@ export const SCENES = {
     vgrad(ctx, 0, 1050, [[0, '#7c2d12'], [0.55, '#ea580c'], [1, '#fde68a']]);
     circle(ctx, 540, 1040, 130, '#fef3c7');
     const hs = [[0, 700, 200, 350], [200, 780, 170, 270], [380, 740, 150, 310], [700, 720, 190, 330], [900, 790, 190, 260]];
-    for (const [x, y, w, h] of hs) {
+    for (const [x, y, w, _h] of hs) {
       rr(ctx, x, y, w, 1050 - y, 0, '#2b1b17'); poly(ctx, [[x - 10, y], [x + w / 2, y - 90], [x + w + 10, y]], '#1f1311');
       for (let k = 0; k < 2; k += 1) rr(ctx, x + 30 + k * (w / 2 - 15), y + 60, 40, 56, 5, '#fbbf24');
     }

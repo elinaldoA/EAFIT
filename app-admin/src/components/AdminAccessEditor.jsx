@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useConfirm } from '../context/confirmContext';
-import { AREA_LABELS, ROLE_AREAS, ROLE_LABELS, SCREENS, saveAccess, setRole } from '../lib/adminAccess';
+import { AREA_LABELS, EXTRA_AREAS, ROLE_AREAS, ROLE_LABELS, SCREENS, accessErrorMessage, saveAdmin } from '../lib/adminAccess';
 
 // Sistema → Administradores → Permissões de uma pessoa (só superadmin edita).
 export default function AdminAccessEditor({ admin, adminId, canEdit, onSaved }) {
@@ -25,12 +25,15 @@ export default function AdminAccessEditor({ admin, adminId, canEdit, onSaved }) 
     })) return;
     setBusy(true); setMsg('');
     try {
-      if (role !== admin.role) await setRole(admin.id, role, adminId);
-      await saveAccess(admin.id, { extraAreas: extra.filter(a => !fromRole.includes(a)), hiddenScreens: isSuper ? [] : hidden }, adminId);
+      await saveAdmin(admin.id, {
+        role,
+        extraAreas: extra.filter(a => EXTRA_AREAS.includes(a) && !fromRole.includes(a)),
+        hiddenScreens: isSuper ? [] : hidden,
+      }, adminId);
       setMsg('Permissões salvas.');
       onSaved();
     } catch (err) {
-      setMsg(`Erro: ${err.message}`);
+      setMsg(`Erro: ${accessErrorMessage(err)}`);
     } finally {
       setBusy(false);
     }
@@ -47,7 +50,7 @@ export default function AdminAccessEditor({ admin, adminId, canEdit, onSaved }) 
 
       <fieldset className="field" disabled={!canEdit || isSuper}>
         <legend className="field__label">Pode alterar (escrita no banco)</legend>
-        {Object.entries(AREA_LABELS).map(([k, l]) => (
+        {EXTRA_AREAS.map(k => [k, AREA_LABELS[k]]).map(([k, l]) => (
           <label key={k} style={{ display: 'flex', gap: 8 }}>
             <input type="checkbox" aria-label={`Pode alterar: ${l}`} checked={fromRole.includes(k) || extra.includes(k)} disabled={fromRole.includes(k)} onChange={() => toggle(extra, setExtra, k)} />
             {l}{fromRole.includes(k) ? ' (pelo papel)' : ''}

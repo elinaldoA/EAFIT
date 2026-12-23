@@ -143,6 +143,7 @@ export default function RunChallenges({ sport = 'run' }) {
   const ask = useConfirm();
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState('');
   const [msg, setMsg] = useState('');
   const [form, setForm] = useState(null);
@@ -151,6 +152,7 @@ export default function RunChallenges({ sport = 'run' }) {
   const load = useCallback(async () => {
     try {
       setRows(await fetchRunChallengesAdmin(sport));
+      setLoaded(true);
       setError('');
     } catch (err) {
       setError(friendlyChallengeError(err, sport));
@@ -190,7 +192,8 @@ export default function RunChallenges({ sport = 'run' }) {
   }
 
   if (loading) return <Loading />;
-  if (error) return <LoadError message={error} />;
+  // Tela cheia só quando nada foi carregado; num recarregamento que falha, a lista fica.
+  if (error && !loaded) return <LoadError message={error} />;
 
   const today = todayStr();
   const running = rows.filter(c => c.active && challengeSituation(c, today) === 'ativo');
@@ -217,6 +220,8 @@ export default function RunChallenges({ sport = 'run' }) {
       {form && <ChallengeForm key={form.editing?.id || 'new'} sport={sport} editing={form.editing} onCancel={() => setForm(null)} onSaved={handleSaved} />}
 
       {msg && <p className={`form-msg ${msg.startsWith('Erro') ? 'form-msg--error' : 'form-msg--ok'}`} role={msg.startsWith('Erro') ? 'alert' : 'status'}>{msg}</p>}
+
+      {error && <LoadError message={`Não deu para atualizar a lista; mostrando a última versão carregada. Motivo: ${error}`} onRetry={load} />}
 
       <div className="tile-grid">
         {tiles.map(t => (

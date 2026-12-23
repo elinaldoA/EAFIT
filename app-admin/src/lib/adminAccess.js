@@ -79,24 +79,50 @@ export async function fetchAccessList() {
   }));
 }
 
-async function audit(adminId, targetId, action, details) {
-  const { error } = await db.from('admin_audit_log').insert({ admin_id: adminId, target_user_id: targetId, action, details });
-  if (error) console.error('audit log:', error.message);
+// Áreas extras que a constraint de admin_access aceita (marketing e admins só
+// vêm pelo papel superadmin).
+export const EXTRA_AREAS = ['users', 'notifications', 'segments', 'content', 'settings'];
+
+const ERROR_MESSAGES = {
+  invalid_area: 'Área de permissão inválida.',
+  invalid_role: 'Papel inválido.',
+  invalid_screen: 'Tela inválida na lista de telas ocultas.',
+  too_many_hidden_screens: 'Telas ocultas demais.',
+  target_not_admin: 'Essa pessoa não é administradora.',
+  last_superadmin: 'Precisa existir ao menos um superadmin. Promova outra pessoa antes de rebaixar esta.',
+  reauth_required: 'Confirme o código do autenticador e tente de novo.',
+  not_authorized: 'Só um superadmin pode fazer essa alteração.',
+};
+
+// Traduz o erro das RPCs (o código vem no começo da mensagem) para português.
+export function accessErrorMessage(err) {
+  const raw = String(err?.message || '');
+  const code = Object.keys(ERROR_MESSAGES).find(c => raw.startsWith(c) || raw.includes(`${c}:`) || raw === c);
+  return code ? ERROR_MESSAGES[code] : (raw || 'Não foi possível salvar.');
 }
 
-// O papel muda direto em profiles: a trigger guard_profiles_is_admin só deixa
-// superadmin mudar e não deixa rebaixar o último.
-export async function setRole(userId, role, adminId) {
-  const { error } = await db.from('profiles').update({ admin_role: role }).eq('id', userId);
-  if (error) throw error;
-  await audit(adminId, userId, 'setAdminRole', { role });
+async function call(fn, args) {
+  const { error } = await db.rpc(fn, args);
+  if (error) throw new Error(accessErrorMessage(error));
 }
 
-export async function saveAccess(userId, { extraAreas, hiddenScreens }, adminId) {
-  const { error } = await db.from('admin_access').upsert({
-    admin_id: userId, extra_areas: extraAreas, hidden_screens: hiddenScreens,
-    updated_at: new Date().toISOString(), updated_by: adminId,
+// As RPCs conferem superadmin e código recente do autenticador, não deixam
+// rebaixar o último superadmin e gravam a auditoria na mesma transação
+// (supabase/migrations/20270419010000_admin_access_rpcs.sql). O adminId vem do
+// token no servidor; o parâmetro fica só por compatibilidade com quem chama.
+export function setRole(userId, role, _adminId) {
+  return call('admin_set_role', { p_target: userId, p_role: role });
+}
+
+export function saveAccess(userId, { extraAreas, hiddenScreens }, _adminId) {
+  return call('admin_save_access', {
+    p_target: userId, p_extra_areas: extraAreas || [], p_hidden_screens: hiddenScreens || [],
   });
-  if (error) throw error;
-  await audit(adminId, userId, 'setAdminAccess', { extraAreas, hiddenScreens });
+}
+
+// Papel + áreas + telas numa transação só.
+export function saveAdmin(userId, { role, extraAreas, hiddenScreens }, _adminId) {
+  return call('admin_save_admin', {
+    p_target: userId, p_role: role, p_extra_areas: extraAreas || [], p_hidden_screens: hiddenScreens || [],
+  });
 }

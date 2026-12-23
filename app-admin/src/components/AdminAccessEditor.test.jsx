@@ -2,17 +2,17 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react';
 
-const { lib } = vi.hoisted(() => ({ lib: { saveAccess: vi.fn(), setRole: vi.fn() } }));
+const { lib } = vi.hoisted(() => ({ lib: { saveAdmin: vi.fn() } }));
 vi.mock('../lib/supabase', () => ({ db: {} }));
 vi.mock('../lib/adminAccess', async orig => ({ ...(await orig()), ...lib }));
 
 import AdminAccessEditor from './AdminAccessEditor';
 import { NAV_GROUPS } from './Layout/nav';
-import { SCREENS, effectiveAreas, isHidden, visibleNav } from '../lib/adminAccess';
+import { EXTRA_AREAS, SCREENS, accessErrorMessage, effectiveAreas, isHidden, visibleNav } from '../lib/adminAccess';
 
 const ADMIN = { id: 'u1', email: 'ana@x.com', role: 'suporte', extraAreas: [], hiddenScreens: ['/lgpd'] };
 
-beforeEach(() => { vi.clearAllMocks(); lib.saveAccess.mockResolvedValue(); lib.setRole.mockResolvedValue(); });
+beforeEach(() => { vi.clearAllMocks(); lib.saveAdmin.mockResolvedValue(); });
 afterEach(cleanup);
 
 describe('adminAccess', () => {
@@ -31,6 +31,21 @@ describe('adminAccess', () => {
   });
 });
 
+describe('erros e áreas extras', () => {
+  it('lista só as áreas aceitas pela constraint', () => {
+    expect(EXTRA_AREAS).toEqual(['users', 'notifications', 'segments', 'content', 'settings']);
+  });
+  it('traduz os códigos de erro das RPCs', () => {
+    for (const c of ['invalid_area', 'target_not_admin', 'last_superadmin', 'reauth_required', 'not_authorized']) {
+      const m = accessErrorMessage({ message: `${c}: detalhe` });
+      expect(m).not.toContain(c);
+    }
+    expect(accessErrorMessage({ message: 'reauth_required: confirme' })).toMatch(/autenticador/);
+    expect(accessErrorMessage({ message: 'last_superadmin: x' })).toMatch(/superadmin/);
+    expect(accessErrorMessage({ message: 'outro erro' })).toBe('outro erro');
+  });
+});
+
 describe('AdminAccessEditor', () => {
   it('superadmin troca o papel, dá área extra e oculta tela', async () => {
     const onSaved = vi.fn();
@@ -43,11 +58,20 @@ describe('AdminAccessEditor', () => {
     fireEvent.click(screen.getByLabelText('Ocultar Pessoas / Comissões'));
     fireEvent.change(screen.getByLabelText('Papel de ana@x.com'), { target: { value: 'conteudo' } });
     fireEvent.click(screen.getByText('Salvar permissões'));
-    await waitFor(() => expect(lib.saveAccess).toHaveBeenCalled());
-    expect(lib.setRole).toHaveBeenCalledWith('u1', 'conteudo', 'adm1');
+    await waitFor(() => expect(lib.saveAdmin).toHaveBeenCalled());
     // 'settings' já vem do papel conteúdo: não fica como extra.
-    expect(lib.saveAccess).toHaveBeenCalledWith('u1', { extraAreas: [], hiddenScreens: ['/lgpd', '/comissoes'] }, 'adm1');
+    expect(lib.saveAdmin).toHaveBeenCalledWith('u1', { role: 'conteudo', extraAreas: [], hiddenScreens: ['/lgpd', '/comissoes'] }, 'adm1');
     expect(onSaved).toHaveBeenCalled();
+  });
+
+  it('não oferece marketing nem admins como área extra e mostra erro em português', async () => {
+    lib.saveAdmin.mockRejectedValue(new Error('Precisa existir ao menos um superadmin.'));
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    render(<AdminAccessEditor admin={ADMIN} adminId="adm1" canEdit onSaved={() => {}} />);
+    expect(screen.queryByLabelText(/Pode alterar: Marketing/)).toBeNull();
+    expect(screen.queryByLabelText(/Pode alterar: Sistema/)).toBeNull();
+    fireEvent.click(screen.getByText('Salvar permissões'));
+    expect((await screen.findByRole('alert')).textContent).toContain('Erro: Precisa existir');
   });
 
   it('quem não é superadmin só vê', () => {

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useAdminAuth } from '../context/useAdminAuth';
 import Loading from '../components/Loading';
+import RequireArea from '../components/RequireArea';
 import { formatBytes } from '../lib/health';
 import { METRICS, PLAN_PRESETS, estimateCost, fetchCosts, metricValue, normalizePlan, projectQuota, saveCostPlan } from '../lib/costs';
 
@@ -56,7 +57,9 @@ function PlanForm({ plan, onSave }) {
         {METRICS.map(m => numInput(`overUsd.${m.key}`, `${m.label}: US$ por ${m.unit} a mais`, draft.overUsd[m.key]))}
       </div>
       <div className="actions-row">
-        <button type="button" className="btn btn--primary btn--small" onClick={() => onSave(normalizePlan(draft))}>Salvar plano</button>
+        <RequireArea area="settings" quiet>
+          <button type="button" className="btn btn--primary btn--small" onClick={() => onSave(normalizePlan(draft))}>Salvar plano</button>
+        </RequireArea>
         <a className="btn btn--ghost btn--small" href="https://supabase.com/pricing" target="_blank" rel="noreferrer">Preços atuais ↗</a>
       </div>
     </div>

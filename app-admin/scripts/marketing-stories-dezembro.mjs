@@ -6,7 +6,6 @@
 //
 // Sem SAIDA grava em app-react/public/landing/img/marketing/story-dez-<nome>.mp4. Não entra na fila.
 import { loadImage } from '@napi-rs/canvas';
-import { readFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FONT, W, clamp, easeOut, roundRect, text } from '../src/lib/reelRender.js';

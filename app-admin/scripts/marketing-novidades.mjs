@@ -10,7 +10,7 @@ import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { W, easeOut, roundRect } from '../src/lib/reelRender.js';
 import { renderVideo } from './marketing-corrida-launch.mjs';
-import { big, makeFrame } from './marketing-reels-dezembro.mjs';
+import { makeFrame } from './marketing-reels-dezembro.mjs';
 import { narratedWav, narration } from './marketing-reels-dezembro-voz.mjs';
 import { end, hook, title } from './marketing-stories-dezembro.mjs';
 

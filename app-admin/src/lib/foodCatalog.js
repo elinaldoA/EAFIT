@@ -1,4 +1,5 @@
 import { db } from './supabase';
+import { fetchAllRows } from './paged';
 
 // Catálogo de alimentos (tabela food_catalog): o que a busca da aba Nutrição
 // oferece além da lista do app e da TACO. Valores por 100 g.
@@ -95,9 +96,7 @@ export function friendlyFoodError(err) {
 }
 
 export async function fetchFoodCatalogAdmin() {
-  const { data, error } = await db.from('food_catalog').select('*').order('name').limit(2000);
-  if (error) throw error;
-  return data || [];
+  return fetchAllRows(() => db.from('food_catalog').select('*').order('name').order('id'));
 }
 
 export async function saveFood(id, value) {

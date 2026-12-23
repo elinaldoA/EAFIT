@@ -69,9 +69,11 @@ function FeedbackCard({ item, onChanged }) {
             {item.resolved_at && <> · resolvido em {formatDate(item.resolved_at)}</>}
           </div>
         </div>
-        <select className="input" value={item.status} disabled={busy} onChange={handleStatus} aria-label="Status">
-          {STATUS_OPTIONS.map(s => <option key={s.value} value={s.value}>{s.label}</option>)}
-        </select>
+        <RequireArea area="users" quiet>
+          <select className="input" value={item.status} disabled={busy} onChange={handleStatus} aria-label="Status">
+            {STATUS_OPTIONS.map(s => <option key={s.value} value={s.value}>{s.label}</option>)}
+          </select>
+        </RequireArea>
       </div>
 
       <p className="feedback-message">{item.message}</p>

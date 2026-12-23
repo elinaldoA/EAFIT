@@ -7,6 +7,7 @@ import {
 import { toCsv, downloadCsv } from '../lib/csv';
 import Loading from '../components/Loading';
 import EmptyState from '../components/EmptyState';
+import { useLatest } from '../lib/useLatest';
 
 function formatDay(iso) {
   if (!iso) return '—';
@@ -30,21 +31,25 @@ export default function ModuleUsage() {
     return () => clearTimeout(t);
   }, [searchInput, search]);
 
+  // Cartão, busca e página disparam consultas em sequência: só a última grava.
+  const begin = useLatest();
   const load = useCallback(async () => {
+    const isLatest = begin();
     try {
       const [list, sum] = await Promise.all([
         fetchModuleUsers({ filter, search, page }),
         fetchUsageSummary(),
       ]);
+      if (!isLatest()) return;
       setData(list);
       setSummary(sum);
       setError('');
     } catch (err) {
-      setError(err.message);
+      if (isLatest()) setError(err.message);
     } finally {
-      setLoading(false);
+      if (isLatest()) setLoading(false);
     }
-  }, [filter, search, page]);
+  }, [filter, search, page, begin]);
 
   useEffect(() => { setLoading(true); load(); }, [load]);
 

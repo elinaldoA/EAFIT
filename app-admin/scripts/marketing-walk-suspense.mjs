@@ -11,11 +11,9 @@
 // Trilha: mp3 reais de marketing/song00N.mp3 (rodízio, ver songFor()).
 import { GlobalFonts, createCanvas, loadImage } from '@napi-rs/canvas';
 import { spawn } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { makeWav } from './marketing-reels-audio.mjs';
 import { AUDIO_STYLES } from '../src/lib/reelAudio.js';
 import { SCENES } from './walk-scenes.mjs';
 

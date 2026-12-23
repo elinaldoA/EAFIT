@@ -1,4 +1,5 @@
 import { db } from './supabase';
+import { fetchAllRows } from './paged';
 
 // Provas de corrida (tabela run_events): o calendário "Próximas corridas perto
 // de você" da aba Gravar do EAFIT Run. As provas entram como rascunho (script
@@ -71,9 +72,7 @@ export function friendlyEventError(err) {
 }
 
 export async function fetchRunEventsAdmin() {
-  const { data, error } = await db.from('run_events').select('*').order('event_date').limit(3000);
-  if (error) throw error;
-  return data || [];
+  return fetchAllRows(() => db.from('run_events').select('*').order('event_date').order('id'));
 }
 
 export async function saveRunEvent(id, value) {

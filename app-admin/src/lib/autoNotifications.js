@@ -1,4 +1,5 @@
 import { db } from './supabase';
+import { fetchAllRows } from './paged';
 
 export const WEEKDAY_LABELS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 
@@ -58,7 +59,7 @@ export async function saveRule(kind, fields) {
 export async function fetchLog() {
   const since = new Date(Date.now() - 30 * 86400000).toISOString();
   const [{ data: rows, error }, { data: recent, error: recentError }] = await Promise.all([
-    db.from('notification_log').select('kind, created_at').gte('created_at', since).limit(10000),
+    fetchAllRows(() => db.from('notification_log').select('id, kind, created_at').gte('created_at', since).order('id')).then(data => ({ data, error: null }), error => ({ data: null, error })),
     db.from('notification_log').select('id, user_id, kind, title, created_at').order('created_at', { ascending: false }).limit(30),
   ]);
   if (error) throw error;

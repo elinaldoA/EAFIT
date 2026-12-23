@@ -9,6 +9,7 @@ import EmptyState from '../components/EmptyState';
 import { useConfirm } from '../context/confirmContext';
 import { todaySp } from '../lib/geo';
 import RequireArea from '../components/RequireArea';
+import { useLatest } from '../lib/useLatest';
 
 const LISTS = {
   run_waitlist: { nome: 'Run', slug: 'run' },
@@ -27,21 +28,25 @@ export default function RunWaitlist({ table = 'run_waitlist' }) {
   const [error, setError] = useState('');
   const [busyId, setBusyId] = useState('');
 
+  // Trocar de filtro rápido dispara consultas em sequência: só a última grava.
+  const begin = useLatest();
   const load = useCallback(async () => {
+    const isLatest = begin();
     try {
       const [list, sum] = await Promise.all([
         fetchWaitlist({ table, notified, source, page }),
         fetchWaitlistSummary(table),
       ]);
+      if (!isLatest()) return;
       setData(list);
       setSummary(sum);
       setError('');
     } catch (err) {
-      setError(err.message);
+      if (isLatest()) setError(err.message);
     } finally {
-      setLoading(false);
+      if (isLatest()) setLoading(false);
     }
-  }, [table, notified, source, page]);
+  }, [table, notified, source, page, begin]);
 
   useEffect(() => { setLoading(true); load(); }, [load]);
 

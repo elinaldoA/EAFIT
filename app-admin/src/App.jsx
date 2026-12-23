@@ -133,8 +133,8 @@ function AppShell() {
             <Route path="/biblioteca" element={<RequireArea area="content"><ExerciseLibrary /></RequireArea>} />
             <Route path="/alimentos" element={<RequireArea area="content"><FoodCatalog /></RequireArea>} />
             <Route path="/provas-corrida" element={<RequireArea area="content"><RunEvents /></RequireArea>} />
-            <Route path="/desafios-run" element={<RequireArea area="content"><RunChallenges /></RequireArea>} />
-            <Route path="/desafios-walk" element={<RequireArea area="content"><RunChallenges sport="walk" /></RequireArea>} />
+            <Route path="/desafios-run" element={<RequireArea area="content"><RunChallenges key="run" /></RequireArea>} />
+            <Route path="/desafios-walk" element={<RequireArea area="content"><RunChallenges key="walk" sport="walk" /></RequireArea>} />
             <Route path="/demonstracoes" element={<RequireArea area="content"><ExerciseMedia /></RequireArea>} />
             <Route path="/ranking-conteudo" element={<ContentRanking />} />
             <Route path="/desafios" element={<RequireArea area="content"><Challenges /></RequireArea>} />
