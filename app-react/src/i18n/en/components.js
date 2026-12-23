@@ -1185,4 +1185,24 @@ export default {
   // OnboardingScreen: convite e rascunho
   '🤝 {name} convidou você. Termine o cadastro para autorizar o acompanhamento.': '🤝 {name} invited you. Finish signing up to authorize coaching.',
   'Retomamos suas respostas de onde você parou.': 'We restored your answers from where you left off.',
+  // OnboardingScreen: clareza dos passos, aviso de IMC e passo "Seu objetivo"
+  'Usamos sexo, idade e peso só para calcular suas calorias, água e ritmo com mais precisão.': 'We use sex, age and weight only to calculate your calories, water and pace more accurately.',
+  'Esses valores dão um IMC de {imc}, fora do comum. Confira o peso e a altura; se estiverem certos, é só continuar.': 'These values give a BMI of {imc}, which is unusual. Check your weight and height; if they are right, just continue.',
+  'Só o nível é obrigatório. O resto é opcional: se pular, o app sugere e você ajusta depois no Perfil.': 'Only the level is required. The rest is optional: if you skip it, the app suggests and you can adjust later in Profile.',
+  'Seu objetivo': 'Your goal',
+  'Tudo aqui é opcional: pule e defina depois no app, se preferir.': 'Everything here is optional: skip it and set it later in the app if you prefer.',
+  'Pular e começar': 'Skip and start',
+  'Dias de corrida por semana': 'Running days per week',
+  'Dias de caminhada por semana': 'Walking days per week',
+  'Sugerido pelo seu nível ({n} dias)': 'Suggested for your level ({n} days)',
+  'Meta diária de passos': 'Daily step goal',
+  'Padrão ({n} passos)': 'Default ({n} steps)',
+  'Fica guardada neste aparelho e dá para mudar no Perfil.': 'Saved on this device and you can change it in Profile.',
+  // Cartão final do cadastro em Corrida e Caminhada (FirstSportWelcome)
+  '🏃 Tudo pronto para correr': '🏃 All set to run',
+  'Seu próximo passo é gravar a primeira corrida: o GPS mede distância e ritmo, e a voz avisa a cada quilômetro.': 'Your next step is recording your first run: GPS measures distance and pace, and the voice announces every kilometer.',
+  'Gravar minha primeira corrida': 'Record my first run',
+  '🚶 Tudo pronto para caminhar': '🚶 All set to walk',
+  'Seu próximo passo é gravar a primeira caminhada: o GPS e o sensor do aparelho contam distância e passos para a sua meta.': 'Your next step is recording your first walk: GPS and the device sensor count distance and steps toward your goal.',
+  'Gravar minha primeira caminhada': 'Record my first walk',
 };
