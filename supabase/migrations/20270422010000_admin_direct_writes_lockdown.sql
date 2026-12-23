@@ -1,6 +1,6 @@
 -- Fecha as escritas diretas do painel (parte 2 de 20270420010000_admin_audit_via_rpc.sql).
 --
--- ATENÇÃO: este arquivo está em supabase/pending/ de propósito (o CI não aplica).
+-- Movido de supabase/pending/ para migrations/ e aplicado depois de confirmar o painel novo no ar.
 -- Ver supabase/pending/README.md. Só aplicar DEPOIS que o painel novo (que chama as RPCs admin_*) estiver
 -- publicado. O painel antigo ainda faz insert/update direto nestas tabelas e na
 -- auditoria e quebraria. A 20270420010000 só cria funções e pode ir antes.
@@ -75,6 +75,7 @@ $$;
 -- policy. Fica só o dono da linha (avatar, cadastro). Exclusão de conta é pela edge
 -- function (service_role); o painel não escreve em profiles direto.
 drop policy if exists "profiles_delete_m" on public.profiles;
+revoke delete on public.profiles from anon, authenticated;
 drop policy if exists "profiles_insert_m" on public.profiles;
 create policy "profiles_insert_m" on public.profiles as permissive for insert to public
   with check ((select auth.uid()) = id);

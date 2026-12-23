@@ -79,8 +79,8 @@ export async function fetchAccessList() {
   }));
 }
 
-// Áreas extras que a constraint de admin_access aceita (marketing e admins só
-// vêm pelo papel superadmin).
+// Áreas extras que a constraint de admin_access aceita (marketing é área extra
+// concedível; admins só vem pelo papel superadmin).
 export const EXTRA_AREAS = ['users', 'notifications', 'segments', 'content', 'settings', 'marketing'];
 
 const ERROR_MESSAGES = {

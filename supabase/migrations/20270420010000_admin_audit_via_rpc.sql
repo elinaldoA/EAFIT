@@ -1,6 +1,6 @@
 -- Auditoria do painel só por RPC: o navegador deixa de inserir em admin_audit_log.
 -- ESTA migration só CRIA as funções (compatível com o painel antigo e o novo). Os
--- drops de policy e revokes ficam em 20270420020000_admin_direct_writes_lockdown.sql,
+-- drops de policy e revokes ficam em supabase/pending/admin_direct_writes_lockdown.sql,
 -- que só vai depois que o painel novo estiver publicado.
 --
 -- Até aqui nove pontos do painel (configurações, mídia de exercícios, promover/
