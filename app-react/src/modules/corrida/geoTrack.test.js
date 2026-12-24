@@ -93,3 +93,14 @@ describe('resetAnchor', () => {
     expect(next.track.meters).toBe(meters);
   });
 });
+
+describe('applyFix com teto de velocidade do esporte', () => {
+  const a = { lat: 0, lon: 0, accuracy: 5, t: 0 };
+  const b = { lat: 0, lon: 0.0009, accuracy: 5, t: 6000 }; // ~100 m em 6 s (~60 km/h)
+
+  it('recusa na corrida e aceita no pedal', () => {
+    const first = applyFix(emptyTrack(), a).track;
+    expect(applyFix(first, b).reason).toBe('speed');
+    expect(applyFix(first, b, 25).reason).toBe('moved');
+  });
+});

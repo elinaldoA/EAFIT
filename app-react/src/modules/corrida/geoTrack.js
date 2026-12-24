@@ -35,7 +35,8 @@ export const resetAnchor = track => ({ ...track, last: null, skips: 0 });
 
 // fix: { lat, lon, accuracy, t (ms) }. Devolve { track, accepted, reason }, com
 // reason: 'first' | 'moved' | 'accuracy' | 'time' | 'drift' | 'speed' | 'jump'.
-export function applyFix(track, fix) {
+// maxSpeed (m/s): o teto depende do esporte (o ciclismo passa um bem maior).
+export function applyFix(track, fix, maxSpeed = MAX_SPEED_MS) {
   if (!(fix.accuracy <= MAX_ACCURACY_M)) return { track, accepted: false, reason: 'accuracy' };
   if (!track.last) return { track: { ...track, last: fix, skips: 0 }, accepted: true, reason: 'first' };
 
@@ -45,7 +46,7 @@ export function applyFix(track, fix) {
   const d = haversineM(track.last, fix);
   if (d < Math.max(MIN_STEP_M, fix.accuracy / 2)) return { track, accepted: false, reason: 'drift' };
 
-  if (d / dt > MAX_SPEED_MS) {
+  if (d / dt > maxSpeed) {
     const skips = track.skips + 1;
     if (skips >= MAX_SKIPS) return { track: { ...track, last: fix, skips: 0 }, accepted: true, reason: 'jump' };
     return { track: { ...track, skips }, accepted: false, reason: 'speed' };

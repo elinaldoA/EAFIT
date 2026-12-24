@@ -41,3 +41,22 @@
   font-weight: 800;
   letter-spacing: .03em;
 }
+
+/* ---- EAFIT Bike: Pedalar em destaque no meio da barra (como no Run e no Walk) ---- */
+[data-module="ciclismo"] .nav-item[data-tab="pedalar"] { overflow: visible; }
+[data-module="ciclismo"] .nav-item[data-tab="pedalar"] .nav-item__icon {
+  width: 54px; height: 54px; margin-top: -22px;
+  background: var(--primary); color: var(--on-primary);
+  box-shadow: 0 0 0 5px var(--bg), 0 6px 18px var(--primary-glow), 0 0 0 6px var(--primary-glow);
+  transition: transform .16s var(--ease-out), box-shadow .16s var(--ease-out);
+}
+[data-module="ciclismo"] .nav-item[data-tab="pedalar"] .bike-nav-emoji { font-size: 28px; line-height: 1; }
+[data-module="ciclismo"] .nav-item[data-tab="pedalar"].active .nav-item__icon { background: var(--primary-h); }
+[data-module="ciclismo"] .nav-item[data-tab="pedalar"]:active .nav-item__icon { transform: scale(.93); }
+[data-module="ciclismo"] .nav-item[data-tab="pedalar"] > span:last-of-type { margin-top: -2px; }
+@media (max-width: 360px) {
+  [data-module="ciclismo"] .nav-item[data-tab="pedalar"] .nav-item__icon { width: 48px; height: 48px; margin-top: -18px; }
+}
+@media (forced-colors: active) {
+  [data-module="ciclismo"] .nav-item[data-tab="pedalar"] .nav-item__icon { border: 2px solid currentColor; }
+}

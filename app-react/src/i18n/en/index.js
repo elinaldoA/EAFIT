@@ -10,6 +10,7 @@ import trainer from './trainer';
 import tools from './tools';
 import nutrition from './nutrition';
 import run from './run';
+import ciclismo from './ciclismo';
 import treino from './treino';
 import personal from './personal';
 import nutricao2 from './nutricao2';
@@ -28,4 +29,4 @@ import aovivo from './aovivo';
 import plurais from './plurais';
 import caminhada from './caminhada';
 
-export default { ...components, ...libs, ...pages, ...dates, ...extra, ...trainer, ...tools, ...nutrition, ...run, ...treino, ...personal, ...nutricao2, ...hidratacao2, ...social2, ...corrida2, ...amigos3, ...sono, ...suplementos, ...jejum, ...respiracao, ...respiracao2, ...injetavel, ...forca, ...aovivo, ...plurais, ...caminhada };
+export default { ...components, ...libs, ...pages, ...dates, ...extra, ...trainer, ...tools, ...nutrition, ...run, ...treino, ...personal, ...nutricao2, ...hidratacao2, ...social2, ...corrida2, ...amigos3, ...sono, ...suplementos, ...jejum, ...respiracao, ...respiracao2, ...injetavel, ...forca, ...aovivo, ...plurais, ...caminhada, ...ciclismo };

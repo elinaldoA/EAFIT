@@ -3,8 +3,10 @@ import { t } from '../lib/i18n';
 import { importPage } from '../lib/chunkReload';
 import { RUN_NAV_ITEMS } from './corrida/nav';
 import { WALK_NAV_ITEMS } from './caminhada/nav';
+import { BIKE_NAV_ITEMS } from './ciclismo/nav';
 import { subscribeLiveWalk, isWalkActive } from './caminhada/liveWalk';
 import { subscribeLiveRun, isRunActive } from './corrida/liveRun';
+import { subscribeLiveRide, isRideActive } from './ciclismo/liveRide';
 
 // Módulos de esporte: um app só, e cada esporte é uma versão dele com
 // identidade própria (nome, cor, ícone, abas e telas) sob a marca EAFIT, que
@@ -95,5 +97,25 @@ export const MODULES = Object.freeze([
     Host: lazy(() => importPage(() => import('./caminhada/LiveWalkHost'))),
     workoutPlan: false,
     busy: { subscribe: subscribeLiveWalk, get: isWalkActive },
+  }),
+  Object.freeze({
+    id: 'ciclismo',
+    name: 'Bike',
+    label: t('Ciclismo'),
+    icon: '🚴',
+    blurb: t('Pedal com GPS, velocidade, altimetria e desafios com amigos'),
+    tabs: Object.freeze(['inicio', 'desafios', 'pedalar', 'voce', 'perfil']),
+    defaultTab: 'inicio',
+    released: false,
+    navItems: BIKE_NAV_ITEMS,
+    pages: {
+      inicio: lazy(() => importPage(() => import('./ciclismo/BikeHomePage'))),
+      pedalar: lazy(() => importPage(() => import('./ciclismo/BikeRidePage'))),
+      desafios: lazy(() => importPage(() => import('./ciclismo/BikeChallengesPage'))),
+      voce: lazy(() => importPage(() => import('./ciclismo/BikeHistoryPage'))),
+    },
+    Host: lazy(() => importPage(() => import('./ciclismo/LiveRideHost'))),
+    workoutPlan: false,
+    busy: { subscribe: subscribeLiveRide, get: isRideActive },
   }),
 ]);

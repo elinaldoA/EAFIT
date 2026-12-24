@@ -34,7 +34,7 @@ export const geoSupported = () => isNative() || (typeof navigator !== 'undefined
 // status: 'idle' | 'searching' | 'slow' | 'approx' | 'tracking' | 'weak' | 'denied' | 'insecure' | 'unsupported' | 'error'
 // accuracy é a precisão (m) da última leitura, aceita ou não, para a tela
 // mostrar que o sinal está chegando mesmo antes de ficar bom.
-export function useGeoTracker({ active, paused = false, baseMeters, onMeters, onFix, onSample, notifyTitle }) {
+export function useGeoTracker({ active, paused = false, baseMeters, onMeters, onFix, onSample, notifyTitle, maxSpeed }) {
   const [status, setStatus] = useState('idle');
   const [accuracy, setAccuracy] = useState(null);
   const baseRef = useRef(baseMeters);
@@ -67,7 +67,7 @@ export function useGeoTracker({ active, paused = false, baseMeters, onMeters, on
         const { latitude: lat, longitude: lon, accuracy: acc, altitude, altitudeAccuracy } = pos.coords;
         const before = track.meters;
         const gap = track.last ? pos.timestamp - track.last.t : 0;
-        const result = applyFix(track, { lat, lon, accuracy: acc, t: pos.timestamp });
+        const result = applyFix(track, { lat, lon, accuracy: acc, t: pos.timestamp }, maxSpeed);
         const moved = result.reason === 'moved' ? result.track.meters - before : 0;
         const paused = pausedRef.current;
         // Pausado: a posição anda (âncora nova), a distância não.

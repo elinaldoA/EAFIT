@@ -114,7 +114,7 @@ export async function gatherUserData(userId) {
   const [
     profile, workoutExercises, bodyMeasurements, dailyCheckins, sleepLogs, supplements, supplementLogs, fastingLogs, breathingSessions, injectionTreatments, injectionDoses, challenges,
     friendProfile, friends, feedback, notifications, trainer, trainerGoals, trainerMessages, appointments, charges, surveyAnswers, leagueResults,
-    proteinLogs, customFoods, nutritionEntries, nutritionPlan, runs, runShoes, runComments, runClubs, walks, exerciseNotes, exerciseMuscles,
+    proteinLogs, customFoods, nutritionEntries, nutritionPlan, runs, runShoes, runComments, runClubs, walks, rides, exerciseNotes, exerciseMuscles,
     trainerRequest,
   ] = await Promise.all([
     safe('profile', fetchProfile, null),
@@ -149,6 +149,7 @@ export async function gatherUserData(userId) {
     safe('runComments', fetchMyRunComments, []),
     safe('runClubs', fetchMyRunClubs, []),
     safe('walks', () => fetchMyWalks(userId), []),
+    safe('rides', () => fetchMyRides(userId), []),
     safe('exerciseNotes', () => fetchAllExerciseNotes(userId), []),
     safe('exerciseMuscles', () => fetchAllMuscleRows(userId), []),
     safe('trainerRequest', fetchMyTrainerRequest, null),
@@ -159,7 +160,7 @@ export async function gatherUserData(userId) {
     profile,
     workouts, exerciseSets, workoutExercises,
     workoutPlans: plans, planDays, planExercises,
-    weightLogs, bodyMeasurements, dailyCheckins, sleepLogs, supplements, supplementLogs, fastingLogs, breathingSessions, injectionTreatments, injectionDoses, runs, runShoes, runComments, runClubs, walks,
+    weightLogs, bodyMeasurements, dailyCheckins, sleepLogs, supplements, supplementLogs, fastingLogs, breathingSessions, injectionTreatments, injectionDoses, runs, runShoes, runComments, runClubs, walks, rides,
     progressPhotos: photos, waterLogs, proteinLogs, customFoods, nutritionEntries, nutritionPlan,
     discomfortReports, achievements, exerciseNotes, exerciseMuscles,
     challenges, friendProfile, friends,
@@ -185,6 +186,16 @@ async function fetchMyWalks(userId) {
     .select('walk_date, duration_s, distance_m, steps, notes, route, created_at')
     .eq('user_id', userId)
     .order('walk_date');
+  if (error) throw error;
+  return data || [];
+}
+
+// Pedais do EAFIT Bike (modules/ciclismo/rides.js).
+async function fetchMyRides(userId) {
+  const { data, error } = await db.from('rides')
+    .select('ride_date, started_at, title, ride_type, visibility, duration_s, distance_m, max_speed_kmh, elev_gain_m, route, elev_profile, created_at')
+    .eq('user_id', userId)
+    .order('started_at');
   if (error) throw error;
   return data || [];
 }

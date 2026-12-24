@@ -1,0 +1,19 @@
+/* ═══════════════════════════════════════════════════════════
+   EAFIT BIKE — telas do módulo de ciclismo (modules/ciclismo).
+   Cartões, listas e barras usam as classes de walk.css.
+   ═══════════════════════════════════════════════════════════ */
+
+.bike-chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.bike-chips .btn { min-height: var(--tap-min); }
+.bike-pair { display: flex; flex-direction: row; text-align: center; }
+.bike-toggle { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); min-height: var(--tap-min); }
+.bike-toggle input { width: 22px; height: 22px; accent-color: var(--primary); }
+.bike-start { min-height: 64px; font-size: var(--fs-xl); }
+
+.bike-live__unit { text-align: center; color: var(--text-muted); font-weight: 700; margin-top: calc(-1 * var(--sp-2)); }
+.bike-live__stats { grid-template-columns: repeat(2, 1fr); }
+
+.bike-elev { margin: 0; display: flex; flex-direction: column; gap: var(--sp-1); }
+.bike-elev svg { width: 100%; height: 72px; }
+.bike-elev__area { fill: var(--primary); fill-opacity: .18; }
+.bike-elev__line { fill: none; stroke: var(--primary); stroke-width: 2; vector-effect: non-scaling-stroke; }

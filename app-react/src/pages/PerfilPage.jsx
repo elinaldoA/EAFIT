@@ -36,6 +36,8 @@ import { RunGoalSection, RunPrefsSection, RunShortcuts } from '../modules/corrid
 import { weeklyKmGoal } from '../modules/corrida/runProfileStats';
 import { useWalkProfileStats, WalkGoalSection, WalkPrefsSection, WalkShortcuts } from '../modules/caminhada/WalkProfile';
 import { readStepGoal, formatSteps } from '../modules/caminhada/walks';
+import { BikeGoalSection } from '../modules/ciclismo/BikeProfile';
+import { readKmGoal } from '../modules/ciclismo/rides';
 
 import { bodyErrors, BODY_FIELD_IDS, cleanName, validWeeklyGoal, validWaterGoal } from '../lib/profileValidation';
 import { getDisplayName } from '../lib/utils';
@@ -92,8 +94,11 @@ export default function PerfilPage({ active }) {
   // treino, nutrição e peso pelos do esporte.
   const usesWorkouts = sport.workoutPlan !== false;
   const isWalk = sport.id === 'caminhada';
+  // Bike ainda não tem metas nem preferências próprias: não herda as da corrida.
+  const isBike = sport.id === 'ciclismo';
   const [stepGoal, setStepGoal] = useState(readStepGoal);
-  const runStats = useRunProfileStats(active && !usesWorkouts && !isWalk, user);
+  const [kmGoal, setKmGoal] = useState(readKmGoal);
+  const runStats = useRunProfileStats(active && !usesWorkouts && !isWalk && !isBike, user);
   const walkStats = useWalkProfileStats(active && isWalk, user, stepGoal);
 
   async function handleAvatarChange(e) {
@@ -293,7 +298,7 @@ export default function PerfilPage({ active }) {
 
   return (
     <section id="page-perfil" className="page active">
-      <ProfileHeader stats={stats} weeklyGoalNum={weeklyGoalNum} runStats={usesWorkouts ? null : isWalk ? walkStats : runStats} name={getDisplayName(user)} avatar={avatarData} subtitle={heroSubtitle} onAvatarChange={handleAvatarChange} uploadingAvatar={uploadingAvatar} />
+      <ProfileHeader stats={stats} weeklyGoalNum={weeklyGoalNum} runStats={usesWorkouts || isBike ? null : isWalk ? walkStats : runStats} name={getDisplayName(user)} avatar={avatarData} subtitle={heroSubtitle} onAvatarChange={handleAvatarChange} uploadingAvatar={uploadingAvatar} />
 
       <div className="section-group">
         <div className="section-group__label">{t('Meus dados')}</div>
@@ -355,6 +360,10 @@ export default function PerfilPage({ active }) {
               <ProfileNutritionSection goals={nutritionGoals} calc={calcGoals} user={user} updateProfile={updateProfile} toast={toast} />
             </CollapsibleCard>
           </>
+        ) : isBike ? (
+          <CollapsibleCard icon="🎯" title={t('Meta da semana')} summary={t('{v1} km por semana', { v1: kmGoal })}>
+            <BikeGoalSection goal={kmGoal} onSaved={next => { setKmGoal(next); toast(t('🎯 Meta salva!')); }} />
+          </CollapsibleCard>
         ) : isWalk ? (
           <>
             <CollapsibleCard

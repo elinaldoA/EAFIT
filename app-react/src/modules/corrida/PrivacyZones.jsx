@@ -40,7 +40,9 @@ export default function PrivacyZones({ apply = applyZonesToRuns, savedEvent = RU
     let changed = 0;
     try { changed = await apply(user.id, next); } catch (err) { console.error('applyZonesToRuns:', err); }
     if (changed) window.dispatchEvent(new CustomEvent(savedEvent));
-    toast(!changed ? message : noun === 'caminhadas'
+    toast(!changed ? message : noun === 'pedais'
+      ? (changed === 1 ? t('{v1} — 1 pedal atualizado', { v1: message }) : t('{v1} — {v2} pedais atualizados', { v1: message, v2: changed }))
+      : noun === 'caminhadas'
       ? (changed === 1 ? t('{v1} — 1 caminhada atualizada', { v1: message }) : t('{v1} — {v2} caminhadas atualizadas', { v1: message, v2: changed }))
       : (changed === 1 ? t('{v1} — 1 corrida atualizada', { v1: message }) : t('{v1} — {v2} corridas atualizadas', { v1: message, v2: changed })));
     return true;

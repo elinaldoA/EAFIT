@@ -38,3 +38,4 @@
 @import './styles/motion.css'; /* Movimento: entrada de janelas e do menu do topo */
 @import './styles/run-identity.css'; /* EAFIT Run: identidade Volt (cores, números, navegação e responsividade) */
 @import './styles/walk.css'; /* EAFIT Walk: trilha da semana, metas e histórico */
+@import './styles/bike.css';
