@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { nudgeName, nudgePush } from '../../../supabase/functions/_shared/friendNudge.ts';
+import { nudgeName, nudgePush, nudgeTag } from '../../../supabase/functions/_shared/friendNudge.ts';
 import { friendlyFriendError } from './friends';
 
 describe('texto do push de cutucada', () => {
@@ -13,6 +13,13 @@ describe('texto do push de cutucada', () => {
   it('português e inglês', () => {
     expect(nudgePush('pt', 'Ana')).toEqual({ title: '👋 Ana te cutucou', body: 'Bora treinar hoje? 💪' });
     expect(nudgePush('en', 'Ana').title).toBe('👋 Ana nudged you');
+  });
+  it('o texto e a tag seguem o esporte de quem recebe', () => {
+    expect(nudgePush('pt', 'Ana', 'corrida').body).toBe('Bora correr hoje? 🏃');
+    expect(nudgePush('pt', 'Ana', 'caminhada').body).toBe('Bora caminhar hoje? 🚶');
+    expect(nudgePush('en', 'Ana', 'ciclismo').body).toBe('Up for a ride today? 🚴');
+    expect(nudgeTag('musculacao', 'abc')).toBe('friend-nudge-abc');
+    expect(nudgeTag('ciclismo', 'abc')).toBe('friend-nudge-ciclismo-abc');
   });
   it('erros da cutucada viram mensagens claras', () => {
     expect(friendlyFriendError({ message: 'already_nudged' })).toMatch(/já cutucou/);

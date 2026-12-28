@@ -8,7 +8,8 @@ import { corsHeadersFor } from '../_shared/cors.ts';
 import { levelAllows, type NotifyLevel } from '../_shared/notifyLevel.ts';
 import { loadLangs } from '../_shared/lang.ts';
 import { isQuietHour, type Quiet } from '../_shared/quietHours.ts';
-import { nudgeName, nudgePush } from '../_shared/friendNudge.ts';
+import { nudgeName, nudgePush, nudgeTag } from '../_shared/friendNudge.ts';
+import { sportOf } from '../_shared/sport.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY')!;
@@ -67,7 +68,9 @@ Deno.serve(async (req) => {
     .eq('user_id', nudge.to_user);
   if (subsErr) return json({ error: subsErr.message }, 500);
 
-  const payload = { ...nudgePush(lang, nudgeName(caller.user_metadata, caller.email)), tag: `friend-nudge-${caller.id}` };
+  const { data: target } = await admin.auth.admin.getUserById(nudge.to_user);
+  const sport = sportOf(target?.user?.user_metadata);
+  const payload = { ...nudgePush(lang, nudgeName(caller.user_metadata, caller.email), sport), tag: nudgeTag(sport, caller.id) };
   let sent = 0;
   for (const sub of subs || []) {
     const result = await sendWebPush(sub, payload);

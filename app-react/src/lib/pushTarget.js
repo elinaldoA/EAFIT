@@ -90,6 +90,7 @@ const TAG_RULES = [
   [/^(supp|injection)-/, 'suplementos'],
   [/^(sleep|breath)-/, 'sono'], // descanso e respiração ficam em Dashboard → Corpo
   [/^(meal|protein-gap|nutrition-week|fasting)-/, 'nutricao'], // refeição, proteína, resumo da semana e fim do jejum
+  [/^friend-nudge-(corrida|caminhada|ciclismo)-/, 'desafios'], // nos módulos de esporte os amigos ficam em Desafios
   [/^friend-nudge-/, 'amigos'],
   [/^weight-update-/, 'peso'],
   [/^(discomfort-followup|pr|badge)-/, 'recordes'], // dores, recordes e conquistas ficam em Dashboard → Recordes
