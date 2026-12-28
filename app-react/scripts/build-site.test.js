@@ -49,10 +49,12 @@ describe('casca do site', () => {
     expect(actions).toEqual(['Entrar', 'Teste grátis']);
   });
 
-  it('o Walk fica em breve, com contagem até a abertura e sem teste grátis do Walk', () => {
+  it('o Walk já abriu: sem contagem, sem lista de espera e sem "em breve" no site', () => {
     const walk = read('walk/index.html');
-    expect(walk).toContain('walk-waitlist-form');
-    expect(walk).toContain('data-launch="2027-01-01T10:00:00-03:00"');
+    expect(walk).toContain('Perfil › Meu esporte');
+    expect(walk).not.toContain('data-launch');
+    expect(walk).not.toContain('walk-waitlist-form');
+    for (const p of [...handPages, '404.html']) expect(read(p), p).not.toContain('Walk · em breve');
   });
 
   it('os números da biblioteca são os mesmos em todo o site (total e com demonstração)', () => {
