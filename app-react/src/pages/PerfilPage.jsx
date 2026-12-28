@@ -102,6 +102,13 @@ export default function PerfilPage({ active }) {
   const walkStats = useWalkProfileStats(active && isWalk, user, stepGoal);
   const bikeStats = useBikeProfileStats(active && isBike, user, kmGoal);
 
+  // A meta do Bike também vai para a conta: é dela que o servidor tira o aviso de meta.
+  function saveBikeGoal(next) {
+    setKmGoal(next);
+    updateProfile({ bikeWeeklyKm: next })
+      .then(({ error }) => toast(error ? `❌ ${friendlyError(error)}` : t('🎯 Meta salva!')));
+  }
+
   async function handleAvatarChange(e) {
     const file = e.target.files?.[0];
     e.target.value = '';
@@ -363,7 +370,7 @@ export default function PerfilPage({ active }) {
           </>
         ) : isBike ? (
           <CollapsibleCard icon="🎯" title={t('Meta da semana')} summary={t('{v1} km por semana', { v1: kmGoal })}>
-            <BikeGoalSection goal={kmGoal} onSaved={next => { setKmGoal(next); toast(t('🎯 Meta salva!')); }} />
+            <BikeGoalSection goal={kmGoal} onSaved={saveBikeGoal} />
           </CollapsibleCard>
         ) : isWalk ? (
           <>
@@ -400,7 +407,7 @@ export default function PerfilPage({ active }) {
 
       <ProfileAmbassadorSection />
 
-      <ProfilePreferencesGroup user={user} updateProfile={updateProfile} toast={toast} usesWorkouts={usesWorkouts} walking={isWalk} cardToOpen={cardToOpen} />
+      <ProfilePreferencesGroup user={user} updateProfile={updateProfile} toast={toast} usesWorkouts={usesWorkouts} walking={isWalk} sportId={sport.id} cardToOpen={cardToOpen} />
 
       <CommunityGroup user={user} toast={toast} usesWorkouts={usesWorkouts} walking={isWalk} cardToOpen={cardToOpen} showTutorial={!!sport.tutorial} />
 

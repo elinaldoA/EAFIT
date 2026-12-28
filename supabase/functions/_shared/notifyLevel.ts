@@ -12,6 +12,19 @@ export const BASIC_NOTIFY_KEYS = [
   'notifySupplements', 'notifyClasses', 'notifyWorkoutWater',
 ];
 
+// Incentivos para treinar, correr, caminhar ou pedalar (engagement_rules.kind):
+// entram no nível básico. Resumos da semana e o resto são só do "tudo".
+export const ACTIVITY_KINDS = [
+  'plan_expiring', 'first_workout', 'first_workout_late', 'no_plan', 'second_workout',
+  'weekly_goal', 'workout_today', 'comeback', 'activation', 'welcome',
+  'run_first', 'run_streak', 'run_goal', 'run_comeback', 'run_today',
+  'walk_first', 'walk_today', 'walk_comeback',
+  'bike_first', 'bike_goal', 'bike_comeback',
+];
+
+export const engagementKey = (kind: string): string =>
+  ACTIVITY_KINDS.includes(kind) ? 'notifyEngagement' : 'notifyEngagementExtra';
+
 export function notifyLevelOf(meta: unknown): NotifyLevel {
   const v = (meta as { notifyLevel?: unknown } | null | undefined)?.notifyLevel;
   return v === 'basic' || v === 'none' ? v : 'all';

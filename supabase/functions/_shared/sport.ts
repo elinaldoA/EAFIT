@@ -1,15 +1,15 @@
 // Esporte da conta (user_metadata.esporte), como o app (app-react/src/lib/
-// sportModule.js) e o banco (public.user_sport) enxergam: 'corrida', 'caminhada' ou
-// musculação (qualquer outro valor, ou nenhum).
+// sportModule.js) e o banco (public.user_sport) enxergam: 'corrida', 'caminhada',
+// 'ciclismo' ou musculação (qualquer outro valor, ou nenhum).
 //
-// Quem está no módulo de corrida ou de caminhada não tem as telas de treino, água e
+// Quem está no módulo de corrida, caminhada ou ciclismo não tem as telas de treino, água e
 // nutrição: os lembretes e e-mails de musculação não são para essa pessoa (usesGym;
 // o banco faz o mesmo filtro nas regras de engajamento: engagement_rules.sport).
-export type Sport = 'musculacao' | 'corrida' | 'caminhada';
+export type Sport = 'musculacao' | 'corrida' | 'caminhada' | 'ciclismo';
 
 export function sportOf(meta: unknown): Sport {
   const value = (meta as { esporte?: unknown } | null | undefined)?.esporte;
-  return value === 'corrida' ? 'corrida' : value === 'caminhada' ? 'caminhada' : 'musculacao';
+  return value === 'corrida' || value === 'caminhada' || value === 'ciclismo' ? value : 'musculacao';
 }
 
 export const isRunner = (meta: unknown): boolean => sportOf(meta) === 'corrida';

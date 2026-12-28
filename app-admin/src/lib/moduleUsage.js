@@ -16,7 +16,7 @@ export const USAGE_LABELS = {
 };
 export const USAGE_BADGE = { musculacao: 'badge--ok', corrida: 'badge--admin', caminhada: 'badge--admin', ambos: 'badge--warning', nenhum: '' };
 
-export const DECLARED_LABELS = { musculacao: 'Musculação', corrida: 'Run', caminhada: 'Walk' };
+export const DECLARED_LABELS = { musculacao: 'Musculação', corrida: 'Run', caminhada: 'Walk', ciclismo: 'Bike' };
 
 // Filtros da tela: chave = parâmetro p_filter da função no banco.
 export const FILTERS = [

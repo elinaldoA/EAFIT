@@ -36,4 +36,13 @@ describe('central de notificações', () => {
     }
     expect(server.levelAllows(undefined, 'notifyMeals')).toBe(true);
   });
+
+  it('no básico saem os incentivos de todos os módulos, não os resumos da semana', () => {
+    for (const kind of ['workout_today', 'run_today', 'walk_today', 'bike_goal', 'bike_first']) {
+      expect(server.levelAllows('basic', server.engagementKey(kind)), kind).toBe(true);
+    }
+    for (const kind of ['run_week', 'walk_week', 'bike_week', 'protein_today']) {
+      expect(server.levelAllows('basic', server.engagementKey(kind)), kind).toBe(false);
+    }
+  });
 });

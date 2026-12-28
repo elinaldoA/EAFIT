@@ -42,6 +42,21 @@ export function welcomeEmail(lang: Lang, name?: string, sport: Sport = 'musculac
       ],
     });
   }
+  if (sport === 'ciclismo') {
+    const bikeEn = lang === 'en';
+    return greet(lang, name, {
+      ...base,
+      paragraphs: [
+        bikeEn
+          ? 'So glad you are here! With EAFIT you record your rides with GPS, see your speed, climbing and route, take on challenges with friends and watch your progress grow.'
+          : 'Que bom ter você por aqui! No EAFIT você grava seus pedais com GPS, vê velocidade, subida e percurso, entra em desafios com os amigos e acompanha a sua evolução.',
+        ...base.paragraphs.slice(1),
+      ],
+      footnote: bikeEn
+        ? 'Turn on notifications in the app and we will remind you to ride.'
+        : 'Ative as notificações no app e a gente te lembra de pedalar.',
+    });
+  }
   const en = lang === 'en';
   return greet(lang, name, {
     ...base,

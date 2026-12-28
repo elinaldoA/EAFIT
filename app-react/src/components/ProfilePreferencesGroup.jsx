@@ -25,7 +25,7 @@ import { t, lang } from '../lib/i18n';
 // ficam em "Mais ajustes", porque quase ninguém mexe neles depois da primeira vez.
 // Cada cartão tem o seu estado aqui dentro; o Perfil só diz quem é a pessoa e
 // se o esporte usa treino de musculação (`usesWorkouts`).
-export default function ProfilePreferencesGroup({ user, updateProfile, toast, usesWorkouts, cardToOpen = '', walking = false }) {
+export default function ProfilePreferencesGroup({ user, updateProfile, toast, usesWorkouts, cardToOpen = '', walking = false, sportId }) {
   const season = useSeason();
   const [remindersEnabled, toggleReminders] = useReminders(toast, user);
   const [exporting, setExporting] = useState(false);
@@ -60,6 +60,7 @@ export default function ProfilePreferencesGroup({ user, updateProfile, toast, us
           user={user} updateProfile={updateProfile} toast={toast}
           remindersEnabled={remindersEnabled} toggleReminders={toggleReminders}
           running={!usesWorkouts}
+          sportId={sportId}
         />
       </CollapsibleCard>
       <CollapsibleCard

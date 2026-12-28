@@ -77,8 +77,17 @@ const TARGET_LABELS = {
   semana: t('Ver minha semana'),
   corrida: t('Ver minha semana de corrida'),
   gravar: t('Gravar uma corrida'),
+  caminhar: t('Registrar uma caminhada'),
+  pedalar: t('Gravar um pedal'),
+  desafios: t('Ver desafios'),
   personal_alunos: t('Abrir o modo Personal'),
   personal_pedido: t('Abrir meu pedido de personal'),
+};
+
+const KIND_TARGET_LABELS = {
+  walk_week: t('Ver minha semana de caminhada'),
+  bike_week: t('Ver minha semana de pedal'),
+  bike_goal: t('Ver minha semana de pedal'),
 };
 
 // Pra onde o aviso leva (destino de lib/pushTarget.js + o texto do link) ou
@@ -88,7 +97,8 @@ export function inboxTarget(item) {
   const key = item.kind === 'aviso'
     ? (item.title === FEEDBACK_REPLY_TITLE ? 'feedback' : null)
     : kindTargetKey(item.kind);
-  return key ? { ...NAV_TARGETS[key], label: TARGET_LABELS[key] } : null;
+  // Os resumos da semana abrem a mesma aba Início, mas cada módulo tem o seu texto.
+  return key ? { ...NAV_TARGETS[key], label: KIND_TARGET_LABELS[item.kind] || TARGET_LABELS[key] } : null;
 }
 
 // Título e corpo do aviso. Os de resultado do pedido de personal chegam com

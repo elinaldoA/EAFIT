@@ -52,7 +52,7 @@ describe('pushTargetKey', () => {
   });
 
   it('toda chave devolvida tem destino definido', () => {
-    const keys = ['agua', 'treino', 'semana', 'peso', 'recordes', 'aula', 'personal_alunos', 'personal_recados', 'amigos', 'feedback', 'programa', 'programa_recados', 'cobranca', 'sono', 'suplementos', 'nutricao', 'corrida', 'gravar', 'desafios'];
+    const keys = ['agua', 'treino', 'semana', 'peso', 'recordes', 'aula', 'personal_alunos', 'personal_recados', 'amigos', 'feedback', 'programa', 'programa_recados', 'cobranca', 'sono', 'suplementos', 'nutricao', 'corrida', 'gravar', 'pedalar', 'desafios'];
     for (const key of keys) expect(NAV_TARGETS[key]?.tab, key).toBeTruthy();
   });
 
@@ -61,6 +61,7 @@ describe('pushTargetKey', () => {
       'comeback', 'dormant', 'first_workout', 'first_workout_late', 'invite_friends', 'no_plan', 'plan_expiring',
       'progress_photo', 'protein_today', 'run_comeback', 'run_first', 'run_goal', 'run_streak', 'run_today',
       'run_week', 'second_workout', 'weekly_goal', 'workout_today',
+      'bike_comeback', 'bike_first', 'bike_goal', 'bike_week',
     ];
     for (const kind of kinds) expect(NAV_TARGETS[kindTargetKey(kind)]?.tab, kind).toBeTruthy();
   });

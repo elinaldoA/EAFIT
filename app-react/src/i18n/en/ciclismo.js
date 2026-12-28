@@ -94,4 +94,10 @@ export default {
   'Km por semana': 'Km per week',
   'Padrão: {n} km por semana.': 'Default: {n} km per week.',
   'Use uma meta entre 5 e 1.000 km.': 'Use a goal between 5 and 1,000 km.',
+
+  // Notificações
+  'Gravar um pedal': 'Record a ride',
+  'Ver minha semana de pedal': 'See my riding week',
+  'Todos os avisos de pedal: primeiro pedal, meta, volta a pedalar e resumo da semana.': 'Every ride alert: first ride, goal, getting back on the bike and weekly summary.',
+  'Só o essencial: primeiro pedal, meta e volta a pedalar.': 'Essentials only: first ride, goal and getting back on the bike.',
 };

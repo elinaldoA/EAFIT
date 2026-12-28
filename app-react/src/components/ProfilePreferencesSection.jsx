@@ -23,14 +23,39 @@ const LEGACY_NOTIFY_KEYS = [
 
 // Central de notificações: três níveis, gravados em user_metadata.notifyLevel.
 const LEVELS = [
-  { key: 'all', icon: '🔔', label: t('Notificar tudo'), hint: t('Todos os avisos: treino, sequência, água, refeições, proteína, resumos, peso, recordes, suplementos, sono, respiração, jejum, amigos e avisos do seu personal.') },
-  { key: 'basic', icon: '🔕', label: t('Notificação básica'), hint: t('Só o essencial: treino do dia, sequência em risco, água, suplementos e injetável, desconforto e avisos do seu personal (aulas e mensagens).') },
-  { key: 'none', icon: '🚫', label: t('Nenhuma'), hint: t('Nenhum aviso automático: nem lembretes, nem incentivos, nem avisos do personal. E-mails seguem a opção mais abaixo.') },
+  { key: 'all', icon: '🔔', label: t('Notificar tudo') },
+  { key: 'basic', icon: '🔕', label: t('Notificação básica') },
+  { key: 'none', icon: '🚫', label: t('Nenhuma') },
 ];
+
+// Cada módulo recebe avisos diferentes, então a explicação dos níveis muda com ele.
+const NO_ALERTS_SPORT = t('Nenhum aviso automático: nem lembretes, nem incentivos. E-mails seguem a opção mais abaixo.');
+const LEVEL_HINTS = {
+  musculacao: {
+    all: t('Todos os avisos: treino, sequência, água, refeições, proteína, resumos, peso, recordes, suplementos, sono, respiração, jejum, amigos e avisos do seu personal.'),
+    basic: t('Só o essencial: treino do dia, sequência em risco, água, suplementos e injetável, desconforto e avisos do seu personal (aulas e mensagens).'),
+    none: t('Nenhum aviso automático: nem lembretes, nem incentivos, nem avisos do personal. E-mails seguem a opção mais abaixo.'),
+  },
+  corrida: {
+    all: t('Todos os avisos de corrida: dia de treino do programa, primeira corrida, sequência, meta, volta a correr, resumo da semana e desafios.'),
+    basic: t('Só o essencial: dia de treino do programa, primeira corrida, sequência, meta e volta a correr.'),
+    none: NO_ALERTS_SPORT,
+  },
+  caminhada: {
+    all: t('Todos os avisos de caminhada: lembrete de caminhar, primeira caminhada, volta a caminhar e resumo da semana.'),
+    basic: t('Só o essencial: lembrete de caminhar, primeira caminhada e volta a caminhar.'),
+    none: NO_ALERTS_SPORT,
+  },
+  ciclismo: {
+    all: t('Todos os avisos de pedal: primeiro pedal, meta, volta a pedalar e resumo da semana.'),
+    basic: t('Só o essencial: primeiro pedal, meta e volta a pedalar.'),
+    none: NO_ALERTS_SPORT,
+  },
+};
 
 // Escolher "tudo" ou "básica" também liga as notificações neste aparelho (pede a
 // permissão e registra o push); "nenhuma" desliga.
-function NotificationCenter({ user, updateProfile, toast, remindersEnabled, toggleReminders }) {
+function NotificationCenter({ user, updateProfile, toast, remindersEnabled, toggleReminders, sportId }) {
   const level = notifyLevelOf(user.user_metadata);
   async function pick(key) {
     const fields = { notifyLevel: key === 'all' ? null : key };
@@ -52,7 +77,7 @@ function NotificationCenter({ user, updateProfile, toast, remindersEnabled, togg
           >{l.icon} {l.label}</button>
         ))}
       </div>
-      <span className="profile-field__hint">{LEVELS.find(l => l.key === level).hint}</span>
+      <span className="profile-field__hint">{(LEVEL_HINTS[sportId] || LEVEL_HINTS.musculacao)[level]}</span>
     </div>
   );
 }
@@ -153,11 +178,11 @@ function QuietHoursField({ user, updateProfile, toast }) {
   );
 }
 
-export function NotificationsSection({ user, updateProfile, toast, remindersEnabled, toggleReminders, running = false }) {
+export function NotificationsSection({ user, updateProfile, toast, remindersEnabled, toggleReminders, running = false, sportId = 'musculacao' }) {
   const level = notifyLevelOf(user.user_metadata);
   return (
     <>
-      <NotificationCenter user={user} updateProfile={updateProfile} toast={toast} remindersEnabled={remindersEnabled} toggleReminders={toggleReminders} />
+      <NotificationCenter user={user} updateProfile={updateProfile} toast={toast} remindersEnabled={remindersEnabled} toggleReminders={toggleReminders} sportId={sportId} />
 
       {!isReminderSupported() && (
         <p className="dash-empty">

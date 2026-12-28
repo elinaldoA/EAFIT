@@ -37,3 +37,9 @@ Deno.test('caminhada é um esporte próprio e não usa a musculação', () => {
   assertEquals(usesGym({ esporte: 'musculacao' }), true);
   assertEquals(usesGym({}), true);
 });
+
+Deno.test('ciclismo é um esporte próprio e não usa a musculação', () => {
+  assertEquals(sportOf({ esporte: 'ciclismo' }), 'ciclismo');
+  assertEquals(isRunner({ esporte: 'ciclismo' }), false);
+  assertEquals(usesGym({ esporte: 'ciclismo' }), false);
+});
