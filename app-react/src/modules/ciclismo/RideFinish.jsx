@@ -7,6 +7,7 @@ import { formatClock } from '../corrida/runs';
 import { finishRide, setLiveRide } from './liveRide';
 import { saveRide, rideTypeLabel, defaultTitle, formatKm1, formatSpeed, avgSpeed, estimateKcal } from './rides';
 import ElevationChart from './ElevationChart';
+import RideShareButton from './RideShareButton';
 
 function Stat({ value, label }) {
   return (
@@ -46,19 +47,6 @@ export default function RideFinish({ ride, now, onBack }) {
     }
   }
 
-  async function share() {
-    const text = t('Pedalei {km} km em {tempo} no EAFIT Bike.', { km: formatKm1(row.distance_m), tempo: formatClock(row.duration_s) });
-    try {
-      if (navigator.share) await navigator.share({ text });
-      else {
-        await navigator.clipboard.writeText(text);
-        toast(t('Texto copiado'));
-      }
-    } catch (err) {
-      if (err?.name !== 'AbortError') toast(t('Não foi possível compartilhar.'));
-    }
-  }
-
   return (
     <div className="run-live run-live--finish bike-live" role="dialog" aria-modal="true" aria-label={t('Finalizar pedal')}>
       <div className="run-live__top"><span className="run-live__brand">EAFIT · Bike</span></div>
@@ -93,7 +81,7 @@ export default function RideFinish({ ride, now, onBack }) {
       </div>
       <div className="run-live__actions">
         <button type="button" className="btn btn--primary run-live__btn" disabled={busy} onClick={save}>{busy ? t('Salvando…') : t('Salvar pedal')}</button>
-        <button type="button" className="btn btn--outline run-live__btn" onClick={share}>{t('📤 Compartilhar')}</button>
+        <RideShareButton ride={row} className="btn btn--outline run-live__btn" />
       </div>
       <button type="button" className="btn btn--ghost btn--sm" onClick={onBack}>{t('Voltar')}</button>
       {confirmDiscard ? (

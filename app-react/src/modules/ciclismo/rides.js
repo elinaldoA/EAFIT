@@ -1,6 +1,7 @@
 import { db } from '../../lib/supabase';
 import { t, decimal } from '../../lib/i18n';
 import { cleanRoute, applyZones } from '../corrida/route';
+import { buildGpx, downloadText } from '../corrida/gpx';
 import { mondayOf, addDays, weekdayIndex } from '../caminhada/walks';
 
 // Pedais do EAFIT Bike (tabela public.rides): salvar, listar, apagar e as contas
@@ -128,6 +129,31 @@ export async function fetchRides(userId, limit = 400) {
   if (error) throw error;
   return (data || []).map(cleanRow);
 }
+
+// O que dá para mudar num pedal salvo: nome, tipo e quem vê. Distância, tempo e
+// percurso vieram do GPS e não mudam.
+export function ridePatch(ride, { title, type, visibility }) {
+  return {
+    title: String(title || '').trim().slice(0, 80) || defaultTitle(new Date(ride.started_at)),
+    ride_type: RIDE_TYPES.includes(type) ? type : ride.ride_type,
+    visibility: visibility === 'privado' ? 'privado' : 'amigos',
+  };
+}
+
+export async function updateRide(userId, id, patch) {
+  const { error } = await db.from('rides').update(patch).eq('id', id).eq('user_id', userId);
+  if (error) throw error;
+  window.dispatchEvent(new Event(RIDE_SAVED_EVENT));
+}
+
+// ---- exportar -----------------------------------------------------------------
+
+export const rideGpx = ride => buildGpx(
+  { ...ride, title: ride.title || defaultTitle(new Date(ride.started_at)) },
+  { creator: 'EAFIT Bike', sport: 'cycling' },
+);
+export const rideGpxFilename = ride => `eafit-bike-${ride.ride_date}.gpx`;
+export const downloadRideGpx = ride => downloadText(rideGpxFilename(ride), rideGpx(ride), 'application/gpx+xml');
 
 export async function deleteRide(userId, id) {
   const { error } = await db.from('rides').delete().eq('id', id).eq('user_id', userId);

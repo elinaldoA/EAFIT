@@ -49,7 +49,6 @@ export default {
   '✅ Pedal salvo': '✅ Ride saved',
   'Não foi possível salvar. Verifique a conexão e tente de novo: o pedal continua guardado no aparelho.': "Couldn't save. Check your connection and try again: the ride is still stored on this device.",
   'Pedalei {km} km em {tempo} no EAFIT Bike.': 'I rode {km} km in {tempo} with EAFIT Bike.',
-  'Texto copiado': 'Text copied',
   'Descartar este pedal?': 'Discard this ride?',
   'Descartar pedal': 'Discard ride',
 
@@ -64,6 +63,22 @@ export default {
   'O percurso nunca aparece no mapa perto destes lugares, além dos 200 m do começo e do fim de todo pedal. Vale também para os pedais já salvos.': 'Your route never shows on the map near these places, on top of the first and last 200 m of every ride. This also applies to rides already saved.',
   '{v1} — 1 pedal atualizado': '{v1} — 1 ride updated',
   '{v1} — {v2} pedais atualizados': '{v1} — {v2} rides updated',
+
+  // Detalhe do pedal
+  '← Voltar aos pedais': '← Back to rides',
+  'Editar pedal': 'Edit ride',
+  'Salvar alterações': 'Save changes',
+  '✅ Pedal atualizado': '✅ Ride updated',
+  'Não foi possível salvar. Tente de novo.': "Couldn't save. Try again.",
+  'Apagar pedal': 'Delete ride',
+  'Exportar GPX': 'Export GPX',
+  'Este pedal não tem percurso para mostrar.': "This ride has no route to show.",
+
+  // Cartão para compartilhar
+  'MEU PEDAL': 'MY RIDE',
+  'Pedal': 'Ride',
+  'Pedale com o EAFIT Bike': 'Ride with EAFIT Bike',
+  'Meu pedal': 'My ride',
 
   // Desafios
   'Meus': 'Mine',

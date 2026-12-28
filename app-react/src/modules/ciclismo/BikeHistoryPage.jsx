@@ -11,6 +11,7 @@ import { useRides } from './useRides';
 import {
   deleteRide, applyZonesToRides, RIDE_SAVED_EVENT, inPeriod, totals, records, rideTypeLabel, formatKm1, formatSpeed, avgSpeed,
 } from './rides';
+import RideDetail from './RideDetail';
 
 const PERIODS = () => [['semana', t('Semana')], ['mes', t('Mês')], ['ano', t('Ano')]];
 
@@ -21,6 +22,7 @@ export default function BikeHistoryPage() {
   const { rides: all, error } = useRides();
   const removal = useDeferredRemoval();
   const [period, setPeriod] = useState('mes');
+  const [openId, setOpenId] = useState(null);
 
   function remove(r) {
     removal.schedule(r.id, async () => {
@@ -38,6 +40,15 @@ export default function BikeHistoryPage() {
   const rides = all.filter(r => !removal.hidden.has(r.id));
   const sum = totals(inPeriod(rides, period, todayDate()));
   const best = records(rides);
+  const open = rides.find(r => r.id === openId);
+
+  if (open) {
+    return (
+      <section id="page-voce" className="page active walk-page">
+        <RideDetail ride={open} onClose={() => setOpenId(null)} onDelete={() => { setOpenId(null); remove(open); }} />
+      </section>
+    );
+  }
 
   return (
     <section id="page-voce" className="page active walk-page">
@@ -81,10 +92,10 @@ export default function BikeHistoryPage() {
           <ul className="walk-list">
             {rides.slice(0, 30).map(r => (
               <li key={r.id}>
-                <div>
+                <button type="button" className="bike-open" onClick={() => setOpenId(r.id)}>
                   <strong>{r.title || rideTypeLabel(r.ride_type)}</strong>
                   <span>{[fmtDate(r.ride_date), `${formatKm1(r.distance_m)} km`, formatClock(r.duration_s), `${formatSpeed(avgSpeed(r.distance_m, r.duration_s))} km/h`].join(' · ')}</span>
-                </div>
+                </button>
                 <div className="walk-list__actions">
                   <button type="button" className="btn btn--ghost btn--sm" onClick={() => remove(r)} aria-label={t('Apagar pedal de {d}', { d: fmtDate(r.ride_date) })}>{t('Apagar')}</button>
                 </div>

@@ -24,7 +24,8 @@ const esc = s => String(s).replace(/[<>&"']/g, c => ({ '<': '&lt;', '>': '&gt;',
 
 // ---- Exportar ----------------------------------------------------------------
 
-export function buildGpx(run) {
+// creator e sport: o EAFIT Bike usa o mesmo arquivo com outra identificação.
+export function buildGpx(run, { creator = 'EAFIT Run', sport = 'running' } = {}) {
   const start = new Date(run.started_at).getTime();
   const segs = cleanRoute(run.route);
   const body = segs.map(seg => {
@@ -36,10 +37,10 @@ export function buildGpx(run) {
   }).join('\n');
   const meta = Number.isFinite(start) ? `  <metadata><time>${new Date(start).toISOString()}</time></metadata>\n` : '';
   return `<?xml version="1.0" encoding="UTF-8"?>
-<gpx version="1.1" creator="EAFIT Run" xmlns="http://www.topografix.com/GPX/1/1">
+<gpx version="1.1" creator="${esc(creator)}" xmlns="http://www.topografix.com/GPX/1/1">
 ${meta}  <trk>
     <name>${esc(run.title || defaultRunTitle(run.started_at))}</name>
-    <type>running</type>
+    <type>${esc(sport)}</type>
 ${body}
   </trk>
 </gpx>

@@ -13,6 +13,10 @@
 /* Nome comprido no ranking quebra a linha; a distância não é cortada. */
 .walk-list.bike-rank li > span { flex-shrink: 0; }
 
+/* Linha do pedal na lista: toca para abrir o detalhe. */
+.bike-open { display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: var(--tap-min); padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.bike-detail__actions { display: flex; flex-direction: column; gap: var(--sp-2); }
+
 .bike-live .run-live__brand { white-space: nowrap; }
 .bike-live__unit { text-align: center; color: var(--text-muted); font-weight: 700; margin-top: calc(-1 * var(--sp-2)); }
 .bike-live__stats { grid-template-columns: repeat(2, 1fr); }
