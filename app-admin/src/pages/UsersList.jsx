@@ -318,10 +318,10 @@ export default function UsersList() {
           <select className="input" value={module} onChange={filterBy(setModule)} aria-label="Módulo">
             <option value="">Todos os módulos</option>
             <optgroup label="Módulo escolhido">
-              {['musculacao', 'corrida', 'caminhada'].map(m => <option key={m} value={m}>{MODULE_LABELS[m]}</option>)}
+              {['musculacao', 'corrida', 'caminhada', 'ciclismo'].map(m => <option key={m} value={m}>{MODULE_LABELS[m]}</option>)}
             </optgroup>
             <optgroup label="Já usou o módulo">
-              {['uso_musculacao', 'uso_corrida', 'uso_caminhada'].map(m => <option key={m} value={m}>{MODULE_LABELS[m]}</option>)}
+              {['uso_musculacao', 'uso_corrida', 'uso_caminhada', 'uso_ciclismo'].map(m => <option key={m} value={m}>{MODULE_LABELS[m]}</option>)}
             </optgroup>
           </select>
           <select className="input" value={nivel} onChange={filterBy(setNivel)} aria-label="Nível">

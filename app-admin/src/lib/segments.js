@@ -3,7 +3,7 @@ import { fetchUsersPage } from './users';
 
 export const MODULE_LABELS = {
   musculacao: 'Musculação', corrida: 'Run', caminhada: 'Walk',
-  uso_musculacao: 'Já treinou', uso_corrida: 'Já correu', uso_caminhada: 'Já caminhou',
+  uso_musculacao: 'Já treinou', uso_corrida: 'Já correu', uso_caminhada: 'Já caminhou', uso_ciclismo: 'Já pedalou',
 };
 
 export const STATUS_LABELS = {

@@ -287,6 +287,11 @@ function ModulesCard({ saved, adminId, onSaved }) {
                   {s?.users || 0} contas no módulo · {s?.runners30 || 0} caminharam em 30 dias · {s?.runs30 || 0} caminhadas · {(s?.km30 || 0).toLocaleString('pt-BR')} km
                 </div>
               )}
+              {m.key === 'ciclismo' && stats && (
+                <div className="user-detail__meta">
+                  {s?.users || 0} contas no módulo · {s?.runners30 || 0} pedalaram em 30 dias · {s?.runs30 || 0} pedais · {(s?.km30 || 0).toLocaleString('pt-BR')} km
+                </div>
+              )}
               {m.key === 'corrida' && stats && (
                 <div className="user-detail__meta">
                   {s?.users || 0} contas no módulo · {s?.program || 0} com programa ·

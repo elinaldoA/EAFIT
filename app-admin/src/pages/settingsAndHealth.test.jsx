@@ -203,7 +203,7 @@ describe('AppSettings', () => {
     await openGroup('Módulos e recursos');
     await screen.findByText('Recursos do app');
     expect(screen.getAllByText('Desligado').length).toBe(1); // a flag
-    expect(screen.getAllByText(/Desligado para todos/)).toHaveLength(2); // os módulos de corrida e de caminhada
+    expect(screen.getAllByText(/Desligado para todos/)).toHaveLength(3); // os módulos de corrida e de caminhada
     const flagBoxes = screen.getAllByRole('checkbox'); // só o grupo aberto
     fireEvent.click(flagBoxes[0]);
     await waitFor(() => expect(st.saveSetting).toHaveBeenCalledWith('flags', { feedback: false, fotos_progresso: false }, 'adm1'));

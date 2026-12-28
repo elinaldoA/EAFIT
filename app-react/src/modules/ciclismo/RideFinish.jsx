@@ -3,10 +3,10 @@ import { useAuth } from '../../context/useAuth';
 import { useToast } from '../../context/useToast';
 import { t } from '../../lib/i18n';
 import RouteDrawing from '../corrida/RouteDrawing';
-import { formatClock } from '../corrida/runs';
+import { formatClock, isRejectedByServer } from '../corrida/runs';
 import { finishRide, setLiveRide } from './liveRide';
 import { saveRideOrQueue } from './pendingRides';
-import { rideTypeLabel, defaultTitle, formatKm1, formatSpeed, avgSpeed, estimateKcal } from './rides';
+import { rideTypeLabel, defaultTitle, formatKm1, formatSpeed, avgSpeed, estimateKcal, MAX_AVG_MS } from './rides';
 import ElevationChart from './ElevationChart';
 import RideShareButton from './RideShareButton';
 
@@ -37,6 +37,8 @@ export default function RideFinish({ ride, now, onBack }) {
   const badKm = manual && km.trim() !== '' && !(typed >= 0 && typed <= 1000);
   const row = finishRide(ride, { now, title, visibility, zones: user?.user_metadata?.runZones });
   if (manual && !badKm && typed > 0) row.distance_m = Math.round(typed * 1000);
+  // Mesmo limite do banco (rides_validate): avisa antes de o servidor recusar.
+  const tooFast = manual && !badKm && row.distance_m > row.duration_s * MAX_AVG_MS;
   const kcal = estimateKcal(row.distance_m, row.duration_s, user?.user_metadata?.peso);
   const time = startedAt.toTimeString().slice(0, 5);
 
@@ -47,8 +49,10 @@ export default function RideFinish({ ride, now, onBack }) {
       const { pending } = await saveRideOrQueue(user.id, row);
       setLiveRide(null);
       toast(pending ? t('📶 Sem conexão: o pedal ficou guardado e sobe quando a internet voltar') : t('✅ Pedal salvo'));
-    } catch {
-      setError(t('Não foi possível salvar. Tente de novo: o pedal continua guardado no aparelho.'));
+    } catch (err) {
+      setError(isRejectedByServer(err)
+        ? t('O servidor não aceitou o pedal. Confira a distância e se ele não repete outro pedal do mesmo horário.')
+        : t('Não foi possível salvar. Tente de novo: o pedal continua guardado no aparelho.'));
       setBusy(false);
     }
   }
@@ -78,8 +82,10 @@ export default function RideFinish({ ride, now, onBack }) {
         {manual && (
           <div className="profile-field">
             <label className="profile-field__label" htmlFor="rfKm">{t('Distância (km)')}</label>
-            <input id="rfKm" className="input" inputMode="decimal" maxLength={7} value={km} onChange={e => setKm(e.target.value)} aria-invalid={badKm} />
-            <span className="walk-card__hint">{badKm ? t('Use uma distância entre 0 e 1.000 km.') : t('O GPS não mediu a distância. Digite quanto você pedalou.')}</span>
+            <input id="rfKm" className="input" inputMode="decimal" maxLength={7} value={km} onChange={e => setKm(e.target.value)} aria-invalid={badKm || tooFast} />
+            <span className="walk-card__hint">{badKm ? t('Use uma distância entre 0 e 1.000 km.')
+                : tooFast ? t('Essa distância é alta demais para o tempo do pedal.')
+                  : t('O GPS não mediu a distância. Digite quanto você pedalou.')}</span>
           </div>
         )}
         <div className="profile-field">
@@ -93,7 +99,7 @@ export default function RideFinish({ ride, now, onBack }) {
         {error && <p className="walk-error" role="alert">{error}</p>}
       </div>
       <div className="run-live__actions">
-        <button type="button" className="btn btn--primary run-live__btn" disabled={busy || badKm} onClick={save}>{busy ? t('Salvando…') : t('Salvar pedal')}</button>
+        <button type="button" className="btn btn--primary run-live__btn" disabled={busy || badKm || tooFast} onClick={save}>{busy ? t('Salvando…') : t('Salvar pedal')}</button>
         <RideShareButton ride={row} className="btn btn--outline run-live__btn" />
       </div>
       <button type="button" className="btn btn--ghost btn--sm" onClick={onBack}>{t('Voltar')}</button>

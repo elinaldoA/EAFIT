@@ -17,6 +17,8 @@ export const MONTH_KM_GOAL = 100;
 export const MONTH_ELEV_GOAL = 3000;
 // Pedal curto demais não entra no recorde de média (uma descida de 300 m ganharia).
 export const RECORD_MIN_M = 5000;
+// Média máxima aceita pelo banco, em m/s (79 km/h).
+export const MAX_AVG_MS = 22;
 
 export const RIDE_TYPES = Object.freeze(['estrada', 'urbano', 'trilha']);
 export const rideTypeLabel = type => ({ estrada: t('Estrada'), urbano: t('Urbano'), trilha: t('Trilha') })[type] || t('Estrada');

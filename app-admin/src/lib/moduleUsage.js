@@ -3,7 +3,7 @@ import { db } from './supabase';
 // Uso real de cada módulo por pessoa (admin_module_usage_summary e
 // admin_module_users, ver supabase/migrations/20270304030000_admin_module_usage.sql).
 // "Declarado" é o esporte que a conta escolheu; "uso" é o que ela registrou de
-// fato (treinos, corridas e/ou caminhadas).
+// fato (treinos, corridas, caminhadas e/ou pedais).
 
 export const PAGE_SIZE = 50;
 
@@ -11,10 +11,11 @@ export const USAGE_LABELS = {
   musculacao: 'Só musculação',
   corrida: 'Só Run',
   caminhada: 'Só Walk',
+  ciclismo: 'Só Bike',
   ambos: 'Usa mais de um',
   nenhum: 'Ainda não usou',
 };
-export const USAGE_BADGE = { musculacao: 'badge--ok', corrida: 'badge--admin', caminhada: 'badge--admin', ambos: 'badge--warning', nenhum: '' };
+export const USAGE_BADGE = { musculacao: 'badge--ok', corrida: 'badge--admin', caminhada: 'badge--admin', ciclismo: 'badge--admin', ambos: 'badge--warning', nenhum: '' };
 
 export const DECLARED_LABELS = { musculacao: 'Musculação', corrida: 'Run', caminhada: 'Walk', ciclismo: 'Bike' };
 
@@ -24,10 +25,12 @@ export const FILTERS = [
   { value: 'musculacao', label: 'Só musculação' },
   { value: 'corrida', label: 'Só Run' },
   { value: 'caminhada', label: 'Só Walk' },
+  { value: 'ciclismo', label: 'Só Bike' },
   { value: 'ambos', label: 'Usam mais de um' },
   { value: 'nenhum', label: 'Ainda não usaram' },
   { value: 'beta', label: 'Liberados no teste do Run' },
   { value: 'beta_walk', label: 'Liberados no teste do Walk' },
+  { value: 'beta_bike', label: 'Liberados no teste do Bike' },
   { value: 'waitlist', label: 'Na lista de espera do Run' },
 ];
 
@@ -47,6 +50,9 @@ export async function fetchUsageSummary() {
     onlyWalk: Number(r.mu_only_walk || 0),
     declaredWalk: Number(r.mu_declared_walk || 0),
     betaWalk: Number(r.mu_beta_walk || 0),
+    onlyBike: Number(r.mu_only_bike || 0),
+    declaredBike: Number(r.mu_declared_bike || 0),
+    betaBike: Number(r.mu_beta_bike || 0),
   };
 }
 
@@ -84,8 +90,11 @@ export const CSV_COLUMNS = [
   { key: 'mu_last_run', label: 'UltimaCorrida' },
   { key: 'mu_walks_30d', label: 'Caminhadas30d' },
   { key: 'mu_last_walk', label: 'UltimaCaminhada' },
+  { key: 'mu_rides_30d', label: 'Pedais30d' },
+  { key: 'mu_last_ride', label: 'UltimoPedal' },
   { key: 'mu_beta', label: 'TesteDoRun' },
   { key: 'mu_beta_walk', label: 'TesteDoWalk' },
+  { key: 'mu_beta_bike', label: 'TesteDoBike' },
   { key: 'mu_waitlist', label: 'ListaDeEspera' },
   { key: 'mu_created_at', label: 'CriadoEm' },
 ];

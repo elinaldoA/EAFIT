@@ -108,6 +108,8 @@ export default {
 
   // Fila de envio, distância manual e zonas de privacidade
   'Use uma distância entre 0 e 1.000 km.': 'Use a distance between 0 and 1,000 km.',
+  'Essa distância é alta demais para o tempo do pedal.': 'That distance is too high for the ride time.',
+  'O servidor não aceitou o pedal. Confira a distância e se ele não repete outro pedal do mesmo horário.': 'The server did not accept this ride. Check the distance and whether it repeats another ride at the same time.',
   'O GPS não mediu a distância. Digite quanto você pedalou.': "GPS didn't measure the distance. Enter how far you rode.",
   '📶 Sem conexão: o pedal ficou guardado e sobe quando a internet voltar': "📶 You're offline: the ride is saved and will upload when you're back online",
   'Não foi possível salvar. Tente de novo: o pedal continua guardado no aparelho.': "Couldn't save. Try again: the ride is still stored on this device.",

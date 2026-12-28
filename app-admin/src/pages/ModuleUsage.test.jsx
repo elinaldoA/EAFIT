@@ -14,11 +14,12 @@ vi.mock('../lib/csv', async orig => ({ ...(await orig()), ...csv }));
 
 import ModuleUsage from './ModuleUsage';
 
-const summary = { total: 10, onlyStrength: 4, onlyRun: 2, onlyWalk: 1, both: 1, none: 2, beta: 3, betaWalk: 1, waitlist: 5 };
+const summary = { total: 10, onlyStrength: 4, onlyRun: 2, onlyWalk: 1, both: 1, none: 2, beta: 3, betaWalk: 1, waitlist: 5, onlyBike: 0, betaBike: 0 };
 const row = {
   mu_id: 'u1', mu_name: 'Ana', mu_email: 'ana@x.com', mu_declared: 'corrida', mu_usage: 'ambos',
   mu_train_30d: 6, mu_last_train: '2026-10-05', mu_runs_30d: 3, mu_last_run: '2026-10-07',
   mu_walks_30d: null, mu_last_walk: null, mu_beta: true, mu_waitlist: false, mu_beta_walk: false,
+  mu_rides_30d: 2, mu_last_ride: '2026-10-06', mu_beta_bike: false,
 };
 
 const wrap = () => render(<MemoryRouter><ModuleUsage /></MemoryRouter>);
@@ -52,7 +53,7 @@ describe('ModuleUsage', () => {
   });
 
   it('base vazia: sem barra de composição e sem divisão por zero', async () => {
-    mu.fetchUsageSummary.mockResolvedValue({ ...summary, total: 0, onlyStrength: 0, onlyRun: 0, onlyWalk: 0, both: 0, none: 0 });
+    mu.fetchUsageSummary.mockResolvedValue({ ...summary, total: 0, onlyStrength: 0, onlyRun: 0, onlyWalk: 0, onlyBike: 0, both: 0, none: 0 });
     mu.fetchModuleUsers.mockResolvedValue({ rows: [], total: 0 });
     wrap();
     await screen.findByText('Ninguém com esse filtro.');

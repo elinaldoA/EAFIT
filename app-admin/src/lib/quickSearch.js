@@ -17,7 +17,7 @@ const KEYWORDS = {
   '/users': 'usuarios contas clientes alunos banir email',
   '/usuarios-novos': 'novos cadastros recentes signups confirmacao onboarding entraram',
   '/atividades': 'treinos executados corridas caminhadas uso ativos parados controle quem usa historico',
-  '/uso-por-modulo': 'musculacao corrida run caminhada walk modulo esporte ambos flag',
+  '/uso-por-modulo': 'musculacao corrida run caminhada walk ciclismo bike pedal modulo esporte ambos flag',
   '/personais': 'personal trainer professor',
   '/verificacao-cref': 'cref personal documento aprovar',
   '/embaixadores': 'influenciadores parceiros indicacao codigo',

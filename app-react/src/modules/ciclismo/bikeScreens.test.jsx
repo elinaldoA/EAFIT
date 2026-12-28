@@ -170,6 +170,15 @@ describe('Fim do pedal', () => {
     expect(h.save.mock.calls[0][1].distance_m).toBe(12500);
   });
 
+  it('não deixa salvar distância impossível para o tempo', () => {
+    const live = startRide({ type: 'estrada' }, Date.now() - 600000);
+    setLiveRide(live);
+    render(<RideFinish ride={live} now={Date.now()} onBack={() => {}} />);
+    fireEvent.change(screen.getByLabelText('Distância (km)'), { target: { value: '500' } });
+    expect(screen.getByText('Essa distância é alta demais para o tempo do pedal.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Salvar pedal' }).disabled).toBe(true);
+  });
+
   it('se o servidor recusar, o pedal continua na tela', async () => {
     h.save.mockRejectedValueOnce(Object.assign(new Error('check'), { code: '23514' }));
     vi.spyOn(console, 'error').mockImplementationOnce(() => {});
