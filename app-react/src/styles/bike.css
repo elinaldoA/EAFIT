@@ -8,7 +8,8 @@
 .bike-pair { display: flex; flex-direction: row; text-align: center; }
 .bike-toggle { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); min-height: var(--tap-min); }
 .bike-toggle input { width: 22px; height: 22px; accent-color: var(--primary); }
-.bike-start { min-height: 64px; font-size: var(--fs-xl); }
+/* Vence a altura padrão de .btn (refine.css): são os botões usados com o celular no guidão. */
+.walk-page .btn.bike-start { min-height: 64px; font-size: var(--fs-xl); }
 
 /* Nome comprido no ranking quebra a linha; a distância não é cortada. */
 .walk-list.bike-rank li > span { flex-shrink: 0; }
@@ -20,6 +21,20 @@
 .bike-live .run-live__brand { white-space: nowrap; }
 .bike-live__unit { text-align: center; color: var(--text-muted); font-weight: 700; margin-top: calc(-1 * var(--sp-2)); }
 .bike-live__stats { grid-template-columns: repeat(2, 1fr); }
+.bike-live .btn.run-live__btn { min-height: 64px; font-size: var(--fs-xl); }
+
+/* Pausar e Parar ficam sempre à vista, mesmo com o mapa empurrando a tela. */
+.bike-live:not(.run-live--finish) .run-live__actions { position: sticky; bottom: 0; z-index: 1; flex-shrink: 0; padding-block: var(--sp-2); background: var(--bg); }
+
+/* Celular deitado: velocidade e números de um lado, botões do outro. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .bike-live:not(.run-live--finish) { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-content: start; column-gap: var(--sp-5); row-gap: var(--sp-2); }
+  .bike-live:not(.run-live--finish) > * { grid-column: 1; }
+  .bike-live:not(.run-live--finish) .run-live__top { grid-column: 1 / -1; }
+  .bike-live:not(.run-live--finish) .run-live__actions { grid-column: 2; grid-row: 2 / span 5; align-self: center; position: static; margin-top: 0; grid-template-columns: 1fr; }
+  .bike-live:not(.run-live--finish) .run-live__route-preview { display: none; }
+  .bike-live:not(.run-live--finish) .run-live__clock { margin-top: 0; font-size: clamp(3rem, 18vh, 5rem); }
+}
 
 .bike-elev { margin: 0; display: flex; flex-direction: column; gap: var(--sp-1); }
 .bike-elev svg { width: 100%; height: 72px; }

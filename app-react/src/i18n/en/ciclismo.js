@@ -47,7 +47,6 @@ export default {
   'Pedal da noite': 'Night ride',
   'Salvar pedal': 'Save ride',
   '✅ Pedal salvo': '✅ Ride saved',
-  'Não foi possível salvar. Verifique a conexão e tente de novo: o pedal continua guardado no aparelho.': "Couldn't save. Check your connection and try again: the ride is still stored on this device.",
   'Pedalei {km} km em {tempo} no EAFIT Bike.': 'I rode {km} km in {tempo} with EAFIT Bike.',
   'Descartar este pedal?': 'Discard this ride?',
   'Descartar pedal': 'Discard ride',
@@ -60,9 +59,6 @@ export default {
   'Seus pedais aparecem aqui, com totais e recordes.': 'Your rides show up here, with totals and records.',
   'Pedal apagado': 'Ride deleted',
   'Apagar pedal de {d}': 'Delete ride from {d}',
-  'O percurso nunca aparece no mapa perto destes lugares, além dos 200 m do começo e do fim de todo pedal. Vale também para os pedais já salvos.': 'Your route never shows on the map near these places, on top of the first and last 200 m of every ride. This also applies to rides already saved.',
-  '{v1} — 1 pedal atualizado': '{v1} — 1 ride updated',
-  '{v1} — {v2} pedais atualizados': '{v1} — {v2} rides updated',
 
   // Detalhe do pedal
   '← Voltar aos pedais': '← Back to rides',
@@ -109,4 +105,19 @@ export default {
   'Ative os avisos e receba o resumo da sua semana e incentivos para caminhar, mesmo com o app fechado.': 'Turn on alerts to get your weekly summary and nudges to walk, even with the app closed.',
   '🔔 Quer ser avisado para pedalar?': '🔔 Want a nudge to ride?',
   'Ative os avisos e receba o resumo da sua semana e incentivos para pedalar, mesmo com o app fechado.': 'Turn on alerts to get your weekly summary and nudges to ride, even with the app closed.',
+
+  // Fila de envio, distância manual e zonas de privacidade
+  'Use uma distância entre 0 e 1.000 km.': 'Use a distance between 0 and 1,000 km.',
+  'O GPS não mediu a distância. Digite quanto você pedalou.': "GPS didn't measure the distance. Enter how far you rode.",
+  '📶 Sem conexão: o pedal ficou guardado e sobe quando a internet voltar': "📶 You're offline: the ride is saved and will upload when you're back online",
+  'Não foi possível salvar. Tente de novo: o pedal continua guardado no aparelho.': "Couldn't save. Try again: the ride is still stored on this device.",
+  'Esperando envio': 'Waiting to upload',
+  'recusado pelo servidor': 'rejected by the server',
+  '⚠️ Ainda não foi possível enviar. O pedal continua guardado no aparelho.': "⚠️ Still couldn't send. The ride is still stored on this device.",
+  '⚠️ Zona salva, mas não foi possível esconder o trecho em todas as atividades antigas. Toque em “Aplicar de novo”.': "⚠️ Zone saved, but we couldn't hide that stretch in all past activities. Tap “Apply again”.",
+  '{v1} — 1 atividade atualizada': '{v1} — 1 activity updated',
+  '{v1} — {v2} atividades atualizadas': '{v1} — {v2} activities updated',
+  'Zonas aplicadas': 'Zones applied',
+  'Aplicar de novo': 'Apply again',
+  'O percurso nunca aparece no mapa perto destes lugares, além dos 200 m do começo e do fim. Vale para corridas, caminhadas e pedais, inclusive os já salvos.': 'Your route never shows on the map near these places, on top of the first and last 200 m. This applies to runs, walks and rides, including ones already saved.',
 };

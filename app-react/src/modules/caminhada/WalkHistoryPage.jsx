@@ -12,7 +12,7 @@ import { useWalks } from './useWalks';
 import { useDeviceSteps } from './useDeviceSteps';
 import WalkEditForm from './WalkEditForm';
 import {
-  deleteWalk, applyZonesToWalks, WALK_SAVED_EVENT, evolution, bestStreak, readStepGoal, formatSteps, formatKm, formatDuration,
+  deleteWalk, WALK_SAVED_EVENT, evolution, bestStreak, readStepGoal, formatSteps, formatKm, formatDuration,
 } from './walks';
 
 const WEEKDAYS = () => [t('segunda'), t('terça'), t('quarta'), t('quinta'), t('sexta'), t('sábado'), t('domingo')];
@@ -78,10 +78,7 @@ export default function WalkHistoryPage() {
           </div>
         </>
       )}
-      <PrivacyZones
-        apply={applyZonesToWalks} savedEvent={WALK_SAVED_EVENT} noun="caminhadas"
-        hint={t('O percurso nunca aparece no mapa perto destes lugares, além dos 200 m do começo e do fim de toda caminhada. Vale também para as caminhadas já salvas.')}
-      />
+      <PrivacyZones />
       {walks.length > 0 && (
         <div className="walk-card">
           <span className="walk-card__label">{t('Últimas caminhadas')}</span>

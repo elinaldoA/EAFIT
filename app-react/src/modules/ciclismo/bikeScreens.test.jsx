@@ -28,6 +28,7 @@ import BikeHistoryPage from './BikeHistoryPage';
 import BikeChallengesPage from './BikeChallengesPage';
 import BikeRidePage from './BikeRidePage';
 import RideFinish from './RideFinish';
+import { pendingRides } from './pendingRides';
 import { getLiveRide, setLiveRide, startRide, resetLiveRideCache } from './liveRide';
 import { todayDate } from '../../data/treinoData';
 
@@ -150,8 +151,27 @@ describe('Fim do pedal', () => {
     expect(h.save.mock.calls[0][1]).toMatchObject({ distance_m: 3000, visibility: 'amigos' });
   });
 
-  it('se salvar falhar, o pedal continua no aparelho', async () => {
+  it('sem internet, o pedal vai para a fila de envio', async () => {
     h.save.mockRejectedValueOnce(new Error('rede'));
+    vi.spyOn(console, 'error').mockImplementationOnce(() => {});
+    finished();
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar pedal' }));
+    await waitFor(() => expect(getLiveRide()).toBeNull());
+    expect(pendingRides('u1')).toMatchObject([{ distance_m: 3000 }]);
+  });
+
+  it('sem GPS, salva a distância digitada', async () => {
+    const live = startRide({ type: 'estrada' }, Date.now() - 600000);
+    setLiveRide(live);
+    render(<RideFinish ride={live} now={Date.now()} onBack={() => {}} />);
+    fireEvent.change(screen.getByLabelText('Distância (km)'), { target: { value: '12,5' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar pedal' }));
+    await waitFor(() => expect(h.save).toHaveBeenCalled());
+    expect(h.save.mock.calls[0][1].distance_m).toBe(12500);
+  });
+
+  it('se o servidor recusar, o pedal continua na tela', async () => {
+    h.save.mockRejectedValueOnce(Object.assign(new Error('check'), { code: '23514' }));
     vi.spyOn(console, 'error').mockImplementationOnce(() => {});
     finished();
     fireEvent.click(screen.getByRole('button', { name: 'Salvar pedal' }));

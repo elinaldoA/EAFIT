@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useToast } from '../../context/useToast';
+import { useAuth } from '../../context/useAuth';
 import { useBackToClose } from '../../hooks/useBackToClose';
 import { useWakeLock } from '../../hooks/useWakeLock';
 import { useGeoTracker, geoSupported } from '../corrida/useGeoTracker';
@@ -19,6 +20,7 @@ import {
 } from './liveRide';
 import { formatKm1, formatSpeed, avgSpeed, RIDE_AUTOPAUSE_KEY, RIDE_VOICE_KEY } from './rides';
 import RideFinish from './RideFinish';
+import { flushPendingRides } from './pendingRides';
 
 // Pedal parado por mais que isso (app fechado no meio) é cortado no último sinal.
 const AWAY_MS = 3 * 60 * 1000;
@@ -37,6 +39,7 @@ export default function LiveRideHost() {
   const ride = useLiveRide();
   const now = useNow(ride);
   const toast = useToast();
+  const { user } = useAuth();
   // Guarda qual pedal está sendo finalizado: descartar ou salvar não deixa o próximo abrir no fim.
   const [finishingId, setFinishingId] = useState(null);
   const [guardKey, setGuardKey] = useState(0);
@@ -47,7 +50,8 @@ export default function LiveRideHost() {
   const motion = useRef(emptyMotion());
 
   useWakeLock(!!ride);
-  useKeepAliveAudio(running);
+  // Também na pausa automática: sem o áudio a página congela e não percebe a volta.
+  useKeepAliveAudio(running || autoPaused);
 
   // Sem pedal, as escolhas feitas na aba Pedalar valem para o próximo.
   useEffect(() => {
@@ -62,6 +66,16 @@ export default function LiveRideHost() {
     updateLiveRide(s => (s && !isPaused(s) && Date.now() - (s.updatedAt || s.startedAt) > AWAY_MS
       ? pauseRun(s, s.updatedAt || s.startedAt) : s));
   }, []);
+
+  // Pedais salvos sem internet sobem ao abrir o app e quando a conexão volta.
+  useEffect(() => {
+    const flush = () => {
+      flushPendingRides(user?.id).then(sent => { if (sent) toast(t('✅ Pedal salvo')); }).catch(err => console.error('flushPendingRides:', err));
+    };
+    flush();
+    window.addEventListener('online', flush);
+    return () => window.removeEventListener('online', flush);
+  }, [user?.id, toast]);
 
   // Marca que o app está aberto (parado, o GPS não manda leitura).
   useEffect(() => {

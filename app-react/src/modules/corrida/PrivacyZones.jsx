@@ -4,7 +4,7 @@ import { useToast } from '../../context/useToast';
 import { trackEvent } from '../../lib/tracking';
 import { t } from '../../lib/i18n';
 import { cleanZones, ZONE_RADII, MAX_ZONES } from './route';
-import { applyZonesToRuns, RUN_SAVED_EVENT } from './runs';
+import { applyZonesEverywhere } from './privacyApply';
 import { geoSupported } from './useGeoTracker';
 import { isNative } from '../../lib/native';
 
@@ -18,18 +18,39 @@ function currentPosition() {
   });
 }
 
-// Zonas de privacidade do EAFIT Run (aba Você): lugares em volta dos quais o
-// percurso nunca aparece no mapa, além dos 200 m das pontas. Ficam na conta
-// (user_metadata.runZones), valem para as próximas corridas e são aplicadas
-// na hora às já salvas.
-export default function PrivacyZones({ apply = applyZonesToRuns, savedEvent = RUN_SAVED_EVENT, hint, noun = 'corridas' } = {}) {
+// Zonas de privacidade (aba Você de corrida, caminhada e pedal): lugares em volta
+// dos quais o percurso nunca aparece no mapa, além dos 200 m das pontas. Ficam na
+// conta (user_metadata.runZones), valem para as próximas atividades e são aplicadas
+// na hora às já salvas, dos três esportes.
+const RETRY_KEY = 'eafit_zones_retry';
+
+function readRetry(userId) {
+  try { return localStorage.getItem(RETRY_KEY) === userId; } catch { return false; }
+}
+
+export default function PrivacyZones() {
   const { user, updateProfile } = useAuth();
   const toast = useToast();
   const zones = cleanZones(user?.user_metadata?.runZones);
+  // Ficou atividade antiga sem a zona (falhou a aplicação): oferece aplicar de novo.
+  const [retry, setRetry] = useState(() => readRetry(user?.id));
   const [adding, setAdding] = useState(false);
   const [name, setName] = useState(NAMES[0]);
   const [radius, setRadius] = useState(ZONE_RADII[1]);
   const [busy, setBusy] = useState(false);
+
+  // Aplica às atividades salvas e avisa o resultado.
+  async function applyToSaved(next, message) {
+    const { changed, failed } = await applyZonesEverywhere(user.id, next);
+    setRetry(failed);
+    try {
+      if (failed) localStorage.setItem(RETRY_KEY, user.id);
+      else localStorage.removeItem(RETRY_KEY);
+    } catch { /* sem storage: o aviso vale só nesta tela */ }
+    if (failed) toast(t('⚠️ Zona salva, mas não foi possível esconder o trecho em todas as atividades antigas. Toque em “Aplicar de novo”.'));
+    else if (!changed) toast(message);
+    else toast(changed === 1 ? t('{v1} — 1 atividade atualizada', { v1: message }) : t('{v1} — {v2} atividades atualizadas', { v1: message, v2: changed }));
+  }
 
   async function save(next, message) {
     const { error } = await updateProfile({ runZones: next });
@@ -37,15 +58,14 @@ export default function PrivacyZones({ apply = applyZonesToRuns, savedEvent = RU
       toast(t('⚠️ Não foi possível salvar — tente novamente'));
       return false;
     }
-    let changed = 0;
-    try { changed = await apply(user.id, next); } catch (err) { console.error('applyZonesToRuns:', err); }
-    if (changed) window.dispatchEvent(new CustomEvent(savedEvent));
-    toast(!changed ? message : noun === 'pedais'
-      ? (changed === 1 ? t('{v1} — 1 pedal atualizado', { v1: message }) : t('{v1} — {v2} pedais atualizados', { v1: message, v2: changed }))
-      : noun === 'caminhadas'
-      ? (changed === 1 ? t('{v1} — 1 caminhada atualizada', { v1: message }) : t('{v1} — {v2} caminhadas atualizadas', { v1: message, v2: changed }))
-      : (changed === 1 ? t('{v1} — 1 corrida atualizada', { v1: message }) : t('{v1} — {v2} corridas atualizadas', { v1: message, v2: changed })));
+    await applyToSaved(next, message);
     return true;
+  }
+
+  async function handleRetry() {
+    setBusy(true);
+    await applyToSaved(zones, t('Zonas aplicadas'));
+    setBusy(false);
   }
 
   async function handleAdd() {
@@ -83,7 +103,7 @@ export default function PrivacyZones({ apply = applyZonesToRuns, savedEvent = RU
       <div className="section-group__label">{t('Zonas de privacidade')}</div>
       <div className="dash-card run-zones">
         <p className="profile-field__hint">
-          {hint || t('O percurso nunca aparece no mapa perto destes lugares, além dos 200 m do começo e do fim de toda corrida. Vale também para as corridas já salvas.')}
+          {t('O percurso nunca aparece no mapa perto destes lugares, além dos 200 m do começo e do fim. Vale para corridas, caminhadas e pedais, inclusive os já salvos.')}
         </p>
         {zones.length > 0 && (
           <ul className="run-zones__list">
@@ -117,6 +137,9 @@ export default function PrivacyZones({ apply = applyZonesToRuns, savedEvent = RU
           </div>
         ) : zones.length < MAX_ZONES && (
           <button type="button" className="btn btn--ghost btn--sm" onClick={() => setAdding(true)}>{t('+ Criar zona de privacidade')}</button>
+        )}
+        {retry && zones.length > 0 && (
+          <button type="button" className="btn btn--outline btn--sm" disabled={busy} onClick={handleRetry}>{t('Aplicar de novo')}</button>
         )}
         {zones.length > 0 && <p className="profile-field__hint">{t('Tirar uma zona não traz de volta os trechos já escondidos.')}</p>}
       </div>

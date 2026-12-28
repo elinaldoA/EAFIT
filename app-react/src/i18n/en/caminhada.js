@@ -133,9 +133,6 @@ export default {
   'Medalha conquistada': 'Medal earned',
   'Conquistei a medalha "{v1}" no EAFIT Walk 🏅 Venha caminhar comigo: {link}': 'I earned the "{v1}" medal on EAFIT Walk 🏅 Come walk with me: {link}',
   'Pausa automática: ande para continuar': 'Auto-pause: start walking to continue',
-  'O percurso nunca aparece no mapa perto destes lugares, além dos 200 m do começo e do fim de toda caminhada. Vale também para as caminhadas já salvas.': 'Your route never shows on the map near these places, besides the first and last 200 m of every walk. It also applies to walks already saved.',
-  '{v1} — 1 caminhada atualizada': '{v1} — 1 walk updated',
-  '{v1} — {v2} caminhadas atualizadas': '{v1} — {v2} walks updated',
   // Desafios da comunidade
   'Meta: {v1} caminhadas': 'Goal: {v1} walks',
   'Seu nome e o seu total aparecem no ranking. Contam todas as suas caminhadas do período, inclusive as lançadas à mão e as privadas (ninguém vê a caminhada, só o total).': 'Your name and total show in the ranking. All your walks in the period count, including hand-logged and private ones (nobody sees the walk, only the total).',

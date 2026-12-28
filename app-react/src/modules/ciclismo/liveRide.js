@@ -3,6 +3,7 @@ import { startRun, pauseRun, resumeRun, addRoutePoint, addElevation, elapsedMs, 
 import { privateRoute } from '../corrida/route';
 import { elevationGain } from '../corrida/elevation';
 import { toDay } from '../caminhada/walks';
+import { USER_DATA_EVENT } from '../../lib/userDataEvent';
 import { RIDE_TYPES, defaultTitle } from './rides';
 
 // Pedal ao vivo do EAFIT Bike. Usa as contas puras da corrida (cronômetro com
@@ -45,7 +46,7 @@ export function currentSpeedKmh(s, now = Date.now()) {
   if (!s || isPaused(s)) return 0;
   const last = s.recent?.at(-1);
   if (!last || elapsedMs(s, now) - last[0] > STOPPED_MS) return 0;
-  return windowKmh(s.recent, 2000);
+  return Math.min(RIDE_MAX_SPEED_MS * 3.6, windowKmh(s.recent, 2000));
 }
 
 // Nova distância total (metros). `at`: hora do fix. Distância menor é ignorada.
@@ -53,8 +54,9 @@ export function setRideDistance(s, meters, at = Date.now()) {
   if (!s || !(meters > s.meters)) return s;
   const prev = s.recent?.at(-1);
   const el = Math.max(elapsedMs(s, at), prev?.[0] || 0);
-  // Depois de um buraco (pausa, sinal perdido), a janela recomeça na distância anterior.
-  const base = prev && el - prev[0] <= WINDOW_MS ? s.recent : [[Math.max(0, el - 1000), s.meters]];
+  // Depois de um buraco (sinal perdido) não se sabe em quanto tempo a distância foi
+  // feita: a janela recomeça nesta leitura, sem o trecho que faltou.
+  const base = !prev ? [[Math.max(0, el - 1000), s.meters]] : el - prev[0] <= WINDOW_MS ? s.recent : [];
   const recent = [...base, [el, meters]].filter(p => el - p[0] <= WINDOW_MS);
   const maxKmh = Math.max(s.maxKmh || 0, Math.min(RIDE_MAX_SPEED_MS * 3.6, windowKmh(recent, MAX_SPAN_MS)));
   return { ...s, meters, recent, maxKmh, updatedAt: Math.max(s.updatedAt || 0, at) };
@@ -104,7 +106,10 @@ let timer = null;
 let lastWrite = 0;
 let shape = null;
 
-const valid = (s, now) => !!s && s.kind === 'ride' && typeof s.id === 'string' && Number.isFinite(s.startedAt) && now - (s.updatedAt || 0) <= STALE_MS;
+// Pedal parado (esperando salvar) ou com distância não expira: só some se a pessoa
+// salvar ou descartar. A validade vale só para um início esquecido, sem nada gravado.
+const valid = (s, now) => !!s && s.kind === 'ride' && typeof s.id === 'string' && Number.isFinite(s.startedAt)
+  && (s.segmentStart == null || s.meters > 0 || now - (s.updatedAt || 0) <= STALE_MS);
 const shapeOf = s => (s ? `${s.id}|${s.segmentStart == null}|${!!s.autoPaused}` : null);
 
 function read(now = Date.now()) {
@@ -164,5 +169,10 @@ export const isRideActive = () => {
   return !!s && (!isPaused(s) || !!s.autoPaused);
 };
 
-// Só para testes.
+// Esquece a memória e a gravação pendente: a próxima leitura vem do aparelho.
 export function resetLiveRideCache() { cache = undefined; clearTimeout(timer); timer = null; lastWrite = 0; shape = null; }
+
+// Troca de conta (localData.js): o pedal da conta que saiu não pode ficar na memória.
+if (typeof window !== 'undefined') {
+  window.addEventListener(USER_DATA_EVENT, () => { resetLiveRideCache(); listeners.forEach(fn => fn()); });
+}

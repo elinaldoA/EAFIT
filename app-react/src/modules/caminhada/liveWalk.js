@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { USER_DATA_EVENT } from '../../lib/userDataEvent';
 import { startRun, pauseRun, resumeRun, setDistance, addSteps as addAccelSteps, addRoutePoint, elapsedMs, isPaused, autoPauseRun, autoResumeRun } from '../corrida/liveRun';
 import { privateRoute } from '../corrida/route';
 import { toDay, walkSteps, STRIDE_M } from './walks';
@@ -121,5 +122,9 @@ export function finishWalk(s, { now = Date.now(), meters, steps, notes = '', vis
   };
 }
 
-// Só para testes.
 export function resetLiveWalkCache() { cache = undefined; }
+
+// Troca de conta (localData.js): a caminhada da conta que saiu não pode ficar na memória.
+if (typeof window !== 'undefined') {
+  window.addEventListener(USER_DATA_EVENT, () => { resetLiveWalkCache(); listeners.forEach(fn => fn()); });
+}

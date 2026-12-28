@@ -394,8 +394,9 @@ export function AuthProvider({ children }) {
     if (!user) return { error: t('Não autenticado.') };
     const { error } = await db.functions.invoke('delete-account');
     if (error) return { error: t('Não foi possível excluir a conta agora. Tente de novo em instantes.') };
+    // Antes do signOut: o aviso de saída guardaria a atividade da conta excluída.
+    clearUserLocalData({ discard: true });
     await db.auth.signOut();
-    clearUserLocalData();
     setUser(null);
     return {};
   }

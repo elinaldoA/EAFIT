@@ -7,6 +7,7 @@ import RouteDrawing from '../corrida/RouteDrawing';
 import PushPrompt from '../../components/PushPrompt';
 import { formatClock } from '../corrida/runs';
 import { useRides } from './useRides';
+import PendingRidesCard from './PendingRidesCard';
 import { weekSummary, readKmGoal, formatKm1, formatSpeed, avgSpeed } from './rides';
 
 // Inicial de cada dia no idioma do app, de segunda (01/01/2024) a domingo.
@@ -25,7 +26,7 @@ export default function BikeHomePage() {
   }, []);
 
   if (error && !rides) {
-    return <section id="page-inicio" className="page active"><p className="walk-note" role="alert">{t('Não foi possível carregar seus pedais. Tente de novo em instantes.')}</p></section>;
+    return <section id="page-inicio" className="page active walk-page"><PendingRidesCard /><p className="walk-note" role="alert">{t('Não foi possível carregar seus pedais. Tente de novo em instantes.')}</p></section>;
   }
   if (!rides) return <section id="page-inicio" className="page active" aria-busy="true" />;
 
@@ -35,6 +36,7 @@ export default function BikeHomePage() {
 
   return (
     <section id="page-inicio" className="page active walk-page">
+      <PendingRidesCard />
       <div className="walk-card">
         <span className="walk-card__label">{t('Sua semana')}</span>
         <strong className="walk-card__value">{t('{km} de {goal} km', { km: formatKm1(week.meters), goal: week.goalKm })}</strong>

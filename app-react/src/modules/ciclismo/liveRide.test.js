@@ -1,5 +1,6 @@
+// @vitest-environment jsdom
 import { describe, it, expect } from 'vitest';
-import { startRide, setRideDistance, currentSpeedKmh, addRideAltitude, finishRide, pauseRun } from './liveRide';
+import { startRide, setRideDistance, currentSpeedKmh, addRideAltitude, finishRide, pauseRun, setLiveRide, getLiveRide, resetLiveRideCache, STALE_MS } from './liveRide';
 
 const T0 = new Date('2026-12-23T07:12:00').getTime();
 
@@ -26,6 +27,31 @@ describe('pedal ao vivo', () => {
   it('um salto isolado depois de um buraco não vira máxima', () => {
     const s = setRideDistance(ride(10), 600, T0 + 60000);
     expect(s.maxKmh).toBeCloseTo(36, 0);
+  });
+
+  it('falha de sinal não infla a velocidade atual nem a máxima', () => {
+    // 30 s sem leitura a 5,5 m/s, depois volta uma leitura por segundo.
+    let s = ride(10);
+    s = setRideDistance(s, 265, T0 + 40000);
+    expect(currentSpeedKmh(s, T0 + 40000)).toBe(0);
+    for (let i = 1; i <= 10; i++) {
+      s = setRideDistance(s, 265 + i * 10, T0 + (40 + i) * 1000);
+      expect(currentSpeedKmh(s, T0 + (40 + i) * 1000)).toBeLessThan(37);
+    }
+    expect(s.maxKmh).toBeCloseTo(36, 0);
+  });
+
+  it('pedal esperando salvar não expira', () => {
+    const later = Date.now() - STALE_MS - 60000;
+    for (const s of [pauseRun(startRide({}, later), later), { ...startRide({}, later), meters: 500 }]) {
+      localStorage.setItem('eafit_live_ride', JSON.stringify(s));
+      resetLiveRideCache();
+      expect(getLiveRide()?.id).toBe(s.id);
+    }
+    localStorage.setItem('eafit_live_ride', JSON.stringify(startRide({}, later)));
+    resetLiveRideCache();
+    expect(getLiveRide()).toBeNull();
+    setLiveRide(null);
   });
 
   it('guarda um ponto de altitude a cada 100 m', () => {

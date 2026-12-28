@@ -4,6 +4,7 @@ import { averageCadence } from './cadence';
 import { heartOf } from './heartRate';
 import { cleanReps } from './intervals';
 import { idbMirror } from './liveRunMirror';
+import { USER_DATA_EVENT } from '../../lib/userDataEvent';
 
 // Corrida ao vivo do EAFIT Run: cronômetro com pausa, distância e a marca de
 // tempo de cada quilômetro (splits). O estado é puro (funções que devolvem um
@@ -344,7 +345,15 @@ export const isRunActive = () => {
   return !!s && (!isPaused(s) || !!s.autoPaused);
 };
 
-// Só para testes.
+// Troca de conta (localData.js): esquece a memória e a cópia da conta que saiu.
+if (typeof window !== 'undefined') {
+  window.addEventListener(USER_DATA_EVENT, e => {
+    resetLiveRunCache();
+    if (e.detail?.cleared) mirror.del();
+    listeners.forEach(fn => fn());
+  });
+}
+
 export function resetLiveRunCache() { cache = undefined; persistFailed = false; clearTimeout(mirrorTimer); mirrorTimer = null; mirrorLast = 0; clearTimeout(localTimer); localTimer = null; localLast = 0; localShape = null; }
 // Só para testes: troca a cópia (padrão: IndexedDB).
 export function setLiveRunMirror(next) { mirror = next || idbMirror; }

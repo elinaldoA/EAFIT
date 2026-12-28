@@ -51,3 +51,24 @@ describe('claimLocalData', () => {
     expect(localStorage.getItem('theme')).toBe('dark');
   });
 });
+
+describe('atividade em andamento', () => {
+  it('some para a outra conta e volta para o dono', () => {
+    claimLocalData('u1');
+    localStorage.setItem('eafit_live_ride', '{"id":"a"}');
+    clearUserLocalData();
+    claimLocalData('u2');
+    expect(localStorage.getItem('eafit_live_ride')).toBeNull();
+    clearUserLocalData();
+    claimLocalData('u1');
+    expect(localStorage.getItem('eafit_live_ride')).toBe('{"id":"a"}');
+  });
+
+  it('conta excluída não deixa atividade guardada', () => {
+    claimLocalData('u1');
+    localStorage.setItem('eafit_live_run', '{"id":"a"}');
+    clearUserLocalData({ discard: true });
+    claimLocalData('u1');
+    expect(localStorage.getItem('eafit_live_run')).toBeNull();
+  });
+});

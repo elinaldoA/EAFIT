@@ -5,7 +5,8 @@ import { t } from '../../lib/i18n';
 import RouteDrawing from '../corrida/RouteDrawing';
 import { formatClock } from '../corrida/runs';
 import { finishRide, setLiveRide } from './liveRide';
-import { saveRide, rideTypeLabel, defaultTitle, formatKm1, formatSpeed, avgSpeed, estimateKcal } from './rides';
+import { saveRideOrQueue } from './pendingRides';
+import { rideTypeLabel, defaultTitle, formatKm1, formatSpeed, avgSpeed, estimateKcal } from './rides';
 import ElevationChart from './ElevationChart';
 import RideShareButton from './RideShareButton';
 
@@ -18,8 +19,8 @@ function Stat({ value, label }) {
   );
 }
 
-// Fim do pedal: resumo, nome, quem vê, salvar e compartilhar. Se salvar falhar,
-// o pedal continua guardado no aparelho.
+// Fim do pedal: resumo, nome, quem vê, salvar e compartilhar. Sem internet o pedal
+// vai para a fila de envio; se o servidor recusar, continua nesta tela.
 export default function RideFinish({ ride, now, onBack }) {
   const { user } = useAuth();
   const toast = useToast();
@@ -29,7 +30,13 @@ export default function RideFinish({ ride, now, onBack }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [confirmDiscard, setConfirmDiscard] = useState(false);
+  // Sem GPS não há distância medida: a pessoa digita (é o que o aviso do GPS promete).
+  const manual = !(ride.meters > 0);
+  const [km, setKm] = useState('');
+  const typed = Number(km.trim().replace(',', '.'));
+  const badKm = manual && km.trim() !== '' && !(typed >= 0 && typed <= 1000);
   const row = finishRide(ride, { now, title, visibility, zones: user?.user_metadata?.runZones });
+  if (manual && !badKm && typed > 0) row.distance_m = Math.round(typed * 1000);
   const kcal = estimateKcal(row.distance_m, row.duration_s, user?.user_metadata?.peso);
   const time = startedAt.toTimeString().slice(0, 5);
 
@@ -37,12 +44,11 @@ export default function RideFinish({ ride, now, onBack }) {
     setError('');
     setBusy(true);
     try {
-      await saveRide(user.id, row);
+      const { pending } = await saveRideOrQueue(user.id, row);
       setLiveRide(null);
-      toast(t('✅ Pedal salvo'));
-    } catch (err) {
-      console.error('saveRide:', err);
-      setError(t('Não foi possível salvar. Verifique a conexão e tente de novo: o pedal continua guardado no aparelho.'));
+      toast(pending ? t('📶 Sem conexão: o pedal ficou guardado e sobe quando a internet voltar') : t('✅ Pedal salvo'));
+    } catch {
+      setError(t('Não foi possível salvar. Tente de novo: o pedal continua guardado no aparelho.'));
       setBusy(false);
     }
   }
@@ -69,6 +75,13 @@ export default function RideFinish({ ride, now, onBack }) {
       {kcal == null && <span className="walk-card__hint">{t('Informe seu peso no Perfil para estimar as calorias.')}</span>}
       <ElevationChart profile={row.elev_profile} />
       <div className="walk-form">
+        {manual && (
+          <div className="profile-field">
+            <label className="profile-field__label" htmlFor="rfKm">{t('Distância (km)')}</label>
+            <input id="rfKm" className="input" inputMode="decimal" maxLength={7} value={km} onChange={e => setKm(e.target.value)} aria-invalid={badKm} />
+            <span className="walk-card__hint">{badKm ? t('Use uma distância entre 0 e 1.000 km.') : t('O GPS não mediu a distância. Digite quanto você pedalou.')}</span>
+          </div>
+        )}
         <div className="profile-field">
           <label className="profile-field__label" htmlFor="rfTitle">{t('Nome do pedal')}</label>
           <input id="rfTitle" className="input" maxLength={80} value={title} onChange={e => setTitle(e.target.value)} />
@@ -80,7 +93,7 @@ export default function RideFinish({ ride, now, onBack }) {
         {error && <p className="walk-error" role="alert">{error}</p>}
       </div>
       <div className="run-live__actions">
-        <button type="button" className="btn btn--primary run-live__btn" disabled={busy} onClick={save}>{busy ? t('Salvando…') : t('Salvar pedal')}</button>
+        <button type="button" className="btn btn--primary run-live__btn" disabled={busy || badKm} onClick={save}>{busy ? t('Salvando…') : t('Salvar pedal')}</button>
         <RideShareButton ride={row} className="btn btn--outline run-live__btn" />
       </div>
       <button type="button" className="btn btn--ghost btn--sm" onClick={onBack}>{t('Voltar')}</button>

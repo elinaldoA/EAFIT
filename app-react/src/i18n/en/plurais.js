@@ -35,8 +35,6 @@ export default {
   '{n} respostas sem ler': '{n} unread replies',
   'resposta nova': 'new reply',
   'respostas novas': 'new replies',
-  '{v1} — 1 corrida atualizada': '{v1} — 1 run updated',
-  '{v1} — {v2} corridas atualizadas': '{v1} — {v2} runs updated',
   '{v1} km em {corridas}': '{v1} km in {corridas}',
   'corrida': 'run',
   'em 1 semana': 'in 1 week',

@@ -8,8 +8,9 @@ import { t } from '../../lib/i18n';
 import PrivacyZones from '../corrida/PrivacyZones';
 import { formatClock } from '../corrida/runs';
 import { useRides } from './useRides';
+import PendingRidesCard from './PendingRidesCard';
 import {
-  deleteRide, applyZonesToRides, RIDE_SAVED_EVENT, inPeriod, totals, records, rideTypeLabel, formatKm1, formatSpeed, avgSpeed,
+  deleteRide, inPeriod, totals, records, rideTypeLabel, formatKm1, formatSpeed, avgSpeed,
 } from './rides';
 import RideDetail from './RideDetail';
 
@@ -34,7 +35,7 @@ export default function BikeHistoryPage() {
     toast(t('Pedal apagado'), 6000, { action: { label: t('Desfazer'), onClick: () => removal.undo(r.id) } });
   }
 
-  if (error && !all) return <section id="page-voce" className="page active"><p className="walk-note" role="alert">{t('Não foi possível carregar seus pedais. Tente de novo em instantes.')}</p></section>;
+  if (error && !all) return <section id="page-voce" className="page active walk-page"><PendingRidesCard /><p className="walk-note" role="alert">{t('Não foi possível carregar seus pedais. Tente de novo em instantes.')}</p></section>;
   if (!all) return <section id="page-voce" className="page active" aria-busy="true" />;
 
   const rides = all.filter(r => !removal.hidden.has(r.id));
@@ -53,6 +54,7 @@ export default function BikeHistoryPage() {
   return (
     <section id="page-voce" className="page active walk-page">
       <h2 className="walk-title">{t('Você')}</h2>
+      <PendingRidesCard />
       <div className="bike-chips" role="group" aria-label={t('Período')}>
         {PERIODS().map(([key, label]) => (
           <button
@@ -82,10 +84,7 @@ export default function BikeHistoryPage() {
           </div>
         </div>
       )}
-      <PrivacyZones
-        apply={applyZonesToRides} savedEvent={RIDE_SAVED_EVENT} noun="pedais"
-        hint={t('O percurso nunca aparece no mapa perto destes lugares, além dos 200 m do começo e do fim de todo pedal. Vale também para os pedais já salvos.')}
-      />
+      <PrivacyZones />
       {rides.length > 0 && (
         <div className="walk-card">
           <span className="walk-card__label">{t('Pedais')}</span>

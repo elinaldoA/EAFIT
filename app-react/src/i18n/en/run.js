@@ -301,7 +301,6 @@ export default {
   "📡 Não foi possível ler a localização": "📡 Couldn't read your location",
   "Zona removida": "Zone removed",
   "Zonas de privacidade": "Privacy zones",
-  "O percurso nunca aparece no mapa perto destes lugares, além dos 200 m do começo e do fim de toda corrida. Vale também para as corridas já salvas.": "Your route never shows on the map near these places, on top of the first and last 200 m of every run. It also applies to runs already saved.",
   "Zona {v1}": "Zone {v1}",
   "{v1} m em volta": "{v1} m around",
   "Nome da zona": "Zone name",
