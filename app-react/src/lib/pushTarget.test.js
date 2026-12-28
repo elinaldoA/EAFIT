@@ -110,3 +110,16 @@ describe('destino dos lembretes de suplemento e injetável', () => {
     expect(NAV_TARGETS.suplementos).toEqual({ mode: 'aluno', tab: 'suplementos' });
   });
 });
+
+describe('avisos de sequência, meta e desafios do Walk e do Bike', () => {
+  it('cada um abre a sua tela', () => {
+    expect(kindTargetKey('walk_streak')).toBe('caminhar');
+    expect(kindTargetKey('walk_goal')).toBe('corrida');
+    expect(kindTargetKey('bike_streak')).toBe('pedalar');
+    expect(kindTargetKey('walk_challenge')).toBe('desafios');
+    expect(pushTargetKey({ tag: 'walk-challenge-new-abc-2027-01-02' })).toBe('desafios');
+    expect(kindTargetKey('bike_today')).toBe('pedalar');
+    expect(kindTargetKey('ride_challenge')).toBe('desafios');
+    expect(pushTargetKey({ tag: 'ride-challenge-pass-abc-2027-01-02' })).toBe('desafios');
+  });
+});

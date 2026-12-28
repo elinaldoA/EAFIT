@@ -38,7 +38,7 @@ describe('central de notificações', () => {
   });
 
   it('no básico saem os incentivos de todos os módulos, não os resumos da semana', () => {
-    for (const kind of ['workout_today', 'run_today', 'walk_today', 'bike_goal', 'bike_first']) {
+    for (const kind of ['workout_today', 'run_today', 'walk_today', 'walk_streak', 'walk_goal', 'bike_goal', 'bike_first', 'bike_streak', 'bike_today']) {
       expect(server.levelAllows('basic', server.engagementKey(kind)), kind).toBe(true);
     }
     for (const kind of ['run_week', 'walk_week', 'bike_week', 'protein_today']) {

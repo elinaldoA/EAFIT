@@ -11,7 +11,7 @@ export const METRIC_UNIT = { km: 'km', hours: 'h', runs: 'corridas' };
 
 // O EAFIT Walk usa o mesmo desenho, em tabelas próprias
 // (supabase/migrations/20270407010000_walk_community_challenges.sql).
-// Cada função abaixo recebe o esporte ('run' ou 'walk'); sem ele, vale o Run.
+// Cada função abaixo recebe o esporte ('run', 'walk' ou 'ride'); sem ele, vale o Run.
 export const SPORTS = {
   run: {
     name: 'Run', table: 'run_challenges', members: 'run_challenge_members', report: 'admin_run_challenge_report',
@@ -23,6 +23,12 @@ export const SPORTS = {
     labels: { steps: 'Passos', km: 'Quilômetros', walks: 'Número de caminhadas' },
     units: { steps: 'passos', km: 'km', walks: 'caminhadas' }, whole: ['steps', 'walks'], max: 10000000, migration: '20270407010000',
     placeholder: { steps: '200000', km: '100', walks: '20' },
+  },
+  ride: {
+    name: 'Bike', table: 'ride_challenges', members: 'ride_challenge_members', report: 'admin_ride_challenge_report',
+    labels: { km: 'Quilômetros', elev: 'Metros de subida', rides: 'Número de pedais' },
+    units: { km: 'km', elev: 'm', rides: 'pedais' }, whole: ['elev', 'rides'], max: 1000000, migration: '20270502010000',
+    placeholder: { km: '200', elev: '3000', rides: '12' },
   },
 };
 const cfg = sport => SPORTS[sport] || SPORTS.run;
@@ -132,8 +138,8 @@ export async function deleteRunChallenge(id, sport = 'run') {
 export async function fetchRunChallengeReport(id, sport = 'run') {
   const { data, error } = await db.rpc(cfg(sport).report, { p_id: id });
   if (error) throw error;
-  // Colunas do relatório: arc_* (Run) e awc_* (Walk).
-  const p = sport === 'walk' ? 'awc_' : 'arc_';
+  // Colunas do relatório: arc_* (Run), awc_* (Walk) e abc_* (Bike).
+  const p = { walk: 'awc_', ride: 'abc_' }[sport] || 'arc_';
   return (data || []).map(r => ({
     userId: r[`${p}user`], name: r[`${p}name`], email: r[`${p}email`], value: Number(r[`${p}value`]) || 0, rank: Number(r[`${p}rank`]) || 0, joinedAt: r[`${p}joined`],
   }));

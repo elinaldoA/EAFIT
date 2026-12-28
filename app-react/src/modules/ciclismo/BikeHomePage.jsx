@@ -4,6 +4,7 @@ import { goTo } from '../../lib/appNav';
 import { fmtDate } from '../../lib/utils';
 import { t, locale } from '../../lib/i18n';
 import RouteDrawing from '../corrida/RouteDrawing';
+import PushPrompt from '../../components/PushPrompt';
 import { formatClock } from '../corrida/runs';
 import { useRides } from './useRides';
 import { weekSummary, readKmGoal, formatKm1, formatSpeed, avgSpeed } from './rides';
@@ -65,6 +66,8 @@ export default function BikeHomePage() {
       )}
 
       <button type="button" className="btn btn--primary btn--block" onClick={() => goTo({ tab: 'pedalar' })}>{t('Iniciar pedal')}</button>
+
+      <PushPrompt sport="ciclismo" />
     </section>
   );
 }

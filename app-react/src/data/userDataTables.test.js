@@ -123,6 +123,7 @@ describe('backup cobre as tabelas do usuário', () => {
     run_club_members: 'a participação vai em runClubs (pela função my_run_clubs)',
     run_challenge_members: 'só a adesão a um desafio do Run (tabela fechada); o progresso é calculado das corridas, que já vão em runs',
     walk_challenge_members: 'só a adesão a um desafio do Walk (tabela fechada); o progresso é calculado das caminhadas, que já vão em walks',
+    ride_challenge_members: 'só a adesão a um desafio do Bike (tabela fechada); o progresso é calculado dos pedais, que já vão em rides',
     run_photos: 'fotos das corridas (arquivos no bucket privado run-photos); a corrida em si já vai em runs',
     segments: 'trechos criados a partir de uma corrida (percurso derivado do GPS que já vai em runs)',
     segment_efforts: 'tempos calculados automaticamente a partir das corridas, que já vão em runs',

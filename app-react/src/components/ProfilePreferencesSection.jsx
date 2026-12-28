@@ -42,13 +42,13 @@ const LEVEL_HINTS = {
     none: NO_ALERTS_SPORT,
   },
   caminhada: {
-    all: t('Todos os avisos de caminhada: lembrete de caminhar, primeira caminhada, volta a caminhar e resumo da semana.'),
-    basic: t('Só o essencial: lembrete de caminhar, primeira caminhada e volta a caminhar.'),
+    all: t('Todos os avisos de caminhada: lembrete de caminhar, primeira caminhada, sequência, meta, volta a caminhar, resumo da semana e desafios.'),
+    basic: t('Só o essencial: lembrete de caminhar, primeira caminhada, sequência, meta e volta a caminhar.'),
     none: NO_ALERTS_SPORT,
   },
   ciclismo: {
-    all: t('Todos os avisos de pedal: primeiro pedal, meta, volta a pedalar e resumo da semana.'),
-    basic: t('Só o essencial: primeiro pedal, meta e volta a pedalar.'),
+    all: t('Todos os avisos de pedal: lembrete de pedalar, primeiro pedal, sequência, meta, volta a pedalar, resumo da semana e desafios.'),
+    basic: t('Só o essencial: lembrete de pedalar, primeiro pedal, sequência, meta e volta a pedalar.'),
     none: NO_ALERTS_SPORT,
   },
 };

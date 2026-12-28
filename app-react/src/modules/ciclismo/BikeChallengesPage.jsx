@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { todayDate } from '../../data/treinoData';
 import { t, locale } from '../../lib/i18n';
 import { useRides } from './useRides';
+import BikeCommunityChallenges from './BikeCommunityChallenges';
 import { fetchRideFriendsWeek, inPeriod, totals, formatKm1, MONTH_KM_GOAL, MONTH_ELEV_GOAL } from './rides';
 
 const TABS = () => [['meus', t('Meus')], ['amigos', t('Amigos')]];
@@ -86,6 +87,7 @@ export default function BikeChallengesPage() {
           >{label}</button>
         ))}
       </div>
+      {tab === 'meus' && <BikeCommunityChallenges />}
       {content}
     </section>
   );

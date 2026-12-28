@@ -98,6 +98,15 @@ export default {
   // Notificações
   'Gravar um pedal': 'Record a ride',
   'Ver minha semana de pedal': 'See my riding week',
-  'Todos os avisos de pedal: primeiro pedal, meta, volta a pedalar e resumo da semana.': 'Every ride alert: first ride, goal, getting back on the bike and weekly summary.',
-  'Só o essencial: primeiro pedal, meta e volta a pedalar.': 'Essentials only: first ride, goal and getting back on the bike.',
+  'Todos os avisos de pedal: lembrete de pedalar, primeiro pedal, sequência, meta, volta a pedalar, resumo da semana e desafios.': 'Every ride alert: ride reminder, first ride, streak, goal, getting back on the bike, weekly summary and challenges.',
+  'Só o essencial: lembrete de pedalar, primeiro pedal, sequência, meta e volta a pedalar.': 'Essentials only: ride reminder, first ride, streak, goal and getting back on the bike.',
+
+  // Desafios da comunidade e convite de avisos
+  '{v1} m de subida': '{v1} m climbed',
+  'Meta: {v1} pedais': 'Goal: {v1} rides',
+  'Seu nome e o seu total aparecem no ranking. Contam todos os seus pedais do período, inclusive os privados (ninguém vê o pedal, só o total).': 'Your name and total show in the ranking. All your rides in the period count, including private ones (nobody sees the ride, only the total).',
+  '🔔 Quer ser avisado para caminhar?': '🔔 Want a nudge to walk?',
+  'Ative os avisos e receba o resumo da sua semana e incentivos para caminhar, mesmo com o app fechado.': 'Turn on alerts to get your weekly summary and nudges to walk, even with the app closed.',
+  '🔔 Quer ser avisado para pedalar?': '🔔 Want a nudge to ride?',
+  'Ative os avisos e receba o resumo da sua semana e incentivos para pedalar, mesmo com o app fechado.': 'Turn on alerts to get your weekly summary and nudges to ride, even with the app closed.',
 };

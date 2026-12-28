@@ -28,3 +28,17 @@ Deno.test('título enorme não estoura o limite do push', () => {
   const a = { kind: 'pass', title: 'x'.repeat(500), rank: 2 };
   assertEquals(buildRunChallengePush(a).body.length <= 200, true);
 });
+
+Deno.test('desafio do Walk tem tag e texto próprios', () => {
+  assertEquals(runChallengeTag('pass', 'abc', '2027-01-02', 'walk'), 'walk-challenge-pass-abc-2027-01-02');
+  const a = { kind: 'new', title: '100 mil passos', rank: null };
+  assertEquals(buildRunChallengePush(a, 'pt', 'walk').title, '🏆 Novo desafio no EAFIT Walk');
+  assertEquals(buildRunChallengePush(a, 'en', 'walk').body.endsWith('your walks.'), true);
+});
+
+Deno.test('desafio do Bike tem tag e texto próprios', () => {
+  assertEquals(runChallengeTag('new', 'abc', '2027-01-02', 'ride'), 'ride-challenge-new-abc-2027-01-02');
+  const a = { kind: 'pass', title: '200 km', rank: 3 };
+  assertEquals(buildRunChallengePush(a, 'pt', 'ride').body.endsWith('Um pedal e você volta!'), true);
+  assertEquals(buildRunChallengePush({ ...a, kind: 'new' }, 'pt', 'ride').body.endsWith('somar seus pedais.'), true);
+});

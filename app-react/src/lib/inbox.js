@@ -86,6 +86,7 @@ const TARGET_LABELS = {
 
 const KIND_TARGET_LABELS = {
   walk_week: t('Ver minha semana de caminhada'),
+  walk_goal: t('Ver minha semana de caminhada'),
   bike_week: t('Ver minha semana de pedal'),
   bike_goal: t('Ver minha semana de pedal'),
 };

@@ -18,8 +18,8 @@ export const ACTIVITY_KINDS = [
   'plan_expiring', 'first_workout', 'first_workout_late', 'no_plan', 'second_workout',
   'weekly_goal', 'workout_today', 'comeback', 'activation', 'welcome',
   'run_first', 'run_streak', 'run_goal', 'run_comeback', 'run_today',
-  'walk_first', 'walk_today', 'walk_comeback',
-  'bike_first', 'bike_goal', 'bike_comeback',
+  'walk_first', 'walk_today', 'walk_comeback', 'walk_streak', 'walk_goal',
+  'bike_first', 'bike_goal', 'bike_comeback', 'bike_streak', 'bike_today',
 ];
 
 export const engagementKey = (kind: string): string =>

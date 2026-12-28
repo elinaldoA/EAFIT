@@ -1,7 +1,7 @@
 import { assert, assertEquals, assertStringIncludes } from 'jsr:@std/assert@1';
 import { renderEmail } from './emailLayout.ts';
 import {
-  accountDeletedEmail, activationEmail, broadcastEmail, comebackEmail, feedbackReplyEmail, firstNameOf, inactivityEmail, incompleteSignupEmail, runWeeklySummaryEmail, shouldSendWelcome, walkWeeklySummaryEmail, weeklyExtrasLine,
+  accountDeletedEmail, activationEmail, bikeWeeklySummaryEmail, broadcastEmail, comebackEmail, feedbackReplyEmail, firstNameOf, inactivityEmail, incompleteSignupEmail, runWeeklySummaryEmail, shouldSendWelcome, walkWeeklySummaryEmail, weeklyExtrasLine,
   weeklySummaryEmail, welcomeEmail,
 } from './emailTexts.ts';
 
@@ -185,4 +185,11 @@ Deno.test('incompleteSignupEmail: confirmar e-mail e concluir perfil, 3 passos, 
   assertEquals(incompleteSignupEmail('pt', 'profile', 1, 'Maria').paragraphs[0], 'Oi, Maria!');
   assertEquals(incompleteSignupEmail('pt', 'confirm', 1).paragraphs.length, 2);
   assertEquals(incompleteSignupEmail('pt', 'confirm', 3).paragraphs.length, 3);
+});
+
+Deno.test('bikeWeeklySummaryEmail: km, pedais e comparação', () => {
+  const up = bikeWeeklySummaryEmail('pt', 42500, 3, 30000);
+  assertStringIncludes(up.paragraphs.join(' '), '42,5 km em 3 pedais');
+  assertStringIncludes(up.paragraphs.join(' '), '42% a mais');
+  assertStringIncludes(bikeWeeklySummaryEmail('en', 8000, 1, 0).paragraphs.join(' '), '1 ride.');
 });

@@ -11,6 +11,28 @@ import EmptyState from '../components/EmptyState';
 import { useConfirm } from '../context/confirmContext';
 import LoadError from '../components/LoadError';
 
+// Textos que mudam de um módulo para o outro.
+const TEXTS = {
+  run: {
+    title: 'Desafio de dezembro: 100 km',
+    description: 'Na rua ou na esteira: conta toda corrida que você registrar no app.',
+    counts: 'toda corrida registrada no período, inclusive as de esteira e as lançadas à mão',
+    subtitle: 'Desafios de km, horas ou número de corridas para a comunidade do EAFIT Run. Quem usa o app entra com um toque e o progresso sai das próprias corridas.',
+  },
+  walk: {
+    title: 'Desafio de dezembro: 200 mil passos',
+    description: 'Conta toda caminhada que você registrar no app, ao vivo ou à mão.',
+    counts: 'toda caminhada registrada no período, inclusive as lançadas à mão',
+    subtitle: 'Desafios de passos, km ou número de caminhadas para a comunidade do EAFIT Walk. Quem usa o app entra com um toque e o progresso sai das próprias caminhadas.',
+  },
+  ride: {
+    title: 'Desafio de janeiro: 200 km',
+    description: 'Conta todo pedal que você gravar no app.',
+    counts: 'todo pedal gravado no período',
+    subtitle: 'Desafios de km, metros de subida ou número de pedais para a comunidade do EAFIT Bike. Quem usa o app entra com um toque e o progresso sai dos próprios pedais.',
+  },
+};
+
 function ChallengeForm({ editing, sport, onCancel, onSaved }) {
   const s = SPORTS[sport];
   const [draft, setDraft] = useState(editing ? toDraft(editing) : { ...EMPTY_CHALLENGE, metric: defaultMetric(sport), start_date: todayStr() });
@@ -43,12 +65,12 @@ function ChallengeForm({ editing, sport, onCancel, onSaved }) {
       <div className="form-grid">
         <label className="field" style={{ gridColumn: '1 / -1' }}>
           <span className="field__label">Nome</span>
-          <input className="input" value={draft.title} maxLength={TITLE_MAX} placeholder={sport === 'walk' ? 'Desafio de dezembro: 200 mil passos' : 'Desafio de dezembro: 100 km'} onChange={e => set('title', e.target.value)} />
+          <input className="input" value={draft.title} maxLength={TITLE_MAX} placeholder={TEXTS[sport].title} onChange={e => set('title', e.target.value)} />
           {err('title')}
         </label>
         <label className="field" style={{ gridColumn: '1 / -1' }}>
           <span className="field__label">Descrição (opcional)</span>
-          <textarea className="input" rows={2} value={draft.description} maxLength={DESC_MAX} placeholder={sport === 'walk' ? 'Conta toda caminhada que você registrar no app, ao vivo ou à mão.' : 'Na rua ou na esteira: conta toda corrida que você registrar no app.'} onChange={e => set('description', e.target.value)} />
+          <textarea className="input" rows={2} value={draft.description} maxLength={DESC_MAX} placeholder={TEXTS[sport].description} onChange={e => set('description', e.target.value)} />
           {err('description')}
         </label>
         <label className="field">
@@ -75,7 +97,7 @@ function ChallengeForm({ editing, sport, onCancel, onSaved }) {
         </label>
       </div>
       <p className="card-note">
-        O app mostra o desafio assim que ele é criado (mesmo antes do início). Conta {sport === 'walk' ? 'toda caminhada registrada no período, inclusive as lançadas à mão' : 'toda corrida registrada no período, inclusive as de esteira e as lançadas à mão'} — por isso confira o ranking de vez em quando. Para avisar a base, use{' '}
+        O app mostra o desafio assim que ele é criado (mesmo antes do início). Conta {TEXTS[sport].counts} — por isso confira o ranking de vez em quando. Para avisar a base, use{' '}
         <Link to="/notificacoes">Enviar notificação</Link>.
       </p>
       {msg && <p className="form-msg form-msg--error" role="alert">{msg}</p>}
@@ -209,9 +231,7 @@ export default function RunChallenges({ sport = 'run' }) {
         <div>
           <h1 className="page-title">Desafios do {s.name}</h1>
           <p className="page-subtitle">
-            {sport === 'walk'
-              ? 'Desafios de passos, km ou número de caminhadas para a comunidade do EAFIT Walk. Quem usa o app entra com um toque e o progresso sai das próprias caminhadas.'
-              : 'Desafios de km, horas ou número de corridas para a comunidade do EAFIT Run. Quem usa o app entra com um toque e o progresso sai das próprias corridas.'}
+            {TEXTS[sport].subtitle}
           </p>
         </div>
         <button className="btn btn--primary btn--small" onClick={() => { setForm({ editing: null }); setMsg(''); }}>Novo desafio</button>

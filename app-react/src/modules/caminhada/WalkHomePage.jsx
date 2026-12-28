@@ -10,6 +10,7 @@ import {
   dayTotals, walkStreak, weekTrail, weekSummary, readStepGoal, formatSteps, formatKm, WEEKLY_GOAL_MIN, dayMet,
 } from './walks';
 import WalkTrail from './WalkTrail';
+import PushPrompt from '../../components/PushPrompt';
 import { setLiveWalk, startWalk, getLiveWalk } from './liveWalk';
 import { usePermissionPrimer } from '../../hooks/usePermissionPrimer';
 
@@ -108,6 +109,8 @@ export default function WalkHomePage() {
           <button type="button" className="btn btn--ghost btn--block" onClick={record}>{t('Registrar à mão')}</button>
         </>
       )}
+
+      <PushPrompt sport="caminhada" />
     </section>
   );
 }

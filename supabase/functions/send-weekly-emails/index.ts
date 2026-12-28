@@ -17,7 +17,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { isAuthorizedCronRequest } from '../_shared/cronAuth.ts';
 import { sendEmailBatch } from '../_shared/email.ts';
 import { type BulkEmailItem, bulkEmailItem, loadEmailUsers } from '../_shared/emailRecipients.ts';
-import { comebackEmail, inactivityEmail, runWeeklySummaryEmail, walkWeeklySummaryEmail, weeklySummaryEmail } from '../_shared/emailTexts.ts';
+import { bikeWeeklySummaryEmail, comebackEmail, inactivityEmail, runWeeklySummaryEmail, walkWeeklySummaryEmail, weeklySummaryEmail } from '../_shared/emailTexts.ts';
 import { inboxFromEmail, type InboxItem, saveInbox } from '../_shared/inbox.ts';
 import { langOf } from '../_shared/lang.ts';
 import { isRunner, sportOf, usesGym, weeklyKmGoal } from '../_shared/sport.ts';
@@ -65,6 +65,26 @@ async function loadWalkWeeks(): Promise<Map<string, { steps: number; walks: numb
     }
     for (const r of (data || []) as WalkWeekRow[]) {
       out.set(r.ww_user, { steps: Number(r.ww_steps) || 0, walks: Number(r.ww_walks) || 0, prev: Number(r.ww_prev_steps) || 0 });
+    }
+    if (!data || data.length < PAGE) break;
+  }
+  return out;
+}
+
+type RideWeekRow = { bw_user: string; bw_meters: number | string; bw_rides: number | string; bw_prev_meters: number | string };
+
+// Km e pedais da semana passada (e km da anterior) de cada conta que pedalou:
+// base do e-mail de quem está no módulo de ciclismo.
+async function loadRideWeeks(): Promise<Map<string, { meters: number; rides: number; prev: number }>> {
+  const out = new Map<string, { meters: number; rides: number; prev: number }>();
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await supabase.rpc('email_ride_week').range(from, from + PAGE - 1);
+    if (error) {
+      console.error('email_ride_week error:', error.message);
+      break;
+    }
+    for (const r of (data || []) as RideWeekRow[]) {
+      out.set(r.bw_user, { meters: Number(r.bw_meters) || 0, rides: Number(r.bw_rides) || 0, prev: Number(r.bw_prev_meters) || 0 });
     }
     if (!data || data.length < PAGE) break;
   }
@@ -229,6 +249,7 @@ Deno.serve(async (req) => {
   const state = await loadInactivityState();
   const runWeeks = await loadRunWeeks();
   const walkWeeks = await loadWalkWeeks();
+  const rideWeeks = await loadRideWeeks();
 
   const env = { supabaseUrl: SUPABASE_URL, secret: SERVICE_ROLE_KEY };
   const summaries: BulkEmailItem[] = [];
@@ -260,6 +281,14 @@ Deno.serve(async (req) => {
       if (!ww) continue;
       summaries.push(await bulkEmailItem(u, (lang, name) => walkWeeklySummaryEmail(lang, ww.steps, ww.walks, ww.prev, name), env, 'resumo'));
       summaryInbox.push({ userId: u.id, item: inboxFromEmail('walk_week', walkWeeklySummaryEmail(langOf(u.meta), ww.steps, ww.walks, ww.prev)) });
+      continue;
+    }
+    // Ciclismo, o mesmo: resumo da semana de pedal, se pedalou.
+    if (sportOf(u.meta) === 'ciclismo') {
+      const bw = rideWeeks.get(u.id);
+      if (!bw) continue;
+      summaries.push(await bulkEmailItem(u, (lang, name) => bikeWeeklySummaryEmail(lang, bw.meters, bw.rides, bw.prev, name), env, 'resumo'));
+      summaryInbox.push({ userId: u.id, item: inboxFromEmail('bike_week', bikeWeeklySummaryEmail(langOf(u.meta), bw.meters, bw.rides, bw.prev)) });
       continue;
     }
     if (!usesGym(u.meta)) continue;

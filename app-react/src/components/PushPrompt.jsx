@@ -13,7 +13,13 @@ import { t } from '../lib/i18n';
 // aparece se ainda faz sentido (ver shouldOfferPush). Ativar usa o mesmo fluxo
 // do Perfil (permissão do navegador + inscrição push no servidor).
 // running: versão do módulo de corrida (aba Início), em cartão e com o texto de corrida.
-export default function PushPrompt({ running = false, card = false, onOffer = null }) {
+// sport: 'caminhada' ou 'ciclismo' (aba Início do Walk e do Bike), também em cartão.
+const SPORT_TEXT = {
+  caminhada: () => [t('🔔 Quer ser avisado para caminhar?'), t('Ative os avisos e receba o resumo da sua semana e incentivos para caminhar, mesmo com o app fechado.')],
+  ciclismo: () => [t('🔔 Quer ser avisado para pedalar?'), t('Ative os avisos e receba o resumo da sua semana e incentivos para pedalar, mesmo com o app fechado.')],
+};
+
+export default function PushPrompt({ running = false, card = false, onOffer = null, sport = null }) {
   const { user } = useAuth();
   const toast = useToast();
   const [remindersEnabled, toggleReminders] = useReminders(toast, user);
@@ -46,13 +52,15 @@ export default function PushPrompt({ running = false, card = false, onOffer = nu
     setHidden(true);
   }
 
+  const other = SPORT_TEXT[sport]?.();
+
   return (
-    <div className={running || card ? 'dash-card push-prompt' : 'summary-section push-prompt'}>
-      {running
-        ? <strong>{t('🔔 Quer ser avisado para correr?')}</strong>
+    <div className={running || card || other ? 'dash-card push-prompt' : 'summary-section push-prompt'}>
+      {running || other
+        ? <strong>{other ? other[0] : t('🔔 Quer ser avisado para correr?')}</strong>
         : <div className="summary-section__title">{t('🔔 Quer ser lembrado de treinar?')}</div>}
       <p className="push-prompt__text">
-        {running
+        {other ? other[1] : running
           ? t('Ative os avisos e receba o resumo da sua semana e incentivos para correr, mesmo com o app fechado.')
           : t('Ative os lembretes e receba um empurrãozinho no horário do treino, mesmo com o app fechado.')}
       </p>

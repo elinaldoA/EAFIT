@@ -284,6 +284,41 @@ export function walkWeeklySummaryEmail(
     });
 }
 
+// Resumo semanal de quem está no módulo de ciclismo: km e pedais da semana
+// passada, com a comparação com a semana anterior.
+export function bikeWeeklySummaryEmail(
+  lang: Lang, meters: number, rides: number, prevMeters: number, name?: string,
+): EmailContent {
+  const en = lang === 'en';
+  const km = (meters / 1000).toLocaleString(en ? 'en-US' : 'pt-BR', { maximumFractionDigits: 1 });
+  const change = prevMeters > 0 ? Math.round(((meters - prevMeters) / prevMeters) * 100) : null;
+  const compare = change === null ? null
+    : change > 0 ? (en ? `That is ${change}% more than the week before.` : `Foram ${change}% a mais que na semana anterior.`)
+    : change < 0 ? (en ? `That is ${-change}% less than the week before. No stress, every week is a fresh start.` : `Foram ${-change}% a menos que na semana anterior. Sem pressão, toda semana é um recomeço.`)
+    : (en ? 'Same as the week before: nice consistency.' : 'O mesmo da semana anterior: boa constância.');
+  const lines = en
+    ? [`Last week you rode ${km} km in ${rides} ${rides === 1 ? 'ride' : 'rides'}.`, compare, 'How about planning your next ride?']
+    : [`Na semana passada você pedalou ${km} km em ${rides} ${rides === 1 ? 'pedal' : 'pedais'}.`, compare, 'Que tal marcar o seu próximo pedal?'];
+
+  return greet(lang, name, en
+    ? {
+      subject: 'Your riding week on EAFIT',
+      preheader: `${km} km in ${rides} ${rides === 1 ? 'ride' : 'rides'} last week.`,
+      eyebrow: 'Weekly summary',
+      heading: 'Your riding week',
+      paragraphs: lines.filter((l): l is string => !!l),
+      cta: { label: 'See my week', url: `${APP_URL}#inicio` },
+    }
+    : {
+      subject: 'Sua semana de pedal no EAFIT',
+      preheader: `${km} km em ${rides} ${rides === 1 ? 'pedal' : 'pedais'} na semana passada.`,
+      eyebrow: 'Resumo semanal',
+      heading: 'Sua semana de pedal',
+      paragraphs: lines.filter((l): l is string => !!l),
+      cta: { label: 'Ver minha semana', url: `${APP_URL}#inicio` },
+    });
+}
+
 // Convite pra voltar: quem parou há 1 a 4 semanas, ou criou a conta e ainda
 // não fez o primeiro treino.
 export function comebackEmail(lang: Lang, days: number, neverTrained: boolean, name?: string): EmailContent {
