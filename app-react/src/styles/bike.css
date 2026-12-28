@@ -10,6 +10,10 @@
 .bike-toggle input { width: 22px; height: 22px; accent-color: var(--primary); }
 .bike-start { min-height: 64px; font-size: var(--fs-xl); }
 
+/* Nome comprido no ranking quebra a linha; a distância não é cortada. */
+.walk-list.bike-rank li > span { flex-shrink: 0; }
+
+.bike-live .run-live__brand { white-space: nowrap; }
 .bike-live__unit { text-align: center; color: var(--text-muted); font-weight: 700; margin-top: calc(-1 * var(--sp-2)); }
 .bike-live__stats { grid-template-columns: repeat(2, 1fr); }
 

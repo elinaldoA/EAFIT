@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { todayDate } from '../../data/treinoData';
-import { t } from '../../lib/i18n';
+import { t, locale } from '../../lib/i18n';
 import { useRides } from './useRides';
 import { fetchRideFriendsWeek, inPeriod, totals, formatKm1, MONTH_KM_GOAL, MONTH_ELEV_GOAL } from './rides';
 
@@ -34,7 +34,7 @@ function FriendsWeek() {
   return (
     <div className="walk-card">
       <span className="walk-card__label">{t('Ranking da semana · amigos')}</span>
-      <ul className="walk-list">
+      <ul className="walk-list bike-rank">
         {rows.map((r, i) => (
           <li key={i}>
             <div><strong>{r.rank}º {r.isMe ? t('Você') : r.name}</strong></div>
@@ -66,8 +66,8 @@ export default function BikeChallengesPage() {
           pct={Math.min(100, Math.round((month.meters / (MONTH_KM_GOAL * 1000)) * 100))}
         />
         <Goal
-          title={t('Subir {n} m no mês', { n: MONTH_ELEV_GOAL.toLocaleString('pt-BR') })}
-          detail={t('{v} de {goal} m', { v: month.gain, goal: MONTH_ELEV_GOAL })}
+          title={t('Subir {n} m no mês', { n: MONTH_ELEV_GOAL.toLocaleString(locale) })}
+          detail={t('{v} de {goal} m', { v: month.gain.toLocaleString(locale), goal: MONTH_ELEV_GOAL.toLocaleString(locale) })}
           pct={Math.min(100, Math.round((month.gain / MONTH_ELEV_GOAL) * 100))}
         />
       </>
