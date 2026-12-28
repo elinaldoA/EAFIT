@@ -438,7 +438,7 @@ export async function shareRunCard(run, prepared, opts) {
 }
 
 export const RUN_PHOTO_STATS = ['percurso', 'distancia', 'ritmo', 'tempo', 'elevacao', 'elevmax', 'passos', 'calorias'];
-export const RUN_PHOTO_LAYOUTS = ['rodape', 'coluna'];
+export const RUN_PHOTO_LAYOUTS = ['rodape', 'coluna', 'lateral', 'painel', 'percurso'];
 
 // A corrida tem o dado para mostrar esse item na foto?
 export function hasPhotoStat(run, key) {
@@ -634,9 +634,91 @@ function drawPhotoColumn(ctx, run, items, hasTrace) {
   if (hasTrace) drawPlainTrace(ctx, run, PAD_X, bottom, CONTENT_W, traceH);
 }
 
+const chunk = (list, size) => Array.from({ length: Math.ceil(list.length / size) }, (_, i) => list.slice(i * size, (i + 1) * size));
+
+// Dados ligados, na ordem dos layouts de lista: [valor com unidade, rótulo, chave].
+function photoItems(run, on) {
+  return [
+    on('distancia') && [`${formatKm(run.distance_m)} km`, t('Distância'), 'distancia'],
+    on('ritmo') && [`${formatPace(paceSeconds(run.duration_s, run.distance_m))} /km`, t('Ritmo'), 'ritmo'],
+    on('tempo') && [formatClock(run.duration_s), t('Tempo'), 'tempo'],
+    on('elevacao') && [`${run.elev_gain_m} m`, t('Elevação'), 'elevacao'],
+    on('elevmax') && [`${run.elev_max_m} m`, t('Elev. máx.'), 'elevmax'],
+    on('passos') && [totalSteps(run.cadence, run.duration_s).toLocaleString(locale), t('Passos'), 'passos'],
+    on('calorias') && [String(run.kcal), t('Calorias'), 'calorias'],
+  ].filter(Boolean);
+}
+
+// Layout lateral: os dados alinhados à esquerda e o percurso no canto de baixo,
+// deixando a pessoa visível no resto da foto.
+function drawPhotoSide(ctx, run, items, hasTrace) {
+  const top = 230;
+  const step = Math.min(190, (1750 - top) / Math.max(items.length, 1));
+  let y = 1750 - step * items.length;
+  ctx.textAlign = 'left';
+  for (const [value, label] of items) {
+    ctx.fillStyle = THEME.accent;
+    ctx.font = `700 28px ${FONT}`;
+    ctx.fillText(label.toUpperCase(), PAD_X, y + step * 0.28);
+    ctx.fillStyle = '#ffffff';
+    fitFont(ctx, value, 500, Math.round(step * 0.46), 800, 36);
+    ctx.fillText(value, PAD_X, y + step * 0.76);
+    y += step;
+  }
+  if (hasTrace) drawPlainTrace(ctx, run, CARD_WIDTH - PAD_X - 420, 1410, 420, 340);
+}
+
+// Layout painel: um quadro na parte de baixo com o título e os dados em grade
+// de três colunas; o percurso fica no alto.
+function drawPhotoPanel(ctx, run, items, hasTrace) {
+  const rows = chunk(items, 3);
+  const rowH = 150;
+  const h = 130 + rows.length * rowH;
+  const y = 1740 - h;
+  ctx.shadowBlur = 0;
+  roundedRectPath(ctx, PAD_X - 20, y, CONTENT_W + 40, h, 40);
+  ctx.fillStyle = 'rgba(9,9,13,0.7)';
+  ctx.fill();
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#ffffff';
+  fitFont(ctx, runTitle(run), CONTENT_W - 40, 48, 900, 30);
+  ctx.fillText(runTitle(run), CARD_WIDTH / 2, y + 88);
+  rows.forEach((row, r) => {
+    // Linha incompleta fica centralizada.
+    const colW = CONTENT_W / 3;
+    const left = (CARD_WIDTH - colW * row.length) / 2;
+    row.forEach(([value, label], i) => {
+      const x = left + colW * (i + 0.5);
+      const top = y + 130 + r * rowH;
+      ctx.fillStyle = '#ffffff';
+      fitFont(ctx, value, colW - 24, 56, 800, 28);
+      ctx.fillText(value, x, top + 62);
+      ctx.fillStyle = THEME.accent;
+      fitFont(ctx, label.toUpperCase(), colW - 24, 24, 700, 16);
+      ctx.fillText(label.toUpperCase(), x, top + 104);
+    });
+  });
+  if (hasTrace) {
+    ctx.shadowColor = 'rgba(0,0,0,0.6)';
+    ctx.shadowBlur = 18;
+    drawPlainTrace(ctx, run, CARD_WIDTH - PAD_X - 340, 230, 340, 300);
+  }
+}
+
+// Layout percurso: o traçado grande no meio e os dados embaixo.
+function drawPhotoRoute(ctx, run, items, hasTrace) {
+  const rows = chunk(items, 3);
+  const top = 1750 - rows.length * 130;
+  if (hasTrace) drawPlainTrace(ctx, run, PAD_X, 260, CONTENT_W, top - 320);
+  rows.forEach((row, i) => drawStoryStats(ctx, THEME, row, top + i * 130, { size: 60, labelSize: 21 }));
+}
+
+const PHOTO_LISTS = { coluna: drawPhotoColumn, lateral: drawPhotoSide, painel: drawPhotoPanel, percurso: drawPhotoRoute };
+
 // Card 9:16 com a foto da pessoa de fundo, o traçado da corrida e os números
 // por cima. `img` já carregada; `show` escolhe o que aparece (RUN_PHOTO_STATS) e
-// `layout` o desenho: 'rodape' (números embaixo) ou 'coluna' (centralizados).
+// `layout` o desenho (RUN_PHOTO_LAYOUTS): 'rodape' (números embaixo), 'coluna'
+// (centralizados), 'lateral', 'painel' ou 'percurso' (traçado grande).
 export async function renderRunPhotoCard(run, img, show = {}, layout = 'rodape') {
   const on = k => show[k] !== false && hasPhotoStat(run, k);
   const canvas = document.createElement('canvas');
@@ -648,13 +730,21 @@ export async function renderRunPhotoCard(run, img, show = {}, layout = 'rodape')
   ctx.fillRect(0, 0, CARD_WIDTH, CARD_HEIGHT);
   const r = coverRect(img.naturalWidth || img.width, img.naturalHeight || img.height, CARD_WIDTH, CARD_HEIGHT);
   ctx.drawImage(img, r.x, r.y, r.w, r.h);
-  const column = layout === 'coluna';
-  if (column) {
+  const drawList = PHOTO_LISTS[layout];
+  if (layout === 'coluna') {
     // Véu leve e por igual: a foto continua visível e o texto, legível.
     ctx.fillStyle = 'rgba(5,6,9,0.25)';
     ctx.fillRect(0, 0, CARD_WIDTH, CARD_HEIGHT);
+  } else if (layout === 'lateral') {
+    const side = ctx.createLinearGradient(0, 0, 760, 0);
+    side.addColorStop(0, 'rgba(5,6,9,0.7)');
+    side.addColorStop(1, 'rgba(5,6,9,0)');
+    ctx.fillStyle = side;
+    ctx.fillRect(0, 0, 760, CARD_HEIGHT);
+    drawStoryScrim(ctx, CARD_WIDTH, CARD_HEIGHT, CARD_HEIGHT - 320);
   } else {
-    drawStoryScrim(ctx, CARD_WIDTH, CARD_HEIGHT, CARD_HEIGHT - 1010);
+    const from = { painel: CARD_HEIGHT - 320, percurso: CARD_HEIGHT - 820 }[layout] ?? CARD_HEIGHT - 1010;
+    drawStoryScrim(ctx, CARD_WIDTH, CARD_HEIGHT, from);
   }
   await drawRunTop(ctx, run);
 
@@ -662,18 +752,10 @@ export async function renderRunPhotoCard(run, img, show = {}, layout = 'rodape')
   const steps = totalSteps(run.cadence, run.duration_s);
   const hasTrace = on('percurso');
 
-  if (column) {
+  if (drawList) {
     ctx.shadowColor = 'rgba(0,0,0,0.6)';
     ctx.shadowBlur = 18;
-    drawPhotoColumn(ctx, run, [
-      on('distancia') && [`${formatKm(run.distance_m)} km`, t('Distância')],
-      on('ritmo') && [`${pace} /km`, t('Ritmo')],
-      on('tempo') && [formatClock(run.duration_s), t('Tempo')],
-      on('elevacao') && [`${run.elev_gain_m} m`, t('Elevação')],
-      on('elevmax') && [`${run.elev_max_m} m`, t('Elev. máx.')],
-      on('passos') && [steps.toLocaleString(locale), t('Passos')],
-      on('calorias') && [String(run.kcal), t('Calorias')],
-    ].filter(Boolean), hasTrace);
+    drawList(ctx, run, photoItems(run, on), hasTrace);
   } else {
     const rows = [
       [

@@ -999,4 +999,6 @@ export default {
   'Números embaixo': 'Stats at the bottom',
   'Em coluna': 'In a column',
   'Estilo da foto': 'Photo style',
+  'Na lateral': 'On the side',
+  'Percurso grande': 'Big route',
 };
