@@ -946,18 +946,12 @@ describe('RunFeedPage (aba Início)', () => {
     h.fetchRuns.mockResolvedValue([]);
   });
 
-  it('quem já correu vê o convite para ligar os avisos de corrida; quem não correu, não', async () => {
+  it('o convite para ligar os avisos de corrida aparece também para quem ainda não correu', async () => {
     Object.defineProperty(globalThis, 'Notification', { configurable: true, value: { permission: 'default' } });
     Object.defineProperty(navigator, 'serviceWorker', { configurable: true, value: {} });
     Object.defineProperty(globalThis, 'PushManager', { configurable: true, value: function PushManager() {} });
     try {
       h.fetchRunFeed.mockResolvedValueOnce([friendRun]);
-      const a = render(<RunFeedPage />);
-      await screen.findByText('Corrida da manhã');
-      expect(screen.queryByText('🔔 Quer ser avisado para correr?')).toBeNull();
-      a.unmount();
-
-      h.fetchRunFeed.mockResolvedValueOnce([{ ...friendRun, isMe: true }]);
       render(<RunFeedPage />);
       expect(await screen.findByText('🔔 Quer ser avisado para correr?')).toBeTruthy();
     } finally {

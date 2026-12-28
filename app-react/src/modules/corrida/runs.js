@@ -6,6 +6,7 @@ import { cleanReps } from './intervals';
 import { cleanKmElev } from './elevation';
 import { cleanWeather } from './weather';
 import { cleanHr } from './heartRate';
+import { pushRunSocial } from './runsComments';
 
 import { t, decimal } from '../../lib/i18n';
 // Corridas do EAFIT Run (tabela public.runs): salvar, listar, apagar e as
@@ -439,6 +440,7 @@ export async function toggleKudos(runId) {
   const { data, error } = await db.rpc('toggle_run_kudos', { p_run: runId });
   if (error) throw error;
   const row = Array.isArray(data) ? data[0] : data;
+  if (row?.rk_kudoed) pushRunSocial();
   return { kudos: Number(row?.rk_kudos) || 0, kudoed: !!row?.rk_kudoed };
 }
 

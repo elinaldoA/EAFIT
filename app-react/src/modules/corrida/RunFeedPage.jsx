@@ -270,8 +270,8 @@ export default function RunFeedPage() {
         </>
       )}
       <WeekSummary runs={mine} />
-      {/* Quem já correu pode ligar os avisos de corrida: o convite só existia no resumo do treino de musculação. */}
-      {feed.some(r => r.isMe) && <PushPrompt running />}
+      {/* Aparece também para quem ainda não correu: o aviso da primeira corrida depende do push ativo. */}
+      <PushPrompt running />
       {!hasFriendsRuns && (
         <button type="button" className="dash-card run-plan-cta" onClick={() => goTo({ tab: 'desafios' })}>
           <strong>{t('👥 Corra com os amigos')}</strong>

@@ -12,6 +12,13 @@ const toComment = c => ({
 
 export const COMMENT_MAX = 280;
 
+// Push para quem gravou a corrida. O aviso já está no sino: falha aqui não desfaz nada.
+export function pushRunSocial() {
+  Promise.resolve()
+    .then(() => db.functions.invoke('run-social-push', { body: {} }))
+    .catch(() => {});
+}
+
 export async function fetchRunComments(runId) {
   const { data, error } = await db.rpc('run_comments_list', { p_run: runId });
   if (error) throw error;
@@ -22,6 +29,7 @@ export async function addRunComment(runId, body) {
   const { data, error } = await db.rpc('add_run_comment', { p_run: runId, p_body: body });
   if (error) throw error;
   const row = Array.isArray(data) ? data[0] : data;
+  pushRunSocial();
   return toComment(row);
 }
 

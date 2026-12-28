@@ -65,6 +65,7 @@ export function kindTargetKey(kind) {
   if (kind === 'invite_friends') return 'amigos';
   if (kind === 'weekly_summary') return 'semana'; // cópia no app do e-mail semanal
   if (kind === 'protein_today') return 'nutricao';
+  if (kind === 'run_comment' || kind === 'run_kudos') return 'corrida';
   if (kind === 'run_week' || kind === 'run_goal' || kind === 'walk_week' || kind === 'bike_week' || kind === 'bike_goal' || kind === 'walk_goal') return 'corrida';
   if (kind === 'bike_first' || kind === 'bike_comeback' || kind === 'bike_streak' || kind === 'bike_today') return 'pedalar';
   if (kind === 'walk_today' || kind === 'walk_first' || kind === 'walk_comeback' || kind === 'walk_streak') return 'caminhar';
@@ -80,6 +81,7 @@ export function kindTargetKey(kind) {
 const TAG_RULES = [
   [/^water-/, 'agua'],
   [/^(run|walk|ride)-challenge-/, 'desafios'],
+  [/^run-social-/, 'corrida'], // comentário ou curtida: feed do Run
   [/^(streak-risk|inactivity)-/, 'treino'],
   [/^workout-water$/, 'treino'], // água durante o treino: volta para o treino em andamento
   [/^charge-late-/, 'personal_alunos'], // aluno em atraso: aviso para o personal

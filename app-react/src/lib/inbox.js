@@ -85,6 +85,8 @@ const TARGET_LABELS = {
 };
 
 const KIND_TARGET_LABELS = {
+  run_comment: t('Ver corrida'),
+  run_kudos: t('Ver corrida'),
   walk_week: t('Ver minha semana de caminhada'),
   walk_goal: t('Ver minha semana de caminhada'),
   bike_week: t('Ver minha semana de pedal'),
@@ -110,6 +112,12 @@ export function inboxText(item) {
   const title = item?.title ?? '';
   const body = item?.body ?? '';
   const data = item?.data && typeof item.data === 'object' ? item.data : null;
+  if ((item?.kind === 'run_comment' || item?.kind === 'run_kudos') && data?.name) {
+    const run = data.run || t('Corrida');
+    return item.kind === 'run_kudos'
+      ? { title: t('👏 {name} aplaudiu sua corrida', { name: data.name }), body: run }
+      : { title: t('💬 {name} comentou na sua corrida', { name: data.name }), body: `${run}: ${data.comment || ''}` };
+  }
   if (item?.kind === 'trainer_approved') {
     const cref = typeof data?.cref === 'string' ? data.cref.trim() : '';
     return {
