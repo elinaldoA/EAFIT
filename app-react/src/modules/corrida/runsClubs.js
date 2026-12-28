@@ -1,5 +1,6 @@
 import { db } from '../../lib/supabase';
 import { t } from '../../lib/i18n';
+import { pushRunSocial } from './runsComments';
 
 // Clubes de corrida do EAFIT Run.
 // (reexportado por runs.js: quem importa de ./runs continua igual)
@@ -32,17 +33,20 @@ export async function createClub(name, description = '') {
 export async function joinClub(code) {
   const { data, error } = await db.rpc('join_run_club', { p_code: code });
   if (error) throw error;
+  pushRunSocial();
   return toClub(firstRow(data));
 }
 
 export async function leaveClub(id) {
   const { error } = await db.rpc('leave_run_club', { p_club: id });
   if (error) throw error;
+  pushRunSocial();
 }
 
 export async function deleteClub(id) {
   const { error } = await db.rpc('delete_run_club', { p_club: id });
   if (error) throw error;
+  pushRunSocial();
 }
 
 // period: 'week' | 'month'. [{ name, isMe, meters, runs, hidden, rank }]

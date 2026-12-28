@@ -1,5 +1,5 @@
-// Push de comentário e de curtida numa corrida. Os eventos já foram validados e gravados no banco
-// (gatilhos de run_comments e run_kudos). O destinatário e o texto NÃO vêm do corpo: a função pega os
+// Push social do EAFIT Run: comentário, curtida e clubes. Os eventos já foram validados e gravados no
+// banco (gatilhos de run_comments, run_kudos, run_clubs, run_club_members e runs). O destinatário e o texto NÃO vêm do corpo: a função pega os
 // eventos do próprio chamador nos últimos 2 minutos que ainda não foram enviados e marca como enviados
 // (um evento, um push). Respeita o nível de avisos e o horário silencioso de quem recebe.
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -10,6 +10,7 @@ import { loadLangs } from '../_shared/lang.ts';
 import { isQuietHour, type Quiet } from '../_shared/quietHours.ts';
 import { nudgeName } from '../_shared/friendNudge.ts';
 import { runSocialPush, type RunSocialKind } from '../_shared/runSocial.ts';
+import { runClubPush, type RunClubKind } from '../_shared/runClubPush.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY')!;
@@ -18,6 +19,8 @@ const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 configureVapid();
 
 type Event = { id: number; kind: RunSocialKind; run_id: string; comment_id: number | null; to_user: string };
+
+type ClubEvent = { kind: RunClubKind; club_id: string; club_name: string; goal_km: number | null; to_user: string };
 
 Deno.serve(async (req) => {
   const corsHeaders = corsHeadersFor(req);
@@ -51,35 +54,56 @@ Deno.serve(async (req) => {
   const hourBrt = new Date(Date.now() - 3 * 3600_000).getUTCHours();
   let sent = 0;
 
-  for (const ev of (events || []) as Event[]) {
-    const quiet = new Map<string, Quiet>();
-    const levels = new Map<string, NotifyLevel>();
-    const lang = (await loadLangs(admin, [ev.to_user], quiet, levels)).get(ev.to_user) ?? 'pt';
-    if (!levelAllows(levels.get(ev.to_user), 'notifyFriends')) continue;
-    if (isQuietHour(quiet.get(ev.to_user), hourBrt)) continue;
+  const { data: clubEvents, error: clubErr } = await admin
+    .from('run_club_events')
+    .update({ pushed_at: new Date().toISOString() })
+    .eq('from_user', caller.id)
+    .is('pushed_at', null)
+    .gte('created_at', since)
+    .select('kind, club_id, club_name, goal_km, to_user');
+  if (clubErr) console.error('run_club_events:', clubErr.message);
 
-    const { data: run } = await admin.from('runs').select('title').eq('id', ev.run_id).maybeSingle();
-    const { data: comment } = ev.comment_id
-      ? await admin.from('run_comments').select('body').eq('id', ev.comment_id).maybeSingle()
-      : { data: null };
+  const quiet = new Map<string, Quiet>();
+  const levels = new Map<string, NotifyLevel>();
+  const recipients = [...new Set([...(events || []), ...(clubEvents || [])].map((e) => e.to_user as string))];
+  const langs = await loadLangs(admin, recipients, quiet, levels);
+  const muted = (user: string) => !levelAllows(levels.get(user), 'notifyFriends') || isQuietHour(quiet.get(user), hourBrt);
+
+  async function deliver(user: string, payload: { title: string; body: string; tag: string }) {
     const { data: subs, error: subsErr } = await admin
       .from('push_subscriptions')
       .select('endpoint, p256dh, auth')
-      .eq('user_id', ev.to_user);
+      .eq('user_id', user);
     if (subsErr) {
       console.error('push_subscriptions:', subsErr.message);
-      continue;
+      return;
     }
-
-    const payload = {
-      ...runSocialPush(lang, ev.kind, name, run?.title, comment?.body),
-      tag: `run-social-${ev.kind}-${caller.id}`,
-    };
     for (const sub of subs || []) {
       const result = await sendWebPush(sub, payload);
       if (result === 'sent') sent++;
       else if (result === 'stale') await admin.rpc('push_drop_stale', { p_endpoints: [sub.endpoint] });
     }
+  }
+
+  for (const ev of (clubEvents || []) as ClubEvent[]) {
+    if (muted(ev.to_user)) continue;
+    await deliver(ev.to_user, {
+      ...runClubPush(langs.get(ev.to_user) ?? 'pt', ev.kind, name, ev.club_name, ev.goal_km),
+      tag: `run-club-${ev.kind}-${ev.club_id}`,
+    });
+  }
+
+  for (const ev of (events || []) as Event[]) {
+    if (muted(ev.to_user)) continue;
+    const lang = langs.get(ev.to_user) ?? 'pt';
+    const { data: run } = await admin.from('runs').select('title').eq('id', ev.run_id).maybeSingle();
+    const { data: comment } = ev.comment_id
+      ? await admin.from('run_comments').select('body').eq('id', ev.comment_id).maybeSingle()
+      : { data: null };
+    await deliver(ev.to_user, {
+      ...runSocialPush(lang, ev.kind, name, run?.title, comment?.body),
+      tag: `run-social-${ev.kind}-${caller.id}`,
+    });
   }
   return json({ sent });
 });

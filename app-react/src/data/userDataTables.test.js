@@ -130,6 +130,7 @@ describe('backup cobre as tabelas do usuário', () => {
     run_kudos: 'aplausos em corridas de amigos (reação a conteúdo de terceiros), mesma natureza de feed_reactions',
     feed_reports: 'denúncias de publicações (moderação interna do feed)',
     run_social_events: 'controle do push de comentários e curtidas (o conteúdo já está nos comentários e nos avisos)',
+    run_club_events: 'controle do push dos clubes (o que a pessoa recebeu já está nos avisos)',
     friend_nudges: 'cutucadas entre amigos (só controle do limite diário; nada que a pessoa tenha criado para guardar)',
     friendships: 'a lista de amigos (apelido e status) vai em friends',
     friend_profiles: 'código e compartilhamento vão em friendProfile',

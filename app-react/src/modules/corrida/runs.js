@@ -316,7 +316,9 @@ async function insertRun(userId, run, extras = OPTIONAL_COLUMNS.filter(c => hasV
 // quem chamou deve manter a corrida na tela em vez de descartá-la.
 export async function saveRun(userId, run) {
   try {
-    return { run: await insertRun(userId, run), pending: false };
+    const saved = await insertRun(userId, run);
+    pushRunSocial(); // a corrida pode ter batido a meta de um clube
+    return { run: saved, pending: false };
   } catch (err) {
     console.error('saveRun:', err);
     const queued = setPending(userId, [...pendingRuns(userId).filter(r => r.client_id !== run.client_id), run]);
@@ -344,6 +346,7 @@ export async function flushPendingRuns(userId) {
     }
   }
   if (changed) setPending(userId, left);
+  if (sent) pushRunSocial();
   return sent;
 }
 

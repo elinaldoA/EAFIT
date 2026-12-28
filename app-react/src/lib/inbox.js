@@ -87,6 +87,10 @@ const TARGET_LABELS = {
 const KIND_TARGET_LABELS = {
   run_comment: t('Ver corrida'),
   run_kudos: t('Ver corrida'),
+  club_join: t('Ver clubes'),
+  club_owner: t('Ver clubes'),
+  club_closed: t('Ver clubes'),
+  club_goal: t('Ver clubes'),
   walk_week: t('Ver minha semana de caminhada'),
   walk_goal: t('Ver minha semana de caminhada'),
   bike_week: t('Ver minha semana de pedal'),
@@ -117,6 +121,13 @@ export function inboxText(item) {
     return item.kind === 'run_kudos'
       ? { title: t('👏 {name} aplaudiu sua corrida', { name: data.name }), body: run }
       : { title: t('💬 {name} comentou na sua corrida', { name: data.name }), body: `${run}: ${data.comment || ''}` };
+  }
+  if (item?.kind?.startsWith('club_') && data?.club) {
+    const { name, club, goal } = data;
+    if (item.kind === 'club_join') return { title: t('🏃 {name} entrou no clube {club}', { name, club }), body: t('Veja o ranking do clube na aba Desafios.') };
+    if (item.kind === 'club_owner') return { title: t('👑 Você agora cuida do clube {club}', { club }), body: t('{name} saiu e passou o clube para você.', { name }) };
+    if (item.kind === 'club_closed') return { title: t('O clube {club} foi encerrado', { club }), body: t('{name} encerrou o clube.', { name }) };
+    if (item.kind === 'club_goal') return { title: t('🎉 O clube {club} bateu a meta do mês!', { club }), body: t('{goal} km juntos. Parabéns!', { goal }) };
   }
   if (item?.kind === 'trainer_approved') {
     const cref = typeof data?.cref === 'string' ? data.cref.trim() : '';
