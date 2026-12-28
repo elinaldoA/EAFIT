@@ -8,11 +8,13 @@ export const DAY_OPTIONS = [7, 14, 30, 90];
 
 export const STATUS_LABELS = { ativo: 'Usando', parado: 'Parou', nunca: 'Nunca registrou' };
 export const STATUS_BADGE = { ativo: 'badge--ok', parado: 'badge--warning', nunca: '' };
-export const KIND_LABELS = { treino: 'Treino', corrida: 'Corrida', caminhada: 'Caminhada' };
+export const KIND_LABELS = { treino: 'Treino', corrida: 'Corrida', caminhada: 'Caminhada', pedal: 'Pedal' };
 
 const RUN_KIND_LABELS = {
   livre: 'Livre', leve: 'Leve', longao: 'Longão', intervalado: 'Intervalado',
   ritmo: 'Ritmo', corre_caminha: 'Corre e caminha', prova: 'Prova',
+  // Tipos de pedal (rides.ride_type).
+  estrada: 'Estrada', urbano: 'Urbano', trilha: 'Trilha',
 };
 
 async function call(fn, args, { days, search, page, pageSize }) {
@@ -78,6 +80,7 @@ export const STATUS_CSV = [
   { key: 'workouts', label: 'Treinos' },
   { key: 'runs', label: 'Corridas' },
   { key: 'walks', label: 'Caminhadas' },
+  { key: 'rides', label: 'Pedais' },
   { key: 'last_activity', label: 'UltimaAtividade' },
   { key: 'last_seen', label: 'UltimoAcesso' },
   { key: 'created_at', label: 'CriadoEm' },

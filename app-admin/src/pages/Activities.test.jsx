@@ -13,7 +13,7 @@ vi.mock('../lib/activityUsage', async orig => ({ ...(await orig()), ...api }));
 import Activities from './Activities';
 import { AdminAccessContext } from '../context/useAdminAccess';
 
-const summary = { total: 10, ativo: 4, parado: 3, nunca: 3, workouts: 12, runs: 2, walks: 1 };
+const summary = { total: 10, ativo: 4, parado: 3, nunca: 3, workouts: 12, runs: 2, walks: 1, rides: 3 };
 const person = {
   id: 'u1', name: 'Ana', email: 'ana@x.com', status: 'parado', workouts: 0, runs: 0, walks: 0,
   last_activity: '2026-12-01', last_seen: '2026-12-21T01:00:00Z',
@@ -59,6 +59,16 @@ describe('Activities', () => {
     expect(screen.getByText('Leve · 5,25 km')).toBeTruthy();
     expect(screen.getByText('30 min')).toBeTruthy();
     expect(api.fetchActivityFeed).toHaveBeenLastCalledWith({ days: 7, kind: '', search: '', page: 0 });
+  });
+
+  it('mostra os pedais do EAFIT Bike', async () => {
+    api.fetchActivityFeed.mockResolvedValue({ rows: [{ ...run, kind: 'pedal', label: 'trilha' }], total: 1 });
+    wrap();
+    await screen.findByText('Ana');
+    expect(screen.getByText(/3 pedal\(is\)/)).toBeTruthy();
+    fireEvent.click(screen.getByText('Atividades executadas'));
+    expect(await screen.findByText('Trilha · 5,25 km')).toBeTruthy();
+    expect(screen.getByText('Pedal', { selector: 'td' })).toBeTruthy();
   });
 
   it('sem a permissão de Usuários não consulta nem mostra ninguém', () => {

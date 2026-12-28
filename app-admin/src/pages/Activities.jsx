@@ -104,7 +104,7 @@ function ActivitiesView() {
         <div>
           <h1 className="page-title">Atividades</h1>
           <p className="page-subtitle">
-            Quem está usando o app e o que executou: treinos, corridas e caminhadas registrados nos últimos {days} dias.
+            Quem está usando o app e o que executou: treinos, corridas, caminhadas e pedais registrados nos últimos {days} dias.
           </p>
         </div>
         <div className="actions-row">
@@ -138,7 +138,7 @@ function ActivitiesView() {
             ))}
           </div>
           <p className="user-detail__meta">
-            No período: {num(summary.workouts)} dia(s) de treino · {num(summary.runs)} corrida(s) · {num(summary.walks)} caminhada(s).
+            No período: {num(summary.workouts)} dia(s) de treino · {num(summary.runs)} corrida(s) · {num(summary.walks)} caminhada(s) · {num(summary.rides)} pedal(is).
           </p>
         </>
       )}
@@ -196,6 +196,7 @@ function ActivitiesView() {
                   <th scope="col" className="mu-num">Treinos</th>
                   <th scope="col" className="mu-num">Corridas</th>
                   <th scope="col" className="mu-num">Caminhadas</th>
+                  <th scope="col" className="mu-num">Pedais</th>
                   <th scope="col">Última atividade</th>
                   <th scope="col">Último acesso</th>
                 </tr>
@@ -215,6 +216,7 @@ function ActivitiesView() {
                     <td data-label="Treinos" className="mu-num">{u.workouts}</td>
                     <td data-label="Corridas" className="mu-num">{u.runs}</td>
                     <td data-label="Caminhadas" className="mu-num">{u.walks}</td>
+                    <td data-label="Pedais" className="mu-num">{u.rides || 0}</td>
                     <td data-label="Última atividade">{formatDay(u.last_activity)}</td>
                     <td data-label="Último acesso">{formatSeen(u.last_seen)}</td>
                   </tr>
