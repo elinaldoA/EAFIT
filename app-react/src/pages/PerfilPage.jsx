@@ -89,7 +89,7 @@ export default function PerfilPage({ active }) {
     setErrorsToShow(found);
     return true;
   }
-  const { module: sport, available: sports, canSwitch } = useSportModule();
+  const { module: sport, available: sports, switchable } = useSportModule();
   // Módulo sem plano de musculação (corrida): o Perfil troca os cartões de
   // treino, nutrição e peso pelos do esporte.
   const usesWorkouts = sport.workoutPlan !== false;
@@ -314,9 +314,9 @@ export default function PerfilPage({ active }) {
         {!sports.some(m => m.id === 'corrida') && <RunWaitlistCard toast={toast} />}
         {!sports.some(m => m.id === 'caminhada') && <WalkWaitlistCard toast={toast} />}
 
-        {canSwitch && sports.length > 1 && (
+        {switchable.length > 1 && (
           <CollapsibleCard icon={sport.icon} title={t('Meu esporte')} summary={`${sport.label} · ${brandName(sport)}`}>
-            <ProfileSportSection key={sport.id} current={sport} modules={sports} updateProfile={updateProfile} toast={toast} />
+            <ProfileSportSection key={sport.id} current={sport} modules={switchable} updateProfile={updateProfile} toast={toast} />
           </CollapsibleCard>
         )}
 

@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useAuth } from '../context/useAuth';
 import { useAppConfig } from '../context/useAppConfig';
 import { MODULES } from '../modules/registry';
-import { availableModules, resolveModule, cachedModulesConfig, cacheModulesConfig, withBetaModules, canSwitchModule } from '../lib/sportModule';
+import { availableModules, resolveModule, cachedModulesConfig, cacheModulesConfig, withBetaModules, switchableModules } from '../lib/sportModule';
 
 // Módulo de esporte da pessoa logada (lib/sportModule.js) e os que ela pode
 // escolher. Trocar o esporte no Perfil grava na conta e a troca vale na hora.
@@ -19,10 +19,13 @@ export function useSportModule() {
     if (loaded) cacheModulesConfig(config.modules);
   }, [loaded, config.modules]);
 
+  const available = availableModules(modulesConfig);
+
   return {
-    canSwitch: canSwitchModule(user?.app_metadata, import.meta.env.MODE === 'development'),
+    // Esportes entre os quais esta conta pode alternar no Perfil (vazio: nenhum).
+    switchable: switchableModules(user?.user_metadata, user?.app_metadata, available, import.meta.env.MODE === 'development'),
     module: resolveModule(user?.user_metadata, modulesConfig),
-    available: availableModules(modulesConfig),
+    available,
     // Só o que está liberado para todos (lançado ou ligado no painel): sem o
     // modo de desenvolvimento nem a liberação por conta. O cadastro usa esta
     // lista, para a pergunta de esporte só aparecer depois do lançamento.

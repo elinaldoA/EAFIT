@@ -18,6 +18,7 @@ export default {
   '{min} de {goal} min': '{min} of {goal} min',
   'Meta da semana batida': 'Weekly goal reached',
   '{n} caminhadas · {km} km': '{n} walks · {km} km',
+  '1 caminhada · {km} km': '1 walk · {km} km',
   '{n} de 7 dias da semana com a meta batida': '{n} of 7 days this week with the goal reached',
   'Seg': 'Mon', 'Ter': 'Tue', 'Qua': 'Wed', 'Qui': 'Thu', 'Sex': 'Fri', 'Sáb': 'Sat', 'Dom': 'Sun',
   'Não foi possível carregar suas caminhadas. Tente de novo em instantes.': 'Could not load your walks. Try again in a moment.',

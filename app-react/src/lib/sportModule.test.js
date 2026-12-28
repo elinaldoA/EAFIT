@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach } from 'vitest';
-import { availableModules, resolveModule, brandName, applyModuleTheme, cachedModulesConfig, cacheModulesConfig, withBetaModules, canSwitchModule, unreleasedSportNotice } from './sportModule';
+import { availableModules, resolveModule, brandName, applyModuleTheme, cachedModulesConfig, cacheModulesConfig, withBetaModules, canSwitchModule, switchableModules, unreleasedSportNotice } from './sportModule';
 import { MODULES, DEFAULT_MODULE_ID, BASE_TABS } from '../modules/registry';
 
 const REGISTRY = [
@@ -122,5 +122,31 @@ describe('unreleasedSportNotice', () => {
   });
   it('liberado só por beta continua sem aviso se entrou na lista liberada', () => {
     expect(unreleasedSportNotice([...released, REGISTRY[1]], 'corrida', REGISTRY)).toBe('');
+  });
+});
+
+describe('switchableModules', () => {
+  const ids = list => list.map(m => m.id);
+  const open = availableModules({ enabled: ['corrida', 'caminhada'] });
+
+  it('com a Caminhada aberta, a conta antiga alterna entre o próprio esporte e ela', () => {
+    expect(ids(switchableModules({}, {}, open))).toEqual(['musculacao', 'caminhada']);
+    expect(ids(switchableModules({ esporte: 'corrida' }, {}, open))).toEqual(['corrida', 'caminhada']);
+  });
+
+  it('quem foi para a Caminhada consegue voltar ao esporte de origem', () => {
+    expect(ids(switchableModules({ esporte: 'caminhada', esporte_origem: 'corrida' }, {}, open))).toEqual(['corrida', 'caminhada']);
+  });
+
+  it('cadastro feito na Caminhada continua só nela', () => {
+    expect(switchableModules({ esporte: 'caminhada' }, {}, open)).toEqual([]);
+  });
+
+  it('antes da abertura nada muda para quem não tem a troca', () => {
+    expect(switchableModules({}, {}, availableModules({ enabled: ['corrida'] }))).toEqual([]);
+  });
+
+  it('quem já tinha a troca completa continua com todos os esportes', () => {
+    expect(switchableModules({}, { switch_modules: true }, open)).toBe(open);
   });
 });

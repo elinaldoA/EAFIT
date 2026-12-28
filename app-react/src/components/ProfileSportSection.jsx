@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import SportPicker from './SportPicker';
-import { brandName } from '../lib/sportModule';
+import { brandName, OPEN_SWITCH_ID } from '../lib/sportModule';
 import { trackEvent } from '../lib/tracking';
 
 import { t } from '../lib/i18n';
@@ -13,7 +13,9 @@ export default function ProfileSportSection({ current, modules, updateProfile, t
   async function handleSave() {
     if (value === current.id) return;
     setBusy(true);
-    const { error } = await updateProfile({ esporte: value });
+    // Ao ir para a Caminhada, guarda o esporte de origem para a pessoa poder voltar.
+    const origem = value === OPEN_SWITCH_ID ? { esporte_origem: current.id } : {};
+    const { error } = await updateProfile({ esporte: value, ...origem });
     setBusy(false);
     if (error) return toast(t('⚠️ Não foi possível salvar — tente novamente'));
     trackEvent('module', value);

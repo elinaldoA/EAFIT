@@ -18,12 +18,16 @@ import io, os, re, sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 LAND = os.path.join(ROOT, 'public', 'landing')
 files = {}
+crlf = set()  # arquivos com quebra de linha do Windows: os textos abaixo usam \n
 
 
 def load(rel):
     if rel not in files:
         with io.open(os.path.join(ROOT, rel), encoding='utf-8', newline='') as f:
-            files[rel] = f.read()
+            text = f.read()
+        if '\r\n' in text:
+            crlf.add(rel)
+        files[rel] = text.replace('\r\n', '\n')
     return files[rel]
 
 
@@ -185,5 +189,5 @@ sub(T, "  it('o Walk fica em breve, com contagem at√© a abertura e sem teste gr√
 
 for rel, text in files.items():
     with io.open(os.path.join(ROOT, rel), 'w', encoding='utf-8', newline='') as f:
-        f.write(text)
+        f.write(text.replace('\n', '\r\n') if rel in crlf else text)
 print('Pronto: %d arquivo(s) alterado(s). Rode os testes e confira /walk/, a home e /sobre/.' % len(files))

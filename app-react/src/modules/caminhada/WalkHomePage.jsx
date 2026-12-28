@@ -99,7 +99,9 @@ export default function WalkHomePage() {
               <i style={{ width: `${view.week.pct}%` }} />
             </div>
             <span className="walk-card__hint">
-              {view.week.pct >= 100 ? t('Meta da semana batida') : t('{n} caminhadas · {km} km', { n: view.week.count, km: formatKm(view.week.meters) })}
+              {view.week.pct >= 100 ? t('Meta da semana batida') : view.week.count === 1
+                  ? t('1 caminhada · {km} km', { km: formatKm(view.week.meters) })
+                  : t('{n} caminhadas · {km} km', { n: view.week.count, km: formatKm(view.week.meters) })}
             </span>
           </div>
           <button type="button" className="btn btn--primary btn--block" onClick={start}>{t('Iniciar caminhada')}</button>

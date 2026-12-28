@@ -40,6 +40,21 @@ export function canSwitchModule(appMetadata, dev = false) {
     || (Array.isArray(appMetadata?.beta_modules) && appMetadata.beta_modules.length > 0);
 }
 
+// Exceção ao acesso separado: o Walk aberto vale para todas as contas. Quem não
+// tem a troca completa alterna só entre o próprio esporte e a Caminhada; para
+// voltar, o app guarda de onde a pessoa saiu (user_metadata.esporte_origem).
+// Quem se cadastrou na Caminhada não tem origem e continua só nela.
+export const OPEN_SWITCH_ID = 'caminhada';
+
+export function switchableModules(metadata, appMetadata, modules, dev = false) {
+  if (canSwitchModule(appMetadata, dev)) return modules;
+  if (!modules.some(m => m.id === OPEN_SWITCH_ID)) return [];
+  const current = resolveModule(metadata, { enabled: modules.map(m => m.id) }, modules).id;
+  const home = current === OPEN_SWITCH_ID ? metadata?.esporte_origem : current;
+  if (home === OPEN_SWITCH_ID || !modules.some(m => m.id === home)) return [];
+  return modules.filter(m => m.id === home || m.id === OPEN_SWITCH_ID);
+}
+
 export function resolveModule(metadata, modulesConfig, registry = MODULES) {
   const list = availableModules(modulesConfig, registry);
   return list.find(m => m.id === metadata?.esporte)
