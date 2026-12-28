@@ -237,7 +237,7 @@ describe('AppSettings → corrida só para algumas contas', () => {
     render(<AppSettings />);
     await openGroup('Módulos e recursos');
     await screen.findAllByText('1 conta(s) com acesso liberado');
-    fireEvent.change(screen.getAllByLabelText('Buscar conta para liberar o módulo')[0], { target: { value: 'bia' } });
+    fireEvent.change(screen.getByLabelText('Buscar conta para liberar o EAFIT Run'), { target: { value: 'bia' } });
     fireEvent.click((await screen.findAllByRole('button', { name: 'Liberar' }))[0]);
     await waitFor(() => expect(st.setModuleBeta).toHaveBeenCalledWith('u7', 'corrida', true));
     expect(st.saveSetting).not.toHaveBeenCalled();

@@ -3,7 +3,7 @@ import { describe, it, expect, vi } from 'vitest';
 const rpc = vi.fn();
 vi.mock('./supabase', () => ({ db: { rpc: (...a) => rpc(...a) } }));
 
-import { normalizeSettings, isValidLink, isValidMovedUrl, nextBannerVersion, DEFAULT_SETTINGS, toggleModule, fetchModuleBetaUsers, setModuleBeta, searchBetaCandidates } from './appSettings';
+import { normalizeSettings, isValidLink, isValidMovedUrl, nextBannerVersion, DEFAULT_SETTINGS, toggleModule, fetchModuleBetaUsers, setModuleBeta, searchBetaCandidates, scheduledOpening, SPORT_MODULES } from './appSettings';
 
 describe('normalizeSettings', () => {
   it('sem linhas devolve o padrão', () => {
@@ -172,5 +172,18 @@ describe('liberação do módulo por conta', () => {
       { id: 'u2', email: 'b@x.com', name: 'Bia Lima' },
       { id: 'u3', email: 'c@x.com', name: 'c@x.com' },
     ]);
+  });
+});
+
+describe('scheduledOpening', () => {
+  const bike = SPORT_MODULES.find(m => m.key === 'ciclismo');
+
+  it('mostra a data e a hora de Brasília antes da abertura', () => {
+    expect(scheduledOpening(bike, Date.parse('2026-12-28T12:00:00Z'))).toBe('Abre automaticamente em 01/02/2027, às 10h (Brasília).');
+  });
+
+  it('não mostra nada depois da abertura nem em módulo sem data', () => {
+    expect(scheduledOpening(bike, Date.parse('2027-02-01T13:00:00Z'))).toBe('');
+    expect(scheduledOpening(SPORT_MODULES.find(m => m.key === 'corrida'))).toBe('');
   });
 });

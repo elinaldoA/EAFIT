@@ -28,10 +28,20 @@ export const KNOWN_FLAGS = [
 // app-react/src/modules/registry.js). Liberado aqui = qualquer pessoa pode
 // escolher o esporte no cadastro e no Perfil do app.
 export const SPORT_MODULES = [
-  { key: 'corrida', label: '🏃 EAFIT Run (corrida)', hint: 'Abas Início (feed de corridas dos amigos com aplausos), Gravar (corrida ao vivo com GPS e voz, programa 5K/10K/meia opcional), Desafios (do mês e km da semana entre amigos) e Você (totais e recordes). Sem aba de musculação. Liberar mostra "Seu esporte" no cadastro e "Meu esporte" no Perfil.' },
-  { key: 'caminhada', label: '🚶 EAFIT Walk (caminhada)', hint: 'Abas Início (passos de hoje, trilha da semana e sequência), Desafios (do mês e passos da semana entre amigos), Caminhar (caminhada ao vivo com GPS e passos, rotas e planejador), Você (evolução e histórico). Sem aba de musculação. Liberar mostra "Seu esporte" no cadastro e "Meu esporte" no Perfil.' },
-  { key: 'ciclismo', label: '🚴 EAFIT Bike (ciclismo)', hint: 'Abas Início (semana, meta e ranking entre amigos), Desafios (do mês e da comunidade), Pedalar (pedal ao vivo com GPS, velocidade e subida) e Você (totais, recordes e histórico). Sem aba de musculação. Liberar mostra "Seu esporte" no cadastro e "Meu esporte" no Perfil.' },
+  { key: 'corrida', name: 'EAFIT Run', label: '🏃 EAFIT Run (corrida)', hint: 'Abas Início (feed de corridas dos amigos com aplausos), Gravar (corrida ao vivo com GPS e voz, programa 5K/10K/meia opcional), Desafios (do mês e km da semana entre amigos) e Você (totais e recordes). Sem aba de musculação. Liberar mostra "Seu esporte" no cadastro e "Meu esporte" no Perfil.' },
+  { key: 'caminhada', name: 'EAFIT Walk', opensAt: '2027-01-01T10:00:00-03:00', label: '🚶 EAFIT Walk (caminhada)', hint: 'Abas Início (passos de hoje, trilha da semana e sequência), Desafios (do mês e passos da semana entre amigos), Caminhar (caminhada ao vivo com GPS e passos, rotas e planejador), Você (evolução e histórico). Sem aba de musculação. Liberar mostra "Seu esporte" no cadastro e "Meu esporte" no Perfil.' },
+  { key: 'ciclismo', name: 'EAFIT Bike', opensAt: '2027-02-01T10:00:00-03:00', label: '🚴 EAFIT Bike (ciclismo)', hint: 'Abas Início (semana, meta e ranking entre amigos), Desafios (do mês e da comunidade), Pedalar (pedal ao vivo com GPS, velocidade e subida) e Você (totais, recordes e histórico). Sem aba de musculação. Liberar mostra "Seu esporte" no cadastro e "Meu esporte" no Perfil.' },
 ];
+
+// Aviso da abertura automática ainda por vir ('' se não há data ou já passou).
+// opensAt repete o agendamento do job pg_cron "liberar-modulo-<key>": mudou a
+// data no banco, mude aqui.
+export function scheduledOpening(module, now = Date.now()) {
+  const at = Date.parse(module?.opensAt || '');
+  if (!(at > now)) return '';
+  const fmt = options => new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', ...options }).format(at);
+  return `Abre automaticamente em ${fmt({ day: '2-digit', month: '2-digit', year: 'numeric' })}, às ${fmt({ hour: 'numeric', hourCycle: 'h23' }).replace(/\D/g, '')}h (Brasília).`;
+}
 
 export const BANNER_LEVELS = [
   { value: 'info', label: 'Informação' },

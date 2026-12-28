@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useConfirm } from '../context/confirmContext';
 import { useAdminAuth } from '../context/useAdminAuth';
 import {
-  KNOWN_FLAGS, SPORT_MODULES, toggleModule, fetchModuleStats, fetchModuleBetaUsers, setModuleBeta, searchBetaCandidates, BANNER_LEVELS, fetchSettings, saveSetting, isValidLink, isValidMovedUrl, nextBannerVersion, bannerWindow,
+  KNOWN_FLAGS, SPORT_MODULES, toggleModule, scheduledOpening, fetchModuleStats, fetchModuleBetaUsers, setModuleBeta, searchBetaCandidates, BANNER_LEVELS, fetchSettings, saveSetting, isValidLink, isValidMovedUrl, nextBannerVersion, bannerWindow,
   SEASON_THEMES, isValidSeasonWindow as isValidPeriod, seasonScheduleError, seasonStatus, seasonThemeLabel, sortPeriods, withDefaultPeriods,
 } from '../lib/appSettings';
 import { todayStr } from '../lib/community';
@@ -177,7 +177,7 @@ function BannerCard({ saved, adminId, onSaved }) {
 }
 
 // Libera o módulo só para contas escolhidas (teste fechado), sem ligar para todos.
-function BetaUsers({ module }) {
+function BetaUsers({ module, name }) {
   const [users, setUsers] = useState(null);
   const [term, setTerm] = useState('');
   const [found, setFound] = useState([]);
@@ -216,11 +216,11 @@ function BetaUsers({ module }) {
   const has = new Set((users || []).map(u => u.id));
   return (
     <div className="stack" style={{ gap: 6, marginTop: 8 }}>
-      <strong>Liberar só para algumas contas</strong>
+      <strong>{name}: liberar só para algumas contas</strong>
       <div className="user-detail__meta">Funciona mesmo com o módulo desligado para todos: quem estiver na lista vê o seletor de esporte. O botão "Ligar para todos" acima libera para todo mundo.</div>
       <input
         className="input" type="search" placeholder="Buscar conta por nome ou e-mail (3 letras ou mais)"
-        value={term} onChange={e => setTerm(e.target.value)} aria-label="Buscar conta para liberar o módulo"
+        value={term} onChange={e => setTerm(e.target.value)} aria-label={`Buscar conta para liberar o ${name}`}
       />
       {found.map(u => (
         <div className="flag-row" key={u.id}>
@@ -301,6 +301,7 @@ function ModulesCard({ saved, adminId, onSaved }) {
             </div>
             <div className="stack" style={{ gap: 4, alignItems: 'flex-end' }}>
               <span className="user-detail__meta">{on ? '🟢 Liberado para todos' : '⚪ Desligado para todos'}</span>
+              {!on && scheduledOpening(m) && <span className="user-detail__meta">{scheduledOpening(m)}</span>}
               {on ? (
                 <button className="btn btn--ghost btn--small" disabled={busyKey === m.key} onClick={() => toggle(m.key, false)}>Desligar para todos</button>
               ) : (
@@ -313,7 +314,7 @@ function ModulesCard({ saved, adminId, onSaved }) {
           </div>
         );
       })}
-      {SPORT_MODULES.map(m => <BetaUsers key={m.key} module={m.key} />)}
+      {SPORT_MODULES.map(m => <BetaUsers key={m.key} module={m.key} name={m.name} />)}
       <SectionMessage msg={msg} />
     </div>
   );
