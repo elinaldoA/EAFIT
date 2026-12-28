@@ -707,7 +707,10 @@ describe('RunHomePage (aba Gravar)', () => {
   });
 
   it('com programa mostra a semana e permite encerrar', async () => {
-    h.user = { id: 'u1', user_metadata: { runGoal: '5k', runNivel: 'intermediario', runStart: '2026-11-02' } };
+    // Começou há três semanas: com data fixa o programa acaba e o teste passa a falhar sozinho.
+    const d = new Date(Date.now() - 21 * 86400000);
+    const runStart = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    h.user = { id: 'u1', user_metadata: { runGoal: '5k', runNivel: 'intermediario', runStart } };
     render(<RunHomePage />);
     await act(async () => {});
     expect(document.querySelectorAll('.run-week__day')).toHaveLength(7);
