@@ -21,9 +21,9 @@ const PENDING_KEY = 'eafit_runs_pending';
 const COLUMNS = 'id, client_id, run_date, started_at, title, visibility, duration_s, distance_m, splits, route, kind, program_week, program_day, gps, effort, notes, elev_gain_m, cadence, shoe_id';
 // Colunas de migrations mais novas (tiros do intervalado, subida por km): sem
 // a migration a coluna falta e o app segue sem esse dado, só aquela coluna sai.
-const OPTIONAL_COLUMNS = ['intervals', 'km_elev', 'weather', 'hr', 'tagged'];
+const OPTIONAL_COLUMNS = ['intervals', 'km_elev', 'weather', 'hr', 'tagged', 'elev_max_m'];
 const columnsWith = extras => [COLUMNS, ...extras].join(', ');
-const hasValue = v => (Array.isArray(v) ? v.length > 0 : !!v && typeof v === 'object' && Object.keys(v).length > 0);
+const hasValue = v => (typeof v === 'number' ? Number.isFinite(v) : Array.isArray(v) ? v.length > 0 : !!v && typeof v === 'object' && Object.keys(v).length > 0);
 // Só vale erro de coluna inexistente que cite o nome inteiro da coluna: 'hr' não pode casar com 'through'
 // nem com o nome de uma constraint como runs_hr_shape.
 export const missingColumn = (error, columns) => {
@@ -252,6 +252,7 @@ function normalizeRow(r) {
     splits: Array.isArray(r.splits) ? r.splits.map(Number).filter(n => n > 0) : [],
     route: cleanRoute(r.route),
     elev_gain_m: r.elev_gain_m == null ? null : Number(r.elev_gain_m),
+    elev_max_m: r.elev_max_m == null ? null : Number(r.elev_max_m),
     cadence: r.cadence == null ? null : Number(r.cadence),
     shoe_id: r.shoe_id || null,
     intervals: cleanReps(r.intervals),

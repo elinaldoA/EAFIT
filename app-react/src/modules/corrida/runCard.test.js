@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { renderRunCard, renderRunSummaryCard, canColorTrace } from './runShareCard';
+import { renderRunCard, renderRunSummaryCard, canColorTrace, renderRunPhotoCard, hasPhotoStat, RUN_PHOTO_STATS, RUN_PHOTO_LAYOUTS } from './runShareCard';
+import { locale } from '../../lib/i18n';
 
 // Canvas falso: aceita qualquer chamada de desenho e guarda textos e se pintou o fundo.
 function fakeCanvas(log) {
@@ -146,5 +147,35 @@ describe('cartão de resumo por período', () => {
 
   it('sem corridas no período não gera cartão', async () => {
     expect(await renderRunSummaryCard([r('2026-03-05')], '2026-11-18', 'ABC', null, { period: 'week' })).toBeNull();
+  });
+});
+
+describe('foto da corrida', () => {
+  const run = { ...base, elev_gain_m: 56, elev_max_m: 740, duration_s: 2596, cadence: 170 };
+  const img = { width: 800, height: 600 };
+  let log;
+  beforeEach(() => {
+    log = { texts: [], gradients: 0 };
+    const real = document.createElement.bind(document);
+    vi.stubGlobal('Image', class { set src(_) { setTimeout(() => this.onerror?.(new Error('sem imagem')), 0); } });
+    vi.spyOn(document, 'createElement').mockImplementation(tag => (tag === 'canvas' ? fakeCanvas(log) : real(tag)));
+  });
+  afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+
+  it('só oferece o que a corrida tem', () => {
+    expect(RUN_PHOTO_STATS.filter(k => hasPhotoStat(run, k))).toEqual(['percurso', 'distancia', 'ritmo', 'tempo', 'elevacao', 'elevmax', 'passos']);
+    const old = { ...run, route: [], elev_gain_m: null, elev_max_m: null, cadence: null };
+    expect(RUN_PHOTO_STATS.filter(k => hasPhotoStat(old, k))).toEqual(['distancia', 'ritmo', 'tempo']);
+  });
+
+  it.each(RUN_PHOTO_LAYOUTS)('layout %s mostra elevação, máxima e passos', async layout => {
+    await renderRunPhotoCard(run, img, {}, layout);
+    expect(log.texts).toEqual(expect.arrayContaining(['56 m', '740 m', (7355).toLocaleString(locale)]));
+  });
+
+  it('respeita o que a pessoa desligou', async () => {
+    await renderRunPhotoCard(run, img, { elevmax: false, passos: false }, 'coluna');
+    expect(log.texts).toContain('56 m');
+    expect(log.texts).not.toContain('740 m');
   });
 });

@@ -172,10 +172,11 @@ export async function gatherUserData(userId) {
 
 // Corridas do EAFIT Run (modules/corrida/runs.js), com tempo por km.
 async function fetchMyRuns(userId) {
-  const { data, error } = await db.from('runs')
-    .select('run_date, started_at, title, visibility, duration_s, distance_m, splits, route, kind, program_week, program_day, gps, effort, notes, elev_gain_m, cadence, shoe_id, intervals, km_elev, weather, hr')
-    .eq('user_id', userId)
-    .order('started_at');
+  const columns = 'run_date, started_at, title, visibility, duration_s, distance_m, splits, route, kind, program_week, program_day, gps, effort, notes, elev_gain_m, cadence, shoe_id, intervals, km_elev, weather, hr';
+  const query = list => db.from('runs').select(list).eq('user_id', userId).order('started_at');
+  let { data, error } = await query(`${columns}, elev_max_m`);
+  // Sem a migration da elevação máxima a coluna não existe: exporta sem ela.
+  if (/elev_max_m/.test(error?.message || '')) ({ data, error } = await query(columns));
   if (error) throw error;
   return data || [];
 }

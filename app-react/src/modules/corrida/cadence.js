@@ -66,3 +66,10 @@ export async function requestMotionPermission() {
     return false;
   }
 }
+
+// Passos da corrida inteira pela cadência média e o tempo correndo: cobre os
+// trechos sem leitura do acelerômetro. null sem cadência ou tempo.
+export function totalSteps(cadence, durationS) {
+  if (!(cadence > 0) || !(durationS > 0)) return null;
+  return Math.round((cadence * durationS) / 60);
+}

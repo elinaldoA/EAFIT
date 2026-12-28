@@ -48,8 +48,11 @@ export function cropRun(run, fromM, toM) {
   const distance_m = Math.max(0, Math.round(run.distance_m - removedM));
   const duration_s = Math.max(1, Math.round(run.duration_s - removedS));
   if (distance_m < 100) return { error: 'curto-demais' };
+  // A elevação máxima pode ter ficado na parte cortada. Só vai no patch quando existe
+  // (sem a migration a coluna não existe).
+  const elevMax = run.elev_max_m == null ? {} : { elev_max_m: null };
   return {
-    patch: { route: kept, distance_m, duration_s, splits: [], km_elev: null, elev_gain_m: null },
+    patch: { route: kept, distance_m, duration_s, splits: [], km_elev: null, elev_gain_m: null, ...elevMax },
     removedM,
     removedS,
   };
@@ -88,6 +91,7 @@ export function mergeRuns(a, b) {
       }
     : null;
   const notes = [first.notes, second.notes].filter(Boolean).join('\n').slice(0, 500) || null;
+  const maxes = [first.elev_max_m, second.elev_max_m].filter(v => v != null);
   return {
     keep: first,
     drop: second,
@@ -100,6 +104,7 @@ export function mergeRuns(a, b) {
       gps: !!(first.gps && second.gps),
       elev_gain_m: sum(first.elev_gain_m, second.elev_gain_m),
       cadence: weighted(first.cadence, second.cadence),
+      ...(maxes.length ? { elev_max_m: Math.max(...maxes) } : {}),
       hr,
       effort: Math.max(first.effort || 0, second.effort || 0) || null,
       notes,

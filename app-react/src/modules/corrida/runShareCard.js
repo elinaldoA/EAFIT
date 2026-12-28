@@ -10,6 +10,7 @@ import { splitsChart, extrasOf, elevRuns, paceKmRuns, LEVEL_COLORS } from './run
 import { weatherBands } from './weatherInsights';
 import { goalProgress } from './runReadings';
 import { addDays } from '../../lib/pause';
+import { totalSteps } from './cadence';
 import { runTitle, paceSeconds, formatPace, formatClock, formatKm } from './runs';
 import { formatCommunityAmount, communityGoalText } from './runsCommunity';
 
@@ -436,7 +437,18 @@ export async function shareRunCard(run, prepared, opts) {
   return shareImageBlob(blob, 'minha-corrida.png', t('Minha corrida'), text);
 }
 
-export const RUN_PHOTO_STATS = ['percurso', 'distancia', 'ritmo', 'tempo', 'calorias'];
+export const RUN_PHOTO_STATS = ['percurso', 'distancia', 'ritmo', 'tempo', 'elevacao', 'elevmax', 'passos', 'calorias'];
+export const RUN_PHOTO_LAYOUTS = ['rodape', 'coluna'];
+
+// A corrida tem o dado para mostrar esse item na foto?
+export function hasPhotoStat(run, key) {
+  if (key === 'percurso') return Array.isArray(run.route) && run.route.length > 0;
+  if (key === 'calorias') return !!run.kcal;
+  if (key === 'elevacao') return run.elev_gain_m != null;
+  if (key === 'elevmax') return run.elev_max_m != null;
+  if (key === 'passos') return totalSteps(run.cadence, run.duration_s) !== null;
+  return true;
+}
 
 // Traçado sozinho (sem mapa), para ir por cima da foto. Pontos do GPS são
 // suavizados (Chaikin), a linha ganha degradê do início (verde) ao fim
@@ -581,11 +593,52 @@ function drawTrace(ctx, run, x0, y0, w, h, trace = 'laranja', inset = 0) {
   ctx.restore();
 }
 
+// Traçado de uma cor só, sem marcadores, para o layout em coluna.
+function drawPlainTrace(ctx, run, x, y, w, h) {
+  const view = mapView(run.route, w, h, 20);
+  if (!view) return;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.strokeStyle = THEME.accent;
+  ctx.lineWidth = 12;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  run.route.filter(seg => Array.isArray(seg) && seg.length >= 2).forEach(seg => {
+    ctx.beginPath();
+    smoothPoints(seg.map(p => view.place(p))).forEach(([px, py], i) => {
+      if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py);
+    });
+    ctx.stroke();
+  });
+  ctx.restore();
+}
+
+// Layout em coluna: rótulo e número de cada dado centralizados, um embaixo do
+// outro, com o percurso no fim.
+function drawPhotoColumn(ctx, run, items, hasTrace) {
+  const top = 230;
+  const traceH = hasTrace ? 320 : 0;
+  const bottom = 1750 - traceH;
+  const step = Math.min(200, (bottom - top) / Math.max(items.length, 1));
+  // Com poucos dados a coluna fica no meio do espaço.
+  let y = top + (bottom - top - step * items.length) / 2;
+  ctx.textAlign = 'center';
+  for (const [value, label] of items) {
+    ctx.fillStyle = '#ffffff';
+    ctx.font = `600 32px ${FONT}`;
+    ctx.fillText(label, CARD_WIDTH / 2, y + step * 0.26);
+    fitFont(ctx, value, CONTENT_W, Math.round(step * 0.48), 800, 40);
+    ctx.fillText(value, CARD_WIDTH / 2, y + step * 0.76);
+    y += step;
+  }
+  if (hasTrace) drawPlainTrace(ctx, run, PAD_X, bottom, CONTENT_W, traceH);
+}
+
 // Card 9:16 com a foto da pessoa de fundo, o traçado da corrida e os números
-// por cima (mesmo desenho do cartão com mapa). `img` já carregada; `show`
-// escolhe o que aparece: percurso, distancia, ritmo, tempo, calorias.
-export async function renderRunPhotoCard(run, img, show = {}) {
-  const on = k => show[k] !== false;
+// por cima. `img` já carregada; `show` escolhe o que aparece (RUN_PHOTO_STATS) e
+// `layout` o desenho: 'rodape' (números embaixo) ou 'coluna' (centralizados).
+export async function renderRunPhotoCard(run, img, show = {}, layout = 'rodape') {
+  const on = k => show[k] !== false && hasPhotoStat(run, k);
   const canvas = document.createElement('canvas');
   canvas.width = CARD_WIDTH;
   canvas.height = CARD_HEIGHT;
@@ -595,23 +648,55 @@ export async function renderRunPhotoCard(run, img, show = {}) {
   ctx.fillRect(0, 0, CARD_WIDTH, CARD_HEIGHT);
   const r = coverRect(img.naturalWidth || img.width, img.naturalHeight || img.height, CARD_WIDTH, CARD_HEIGHT);
   ctx.drawImage(img, r.x, r.y, r.w, r.h);
-  drawStoryScrim(ctx, CARD_WIDTH, CARD_HEIGHT, CARD_HEIGHT - 1010);
+  const column = layout === 'coluna';
+  if (column) {
+    // Véu leve e por igual: a foto continua visível e o texto, legível.
+    ctx.fillStyle = 'rgba(5,6,9,0.25)';
+    ctx.fillRect(0, 0, CARD_WIDTH, CARD_HEIGHT);
+  } else {
+    drawStoryScrim(ctx, CARD_WIDTH, CARD_HEIGHT, CARD_HEIGHT - 1010);
+  }
   await drawRunTop(ctx, run);
 
-  const hasTrace = on('percurso') && Array.isArray(run.route) && run.route.length > 0;
-  if (hasTrace) drawTrace(ctx, run, CARD_WIDTH - PAD_X - 340, 230, 340, 340);
+  const pace = formatPace(paceSeconds(run.duration_s, run.distance_m));
+  const steps = totalSteps(run.cadence, run.duration_s);
+  const hasTrace = on('percurso');
 
-  ctx.shadowColor = 'rgba(0,0,0,0.6)';
-  ctx.shadowBlur = 18;
-  drawStoryKicker(ctx, THEME, t('MINHA CORRIDA'), CARD_HEIGHT - 760);
-  drawStoryTitle(ctx, runTitle(run), CARD_HEIGHT - 675);
-  if (on('distancia')) drawStoryHero(ctx, THEME, formatKm(run.distance_m), t('km').toUpperCase(), CARD_HEIGHT - 425);
-  const stats = [
-    on('ritmo') && [formatPace(paceSeconds(run.duration_s, run.distance_m)), t('ritmo /km')],
-    on('tempo') && [formatClock(run.duration_s), t('tempo')],
-    run.kcal && on('calorias') && [String(run.kcal), t('kcal')],
-  ].filter(Boolean);
-  drawStoryStats(ctx, THEME, stats, CARD_HEIGHT - 385);
+  if (column) {
+    ctx.shadowColor = 'rgba(0,0,0,0.6)';
+    ctx.shadowBlur = 18;
+    drawPhotoColumn(ctx, run, [
+      on('distancia') && [`${formatKm(run.distance_m)} km`, t('Distância')],
+      on('ritmo') && [`${pace} /km`, t('Ritmo')],
+      on('tempo') && [formatClock(run.duration_s), t('Tempo')],
+      on('elevacao') && [`${run.elev_gain_m} m`, t('Elevação')],
+      on('elevmax') && [`${run.elev_max_m} m`, t('Elev. máx.')],
+      on('passos') && [steps.toLocaleString(locale), t('Passos')],
+      on('calorias') && [String(run.kcal), t('Calorias')],
+    ].filter(Boolean), hasTrace);
+  } else {
+    const rows = [
+      [
+        on('ritmo') && [pace, t('ritmo /km')],
+        on('tempo') && [formatClock(run.duration_s), t('tempo')],
+        on('calorias') && [String(run.kcal), t('kcal')],
+      ],
+      [
+        on('elevacao') && [`${run.elev_gain_m} m`, t('Elevação')],
+        on('elevmax') && [`${run.elev_max_m} m`, t('Elev. máx.')],
+        on('passos') && [steps.toLocaleString(locale), t('Passos')],
+      ],
+    ].map(row => row.filter(Boolean)).filter(row => row.length);
+    // Com duas linhas de números o bloco inteiro sobe para caber acima do rodapé.
+    const lift = rows.length > 1 ? 130 : 0;
+    if (hasTrace) drawTrace(ctx, run, CARD_WIDTH - PAD_X - 340, 230, 340, 340);
+    ctx.shadowColor = 'rgba(0,0,0,0.6)';
+    ctx.shadowBlur = 18;
+    drawStoryKicker(ctx, THEME, t('MINHA CORRIDA'), CARD_HEIGHT - 760 - lift);
+    drawStoryTitle(ctx, runTitle(run), CARD_HEIGHT - 675 - lift);
+    if (on('distancia')) drawStoryHero(ctx, THEME, formatKm(run.distance_m), t('km').toUpperCase(), CARD_HEIGHT - 425 - lift);
+    rows.forEach((row, i) => drawStoryStats(ctx, THEME, row, CARD_HEIGHT - 385 - lift + i * 130));
+  }
   ctx.shadowBlur = 0;
 
   await drawStoryFooter(ctx, THEME, t('Corra com o EAFIT Run'));

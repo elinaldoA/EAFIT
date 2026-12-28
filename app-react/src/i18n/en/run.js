@@ -994,4 +994,9 @@ export default {
   "⚡ Km {v1} · mais rápido": "⚡ Km {v1} · fastest",
   "⛰️ Km {v1} · subida": "⛰️ Km {v1} · climb",
   "CORRIDA CONCLUÍDA": "RUN COMPLETE",
+  'Elevação': 'Elevation',
+  'Elev. máx.': 'Max elev.',
+  'Números embaixo': 'Stats at the bottom',
+  'Em coluna': 'In a column',
+  'Estilo da foto': 'Photo style',
 };

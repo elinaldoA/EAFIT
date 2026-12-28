@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { addAltitude, elevationGain, emptyElevation, gradeAdjustedPace, flatSeconds } from './elevation';
+import { addAltitude, elevationGain, elevationMax, emptyElevation, gradeAdjustedPace, flatSeconds } from './elevation';
 
 const feed = (alts, acc = 5) => alts.reduce((e, a) => addAltitude(e, a, acc), emptyElevation());
 
@@ -105,5 +105,18 @@ describe('ritmo ajustado pela inclinação', () => {
   it('o fator tem limite (rampa absurda não explode o ritmo)', () => {
     expect(flatSeconds(300, 500, 0)).toBeCloseTo(300 / 1.3);
     expect(flatSeconds(300, 0, 500)).toBeCloseTo(300 / 0.85);
+  });
+});
+
+describe('elevação máxima', () => {
+  it('guarda a maior altitude suavizada, também depois de descer', () => {
+    const up = feed([700, ...Array(60).fill(740)]);
+    const down = Array(60).fill(700).reduce((e, a) => addAltitude(e, a, 5), up);
+    expect(elevationMax(down)).toBe(740);
+  });
+  it('um salto isolado do GPS não vira o máximo; sem altitude, null', () => {
+    expect(elevationMax(feed([700, 790, 700]))).toBeLessThan(712);
+    expect(elevationMax(emptyElevation())).toBeNull();
+    expect(elevationMax(undefined)).toBeNull();
   });
 });

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { emptySteps, addMotion, currentCadence, averageCadence } from './cadence';
+import { emptySteps, addMotion, currentCadence, averageCadence, totalSteps } from './cadence';
 
 // Leituras a 50 Hz de uma corrida a `spm` passos/min: um pico por passo.
 function simulate(spm, seconds, { peak = 8, noise = 0.3 } = {}) {
@@ -34,5 +34,13 @@ describe('cadência', () => {
     let st = addMotion(emptySteps(), 0, 9.8);
     st = addMotion(st, 5000, 9.8);
     expect(st.ms).toBe(0);
+  });
+});
+
+describe('total de passos', () => {
+  it('sai da cadência média e do tempo correndo', () => {
+    expect(totalSteps(170, 2596)).toBe(7355);
+    expect(totalSteps(null, 2596)).toBeNull();
+    expect(totalSteps(170, 0)).toBeNull();
   });
 });

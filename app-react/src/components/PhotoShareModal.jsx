@@ -12,7 +12,8 @@ import { friendlyError } from '../lib/friendlyError';
 // hora (câmera frontal) ou escolhe da galeria, escolhe quais dados aparecem e
 // compartilha. Quem usa passa como desenhar (`render(img, show)`, estável com
 // useCallback), como compartilhar (`share(blob)`) e `stats` ([chave, rótulo]).
-export default function PhotoShareModal({ title, subtitle, ariaLabel, previewAlt, stats, render, share, onClose }) {
+// Opcional: `layouts` ([chave, rótulo]) com `layout` e `onLayout`, para escolher o desenho.
+export default function PhotoShareModal({ title, subtitle, ariaLabel, previewAlt, stats, render, share, onClose, layouts, layout, onLayout }) {
   useBackToClose(onClose);
   const toast = useToast();
   const [img, setImg] = useState(null);
@@ -101,6 +102,21 @@ export default function PhotoShareModal({ title, subtitle, ariaLabel, previewAlt
               <input type="file" accept="image/*" hidden onChange={handleFile} aria-label={t('Escolher da galeria')} />
             </label>
           </div>
+
+          {layouts && (
+            <div className="summary-section">
+              <div className="summary-section__title">{t('Estilo da foto')}</div>
+              <div className="photo-share__toggles">
+                {layouts.map(([k, label]) => (
+                  <button
+                    key={k} type="button" aria-pressed={layout === k}
+                    className={`btn btn--sm ${layout === k ? 'btn--primary' : 'btn--outline'}`}
+                    onClick={() => onLayout(k)}
+                  >{label}</button>
+                ))}
+              </div>
+            </div>
+          )}
 
           <div className="summary-section">
             <div className="summary-section__title">{t('Dados na foto')}</div>

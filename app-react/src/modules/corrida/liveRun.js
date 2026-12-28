@@ -1,5 +1,5 @@
 import { addPoint, privateRoute } from './route';
-import { addAltitude, elevationGain, elevMark, kmElevOf } from './elevation';
+import { addAltitude, elevationGain, elevationMax, elevMark, kmElevOf } from './elevation';
 import { averageCadence } from './cadence';
 import { heartOf } from './heartRate';
 import { cleanReps } from './intervals';
@@ -178,6 +178,7 @@ export function finishRun(s, { now = Date.now(), meters, effort = null, notes = 
     visibility: visibility === 'privado' ? 'privado' : 'amigos',
     elev_gain_m: s.gps ? elevationGain(s.elev) : null,
     km_elev: s.gps && !manual ? kmElevOf(s.kmElev, s.kmMarks.length) : null,
+    elev_max_m: s.gps ? elevationMax(s.elev) : null,
     cadence: averageCadence(s.steps, s.stepMs),
     hr: heartOf(s),
     shoe_id: shoeId || null,
