@@ -26,8 +26,6 @@ const {
 } = cardKit;
 
 const THEME = STORY_THEMES.run;
-// A foto da corrida usa o laranja original do app, mantendo a marca "Run".
-const PHOTO_THEME = { ...THEME, accent: STORY_THEMES.gym.accent, deep: STORY_THEMES.gym.deep };
 // Painel principal dos cartões de resumo, ano e desafio começa aqui.
 const MAP_Y = 400;
 const CHART_H = 240;
@@ -181,7 +179,7 @@ function drawBadges(ctx, badges, x, y, maxW) {
     fitFont(ctx, text, maxW - 48, 30, 800, 20);
     const w = Math.min(maxW, ctx.measureText(text).width + 48);
     roundedRectPath(ctx, x, top, w, 58, 29);
-    ctx.fillStyle = 'rgba(2,132,199,0.94)';
+    ctx.fillStyle = 'rgba(234,88,12,0.94)';
     ctx.fill();
     ctx.fillStyle = '#ffffff';
     ctx.fillText(text, x + 24, top + 39);
@@ -278,9 +276,9 @@ function drawExtrasLine(ctx, extras, y, size = 28, maxRows = 2) {
 // Topo: marca + data.
 const runDate = run => (run.started_at ? new Date(run.started_at) : new Date(`${run.run_date}T12:00:00`));
 
-async function drawRunTop(ctx, run, theme = THEME) {
+async function drawRunTop(ctx, run) {
   // Clima do começo da corrida (quando foi salvo), sob a data.
-  await drawStoryTop(ctx, theme, formatCardDate(runDate(run)), {
+  await drawStoryTop(ctx, THEME, formatCardDate(runDate(run)), {
     label: t('Corrida'), lines: [weatherShort(run.weather), weatherDetail(run.weather)],
   });
 }
@@ -601,7 +599,7 @@ function drawPlainTrace(ctx, run, x, y, w, h) {
   if (!view) return;
   ctx.save();
   ctx.translate(x, y);
-  ctx.strokeStyle = PHOTO_THEME.accent;
+  ctx.strokeStyle = THEME.accent;
   ctx.lineWidth = 12;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
@@ -659,7 +657,7 @@ function drawPhotoSide(ctx, run, items, hasTrace) {
   let y = 1750 - step * items.length;
   ctx.textAlign = 'left';
   for (const [value, label] of items) {
-    ctx.fillStyle = PHOTO_THEME.accent;
+    ctx.fillStyle = THEME.accent;
     ctx.font = `700 28px ${FONT}`;
     ctx.fillText(label.toUpperCase(), PAD_X, y + step * 0.28);
     ctx.fillStyle = '#ffffff';
@@ -695,7 +693,7 @@ function drawPhotoPanel(ctx, run, items, hasTrace) {
       ctx.fillStyle = '#ffffff';
       fitFont(ctx, value, colW - 24, 56, 800, 28);
       ctx.fillText(value, x, top + 62);
-      ctx.fillStyle = PHOTO_THEME.accent;
+      ctx.fillStyle = THEME.accent;
       fitFont(ctx, label.toUpperCase(), colW - 24, 24, 700, 16);
       ctx.fillText(label.toUpperCase(), x, top + 104);
     });
@@ -712,7 +710,7 @@ function drawPhotoRoute(ctx, run, items, hasTrace) {
   const rows = chunk(items, 3);
   const top = 1750 - rows.length * 130;
   if (hasTrace) drawPlainTrace(ctx, run, PAD_X, 260, CONTENT_W, top - 320);
-  rows.forEach((row, i) => drawStoryStats(ctx, PHOTO_THEME, row, top + i * 130, { size: 60, labelSize: 21 }));
+  rows.forEach((row, i) => drawStoryStats(ctx, THEME, row, top + i * 130, { size: 60, labelSize: 21 }));
 }
 
 const PHOTO_LISTS = { coluna: drawPhotoColumn, lateral: drawPhotoSide, painel: drawPhotoPanel, percurso: drawPhotoRoute };
@@ -748,7 +746,7 @@ export async function renderRunPhotoCard(run, img, show = {}, layout = 'rodape')
     const from = { painel: CARD_HEIGHT - 320, percurso: CARD_HEIGHT - 820 }[layout] ?? CARD_HEIGHT - 1010;
     drawStoryScrim(ctx, CARD_WIDTH, CARD_HEIGHT, from);
   }
-  await drawRunTop(ctx, run, PHOTO_THEME);
+  await drawRunTop(ctx, run);
 
   const pace = formatPace(paceSeconds(run.duration_s, run.distance_m));
   const steps = totalSteps(run.cadence, run.duration_s);
@@ -776,14 +774,14 @@ export async function renderRunPhotoCard(run, img, show = {}, layout = 'rodape')
     if (hasTrace) drawTrace(ctx, run, CARD_WIDTH - PAD_X - 340, 230, 340, 340);
     ctx.shadowColor = 'rgba(0,0,0,0.6)';
     ctx.shadowBlur = 18;
-    drawStoryKicker(ctx, PHOTO_THEME, t('MINHA CORRIDA'), CARD_HEIGHT - 760 - lift);
+    drawStoryKicker(ctx, THEME, t('MINHA CORRIDA'), CARD_HEIGHT - 760 - lift);
     drawStoryTitle(ctx, runTitle(run), CARD_HEIGHT - 675 - lift);
-    if (on('distancia')) drawStoryHero(ctx, PHOTO_THEME, formatKm(run.distance_m), t('km').toUpperCase(), CARD_HEIGHT - 425 - lift);
-    rows.forEach((row, i) => drawStoryStats(ctx, PHOTO_THEME, row, CARD_HEIGHT - 385 - lift + i * 130));
+    if (on('distancia')) drawStoryHero(ctx, THEME, formatKm(run.distance_m), t('km').toUpperCase(), CARD_HEIGHT - 425 - lift);
+    rows.forEach((row, i) => drawStoryStats(ctx, THEME, row, CARD_HEIGHT - 385 - lift + i * 130));
   }
   ctx.shadowBlur = 0;
 
-  await drawStoryFooter(ctx, PHOTO_THEME, t('Corra com o EAFIT Run'));
+  await drawStoryFooter(ctx, THEME, t('Corra com o EAFIT Run'));
   return new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.92));
 }
 

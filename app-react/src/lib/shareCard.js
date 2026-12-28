@@ -599,9 +599,9 @@ function formatCardDate(date = new Date()) {
 // módulo tem a sua cor; a marca EAFIT é a mesma nos três.
 const STORY_THEMES = {
   gym: { suffix: '', accent: '#fb923c', deep: '#f97316', base: '#140c07' },
-  run: { suffix: 'Run', accent: '#38bdf8', deep: '#0284c7', base: '#06101a' },
+  // Run e Bike usam o laranja original do app.
+  run: { suffix: 'Run', accent: '#fb923c', deep: '#f97316', base: '#140c07' },
   walk: { suffix: 'Walk', accent: '#34d399', deep: '#059669', base: '#06140f' },
-  // O Bike usa o laranja do app, como as telas dele.
   bike: { suffix: 'Bike', accent: '#fb923c', deep: '#f97316', base: '#140c07' },
 };
 

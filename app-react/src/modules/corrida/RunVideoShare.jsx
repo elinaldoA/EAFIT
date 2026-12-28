@@ -87,7 +87,7 @@ export default function RunVideoShare({ run, kind = 'run', onClose }) {
           ) : (
             <div role="status" style={{ textAlign: 'center', padding: '32px 0' }}>
               <p>{t('Criando o seu vídeo… {v1}%', { v1: pct })}</p>
-              <progress value={pct} max="100" style={{ width: '100%', accentColor: walk ? '#059669' : '#0284c7' }} />
+              <progress value={pct} max="100" style={{ width: '100%', accentColor: walk ? '#059669' : '#f97316' }} />
               <p className="profile-field__hint">{t('Leva alguns segundos. Deixe esta tela aberta.')}</p>
             </div>
           )}

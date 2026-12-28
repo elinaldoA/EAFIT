@@ -25,10 +25,9 @@ const { W, H, FPS, END } = VIDEO;
 const KINDS = {
   run: {
     theme: STORY_THEMES.run,
-    core: '#e0f2fe',
-    pulse: '56,189,248',
-    base: '#06101a',
-    textAccent: '#fb923c', // textos pequenos: o azul some sobre o mapa claro
+    core: '#ffedd5',
+    pulse: '249,115,22',
+    base: '#140c07',
     label: () => t('Corrida'),
     date: run => (run.started_at ? new Date(run.started_at) : new Date(`${run.run_date}T12:00:00`)),
     kicker: () => t('MINHA CORRIDA'),
@@ -66,7 +65,7 @@ const KINDS = {
     core: '#d1fae5',
     pulse: '52,211,153',
     base: '#06140f',
-    textAccent: '#fb923c', // igual ao Run: o verde some sobre o mapa claro
+    textAccent: '#fb923c', // textos pequenos: o verde some sobre o mapa claro
     label: () => t('Caminhada'),
     date: walk => new Date(`${walk.walk_date}T12:00:00`),
     kicker: () => t('MINHA CAMINHADA'),
