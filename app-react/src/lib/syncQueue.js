@@ -128,11 +128,11 @@ function coalesceKey(type, p) {
     case 'workout_rating_by_day':
     case 'workout_notes_by_day':
     case 'workout_hr_by_day':
-      return `${type}:${p.userId}:${p.day?.dia}`;
+      return `${type}:${p.userId}:${p.day?.dia}:${p.date}`;
     case 'set_state':
       return `${type}:${p.workout_id}:${p.exercise_name}:${p.set_number}`;
     case 'set_state_by_day':
-      return `${type}:${p.userId}:${p.day?.dia}:${p.exercise_name}:${p.set_number}`;
+      return `${type}:${p.userId}:${p.day?.dia}:${p.date}:${p.exercise_name}:${p.set_number}`;
     case 'food_save':
       return `${type}:${p.userId}:${p.row?.id}`;
     case 'entry_save':
@@ -161,10 +161,30 @@ export function enqueue(type, payload) {
     existing.payload = type.startsWith('set_state')
       ? { ...existing.payload, ...payload, patch: { ...existing.payload.patch, ...payload.patch } }
       : payload;
+    existing.rev = (existing.rev || 0) + 1;
   } else {
     queue.push({ id: `${Date.now()}_${Math.random().toString(36).slice(2)}`, type, payload });
   }
   writeQueue(queue);
+}
+
+// Quando a operação entrou na fila (o id começa com o horário).
+const queuedAt = op => new Date(Number(String(op.id).split('_')[0]) || Date.now());
+
+// Uma gravação nova vai direto ao servidor enquanto há uma antiga do mesmo dado
+// na fila: sem isto, o reenvio poria o valor velho por cima. `update` devolve o
+// payload atualizado, ou null para as operações que não são do mesmo dado.
+export function supersede(update) {
+  const queue = readQueue();
+  let changed = false;
+  for (const op of queue) {
+    const payload = update(op, queuedAt(op));
+    if (!payload) continue;
+    op.payload = payload;
+    op.rev = (op.rev || 0) + 1;
+    changed = true;
+  }
+  if (changed) writeQueue(queue);
 }
 
 export function queueSize() {
@@ -177,13 +197,14 @@ export async function flushQueue(executors) {
   const queue = readQueue();
   if (!queue.length) return { flushed: 0, remaining: 0 };
 
-  const succeededIds = new Set();
+  // id → versão enviada: a operação editada durante o envio continua na fila.
+  const sent = new Map();
   for (const op of queue) {
     const exec = executors[op.type];
     if (!exec) continue;
     try {
-      await exec(op.payload);
-      succeededIds.add(op.id);
+      await exec(op.payload, queuedAt(op));
+      sent.set(op.id, op.rev || 0);
     } catch (err) {
       console.error('flushQueue:', op.type, err);
     }
@@ -191,7 +212,7 @@ export async function flushQueue(executors) {
 
   // Relê a fila em vez de sobrescrever com o snapshot do início — evita perder
   // itens que foram enfileirados enquanto os `await exec(...)` acima rodavam.
-  const current = readQueue().filter(op => !succeededIds.has(op.id));
+  const current = readQueue().filter(op => sent.get(op.id) !== (op.rev || 0));
   writeQueue(current);
-  return { flushed: succeededIds.size, remaining: current.length };
+  return { flushed: sent.size, remaining: current.length };
 }

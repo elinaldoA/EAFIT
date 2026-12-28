@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useAuth } from '../../context/useAuth';
 import { useToast } from '../../context/useToast';
 import { useBackToClose } from '../../hooks/useBackToClose';
 import { useWakeLock } from '../../hooks/useWakeLock';
@@ -25,6 +26,7 @@ import LiveShareCard from '../corrida/LiveShareCard';
 import { useLiveShareSync } from '../corrida/useLiveShare';
 import { getLiveWalk as liveWalkNow, subscribeLiveWalk } from './liveWalk';
 import WalkFinish, { WalkSaved } from './WalkFinish';
+import { flushPendingWalks } from './pendingWalks';
 
 // Caminhada parada por mais que isso (app fechado no meio) é cortada no último sinal.
 const AWAY_MS = 3 * 60 * 1000;
@@ -41,6 +43,7 @@ export default function LiveWalkHost() {
   const walk = useLiveWalk();
   const now = useNow(walk);
   const toast = useToast();
+  const { user } = useAuth();
   // Guarda qual caminhada está sendo finalizada: descartar não deixa a próxima abrir na tela de fim.
   const [finishingId, setFinishingId] = useState(null);
   const [saved, setSaved] = useState(null); // a caminhada que acabou de ser salva (WalkSaved)
@@ -63,6 +66,16 @@ export default function LiveWalkHost() {
     updateLiveWalk(s => (s && !isPaused(s) && Date.now() - (s.updatedAt || s.startedAt) > AWAY_MS
       ? pauseRun(s, s.updatedAt || s.startedAt) : s));
   }, []);
+
+  // Caminhadas salvas sem internet sobem ao abrir o app e quando a conexão volta.
+  useEffect(() => {
+    const flush = () => {
+      flushPendingWalks(user?.id).then(sent => { if (sent) toast(t('✅ Caminhada salva')); }).catch(err => console.error('flushPendingWalks:', err));
+    };
+    flush();
+    window.addEventListener('online', flush);
+    return () => window.removeEventListener('online', flush);
+  }, [user?.id, toast]);
 
   // Marca de tempos em tempos que o app está aberto (parado no sinal vermelho, o GPS não manda leitura).
   useEffect(() => {

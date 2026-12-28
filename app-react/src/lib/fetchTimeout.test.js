@@ -70,3 +70,23 @@ describe('createTimeoutFetch', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 });
+
+describe('keepalive só em corpo pequeno', () => {
+  const sent = async (url, body) => {
+    const base = vi.fn().mockResolvedValue({ ok: true });
+    await createTimeoutFetch(base, 5000)(url, { method: 'POST', body });
+    return base.mock.calls[0][1].keepalive;
+  };
+
+  it('foto (arquivo) vai sem keepalive', async () => {
+    expect(await sent('https://x.supabase.co/storage/v1/object/progress-photos/a.jpg', new Blob(['x'.repeat(200000)]))).toBe(false);
+  });
+
+  it('texto grande (avatar em base64) vai sem keepalive', async () => {
+    expect(await sent('https://x.supabase.co/auth/v1/user', 'x'.repeat(100000))).toBe(false);
+  });
+
+  it('gravação comum mantém o keepalive', async () => {
+    expect(await sent('https://x.supabase.co/rest/v1/exercise_sets', '{"carga":10}')).toBe(true);
+  });
+});

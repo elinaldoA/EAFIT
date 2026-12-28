@@ -29,9 +29,10 @@ export function daysUntil(endDate) {
 }
 
 // Returns the "YYYY-MM-DD" date of `dayName` within the calendar week (Sun-Sat) containing today.
-export function getDateForWeekday(dayName) {
+// `at` muda a semana de referência (fila offline: a semana em que a pessoa marcou).
+export function getDateForWeekday(dayName, at) {
   const idx = DAY_NAMES.indexOf(dayName);
-  const today = parseLocalDate(todayDate());
+  const today = parseLocalDate(todayDate(at));
   const d = new Date(today);
   // Semana de segunda a domingo (como getWeekStart): no domingo, "Segunda" é a
   // de seis dias atrás, não a de amanhã.

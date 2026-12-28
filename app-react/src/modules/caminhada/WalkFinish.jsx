@@ -3,7 +3,9 @@ import { useAuth } from '../../context/useAuth';
 import { useToast } from '../../context/useToast';
 import { t } from '../../lib/i18n';
 import { elapsedMs, finishWalk, setLiveWalk, liveSteps, measuredSteps } from './liveWalk';
-import { saveWalk, formatKm, formatSteps, formatDuration, walkSteps } from './walks';
+import { formatKm, formatSteps, formatDuration, walkSteps } from './walks';
+import { saveWalkOrQueue } from './pendingWalks';
+import { isRejectedByServer } from '../corrida/runs';
 import { renderWalkCard, shareWalkCard } from './walkShareCard';
 import WalkPhotoShare from './WalkPhotoShare';
 import RouteDrawing from '../corrida/RouteDrawing';
@@ -41,7 +43,8 @@ export function WalkSaved({ record, onClose }) {
   return (
     <div className="run-live run-live--finish walk-live" role="dialog" aria-modal="true" aria-label={t('Caminhada salva')}>
       <div className="run-live__top"><span className="run-live__brand">EAFIT · Walk</span></div>
-      <h2 className="run-live__title">{t('✅ Caminhada salva')}</h2>
+      <h2 className="run-live__title">{record.pending ? t('📶 Caminhada guardada no aparelho') : t('✅ Caminhada salva')}</h2>
+      {record.pending && <p className="run-live__extra" role="status">{t('Ela sobe quando a internet voltar.')}</p>}
       <div className="run-live__clock run-live__clock--small">{t('{n} passos', { n: formatSteps(walkSteps(record)) })}</div>
       <p className="run-live__extra">{t('{km} km · {tempo}', { km: formatKm(record.distance_m), tempo: formatDuration(record.duration_s) })}</p>
       {hasRoute && <div className="run-live__route-preview"><RouteDrawing route={record.route} width={320} height={150} /></div>}
@@ -100,12 +103,14 @@ export default function WalkFinish({ walk, now, onBack, onSaved }) {
     setError('');
     setBusy(true);
     try {
-      const record = await saveWalk(user.id, row);
+      const { record, pending } = await saveWalkOrQueue(user.id, row);
       setLiveWalk(null);
-      onSaved({ ...row, ...record, startedAt: walk.startedAt });
+      onSaved({ ...row, ...record, startedAt: walk.startedAt, pending });
     } catch (err) {
       console.error('saveWalk live:', err);
-      setError(t('Não foi possível salvar. Verifique a conexão e tente de novo: a caminhada continua guardada no aparelho.'));
+      setError(isRejectedByServer(err)
+        ? t('O servidor não aceitou a caminhada. Confira a duração e a distância.')
+        : t('Não foi possível salvar. Verifique a conexão e tente de novo: a caminhada continua guardada no aparelho.'));
       setBusy(false);
     }
   }

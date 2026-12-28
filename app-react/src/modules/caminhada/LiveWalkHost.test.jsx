@@ -4,6 +4,7 @@ import { render, screen, fireEvent, act, cleanup } from '@testing-library/react'
 import LiveWalkHost from './LiveWalkHost';
 import { setLiveWalk, startWalk, resetLiveWalkCache } from './liveWalk';
 
+vi.mock('../../context/useAuth', () => ({ useAuth: () => ({ user: { id: 'u' } }) }));
 vi.mock('../../context/useToast', () => ({ useToast: () => () => {} }));
 vi.mock('../../hooks/useBackToClose', () => ({ useBackToClose: () => {} }));
 vi.mock('../../hooks/useWakeLock', () => ({ useWakeLock: () => {} }));

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { enqueue, queueSize, flushQueue, SYNC_QUEUE_EVENT } from './syncQueue';
+import { enqueue, queueSize, flushQueue, supersede, SYNC_QUEUE_EVENT } from './syncQueue';
 
 beforeEach(() => {
   localStorage.clear();
@@ -99,5 +99,26 @@ describe('aviso de mudança na fila', () => {
       vi.unstubAllGlobals();
     }
     expect(sizes).toEqual([1, 0]);
+  });
+});
+
+describe('edição durante o envio', () => {
+  const set = carga => ({ workout_id: 'w1', exercise_name: 'Supino', set_number: 1, patch: { carga } });
+
+  it('não se perde: fica na fila e sobe na passada seguinte', async () => {
+    enqueue('set_state', set(20));
+    const exec = vi.fn().mockImplementationOnce(async () => enqueue('set_state', set(30)));
+
+    expect(await flushQueue({ set_state: exec })).toEqual({ flushed: 1, remaining: 1 });
+    expect(await flushQueue({ set_state: exec })).toEqual({ flushed: 1, remaining: 0 });
+    expect(exec.mock.calls.map(c => c[0].patch.carga)).toEqual([20, 30]);
+  });
+
+  it('supersede troca o valor antigo que ainda esperava na fila', async () => {
+    enqueue('set_state', set(20));
+    supersede(op => (op.type === 'set_state' ? set(30) : null));
+    const exec = vi.fn().mockResolvedValue(undefined);
+    await flushQueue({ set_state: exec });
+    expect(exec.mock.calls[0][0].patch.carga).toBe(30);
   });
 });

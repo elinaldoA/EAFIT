@@ -5,7 +5,9 @@ import { todayDate } from '../../data/treinoData';
 import { goTo } from '../../lib/appNav';
 import { t } from '../../lib/i18n';
 import { isNative } from '../../lib/native';
-import { manualWalk, saveWalk, addDays } from './walks';
+import { manualWalk, addDays } from './walks';
+import { saveWalkOrQueue } from './pendingWalks';
+import { isRejectedByServer } from '../corrida/runs';
 import { setLiveWalk, startWalk, getLiveWalk } from './liveWalk';
 import { usePermissionPrimer } from '../../hooks/usePermissionPrimer';
 import { geoSupported } from '../corrida/useGeoTracker';
@@ -57,13 +59,15 @@ export default function WalkLogPage() {
     setError('');
     setBusy(true);
     try {
-      await saveWalk(user.id, walk);
-      toast(t('Caminhada salva'));
+      const { pending } = await saveWalkOrQueue(user.id, walk);
+      toast(pending ? t('📶 Sem conexão: a caminhada ficou guardada e sobe quando a internet voltar') : t('Caminhada salva'));
       setKm(''); setSteps(''); setNotes(''); setOtherMin('');
       goTo({ tab: 'inicio' });
     } catch (err) {
       console.error('saveWalk:', err);
-      setError(t('Não foi possível salvar. Verifique a conexão e tente de novo.'));
+      setError(isRejectedByServer(err)
+        ? t('O servidor não aceitou a caminhada. Confira a duração e a distância.')
+        : t('Não foi possível salvar. Verifique a conexão e tente de novo.'));
     } finally {
       setBusy(false);
     }

@@ -6,6 +6,16 @@
 // funções (OCR, IA) podem levar mais, então ficam como estavam.
 export const REQUEST_TIMEOUT_MS = 10000;
 
+// `keepalive` deixa a gravação terminar mesmo se o app for fechado, mas o
+// navegador recusa a requisição se o corpo passar de 64 KB (somando as que estão
+// em andamento). Foto, avatar e qualquer corpo grande vão sem ele.
+export const KEEPALIVE_MAX_BYTES = 16 * 1024;
+
+function fitsKeepalive(body) {
+  if (body == null) return true;
+  return typeof body === 'string' && new TextEncoder().encode(body).length <= KEEPALIVE_MAX_BYTES;
+}
+
 function hasDeadline(url) {
   const path = String(typeof url === 'string' ? url : url?.url || '');
   return path.includes('/rest/v1/') || path.includes('/auth/v1/');
@@ -13,7 +23,7 @@ function hasDeadline(url) {
 
 export function createTimeoutFetch(baseFetch, timeoutMs = REQUEST_TIMEOUT_MS) {
   return (url, options = {}) => {
-    const base = (u, o) => baseFetch(u, { ...o, keepalive: true });
+    const base = (u, o) => baseFetch(u, { ...o, keepalive: fitsKeepalive(o.body) });
     if (!hasDeadline(url)) return base(url, options);
 
     const controller = new AbortController();

@@ -10,6 +10,7 @@ import {
   dayTotals, walkStreak, weekTrail, weekSummary, readStepGoal, formatSteps, formatKm, WEEKLY_GOAL_MIN, dayMet,
 } from './walks';
 import WalkTrail from './WalkTrail';
+import PendingWalksCard from './PendingWalksCard';
 import PushPrompt from '../../components/PushPrompt';
 import { setLiveWalk, startWalk, getLiveWalk } from './liveWalk';
 import { usePermissionPrimer } from '../../hooks/usePermissionPrimer';
@@ -51,7 +52,7 @@ export default function WalkHomePage() {
   const start = async () => { await ensure(['location', 'activity']); if (!getLiveWalk()) setLiveWalk(startWalk()); };
 
   if (error && !walks) {
-    return <section id="page-inicio" className="page active"><p className="walk-note" role="alert">{t('Não foi possível carregar suas caminhadas. Tente de novo em instantes.')}</p></section>;
+    return <section id="page-inicio" className="page active walk-page"><PendingWalksCard /><p className="walk-note" role="alert">{t('Não foi possível carregar suas caminhadas. Tente de novo em instantes.')}</p></section>;
   }
   if (!view) return <section id="page-inicio" className="page active" aria-busy="true" />;
 
@@ -59,6 +60,7 @@ export default function WalkHomePage() {
   return (
     <section id="page-inicio" className="page active walk-page">
       {primer}
+      <PendingWalksCard />
       <div className="walk-hero">
         <span className="walk-hero__label">{t('Passos hoje')}</span>
         <strong className="walk-hero__value">{formatSteps(view.steps)}</strong>

@@ -25,6 +25,11 @@ export default {
   // Caminhar (registro)
   'A data não pode ser no futuro.': 'The date cannot be in the future.',
   'Caminhada salva': 'Walk saved',
+  '📶 Caminhada guardada no aparelho': '📶 Walk saved on your device',
+  'Ela sobe quando a internet voltar.': "It will upload when you're back online.",
+  '📶 Sem conexão: a caminhada ficou guardada e sobe quando a internet voltar': "📶 You're offline: the walk is saved and will upload when you're back online",
+  '⚠️ Ainda não foi possível enviar. A caminhada continua guardada no aparelho.': "⚠️ Couldn't upload yet. The walk is still saved on your device.",
+  'O servidor não aceitou a caminhada. Confira a duração e a distância.': 'The server did not accept this walk. Check the duration and distance.',
   'Quando': 'When',
   'Ontem': 'Yesterday',
   'Outra data': 'Another date',

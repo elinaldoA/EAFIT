@@ -11,6 +11,7 @@ import RunVideoShare, { canMakeVideo } from '../corrida/RunVideoShare';
 import { useWalks } from './useWalks';
 import { useDeviceSteps } from './useDeviceSteps';
 import WalkEditForm from './WalkEditForm';
+import PendingWalksCard from './PendingWalksCard';
 import {
   deleteWalk, WALK_SAVED_EVENT, evolution, bestStreak, readStepGoal, formatSteps, formatKm, formatDuration,
 } from './walks';
@@ -43,7 +44,7 @@ export default function WalkHistoryPage() {
     toast(t('Caminhada apagada'), 6000, { action: { label: t('Desfazer'), onClick: () => removal.undo(w.id) } });
   }
 
-  if (error && !all) return <section id="page-voce" className="page active"><p className="walk-note" role="alert">{t('Não foi possível carregar suas caminhadas. Tente de novo em instantes.')}</p></section>;
+  if (error && !all) return <section id="page-voce" className="page active walk-page"><PendingWalksCard /><p className="walk-note" role="alert">{t('Não foi possível carregar suas caminhadas. Tente de novo em instantes.')}</p></section>;
   if (!walks) return <section id="page-voce" className="page active" aria-busy="true" />;
 
   const { ev, best } = stats;
@@ -51,6 +52,7 @@ export default function WalkHistoryPage() {
   return (
     <section id="page-voce" className="page active walk-page">
       <h2 className="walk-title">{t('Você')}</h2>
+      <PendingWalksCard />
       {walks.length === 0 ? (
         <div className="walk-card walk-empty">
           <strong>{t('Nada por aqui ainda')}</strong>

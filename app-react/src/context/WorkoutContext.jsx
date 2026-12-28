@@ -4,7 +4,7 @@ import { fetchActivePlan } from '../lib/workoutPlans';
 import { getDateForWeekday } from '../lib/utils';
 import { todayDate } from '../data/treinoData';
 import { clearDayLocal } from '../lib/workoutSets';
-import { enqueue, flushQueue, queueSize, restoreQueue, SYNC_QUEUE_EVENT } from '../lib/syncQueue';
+import { enqueue, flushQueue, supersede, queueSize, restoreQueue, SYNC_QUEUE_EVENT } from '../lib/syncQueue';
 import { upsertWaterLog } from '../lib/waterLog';
 import { upsertProteinLog, upsertNutritionLog } from '../lib/proteinLog';
 import { saveCustomFoodRow, deleteCustomFoodRow } from '../lib/nutritionFoods';
@@ -30,8 +30,8 @@ function workoutFieldExecutors(kind) {
       const { error } = await db.from('workouts').update(patch).eq('id', id);
       if (error) throw error;
     },
-    [`${kind}_by_day`]: async ({ userId, day, ...patch }) => {
-      const wId = await ensureWorkoutId(userId, day);
+    [`${kind}_by_day`]: async ({ userId, day, date, ...patch }, queuedAt) => {
+      const wId = await ensureWorkoutId(userId, day, date || getDateForWeekday(day.dia, queuedAt));
       const { error } = await db.from('workouts').update(patch).eq('id', wId);
       if (error) throw error;
     },
@@ -54,8 +54,8 @@ const SYNC_EXECUTORS = {
   // Usados quando a falha aconteceu antes de resolver o workout do dia (ex.: sem
   // internet logo ao abrir o app) — resolvem/criam o workout de novo antes de escrever.
   workout_hr_by_day: async () => {},
-  set_state_by_day: async ({ userId, day, exercise_name, set_number, patch }) => {
-    const wId = await ensureWorkoutId(userId, day);
+  set_state_by_day: async ({ userId, day, date, exercise_name, set_number, patch }, queuedAt) => {
+    const wId = await ensureWorkoutId(userId, day, date || getDateForWeekday(day.dia, queuedAt));
     const { error } = await db
       .from('exercise_sets')
       .upsert({ workout_id: wId, exercise_name, set_number, ...patch }, { onConflict: 'workout_id,exercise_name,set_number' });
@@ -130,8 +130,8 @@ async function findWorkoutId(userId, date) {
   return data?.id ?? null;
 }
 
-async function ensureWorkoutId(userId, day) {
-  const date = getDateForWeekday(day.dia);
+// `date` é a do treino marcado: o que ficou na fila pode subir em outra semana.
+async function ensureWorkoutId(userId, day, date = getDateForWeekday(day.dia)) {
   const existing = await findWorkoutId(userId, date);
   if (existing) return existing;
 
@@ -150,6 +150,17 @@ async function ensureWorkoutId(userId, day) {
   }
   await createExerciseLogs(created.id, day);
   return created.id;
+}
+
+// Troca, nos campos que a operação pendente já tinha, o valor antigo pelo novo.
+function overwrite(old, patch) {
+  return Object.fromEntries(Object.keys(old).map(k => [k, k in patch ? patch[k] : old[k]]));
+}
+
+// A operação "por dia" da fila é do mesmo treino (pessoa, dia da semana e data)?
+function sameDay(payload, queuedAt, userId, dayName, date) {
+  return payload.userId === userId && payload.day?.dia === dayName
+    && (payload.date || getDateForWeekday(dayName, queuedAt)) === date;
 }
 
 // Cópia local do plano ativo: sem rede, o app abre com o último plano em vez de
@@ -412,16 +423,25 @@ export function WorkoutProvider({ children }) {
   // Grava colunas de `workouts` do dia; se falhar, entra na fila (kind) para subir depois.
   async function saveWorkoutPatch(kind, dayName, patch) {
     if (!user) return;
-    let wId;
+    const date = getDateForWeekday(dayName);
+    let wId = workoutIds[dayName];
+    supersede((op, queuedAt) => {
+      const p = op.payload;
+      const same = (op.type === kind && p.id === wId)
+        || (op.type === `${kind}_by_day` && sameDay(p, queuedAt, user.id, dayName, date));
+      if (!same) return null;
+      const { id, userId, day, date: opDate, ...old } = p;
+      return { ...p, ...overwrite(old, patch) };
+    });
     try {
-      wId = workoutIds[dayName] || await ensureWorkoutId(user.id, findDay(dayName));
+      wId = wId || await ensureWorkoutId(user.id, findDay(dayName), date);
       if (!workoutIds[dayName]) setWorkoutIds(ids => ({ ...ids, [dayName]: wId }));
       const { error } = await db.from('workouts').update(patch).eq('id', wId);
       if (error) throw error;
     } catch (err) {
       console.error(`${kind}:`, err);
       if (wId) enqueue(kind, { id: wId, ...patch });
-      else enqueue(`${kind}_by_day`, { userId: user.id, day: findDay(dayName), ...patch });
+      else enqueue(`${kind}_by_day`, { userId: user.id, day: findDay(dayName), date, ...patch });
       setSyncStatus('pending');
     }
   }
@@ -437,9 +457,17 @@ export function WorkoutProvider({ children }) {
 
   async function saveSetState(dayName, exerciseName, setNumber, patch) {
     if (!user) return;
-    let wId;
+    const date = getDateForWeekday(dayName);
+    let wId = workoutIds[dayName];
+    supersede((op, queuedAt) => {
+      const p = op.payload;
+      const same = p.exercise_name === exerciseName && p.set_number === setNumber && (
+        (op.type === 'set_state' && p.workout_id === wId)
+        || (op.type === 'set_state_by_day' && sameDay(p, queuedAt, user.id, dayName, date)));
+      return same ? { ...p, patch: overwrite(p.patch, patch) } : null;
+    });
     try {
-      wId = workoutIds[dayName] || await ensureWorkoutId(user.id, findDay(dayName));
+      wId = wId || await ensureWorkoutId(user.id, findDay(dayName), date);
       if (!workoutIds[dayName]) setWorkoutIds(ids => ({ ...ids, [dayName]: wId }));
       const { error } = await db
         .from('exercise_sets')
@@ -454,7 +482,7 @@ export function WorkoutProvider({ children }) {
       if (wId) {
         enqueue('set_state', { workout_id: wId, exercise_name: exerciseName, set_number: setNumber, patch });
       } else {
-        enqueue('set_state_by_day', { userId: user.id, day: findDay(dayName), exercise_name: exerciseName, set_number: setNumber, patch });
+        enqueue('set_state_by_day', { userId: user.id, day: findDay(dayName), date, exercise_name: exerciseName, set_number: setNumber, patch });
       }
       setSyncStatus('pending');
       return wId;

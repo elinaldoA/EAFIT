@@ -199,3 +199,25 @@ describe('Treino sem rede — fluxo completo', () => {
     expect(h.toast).not.toHaveBeenCalledWith(expect.stringContaining('Novo recorde'));
   });
 });
+
+describe('Fila enviada em outra semana', () => {
+  it('o treino marcado sem rede vai para a data em que foi feito', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.setSystemTime(new Date(2027, 0, 8, 18)); // sexta-feira
+      render(<App />);
+      await waitFor(() => expect(h.fetchActivePlan).toHaveBeenCalled());
+      h.backend.state.reachable = false;
+      await registerSet(1, '50', '8');
+      await waitFor(() => expect(pendingQueue().length).toBeGreaterThan(0));
+
+      vi.setSystemTime(new Date(2027, 0, 11, 9)); // segunda da semana seguinte
+      h.backend.state.reachable = true;
+      await act(async () => { setNetwork(true); });
+      await waitFor(() => expect(serverSet(1)).toMatchObject({ carga: 50 }));
+      expect(h.backend.state.workouts.map(w => w.workout_date)).toEqual(['2027-01-04']);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
