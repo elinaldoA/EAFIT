@@ -107,6 +107,8 @@ export const MODULES = Object.freeze([
     tabs: Object.freeze(['inicio', 'desafios', 'pedalar', 'voce', 'perfil']),
     defaultTab: 'inicio',
     released: false,
+    // Data mostrada no aviso de quem chega pelo link antes da abertura. Remover ao liberar.
+    opensOn: t('01/02'),
     navItems: BIKE_NAV_ITEMS,
     pages: {
       inicio: lazy(() => importPage(() => import('./ciclismo/BikeHomePage'))),

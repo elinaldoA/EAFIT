@@ -1,6 +1,7 @@
 // EAFIT Bike (modules/ciclismo): módulo de ciclismo.
 export default {
   'Ciclismo': 'Cycling',
+  '01/02': 'Feb 1',
   'Pedalar': 'Ride',
   'Pedal com GPS, velocidade, altimetria e desafios com amigos': 'GPS rides, speed, elevation and challenges with friends',
 
