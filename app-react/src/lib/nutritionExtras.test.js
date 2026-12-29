@@ -11,7 +11,7 @@ vi.mock('./supabase', () => ({
     }),
   },
 }));
-vi.mock('./syncQueue', () => ({ enqueue: (...a) => h.enqueue(...a), queueSize: () => 0 }));
+vi.mock('./syncQueue', () => ({ enqueue: (...a) => h.enqueue(...a), queueSize: () => 0, supersedeQueued: () => {} }));
 
 import { violates, normalizeRestrictions, filterFoods, templateAllowed, readRestrictions } from './dietRestrictions';
 import { suggestGoalMeals, __TEMPLATES } from './goalMeals';

@@ -1,5 +1,5 @@
 import { db } from './supabase';
-import { enqueue, queueSize } from './syncQueue';
+import { enqueue, queueSize, supersedeQueued } from './syncQueue';
 import { cleanMeals } from './dietImport';
 
 // Dieta importada: um plano por usuário (lista de refeições com os itens).
@@ -31,6 +31,7 @@ export async function fetchPlan(userId) {
 
 // Lista vazia apaga o plano. Idempotente: repetir pela fila dá o mesmo resultado.
 export async function writePlanRow(userId, meals) {
+  supersedeQueued('plan_save', { userId, meals });
   if (!meals.length) {
     const { error } = await db.from('nutrition_plans').delete().eq('user_id', userId);
     if (error) throw error;

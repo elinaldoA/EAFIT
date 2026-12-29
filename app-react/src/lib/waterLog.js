@@ -1,6 +1,6 @@
 import { db } from './supabase';
 import { trackFeature } from './tracking';
-import { enqueue } from './syncQueue';
+import { enqueue, supersedeQueued } from './syncQueue';
 import { todayDate, waterStorageKey } from '../data/treinoData';
 
 export async function fetchWaterLog(userId, date) {
@@ -16,6 +16,7 @@ export async function fetchWaterLog(userId, date) {
 
 export async function upsertWaterLog(userId, date, amountMl) {
   trackFeature('water');
+  supersedeQueued('water_log', { userId, date, amountMl });
   const { error } = await db
     .from('water_logs')
     .upsert(

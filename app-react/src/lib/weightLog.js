@@ -1,4 +1,5 @@
 import { db } from './supabase';
+import { supersedeQueued } from './syncQueue';
 
 export async function fetchWeightLogs(userId) {
   const { data, error } = await db
@@ -11,6 +12,7 @@ export async function fetchWeightLogs(userId) {
 }
 
 export async function upsertWeightLog(userId, logDate, peso) {
+  supersedeQueued('weight_log', { userId, date: logDate, peso });
   const { error } = await db
     .from('weight_logs')
     .upsert(

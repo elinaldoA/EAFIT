@@ -6,7 +6,7 @@ vi.mock('./supabase', () => ({
   db: { from: () => ({ upsert: (...args) => upsert(...args) }) },
 }));
 vi.mock('./tracking', () => ({ trackFeature: () => {} }));
-vi.mock('./syncQueue', () => ({ enqueue }));
+vi.mock('./syncQueue', () => ({ enqueue, supersedeQueued: () => {} }));
 
 import { addWaterMl } from './waterLog';
 import { waterStorageKey } from '../data/treinoData';

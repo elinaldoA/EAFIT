@@ -12,7 +12,7 @@ vi.mock('../context/useAuth', () => ({ useAuth: () => ({ user: h.auth.user, upda
 vi.mock('../context/useToast', () => ({ useToast: () => h.toast }));
 vi.mock('../context/useWorkout', () => ({ useWorkout: () => ({ markPending: h.markPending }) }));
 vi.mock('../lib/waterLog', () => h.waterLog);
-vi.mock('../lib/syncQueue', () => ({ enqueue: vi.fn() }));
+vi.mock('../lib/syncQueue', () => ({ enqueue: vi.fn(), supersedeQueued: () => {} }));
 
 import HidratacaoPage from './HidratacaoPage';
 import { waterStorageKey, todayDate } from '../data/treinoData';

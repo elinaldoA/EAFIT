@@ -162,6 +162,8 @@ export function enqueue(type, payload) {
       ? { ...existing.payload, ...payload, patch: { ...existing.payload.patch, ...payload.patch } }
       : payload;
     existing.rev = (existing.rev || 0) + 1;
+    delete existing.rejected;
+    delete existing.fails;
   } else {
     queue.push({ id: `${Date.now()}_${Math.random().toString(36).slice(2)}`, type, payload });
   }
@@ -187,9 +189,42 @@ export function supersede(update) {
   if (changed) writeQueue(queue);
 }
 
-export function queueSize() {
-  return readQueue().length;
+// Chamada por quem vai gravar direto no servidor: a operação antiga do mesmo dado
+// passa a levar o valor novo (o reenvio não desfaz a gravação), e `cancel` tira da
+// fila o que a gravação anula (apagar anula o salvar pendente, e vice-versa).
+export function supersedeQueued(type, payload, cancel = []) {
+  const queue = readQueue();
+  if (!queue.length) return;
+  const key = coalesceKey(type, payload);
+  const dropped = new Set(cancel.map(([t, p]) => coalesceKey(t, p)));
+  let changed = false;
+  const next = [];
+  for (const op of queue) {
+    const opKey = coalesceKey(op.type, op.payload);
+    if (opKey && dropped.has(opKey)) { changed = true; continue; }
+    // Valor igual (é o próprio envio da fila passando por aqui): não mexe.
+    if (opKey && opKey === key && JSON.stringify(op.payload) !== JSON.stringify(payload)) {
+      op.payload = payload;
+      op.rev = (op.rev || 0) + 1;
+      delete op.rejected;
+      delete op.fails;
+      changed = true;
+    }
+    next.push(op);
+  }
+  if (changed) writeQueue(next);
 }
+
+// Operações recusadas de vez pelo banco continuam guardadas, mas não contam como
+// pendentes: senão a tela ficaria para sempre na cópia local.
+export function queueSize() {
+  return readQueue().filter(op => !op.rejected).length;
+}
+
+// Dado inválido (classe 22) ou violação de regra do banco (classe 23): repetir
+// não adianta. Rede, sessão e erro do servidor não entram aqui.
+const MAX_REJECTIONS = 3;
+const isRejection = err => /^2[23]/.test(String(err?.code || ''));
 
 // executors: { [type]: async (payload) => void } — cada operação pendente é
 // reexecutada; só sai da fila se a execução não lançar erro.
@@ -199,20 +234,29 @@ export async function flushQueue(executors) {
 
   // id → versão enviada: a operação editada durante o envio continua na fila.
   const sent = new Map();
-  for (const op of queue) {
-    const exec = executors[op.type];
-    if (!exec) continue;
+  const refused = new Map();
+  for (const { id } of queue) {
+    // Relê antes de cada envio: a operação pode ter mudado ou sido cancelada
+    // enquanto as anteriores eram enviadas.
+    const op = readQueue().find(o => o.id === id);
+    if (!op || !executors[op.type]) continue;
     try {
-      await exec(op.payload, queuedAt(op));
+      await executors[op.type](op.payload, queuedAt(op));
       sent.set(op.id, op.rev || 0);
     } catch (err) {
       console.error('flushQueue:', op.type, err);
+      if (isRejection(err)) refused.set(op.id, op.rev || 0);
     }
   }
 
   // Relê a fila em vez de sobrescrever com o snapshot do início — evita perder
   // itens que foram enfileirados enquanto os `await exec(...)` acima rodavam.
   const current = readQueue().filter(op => sent.get(op.id) !== (op.rev || 0));
+  for (const op of current) {
+    if (refused.get(op.id) !== (op.rev || 0)) continue;
+    op.fails = (op.fails || 0) + 1;
+    if (op.fails >= MAX_REJECTIONS) op.rejected = true;
+  }
   writeQueue(current);
-  return { flushed: sent.size, remaining: current.length };
+  return { flushed: sent.size, remaining: current.filter(op => !op.rejected).length };
 }

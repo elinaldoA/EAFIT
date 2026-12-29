@@ -1,5 +1,6 @@
 import { db } from './supabase';
 import { trackFeature } from './tracking';
+import { supersedeQueued } from './syncQueue';
 import { todayDate } from '../data/treinoData';
 import { normalizeTotals } from './nutritionTotals';
 
@@ -62,6 +63,8 @@ export async function fetchNutritionLog(userId, date) {
 
 export async function upsertNutritionLog(userId, date, totals) {
   trackFeature('protein');
+  // O registro antigo, só de proteína, é a mesma linha: sai da fila.
+  supersedeQueued('nutrition_log', { userId, date, totals }, [['protein_log', { userId, date }]]);
   const { error } = await db
     .from('protein_logs')
     .upsert(

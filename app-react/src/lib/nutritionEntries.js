@@ -1,5 +1,5 @@
 import { db } from './supabase';
-import { enqueue, queueSize } from './syncQueue';
+import { enqueue, queueSize, supersedeQueued } from './syncQueue';
 import { cleanMicros } from './micronutrients';
 
 // Diário por refeição: o detalhe de cada alimento do dia. Os totais continuam
@@ -95,11 +95,14 @@ export async function fetchEntriesRange(userId, sinceDate) {
 }
 
 export async function saveEntryRow(row) {
+  const userId = row.user_id;
+  supersedeQueued('entry_save', { userId, row }, [['entry_delete', { userId, id: row.id }]]);
   const { error } = await db.from('nutrition_entries').upsert(row, { onConflict: 'id' });
   if (error) throw error;
 }
 
 export async function deleteEntryRow(userId, id) {
+  supersedeQueued('entry_delete', { userId, id }, [['entry_save', { userId, row: { id } }]]);
   const { error } = await db.from('nutrition_entries').delete().eq('id', id).eq('user_id', userId);
   if (error) throw error;
 }

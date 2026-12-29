@@ -1,6 +1,6 @@
 import { db } from './supabase';
 import { foodFromRow } from './foodShortcuts';
-import { enqueue } from './syncQueue';
+import { enqueue, supersedeQueued } from './syncQueue';
 
 const COLS = 'id, name, icon, protein_g, kcal, carbs_g, fat_g';
 
@@ -45,11 +45,14 @@ function rowFromFood(userId, id, { name, g, kcal, carbs, fat }) {
 // Grava (insere ou atualiza) pelo id. O id nasce no aparelho, então repetir a
 // operação (fila offline) não duplica o atalho.
 export async function saveCustomFoodRow(row) {
+  const userId = row.user_id;
+  supersedeQueued('food_save', { userId, row }, [['food_delete', { userId, id: row.id }]]);
   const { error } = await db.from('nutrition_foods').upsert(row, { onConflict: 'id' });
   if (error) throw error;
 }
 
 export async function deleteCustomFoodRow(userId, id) {
+  supersedeQueued('food_delete', { userId, id }, [['food_save', { userId, row: { id } }]]);
   const { error } = await db.from('nutrition_foods').delete().eq('id', id).eq('user_id', userId);
   if (error) throw error;
 }
