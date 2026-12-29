@@ -28,7 +28,6 @@ const KEYWORDS = {
   '/inatividade': 'cancelamento motivo churn parou',
   '/pesquisas': 'nps survey questionario',
   '/contato': 'formulario mensagens site',
-  '/pre-cadastro-run': 'corrida lista espera lancamento waitlist aviso',
   '/pre-cadastro-walk': 'caminhada lista espera lancamento waitlist aviso',
   '/seguranca': 'dor lesao machucado',
   '/desafios': 'challenge competicao',
