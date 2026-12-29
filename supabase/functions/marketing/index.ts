@@ -132,9 +132,17 @@ type TargetRow = { id: string; post_id: string; account_id: string; status: stri
 
 async function processTarget(t: TargetRow, posts: Map<string, Post>): Promise<{ id: string; status: string; error?: string }> {
   const finish = async (patch: Record<string, unknown>) => {
-    await db.from('marketing_post_targets').update({ ...patch, locked_until: null, updated_at: new Date().toISOString() }).eq('id', t.id);
+    const { error } = await db.from('marketing_post_targets').update({ ...patch, locked_until: null, updated_at: new Date().toISOString() }).eq('id', t.id);
+    if (error) console.error('marketing target update error:', t.id, error.message);
     return { id: t.id, status: String(patch.status || t.status), error: patch.error as string | undefined };
   };
+
+  // Toda execução que termina tira o alvo de 'pending' (e "tentar de novo" zera
+  // attempts). Reservado outra vez ainda 'pending' = a anterior caiu ou não
+  // gravou o resultado, talvez depois de publicar: não publica de novo sozinho.
+  if (t.status === 'pending' && t.attempts > 1) {
+    return finish({ status: 'failed', error: 'A publicação foi interrompida e pode já ter saído. Confira na rede antes de tentar de novo.' });
+  }
 
   let post = posts.get(t.post_id);
   if (!post) {

@@ -8,7 +8,7 @@ export type Responder = (call: Call, req: Request) => Response;
 
 const ENV: Record<string, string> = {
   SUPABASE_URL: URL_BASE, SUPABASE_ANON_KEY: 'anon', SUPABASE_SERVICE_ROLE_KEY: 'service',
-  CRON_SECRET: 'cron',
+  CRON_SECRET: 'cron', MARKETING_TOKEN_KEY: 'chave-de-teste',
   // Só o formato precisa ser válido: nenhum teste envia web push.
   VAPID_PUBLIC_KEY: `B${'A'.repeat(86)}`, VAPID_PRIVATE_KEY: 'A'.repeat(43),
 };
