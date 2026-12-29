@@ -333,22 +333,37 @@ export async function saveRun(userId, run) {
 export const MAX_REJECTIONS = 5;
 export const isStuck = run => (run?.rejections || 0) >= MAX_REJECTIONS;
 
-// Sobe a fila do aparelho. Devolve quantas subiram.
-export async function flushPendingRuns(userId) {
-  const list = pendingRuns(userId);
-  if (!list.length) return 0;
-  const left = [];
+// Envia a fila uma corrida por vez. A fila é relida a cada passo: enquanto o
+// envio espera a rede, outra corrida pode entrar nela, ou a que está subindo
+// pode ser editada ou apagada.
+async function sendPending(userId) {
+  const find = id => pendingRuns(userId).find(r => r.client_id === id);
   let sent = 0;
-  let changed = false;
-  for (const run of list) {
-    if (isStuck(run)) { left.push(run); continue; }
-    try { await insertRun(userId, run); sent++; changed = true; } catch (err) {
-      if (isRejectedByServer(err)) { left.push({ ...run, rejections: (run.rejections || 0) + 1 }); changed = true; } else left.push(run);
+  for (const { client_id: id } of pendingRuns(userId)) {
+    const run = find(id);
+    if (!run || isStuck(run)) continue;
+    const before = JSON.stringify(run);
+    try {
+      await insertRun(userId, run);
+      sent++;
+      // Editada durante o envio: continua na fila e o próximo envio atualiza o servidor.
+      if (JSON.stringify(find(id)) === before) setPending(userId, pendingRuns(userId).filter(r => r.client_id !== id));
+    } catch (err) {
+      if (isRejectedByServer(err)) setPending(userId, pendingRuns(userId).map(r => (r.client_id === id ? { ...r, rejections: (r.rejections || 0) + 1 } : r)));
     }
   }
-  if (changed) setPending(userId, left);
   if (sent) pushRunSocial();
   return sent;
+}
+
+const sending = new Map();
+
+// Sobe a fila do aparelho. Devolve quantas subiram. Chamadas ao mesmo tempo da
+// mesma conta dividem o mesmo envio.
+export function flushPendingRuns(userId) {
+  if (!pendingRuns(userId).length) return Promise.resolve(0);
+  if (!sending.has(userId)) sending.set(userId, sendPending(userId).finally(() => sending.delete(userId)));
+  return sending.get(userId);
 }
 
 // Última lista carregada, só com o que os recordes e conquistas precisam (sem o

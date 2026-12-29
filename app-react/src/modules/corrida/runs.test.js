@@ -1,14 +1,15 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-const h = vi.hoisted(() => ({ result: { data: null, error: null }, calls: [] }));
+const h = vi.hoisted(() => ({ result: { data: null, error: null }, calls: [], during: null }));
 vi.mock('../../lib/supabase', () => {
   const chain = () => {
     const q = {};
-    ['select', 'eq', 'order', 'upsert', 'delete'].forEach(m => {
+    ['select', 'eq', 'order', 'upsert', 'delete', 'update'].forEach(m => {
       q[m] = (...a) => { h.calls.push([m, ...a]); return q; };
     });
-    q.single = () => Promise.resolve(h.result);
+    // during: o que acontece no aparelho enquanto o envio espera a rede.
+    q.single = async () => { const out = h.result; await h.during?.(); return out; };
     q.then = (res, rej) => Promise.resolve(h.result).then(res, rej);
     return q;
   };
@@ -17,7 +18,7 @@ vi.mock('../../lib/supabase', () => {
 
 import {
   paceSeconds, formatPace, formatClock, formatKm, decimal, bestEffort, computeRunStats, newRecords, describeRecord,
-  saveRun, isRejectedByServer, MAX_REJECTIONS, isStuck, flushPendingRuns, pendingRuns, fetchRuns, deleteRun, manualRun, canEditMeasures, editFormFrom, editRun, missingColumn,
+  saveRun, isRejectedByServer, MAX_REJECTIONS, isStuck, flushPendingRuns, pendingRuns, fetchRuns, deleteRun, updateRun, manualRun, canEditMeasures, editFormFrom, editRun, missingColumn,
   fetchRunFeed, cachedRuns, cleanTagged, fetchTaggableFriends, shoeUsage, shoeWear, defaultShoeId, rememberShoe, shoeWearNotice, commentError,
 } from './runs';
 
@@ -30,6 +31,7 @@ beforeEach(() => {
   localStorage.clear();
   h.result = { data: null, error: null };
   h.calls = [];
+  h.during = null;
 });
 
 const fullStorage = () => {
@@ -105,6 +107,51 @@ describe('banco e fila do aparelho', () => {
     h.result = { data: { ...run(), id: 'r1' }, error: null };
     expect(await flushPendingRuns('u1')).toBe(1);
     expect(pendingRuns('u1')).toEqual([]);
+  });
+
+  const queue = (...list) => localStorage.setItem('eafit_runs_pending', JSON.stringify({ u1: list }));
+  // Roda `action` uma única vez, no meio do primeiro envio.
+  const midSend = action => { h.during = async () => { h.during = null; await action(); }; };
+  const accept = () => { h.result = { data: { ...run(), id: 'r1' }, error: null }; };
+
+  it('corrida que entra na fila durante o envio não é apagada', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    queue(run());
+    accept();
+    midSend(async () => {
+      h.result = { data: null, error: new Error('offline') };
+      await saveRun('u1', run({ client_id: 'c2' }));
+    });
+    expect(await flushPendingRuns('u1')).toBe(1);
+    expect(pendingRuns('u1').map(r => r.client_id)).toEqual(['c2']);
+  });
+
+  it('edição feita durante o envio fica na fila e sobe no envio seguinte', async () => {
+    queue(run());
+    accept();
+    midSend(() => updateRun('u1', { ...run(), pending: true }, { title: 'Novo' }));
+    await flushPendingRuns('u1');
+    expect(pendingRuns('u1')).toMatchObject([{ client_id: 'c1', title: 'Novo' }]);
+    h.calls = [];
+    await flushPendingRuns('u1');
+    expect(h.calls.find(c => c[0] === 'upsert')[1]).toMatchObject({ title: 'Novo' });
+    expect(pendingRuns('u1')).toEqual([]);
+  });
+
+  it('corrida apagada durante o envio não volta para a fila nem é enviada', async () => {
+    queue(run(), run({ client_id: 'c2' }));
+    h.result = { data: null, error: new Error('offline') };
+    midSend(() => deleteRun('u1', { ...run({ client_id: 'c2' }), pending: true }));
+    await flushPendingRuns('u1');
+    expect(pendingRuns('u1').map(r => r.client_id)).toEqual(['c1']);
+    expect(h.calls.filter(c => c[0] === 'upsert')).toHaveLength(1);
+  });
+
+  it('chamadas ao mesmo tempo dividem o mesmo envio', async () => {
+    queue(run());
+    accept();
+    expect(await Promise.all([flushPendingRuns('u1'), flushPendingRuns('u1')])).toEqual([1, 1]);
+    expect(h.calls.filter(c => c[0] === 'upsert')).toHaveLength(1);
   });
 
   it('recusa do servidor também guarda na fila, mas avisa que não foi falta de internet', async () => {
