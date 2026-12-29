@@ -17,6 +17,7 @@ import { isFcmEndpoint, sendFcm } from '../_shared/fcm.ts';
 import { isAuthorizedCronRequest } from '../_shared/cronAuth.ts';
 import { langOf } from '../_shared/lang.ts';
 import { usesGym } from '../_shared/sport.ts';
+import { fetchAll, fetchAllIn } from '../_shared/paginate.ts';
 import {
   discomfortFollowupText, inactivityText, streakRiskText, waterText, weeklySummaryText, weightUpdateText,
 } from '../_shared/reminderTexts.ts';
@@ -117,7 +118,8 @@ Deno.serve(async (req) => {
   const { date, time } = nowInSaoPaulo();
   const dow = parseDateOnly(date).getDay(); // 0=domingo .. 1=segunda .. 6=sábado
 
-  const { data: subs, error: subsErr } = await supabase.from('push_subscriptions').select('*');
+  const { data: subs, error: subsErr } = await fetchAll((from, to) =>
+    supabase.from('push_subscriptions').select('*').order('id').range(from, to));
   if (subsErr) return new Response(JSON.stringify({ error: subsErr.message }), { status: 500 });
   if (!subs || subs.length === 0) {
     return new Response(JSON.stringify({ sent: 0 }), { status: 200, headers: { 'Content-Type': 'application/json' } });
@@ -157,11 +159,12 @@ Deno.serve(async (req) => {
   const lastWeekProteinByUser = new Map();
 
   if (mealSlot) {
-    const { data: entries, error: entriesErr } = await supabase
+    const { data: entries, error: entriesErr } = await fetchAllIn(userIds, (ids, from, to) => supabase
       .from('nutrition_entries')
       .select('user_id, log_date, meal')
-      .in('user_id', userIds)
-      .gte('log_date', addDays(date, -DIARY_LOOKBACK_DAYS));
+      .in('user_id', ids)
+      .gte('log_date', addDays(date, -DIARY_LOOKBACK_DAYS))
+      .order('id').range(from, to));
     if (entriesErr) return new Response(JSON.stringify({ error: entriesErr.message }), { status: 500 });
 
     const daysByUser = new Map();
@@ -183,11 +186,12 @@ Deno.serve(async (req) => {
   }
 
   if (isProteinGapSlot || isNutritionSummarySlot) {
-    const { data: logs, error: logsErr } = await supabase
+    const { data: logs, error: logsErr } = await fetchAllIn(userIds, (ids, from, to) => supabase
       .from('protein_logs')
       .select('user_id, log_date, amount_g, kcal')
-      .in('user_id', userIds)
-      .gte('log_date', isNutritionSummarySlot ? addDays(date, -7) : date);
+      .in('user_id', ids)
+      .gte('log_date', isNutritionSummarySlot ? addDays(date, -7) : date)
+      .order('id').range(from, to));
     if (logsErr) return new Response(JSON.stringify({ error: logsErr.message }), { status: 500 });
 
     for (const l of logs || []) {
@@ -201,12 +205,13 @@ Deno.serve(async (req) => {
 
   if (isStreakRiskSlot || isInactivitySlot || isWeeklySummarySlot) {
     const historyStart = addDays(date, -HISTORY_LOOKBACK_DAYS);
-    const { data: history, error: historyErr } = await supabase
+    const { data: history, error: historyErr } = await fetchAllIn(userIds, (ids, from, to) => supabase
       .from('workouts')
       .select('id, user_id, workout_date')
-      .in('user_id', userIds)
+      .in('user_id', ids)
       .eq('completed', true)
-      .gte('workout_date', historyStart);
+      .gte('workout_date', historyStart)
+      .order('id').range(from, to));
     if (historyErr) return new Response(JSON.stringify({ error: historyErr.message }), { status: 500 });
 
     for (const w of history || []) {
@@ -226,12 +231,13 @@ Deno.serve(async (req) => {
       const workoutIdToUser = new Map(lastWeekWorkouts.map((w) => [w.id, w.user_id]));
       const lastWeekIds = lastWeekWorkouts.map((w) => w.id);
       if (lastWeekIds.length > 0) {
-        const { data: sets, error: setsErr } = await supabase
+        const { data: sets, error: setsErr } = await fetchAllIn(lastWeekIds, (ids, from, to) => supabase
           .from('exercise_sets')
           .select('workout_id, carga')
-          .in('workout_id', lastWeekIds)
+          .in('workout_id', ids)
           .eq('completed', true)
-          .not('carga', 'is', null);
+          .not('carga', 'is', null)
+          .order('id').range(from, to));
         if (setsErr) return new Response(JSON.stringify({ error: setsErr.message }), { status: 500 });
         (sets || []).forEach((s) => {
           const uid = workoutIdToUser.get(s.workout_id);
@@ -245,13 +251,14 @@ Deno.serve(async (req) => {
   if (isDiscomfortFollowupSlot) {
     const windowStart = addDays(date, -DISCOMFORT_FOLLOWUP_WINDOW_START);
     const windowEnd = addDays(date, -DISCOMFORT_FOLLOWUP_WINDOW_END);
-    const { data: discomfort, error: discomfortErr } = await supabase
+    const { data: discomfort, error: discomfortErr } = await fetchAllIn(userIds, (ids, from, to) => supabase
       .from('exercise_discomfort')
       .select('id, user_id, exercise_name, log_date, severity')
-      .in('user_id', userIds)
+      .in('user_id', ids)
       .in('severity', ['forte', 'lesao'])
       .gte('log_date', windowStart)
-      .lte('log_date', windowEnd);
+      .lte('log_date', windowEnd)
+      .order('id').range(from, to));
     if (discomfortErr) return new Response(JSON.stringify({ error: discomfortErr.message }), { status: 500 });
 
     for (const d of discomfort || []) {
@@ -264,11 +271,12 @@ Deno.serve(async (req) => {
   const breathDueIds = userIds.filter((id) => breathReminderAt(metaById.get(id)) === time);
   const breathedToday = new Set();
   if (breathDueIds.length) {
-    const { data: sessions, error: breathErr } = await supabase
+    const { data: sessions, error: breathErr } = await fetchAllIn(breathDueIds, (ids, from, to) => supabase
       .from('breathing_sessions')
       .select('user_id')
-      .in('user_id', breathDueIds)
-      .eq('session_date', date);
+      .in('user_id', ids)
+      .eq('session_date', date)
+      .order('id').range(from, to));
     if (breathErr) console.error('breathing_sessions:', breathErr.message);
     for (const s of sessions || []) breathedToday.add(s.user_id);
   }
@@ -277,11 +285,12 @@ Deno.serve(async (req) => {
   const sleepLogDueIds = userIds.filter((id) => sleepLogReminderAt(metaById.get(id)) === time);
   const sleptLogged = new Set();
   if (sleepLogDueIds.length) {
-    const { data: nights, error: sleepErr } = await supabase
+    const { data: nights, error: sleepErr } = await fetchAllIn(sleepLogDueIds, (ids, from, to) => supabase
       .from('sleep_logs')
       .select('user_id')
-      .in('user_id', sleepLogDueIds)
-      .eq('sleep_date', date);
+      .in('user_id', ids)
+      .eq('sleep_date', date)
+      .order('id').range(from, to));
     if (sleepErr) console.error('sleep_logs:', sleepErr.message);
     for (const n of nights || []) sleptLogged.add(n.user_id);
   }

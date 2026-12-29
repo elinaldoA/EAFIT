@@ -11,6 +11,8 @@ type FakeChain = {
   select: () => FakeChain;
   eq: (column?: string) => FakeChain;
   in: () => FakeChain;
+  order: () => FakeChain;
+  range: () => FakeChain;
   delete: () => FakeChain;
   update: () => FakeChain;
   then: (resolve: (v: { data: any; error: any }) => void, reject?: (e: any) => void) => Promise<void>;
@@ -25,6 +27,8 @@ function makeChain(result: { data: any; error: any }, onEq?: (column: string) =>
     select: () => chain,
     eq: (column?: string) => { if (column) onEq?.(column); return chain; },
     in: () => chain,
+    order: () => chain,
+    range: () => chain,
     delete: () => chain,
     update: () => chain,
     then: (resolve, reject) => Promise.resolve(result).then(resolve, reject),
@@ -216,4 +220,28 @@ Deno.test('deleteUserData apaga os convites de personal feitos para o e-mail da 
   await deleteUserData(admin as unknown as SupabaseClient, 'user-1');
 
   assertEquals(rpcCalls, [['ops_forget_trainer_invites', { p_user: 'user-1' }]]);
+});
+
+// Storage que pagina como o de verdade: 100 por vez, se não pedirem outro limite.
+Deno.test('deleteUserData apaga mais de 100 arquivos por pasta, inclusive a foto de perfil', async () => {
+  const many = Array.from({ length: 250 }, (_, i) => ({ name: `${String(i).padStart(3, '0')}.jpg` }));
+  const removed: Record<string, string[]> = {};
+  const { admin } = makeFakeAdmin();
+  admin.storage.from = ((bucket: string) => ({
+    list: (prefix: string, opts?: { limit?: number; offset?: number }) => {
+      const all = bucket === 'run-photos' ? (prefix.includes('/') ? [{ name: 'f.jpg' }] : many) : many;
+      const offset = opts?.offset ?? 0;
+      return Promise.resolve({ data: all.slice(offset, offset + (opts?.limit ?? 100)), error: null });
+    },
+    remove: (paths: string[]) => {
+      (removed[bucket] ??= []).push(...paths);
+      return Promise.resolve({ data: null, error: null });
+    },
+  })) as unknown as typeof admin.storage.from;
+
+  await deleteUserData(admin as unknown as SupabaseClient, 'u');
+
+  assertEquals(removed['progress-photos'].length, 250);
+  assertEquals(removed['avatars'].length, 250);
+  assertEquals(removed['run-photos'].length, 250);
 });

@@ -7,6 +7,7 @@
 // delete-account e admin-users tratam esse passo de formas ligeiramente
 // diferentes (self-service vs. admin).
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
+import { chunks, fetchAll, fetchAllIn } from './paginate.ts';
 
 // Tabelas apagadas por coluna do usuário, filhas antes das pais. A maioria também
 // tem on delete cascade para auth.users — a lista é explícita de propósito: a
@@ -45,32 +46,59 @@ const USER_COLUMNS: [table: string, column: string][] = [
   ['trainers', 'user_id'],
 ];
 
-export async function deleteUserData(admin: SupabaseClient, userId: string): Promise<void> {
-  const { data: workouts, error: wErr } = await admin.from('workouts').select('id').eq('user_id', userId);
-  if (wErr) throw wErr;
-  const workoutIds = (workouts || []).map((w) => w.id);
-  if (workoutIds.length) {
-    const { error } = await admin.from('exercise_sets').delete().in('workout_id', workoutIds);
+// Arquivos de uma pasta do Storage. A listagem vem de 100 em 100 e corta o resto
+// sem avisar: busca todas as páginas antes de apagar.
+const STORAGE_PAGE = 100;
+async function listAll(admin: SupabaseClient, bucket: string, prefix: string): Promise<string[]> {
+  const names: string[] = [];
+  for (let offset = 0; ; offset += STORAGE_PAGE) {
+    const { data, error } = await admin.storage.from(bucket)
+      .list(prefix, { limit: STORAGE_PAGE, offset, sortBy: { column: 'name', order: 'asc' } });
     if (error) throw error;
-    const { error: logErr } = await admin.from('exercise_logs').delete().in('workout_id', workoutIds);
+    names.push(...(data ?? []).map((f) => f.name));
+    if ((data?.length ?? 0) < STORAGE_PAGE) return names;
+  }
+}
+
+async function removeFiles(admin: SupabaseClient, bucket: string, folder: string): Promise<void> {
+  const paths = (await listAll(admin, bucket, folder)).map((name) => `${folder}/${name}`);
+  for (const chunk of chunks(paths)) {
+    const { error } = await admin.storage.from(bucket).remove(chunk);
+    if (error) throw error;
+  }
+}
+
+async function ownedIds(admin: SupabaseClient, table: string, userId: string): Promise<string[]> {
+  const { data, error } = await fetchAll<{ id: string }>((from, to) =>
+    admin.from(table).select('id').eq('user_id', userId).order('id').range(from, to));
+  if (error) throw error;
+  return data!.map((r) => r.id);
+}
+
+export async function deleteUserData(admin: SupabaseClient, userId: string): Promise<void> {
+  const workoutIds = await ownedIds(admin, 'workouts', userId);
+  for (const ids of chunks(workoutIds)) {
+    const { error } = await admin.from('exercise_sets').delete().in('workout_id', ids);
+    if (error) throw error;
+    const { error: logErr } = await admin.from('exercise_logs').delete().in('workout_id', ids);
     if (logErr) throw logErr;
   }
   const { error: delWorkoutsErr } = await admin.from('workouts').delete().eq('user_id', userId);
   if (delWorkoutsErr) throw delWorkoutsErr;
 
-  const { data: plans, error: pErr } = await admin.from('workout_plans').select('id').eq('user_id', userId);
-  if (pErr) throw pErr;
-  const planIds = (plans || []).map((p) => p.id);
+  const planIds = await ownedIds(admin, 'workout_plans', userId);
   if (planIds.length) {
-    const { data: days, error: dErr } = await admin.from('plan_days').select('id').in('plan_id', planIds);
+    const { data: days, error: dErr } = await fetchAllIn<{ id: string }, string>(planIds, (ids, from, to) =>
+      admin.from('plan_days').select('id').in('plan_id', ids).order('id').range(from, to));
     if (dErr) throw dErr;
-    const dayIds = (days || []).map((d) => d.id);
-    if (dayIds.length) {
-      const { error } = await admin.from('plan_exercises').delete().in('plan_day_id', dayIds);
+    for (const ids of chunks(days!.map((d) => d.id))) {
+      const { error } = await admin.from('plan_exercises').delete().in('plan_day_id', ids);
       if (error) throw error;
     }
-    const { error: delDaysErr } = await admin.from('plan_days').delete().in('plan_id', planIds);
-    if (delDaysErr) throw delDaysErr;
+    for (const ids of chunks(planIds)) {
+      const { error } = await admin.from('plan_days').delete().in('plan_id', ids);
+      if (error) throw error;
+    }
   }
   const { error: delPlansErr } = await admin.from('workout_plans').delete().eq('user_id', userId);
   if (delPlansErr) throw delPlansErr;
@@ -90,23 +118,12 @@ export async function deleteUserData(admin: SupabaseClient, userId: string): Pro
   const { error: auditErr } = await admin.from('admin_audit_log').update({ details: null }).eq('target_user_id', userId);
   if (auditErr) throw auditErr;
 
-  const { data: files, error: listErr } = await admin.storage.from('progress-photos').list(userId);
-  if (listErr) throw listErr;
-  if (files?.length) {
-    const { error: removeErr } = await admin.storage.from('progress-photos').remove(files.map((f) => `${userId}/${f.name}`));
-    if (removeErr) throw removeErr;
-  }
-
+  await removeFiles(admin, 'progress-photos', userId);
+  // Foto de perfil: bucket público, não pode sobrar depois da exclusão.
+  await removeFiles(admin, 'avatars', userId);
   // Fotos de corrida: <dono>/<corrida>/<arquivo> — uma pasta por corrida.
-  const { data: runFolders, error: runListErr } = await admin.storage.from('run-photos').list(userId);
-  if (runListErr) throw runListErr;
-  for (const folder of runFolders || []) {
-    const { data: runFiles, error: runFilesErr } = await admin.storage.from('run-photos').list(`${userId}/${folder.name}`);
-    if (runFilesErr) throw runFilesErr;
-    if (runFiles?.length) {
-      const { error: runRemoveErr } = await admin.storage.from('run-photos').remove(runFiles.map((f) => `${userId}/${folder.name}/${f.name}`));
-      if (runRemoveErr) throw runRemoveErr;
-    }
+  for (const folder of await listAll(admin, 'run-photos', userId)) {
+    await removeFiles(admin, 'run-photos', `${userId}/${folder}`);
   }
 
   const { error: profileErr } = await admin.from('profiles').delete().eq('id', userId);
