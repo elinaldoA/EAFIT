@@ -146,7 +146,7 @@ function Materials({ campaign }) {
   const fileRef = useRef(null);
 
   const load = useCallback(() => {
-    fetchCampaignMaterials(campaign.id).then(setItems).catch(err => { setMsg(`Erro: ${err.message}`); setItems([]); });
+    fetchCampaignMaterials(campaign.id).then(setItems).catch(err => setMsg(`Erro: ${err.message}`));
   }, [campaign.id]);
   useEffect(() => { load(); }, [load]);
 
@@ -208,7 +208,7 @@ function Materials({ campaign }) {
         </div>
       </form>
       {msg && <p className="form-msg form-msg--error" role="alert">{msg}</p>}
-      {items === null ? <Loading /> : items.length === 0
+      {items === null ? (!msg && <Loading />) : items.length === 0
         ? <p className="card-note" style={{ margin: 0 }}>Nenhum material nesta campanha.</p>
         : (
           <ul className="dist" style={{ gap: 6 }}>
@@ -334,7 +334,7 @@ export default function PartnerCampaigns() {
   const [msg, setMsg] = useState('');
 
   const load = useCallback(() => {
-    fetchCampaigns().then(setList).catch(err => { setError(err.message); setList([]); });
+    fetchCampaigns().then(rows => { setList(rows); setError(''); }).catch(err => setError(err.message));
   }, []);
   useEffect(() => { load(); }, [load]);
 
@@ -388,7 +388,7 @@ export default function PartnerCampaigns() {
       {msg && <p className={`form-msg ${msg.startsWith('Erro') ? 'form-msg--error' : 'form-msg--ok'}`} role={msg.startsWith('Erro') ? 'alert' : 'status'}>{msg}</p>}
       {error && <p className="form-msg form-msg--error" role="alert">{error}</p>}
 
-      {list === null ? <Loading /> : list.length === 0 ? (
+      {list === null ? (!error && <Loading />) : list.length === 0 ? (
         <EmptyState icon="📣" label="Nenhuma campanha ainda. Crie a primeira: ela aparece no app dos parceiros quando for publicada." />
       ) : (
         <div className="card">

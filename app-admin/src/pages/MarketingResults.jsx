@@ -11,6 +11,8 @@ import MarketingTiming from '../components/MarketingTiming';
 import MarketingWeekly from '../components/MarketingWeekly';
 import EmptyState from '../components/EmptyState';
 import { Paged } from '../components/ShowMore';
+import LoadError from '../components/LoadError';
+import { softFail } from '../lib/softFail';
 
 const PERIODS = [
   { days: 7, label: '7 dias' },
@@ -43,18 +45,20 @@ export default function MarketingResults() {
   const [editing, setEditing] = useState(null); // { key, accountId, externalId, text }
   const [rowBusy, setRowBusy] = useState('');
 
+  const [loadError, setLoadError] = useState('');
+
   const loadMetrics = useCallback(async () => {
     try {
       setMetrics(await fetchMetrics());
+      setLoadError('');
     } catch (err) {
-      setMsg(`Erro: ${err.message}`);
-      setMetrics([]);
+      setLoadError(`Erro: ${err.message}`);
     }
   }, []);
 
   useEffect(() => {
     loadMetrics();
-    fetchAccounts().then(setAccounts).catch(() => setAccounts([]));
+    fetchAccounts().then(setAccounts).catch(softFail('Resultados: contas conectadas'));
   }, [loadMetrics]);
 
   useEffect(() => {
@@ -63,8 +67,7 @@ export default function MarketingResults() {
     fetchConversion(days).then(r => { if (alive) setConversion(r); }).catch(err => {
       if (alive) { setMsg(`Erro: ${err.message}`); setConversion([]); }
     });
-    // Sem a migration aplicada a lista por post só fica vazia; não é erro da tela.
-    fetchContentConversion(days).then(r => { if (alive) setByPost(r); }).catch(() => { if (alive) setByPost([]); });
+    fetchContentConversion(days).then(r => { if (alive) setByPost(r); }).catch(err => { softFail('Resultados: cadastros por post')(err); if (alive) setByPost([]); });
     return () => { alive = false; };
   }, [days]);
 
@@ -264,7 +267,8 @@ export default function MarketingResults() {
           </div>
         </div>
 
-        {!metrics && <Loading />}
+        {loadError && <LoadError message={loadError} onRetry={loadMetrics} />}
+        {!metrics && !loadError && <Loading />}
         {metrics && metrics.length === 0 && (
           <EmptyState icon="📊" label="Ainda sem métricas. Clique em “Atualizar métricas” para buscar nas redes." />
         )}

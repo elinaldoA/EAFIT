@@ -8,6 +8,7 @@ import Loading from '../components/Loading';
 import AdminAccessEditor from '../components/AdminAccessEditor';
 import { useAdminAccess } from '../context/useAdminAccess';
 import { ROLE_LABELS, fetchAccessList } from '../lib/adminAccess';
+import { softFail } from '../lib/softFail';
 
 // Quem tem acesso ao painel hoje. Promover alguém continua em Usuários →
 // Ações (é lá que se escolhe a pessoa); aqui dá para conferir e remover.
@@ -28,8 +29,8 @@ export default function Admins() {
     try {
       setRows(await fetchAdmins());
       setError('');
-      // Permissões são de migration nova: sem ela, a lista segue sem a coluna.
-      fetchAccessList().then(list => setAccess(Object.fromEntries(list.map(a => [a.id, a])))).catch(() => setAccess({}));
+      // Permissões são complementares: se falharem, a lista segue sem a coluna.
+      fetchAccessList().then(list => setAccess(Object.fromEntries(list.map(a => [a.id, a])))).catch(err => { softFail('Administradores: permissões')(err); setAccess({}); });
     } catch (err) {
       setError(err.message);
     } finally {

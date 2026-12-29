@@ -1,5 +1,6 @@
 import { db } from './supabase';
 import { fetchAllRows } from './paged';
+import { softFail } from './softFail';
 
 export const PAGE_SIZE = 50;
 
@@ -17,8 +18,8 @@ export async function fetchDeactivatedIds() {
   try {
     const rows = await fetchAllRows(() => db.from('account_deactivations').select('user_id').order('user_id'));
     return new Set(rows.map(r => r.user_id));
-  } catch {
-    return new Set();
+  } catch (err) {
+    return softFail('Usuários: contas desativadas', new Set())(err);
   }
 }
 
@@ -30,8 +31,8 @@ export async function fetchProviders(ids) {
     const { data, error } = await db.rpc('admin_user_providers', { p_ids: ids });
     if (error) throw error;
     return new Map((data || []).map(r => [r.up_id, r.up_providers || []]));
-  } catch {
-    return new Map();
+  } catch (err) {
+    return softFail('Usuários: forma de login', new Map())(err);
   }
 }
 
@@ -42,8 +43,8 @@ export async function fetchCountries(ids) {
     const { data, error } = await db.rpc('admin_user_countries', { p_ids: ids });
     if (error) throw error;
     return new Map((data || []).map(r => [r.uco_id, r.uco_country]));
-  } catch {
-    return new Map();
+  } catch (err) {
+    return softFail('Usuários: país', new Map())(err);
   }
 }
 
@@ -53,8 +54,8 @@ export async function fetchCountrySummary() {
     const { data, error } = await db.rpc('admin_users_by_country');
     if (error) throw error;
     return (data || []).map(r => ({ country: r.ubc_country, users: Number(r.ubc_users) }));
-  } catch {
-    return [];
+  } catch (err) {
+    return softFail('Usuários: contas por país', [])(err);
   }
 }
 
@@ -63,8 +64,8 @@ export async function fetchPlaceSummary() {
   try {
     const rows = await fetchAllRows(() => db.rpc('admin_users_by_place').order('ubp_country').order('ubp_state').order('ubp_city'));
     return rows.map(r => ({ country: r.ubp_country, state: r.ubp_state, city: r.ubp_city, users: Number(r.ubp_users) }));
-  } catch {
-    return [];
+  } catch (err) {
+    return softFail('Usuários: contas por cidade', [])(err);
   }
 }
 

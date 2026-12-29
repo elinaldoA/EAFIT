@@ -1,6 +1,7 @@
 import { db } from './supabase';
 import { deleteFeedEvent, setFeedBlock } from './community';
 import { saveSetting } from './appSettings';
+import { softFail } from './softFail';
 
 // Moderação do feed (Comunidade → Moderação): denúncias do app e sinalização
 // por palavras bloqueadas. SQL em supabase/migrations/20261128130000_feed_reports.sql.
@@ -32,7 +33,7 @@ export function parseWords(text) {
 export async function fetchModeration(status = 'aberta') {
   const [reports, flags, words] = await Promise.all([
     rpcRows('admin_feed_reports', { p_status: status }),
-    rpcRows('admin_feed_flags').catch(() => []),
+    rpcRows('admin_feed_flags').catch(softFail('Moderação: palavras sinalizadas', [])),
     db.from('app_settings').select('value').eq('key', WORDS_KEY).maybeSingle(),
   ]);
   if (words.error) throw words.error;

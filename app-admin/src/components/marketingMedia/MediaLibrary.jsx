@@ -153,7 +153,7 @@ export default function MediaLibrary({ items, shared, load, msg, setMsg, busy, s
           </div>
         </div>
       )}
-      {!items && <Loading />}
+      {!items && !msg?.startsWith('Erro') && <Loading />}
       {items && items.length === 0 && <EmptyState icon="🖼️" label="Nada aqui ainda: envie um arquivo ou crie uma arte com um print." />}
       {items && items.length > 0 && (
         <Paged items={items} size={24}>{visible => (

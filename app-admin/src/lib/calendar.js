@@ -1,6 +1,7 @@
 import { db } from './supabase';
 import { fetchSettings, seasonThemeLabel } from './appSettings';
 import { fetchChallenges, todayStr } from './community';
+import { softFail } from './softFail';
 
 // Calendário editorial (Comunicação → Calendário): tudo o que tem data e
 // aparece para os usuários — temas de temporada, aviso do app, envios
@@ -82,16 +83,18 @@ export async function fetchCalendar() {
   const [settings, broadcasts, challenges, surveys, experiments] = await Promise.all([
     fetchSettings(),
     db.from('scheduled_broadcasts').select('id, title, scheduled_at, sent_at').order('scheduled_at', { ascending: true }).limit(500),
-    fetchChallenges().catch(() => []),
+    fetchChallenges().catch(softFail('Calendário: desafios', [])),
     db.from('surveys').select('id, question, active, starts_on, ends_on, created_at'),
     db.from('experiments').select('key, name, status, started_at, ended_at'),
   ]);
   if (broadcasts.error) throw broadcasts.error;
+  if (surveys.error) softFail('Calendário: pesquisas')(surveys.error);
+  if (experiments.error) softFail('Calendário: experimentos')(experiments.error);
   return {
     settings,
     broadcasts: broadcasts.data || [],
     challenges,
-    // Pesquisas e experimentos são de migrations novas: sem a tabela, o calendário segue sem eles.
+    // Pesquisas e experimentos são complementares: se falharem, o calendário segue sem eles.
     surveys: surveys.error ? [] : surveys.data || [],
     experiments: experiments.error ? [] : experiments.data || [],
   };

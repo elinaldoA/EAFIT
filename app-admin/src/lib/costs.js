@@ -89,7 +89,8 @@ export async function fetchCosts() {
     db.from('usage_snapshots').select('*').order('day', { ascending: true }).limit(120),
     db.from('app_settings').select('value').eq('key', 'cost_plan').maybeSingle(),
   ]);
-  if (now.error) throw now.error;
+  // Sem o plano gravado, a tela mostraria o padrão e "Salvar" passaria por cima dele.
+  for (const r of [now, snaps, setting]) if (r.error) throw r.error;
   return {
     usage: mapUsage(now.data?.[0]),
     snapshots: (snaps.data || []).map(mapSnapshot),

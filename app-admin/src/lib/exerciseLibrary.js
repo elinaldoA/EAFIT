@@ -1,4 +1,5 @@
 import { db } from './supabase';
+import { softFail } from './softFail';
 
 export const TIPOS = [
   { value: 'composto', label: 'Composto' },
@@ -89,7 +90,10 @@ export async function fetchLibrary() {
     db.from('exercise_media').select('nome'),
     db.rpc('admin_exercise_usage'),
   ]);
-  // Mídia e uso são complementares: se falharem, a lista ainda abre.
+  // Mídia e uso são complementares: se falharem, a lista ainda abre, mas avisa (os zeros
+  // tiram o alerta de "exercício em uso" antes de renomear ou excluir).
+  if (media.error) softFail('Biblioteca: mídia própria')(media.error);
+  if (usage.error) softFail('Biblioteca: uso em planos e dores')(usage.error);
   const withMedia = new Set((media.data || []).map(m => m.nome));
   const usageByName = new Map((usage.data || []).map(u => [u.nome, u]));
   return lib.map(r => ({

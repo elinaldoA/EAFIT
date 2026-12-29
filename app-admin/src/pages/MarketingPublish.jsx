@@ -32,6 +32,8 @@ import StepWhere from '../components/marketingPublish/StepWhere';
 import StepContent from '../components/marketingPublish/StepContent';
 import StepWhen from '../components/marketingPublish/StepWhen';
 import HistoryTab from '../components/marketingPublish/HistoryTab';
+import LoadError from '../components/LoadError';
+import { softFail } from '../lib/softFail';
 
 // Marketing → Publicar: um post para várias redes, na hora ou agendado. A fila
 // (marketing_post_targets) é processada pela Edge Function marketing; aqui só
@@ -65,16 +67,19 @@ export default function MarketingPublish() {
   const [videoDuration, setVideoDuration] = useState(null);
   const videos = useMemo(() => exerciseVideoList(), []);
 
+  const [postsError, setPostsError] = useState('');
+  const [accountsError, setAccountsError] = useState('');
+
   const loadPosts = useCallback(async () => {
     try {
       // Os mais recentes (histórico) + todos os agendados ainda por sair: a agenda não pode
       // perder um agendamento só porque depois dele foram criados muitos outros posts.
-      const [recent, scheduled] = await Promise.all([fetchPosts(postLimit), fetchScheduledPosts().catch(() => [])]);
+      const [recent, scheduled] = await Promise.all([fetchPosts(postLimit), fetchScheduledPosts().catch(softFail('Publicar: agendamentos', []))]);
       const seen = new Set(recent.map(p => p.id));
       setPosts([...recent, ...scheduled.filter(p => !seen.has(p.id))].sort((a, b) => new Date(b.created_at) - new Date(a.created_at)));
+      setPostsError('');
     } catch (err) {
-      setMsg(`Erro: ${err.message}`);
-      setPosts([]);
+      setPostsError(`Erro: ${err.message}`);
     }
   }, [postLimit]);
 
@@ -83,7 +88,7 @@ export default function MarketingPublish() {
       setAccounts(list);
       // O TikTok não vem marcado: só posta com a conta privada até a auditoria do app.
       setSelectedAccounts(new Set(list.filter(a => a.status === 'ok' && a.platform !== 'tiktok').map(a => a.id)));
-    }).catch(err => { setMsg(`Erro: ${err.message}`); setAccounts([]); });
+    }).catch(err => setAccountsError(`Erro: ${err.message}`));
   }, []);
 
   // A biblioteca é a busca mais pesada e só serve a Novo post e à Fila: não carrega na Agenda.
@@ -92,7 +97,7 @@ export default function MarketingPublish() {
   useEffect(() => {
     if (!needsLibrary || libraryLoaded) return;
     setLibraryLoaded(true);
-    fetchMedia().then(setLibrary).catch(() => setLibrary([]));
+    fetchMedia().then(setLibrary).catch(softFail('Publicar: biblioteca de mídia'));
   }, [needsLibrary, libraryLoaded]);
 
   useEffect(() => { loadPosts(); }, [loadPosts]);
@@ -285,7 +290,7 @@ export default function MarketingPublish() {
     <PostEditor p={p} editing={editing} setEditing={setEditing} editBusy={editBusy} onEdit={handleEdit} onRepost={handleRepost} />
   );
 
-  if (!accounts) return <Loading />;
+  if (!accounts) return accountsError ? <LoadError message={accountsError} /> : <Loading />;
 
   const shownVideos = videos.filter(v => v.label.toLowerCase().includes(videoQuery.trim().toLowerCase()));
   const pickerItems = pickerTab === 'library'
@@ -360,7 +365,7 @@ export default function MarketingPublish() {
       {tab === 'historico' && (
         <HistoryTab
           posts={posts} shownPosts={shownPosts} historyFilter={historyFilter} setHistoryFilter={setHistoryFilter}
-          refreshing={refreshing} onRefresh={handleRefresh} msg={msg} postLimit={postLimit}
+          refreshing={refreshing} onRefresh={handleRefresh} msg={msg} loadError={postsError} onRetry={loadPosts} postLimit={postLimit}
           onMore={() => setPostLimit(n => n + POSTS_PAGE)}
           renderPost={p => (
             <PostCard key={p.id} p={p} byId={byId} editing={editing} tools={postButtons(p)} editor={postEditor(p)} onRetry={handleRetry} />

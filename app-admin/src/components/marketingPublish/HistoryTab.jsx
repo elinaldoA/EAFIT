@@ -2,9 +2,10 @@ import { Paged } from '../ShowMore';
 import Loading from '../Loading';
 import EmptyState from '../EmptyState';
 import { HISTORY_FILTERS } from './constants';
+import LoadError from '../LoadError';
 
 export default function HistoryTab({
-  posts, shownPosts, historyFilter, setHistoryFilter, refreshing, onRefresh, msg, postLimit, onMore, renderPost,
+  posts, shownPosts, historyFilter, setHistoryFilter, refreshing, onRefresh, msg, loadError, onRetry, postLimit, onMore, renderPost,
 }) {
   return (
     <section className="card stack">
@@ -25,7 +26,8 @@ export default function HistoryTab({
             ))}
           </div>
         )}
-        {!posts && <Loading />}
+        {loadError && <LoadError message={loadError} onRetry={onRetry} />}
+        {!posts && !loadError && <Loading />}
         {posts && posts.length === 0 && <EmptyState icon="📣" label="Nenhum post ainda." />}
         {posts && posts.length > 0 && shownPosts.length === 0 && <p className="user-detail__meta">Nenhum post nesta situação.</p>}
         {posts && <Paged items={shownPosts} size={15} resetKey={historyFilter}>{visible => visible.map(p => renderPost(p))}</Paged>}

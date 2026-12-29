@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { db } from '../lib/supabase';
 import { useConfirm } from '../context/confirmContext';
 import RequireArea from './RequireArea';
+import { softFail } from '../lib/softFail';
 
 const STATUS = {
   friend: { label: 'amigos', badge: 'badge--ok' },
@@ -22,7 +23,7 @@ export default function UserFriendsCard({ userId }) {
       const { data, error } = await db.rpc('admin_user_friendships', { p_user: userId });
       if (error) throw error;
       setRows(data || []);
-    } catch { /* complemento da tela */ }
+    } catch (err) { softFail('Usuário: amigos')(err); }
   }, [userId]);
 
   useEffect(() => { if (userId) load(); }, [userId, load]);

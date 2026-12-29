@@ -14,17 +14,17 @@ export default function MinVersionCard({ saved, adminId, onSaved }) {
 
   useEffect(() => {
     let active = true;
-    fetchClientBreakdown(30).then(r => { if (active) setRows(r); }).catch(() => { if (active) setRows([]); });
+    fetchClientBreakdown(30).then(r => { if (active) setRows(r); }).catch(() => { if (active) setRows(false); }); // false = não carregou
     return () => { active = false; };
   }, []);
 
-  const share = useMemo(() => versionShare(rows, draft.version.trim()), [rows, draft.version]);
+  const share = useMemo(() => versionShare(rows || null, draft.version.trim()), [rows, draft.version]);
   const v = draft.version.trim();
   const valid = v === '' || isVersion(v);
   const dirty = v !== saved.version || draft.mode !== saved.mode || draft.message.trim() !== saved.message;
 
   async function save() {
-    if (v && draft.mode === 'block' && !await ask(`Bloquear o app para quem está abaixo da ${v} (${share.below} pessoa(s) nos últimos 30 dias) até atualizar?`)) return;
+    if (v && draft.mode === 'block' && !await ask(`Bloquear o app para quem está abaixo da ${v} (${rows ? `${share.below} pessoa(s) nos últimos 30 dias` : 'não deu para contar quantas pessoas'}) até atualizar?`)) return;
     setBusy(true);
     setMsg('');
     try {
@@ -71,7 +71,9 @@ export default function MinVersionCard({ saved, adminId, onSaved }) {
       </label>
       {!valid && <p className="form-msg form-msg--error" role="alert">Use o formato 1, 1.4 ou 1.4.2.</p>}
 
-      {rows === null ? <p className="card-note" style={{ margin: 0 }}>Carregando versões…</p> : share.list.length === 0 ? (
+      {rows === false ? (
+        <p className="form-msg form-msg--error" role="alert">Não foi possível carregar as versões em uso.</p>
+      ) : rows === null ? <p className="card-note" style={{ margin: 0 }}>Carregando versões…</p> : share.list.length === 0 ? (
         <p className="card-note" style={{ margin: 0 }}>Nenhum acesso com versão registrada nos últimos 30 dias.</p>
       ) : (
         <div>

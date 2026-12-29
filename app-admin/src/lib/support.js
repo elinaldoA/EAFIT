@@ -1,6 +1,7 @@
 import { db } from './supabase';
 import { KIND_LABELS as FEEDBACK_KINDS, replyToFeedback, updateFeedback } from './feedback';
 import { TOPIC_LABELS, replyMailto, setContactStatus } from './contactMessages';
+import { softFail } from './softFail';
 
 // Central de suporte (Acompanhamento → Central de suporte): feedback do app e
 // contato do site numa fila só. SQL em
@@ -57,7 +58,7 @@ export async function fetchSupportQueue(view) {
   const [rows, stats, admins] = await Promise.all([
     rpcRows('admin_support_queue', { p_status: status, max_rows: 300 }),
     rpcRows('admin_support_stats'),
-    rpcRows('admin_list_admin_accounts').catch(() => []),
+    rpcRows('admin_list_admin_accounts').catch(softFail('Suporte: lista de responsáveis', [])),
   ]);
   const s = stats[0] || {};
   return {

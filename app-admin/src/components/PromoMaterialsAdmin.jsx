@@ -30,7 +30,6 @@ export default function PromoMaterialsAdmin() {
       setItems(await fetchPromoMaterials());
     } catch (err) {
       setMsg(`Erro: ${err.message}`);
-      setItems([]);
     }
   }, []);
 

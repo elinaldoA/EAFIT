@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { fetchAds, fetchConversion, trendingPosts, weeklySummary } from '../lib/marketing';
 import Loading from './Loading';
+import { softFail } from '../lib/softFail';
 
 const fmt = n => (n === null || n === undefined ? '–' : Number(n).toLocaleString('pt-BR'));
 const firstLine = text => (String(text || '').split('\n')[0] || '(sem legenda)').slice(0, 90);
@@ -30,8 +31,8 @@ export default function MarketingWeekly({ metrics = [], accounts = [] }) {
 
   useEffect(() => {
     let alive = true;
-    fetchAds(7).then(r => { if (alive) setAds(r.ads || []); }).catch(() => { if (alive) setAds([]); });
-    fetchConversion(7).then(r => { if (alive) setConversion(r); }).catch(() => { if (alive) setConversion([]); });
+    fetchAds(7).then(r => { if (alive) setAds(r.ads || []); }).catch(err => { softFail('Resumo da semana: anúncios')(err); if (alive) setAds([]); });
+    fetchConversion(7).then(r => { if (alive) setConversion(r); }).catch(err => { softFail('Resumo da semana: cadastros')(err); if (alive) setConversion([]); });
     return () => { alive = false; };
   }, []);
 

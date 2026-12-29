@@ -14,7 +14,6 @@ export function useMediaLibrary(onError) {
       setItems(await fetchMedia());
     } catch (err) {
       onError(`Erro: ${err.message}`);
-      setItems([]);
     }
     try {
       const map = new Map();

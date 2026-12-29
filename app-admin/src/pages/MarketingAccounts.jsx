@@ -5,6 +5,7 @@ import { formatDate } from '../lib/userDetailHelpers';
 import Loading from '../components/Loading';
 import EmptyState from '../components/EmptyState';
 import { useConfirm } from '../context/confirmContext';
+import LoadError from '../components/LoadError';
 
 // Marketing → Contas conectadas: liga as redes da EAFIT por OAuth (Meta e
 // TikTok). A volta do login cai aqui com ?conectado=… ou ?erro=….
@@ -20,12 +21,14 @@ export default function MarketingAccounts() {
     return '';
   });
 
+  const [loadError, setLoadError] = useState('');
+
   const load = useCallback(async () => {
     try {
       setAccounts(await fetchAccounts());
+      setLoadError('');
     } catch (err) {
-      setMsg(`Erro: ${err.message}`);
-      setAccounts([]);
+      setLoadError(`Erro: ${err.message}`);
     }
   }, []);
 
@@ -94,7 +97,8 @@ export default function MarketingAccounts() {
         {msg && <p className={`form-msg ${msg.startsWith('Erro') ? 'form-msg--error' : 'form-msg--ok'}`} role={msg.startsWith('Erro') ? 'alert' : 'status'}>{msg}</p>}
       </section>
 
-      {!accounts && <Loading />}
+      {loadError && <LoadError message={loadError} onRetry={load} />}
+      {!accounts && !loadError && <Loading />}
       {accounts && accounts.length === 0 && <EmptyState icon="🔌" label="Nenhuma rede conectada ainda." />}
       {accounts && accounts.length > 0 && (
         <div className="table-wrap">

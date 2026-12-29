@@ -39,6 +39,7 @@ export async function fetchLeague(month) {
     db.from('app_settings').select('value').eq('key', 'league').maybeSingle(),
   ]);
   if (standings.error) throw standings.error;
+  if (setting.error) throw setting.error; // senão a tela diria "liga desligada"
   const rows = (standings.data || []).map(mapStanding);
   return { rows, closed: rows.some(r => r.closed), enabled: !!setting.data?.value?.enabled };
 }

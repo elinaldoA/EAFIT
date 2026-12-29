@@ -9,6 +9,7 @@ import EmptyState from '../components/EmptyState';
 import HealthHidden from '../components/HealthHidden';
 import { useAdminAccess } from '../context/useAdminAccess';
 import LineChart from '../components/charts/LineChart';
+import { softFail } from '../lib/softFail';
 
 const PERIODS = [7, 14, 30];
 
@@ -45,12 +46,12 @@ export default function Wellbeing() {
     setError('');
     // Proteína é buscada à parte: antes de a migration admin_protein_insights
     // rodar no banco as RPCs não existem, e isso não pode derrubar a tela.
-    const kcal = fetchKcalOverview(days).catch(() => null);
+    const kcal = fetchKcalOverview(days).catch(softFail('Bem-estar: calorias', null));
     const protein = Promise.all([fetchProteinOverview(days), fetchProteinByDay(days), kcal])
       .then(([overview, byDay, kcalOv]) => (overview ? { overview, byDay, kcal: kcalOv } : null))
-      .catch(() => null);
+      .catch(softFail('Bem-estar: proteína', null));
     // Diário por refeição: migration admin_nutrition_diary, também opcional.
-    const diary = fetchNutritionDiary(days).catch(() => null);
+    const diary = fetchNutritionDiary(days).catch(softFail('Bem-estar: diário', null));
     Promise.all([fetchWellbeingOverview(days), fetchWellbeingByDay(days), seesHealth ? fetchLowCheckinUsers(days) : null, protein, diary])
       .then(([overview, byDay, low, prot, dia]) => { if (active) setData({ overview, byDay, low, protein: prot, diary: dia }); })
       .catch(err => { if (active) setError(err.message); })

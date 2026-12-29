@@ -7,6 +7,7 @@ import LoadError from '../components/LoadError';
 import {
   HISTORY_FILTERS, fetchBroadcastHistory, filterHistory, mergeHistory,
 } from '../lib/broadcastHistory';
+import { softFail } from '../lib/softFail';
 
 const ORIGIN_LABEL = { manual: 'Manual', scheduled: 'Agendada', auto: 'Automática' };
 
@@ -23,7 +24,7 @@ export default function BroadcastHistory() {
 
   useEffect(() => {
     let active = true;
-    Promise.all([fetchBroadcastHistory(300), fetchUsers().catch(() => [])])
+    Promise.all([fetchBroadcastHistory(300), fetchUsers().catch(softFail('Histórico: e-mails dos destinatários', []))])
       .then(([{ audit, auto }, users]) => {
         if (!active) return;
         const emailById = Object.fromEntries(users.map(u => [u.id, u.email]));

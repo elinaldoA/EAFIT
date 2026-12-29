@@ -3,6 +3,7 @@ import { AD_STATUS_LABEL, KIND_LABEL, PLATFORMS, adSignups, adTotals, fetchAds, 
 import Loading from './Loading';
 import EmptyState from './EmptyState';
 import { Paged } from './ShowMore';
+import { softFail } from '../lib/softFail';
 
 const SUGGEST_KINDS = [{ key: '', label: 'Todos' }, { key: 'reel', label: 'Reels' }, { key: 'carousel', label: 'Carrosséis' }, { key: 'image', label: 'Fotos' }, { key: 'story', label: 'Stories' }];
 
@@ -31,8 +32,7 @@ export default function MarketingAds({ days, metrics = [], accounts: networkAcco
     setData(null);
     setError('');
     fetchAds(days).then(r => { if (alive) setData(r); }).catch(err => { if (alive) setError(err.message); });
-    // Sem a migration ou sem links de anúncio a coluna de cadastros só fica vazia.
-    fetchAdsConversion(days).then(r => { if (alive) setConv(r); }).catch(() => { if (alive) setConv([]); });
+    fetchAdsConversion(days).then(r => { if (alive) setConv(r); }).catch(err => { softFail('Anúncios: cadastros')(err); if (alive) setConv([]); });
     return () => { alive = false; };
   }, [days]);
 

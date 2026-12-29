@@ -7,6 +7,7 @@ import Loading from '../components/Loading';
 import EmptyState from '../components/EmptyState';
 import { Paged } from '../components/ShowMore';
 import MarketingAutoReply from '../components/MarketingAutoReply';
+import LoadError from '../components/LoadError';
 
 const FILTERS = [
   { key: 'open', label: 'Sem resposta' },
@@ -23,16 +24,17 @@ export default function MarketingComments() {
   const [drafts, setDrafts] = useState({});
   const [busy, setBusy] = useState('');
   const [msg, setMsg] = useState('');
+  const [loadError, setLoadError] = useState('');
 
   // `reset` mostra o carregando só ao trocar de filtro; depois de responder ou
   // ocultar a lista atualiza no lugar, sem pular a tela para o topo.
   const load = useCallback(async (reset = false) => {
     if (reset) setComments(null);
+    setLoadError('');
     try {
       setComments(await fetchComments({ filter, platform }));
     } catch (err) {
-      setMsg(`Erro: ${err.message}`);
-      setComments([]);
+      setLoadError(`Erro: ${err.message}`);
     }
   }, [filter, platform]);
   useEffect(() => { load(true); }, [load]);
@@ -113,7 +115,8 @@ export default function MarketingComments() {
       </div>
 
       {msg && <p className={`form-msg ${msg.startsWith('Erro') ? 'form-msg--error' : 'form-msg--ok'}`} role={msg.startsWith('Erro') ? 'alert' : 'status'}>{msg}</p>}
-      {!comments && <Loading />}
+      {loadError && <LoadError message={loadError} onRetry={() => load()} />}
+      {!comments && !loadError && <Loading />}
       {comments && comments.length === 0 && (
         <EmptyState icon="💬" label={filter === 'open' ? 'Tudo respondido por aqui.' : 'Nenhum comentário.'} />
       )}

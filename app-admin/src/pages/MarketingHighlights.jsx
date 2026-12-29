@@ -7,6 +7,7 @@ import { PLATFORMS, createPost, fetchAccounts, printUrl, uploadMedia, validatePo
 import { canRenderReels, renderHighlight } from '../lib/reelVideo';
 import logoMark from '../assets/logo-mark.png';
 import { useConfirm } from '../context/confirmContext';
+import { softFail } from '../lib/softFail';
 
 // Pré-visualização pequena (a imagem final é 1080×1920); o círculo tracejado mostra o que
 // o Instagram deixa visível na capa do destaque.
@@ -74,7 +75,7 @@ export default function MarketingHighlights() {
       const usable = (list || []).filter(a => (a.platform === 'instagram' || a.platform === 'facebook') && a.status === 'ok');
       setAccounts(usable);
       setPicked(usable.filter(a => a.platform === 'instagram').map(a => a.id));
-    }).catch(() => { if (alive) setAccounts([]); });
+    }).catch(err => { softFail('Destaques: contas conectadas')(err); if (alive) setAccounts([]); });
     return () => { alive = false; };
   }, []);
 
