@@ -143,8 +143,12 @@ Deno.serve(async (req) => {
         }
         const { error: updErr } = await admin.auth.admin.updateUserById(targetUserId, attrs);
         if (updErr) throw updErr;
-        if (emailChanged) await admin.from('profiles').update({ email: newEmail }).eq('id', targetUserId);
         await logAudit(admin, callerId, targetUserId, 'updateProfile', emailChanged ? { ...fields, email: newEmail } : fields);
+        // Grava mesmo sem troca no login: se esta parte falhou antes, salvar de novo acerta o perfil.
+        if (newEmail) {
+          const { error: profErr } = await admin.from('profiles').update({ email: newEmail }).eq('id', targetUserId);
+          if (profErr) throw profErr;
+        }
         return json({ ok: true });
       }
 
@@ -166,6 +170,7 @@ Deno.serve(async (req) => {
     }
   } catch (err) {
     console.error('admin-users error:', err);
-    return json({ error: err instanceof Error ? err.message : String(err) }, 500);
+    // Erro do banco vem como objeto simples, não como Error: String() daria "[object Object]".
+    return json({ error: (err as { message?: string })?.message || String(err) }, 500);
   }
 });
