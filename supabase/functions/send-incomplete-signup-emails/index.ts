@@ -16,6 +16,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { isAuthorizedCronRequest } from '../_shared/cronAuth.ts';
 import { sendEmailBatch } from '../_shared/email.ts';
+import { sendOnce } from '../_shared/sendOnce.ts';
 import { configureVapid, sendWebPush } from '../_shared/webpush.ts';
 import { loadLangs } from '../_shared/lang.ts';
 import type { Quiet } from '../_shared/quietHours.ts';
@@ -160,7 +161,14 @@ Deno.serve(async (req) => {
     queue.push(await bulkEmailItem(t.user, (lang, name) => incompleteSignupEmail(lang, t.kind, t.step, name), env, 'cadastro-incompleto'));
   }
   const emailed = new Set<string>();
-  const sentCount = await sendEmailBatch(queue, undefined, (index) => emailed.add(emailTargets[index].user.id));
+  const sentCount = await sendEmailBatch(queue, undefined, (index) => emailed.add(emailTargets[index].user.id),
+    async (index, send) => {
+      const { user, step } = emailTargets[index];
+      const result = await sendOnce(supabase, `cadastro:${step}`, user.id, send);
+      // Saiu numa execução anterior que não chegou a registrar: registra agora.
+      if (result === 'taken') emailed.add(user.id);
+      return result === 'sent';
+    });
 
   // Push.
   const pushTargets = batch.filter(canPush);
@@ -172,11 +180,16 @@ Deno.serve(async (req) => {
     for (const t of pushTargets) {
       if (incompletePushDecision(levels.get(t.user.id), quiet.get(t.user.id), hour) !== 'send') continue;
       const text = incompletePushText(langs.get(t.user.id) || 'pt', t.step as 1 | 2, firstNameOf(t.user.meta));
-      for (const sub of subs.get(t.user.id) || []) {
-        const result = await sendWebPush(sub, { ...text, tag: `incomplete-signup-${t.step}` });
-        if (result === 'sent') pushed.add(t.user.id);
-        else if (result === 'stale') await supabase.rpc('push_drop_stale', { p_endpoints: [sub.endpoint] });
-      }
+      const result = await sendOnce(supabase, `cadastro-push:${t.step}`, t.user.id, async () => {
+        let delivered = false;
+        for (const sub of subs.get(t.user.id) || []) {
+          const push = await sendWebPush(sub, { ...text, tag: `incomplete-signup-${t.step}` });
+          if (push === 'sent') delivered = true;
+          else if (push === 'stale') await supabase.rpc('push_drop_stale', { p_endpoints: [sub.endpoint] });
+        }
+        return delivered;
+      });
+      if (result !== 'failed') pushed.add(t.user.id);
     }
   }
 

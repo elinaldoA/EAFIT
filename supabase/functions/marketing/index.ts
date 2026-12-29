@@ -191,12 +191,23 @@ async function processTarget(t: TargetRow, posts: Map<string, Post>): Promise<{ 
   }
 }
 
+// Reserva um alvo de cada vez: a reserva vale 5 min e, pegando vários de uma
+// vez, os últimos da fila a perderiam e outra execução publicaria de novo. Passado
+// o tempo da rodada, o resto fica para o próximo minuto.
+const QUEUE_LIMIT = 20;
+const QUEUE_BUDGET_MS = 100_000;
+
 async function runQueue(postId: string | null) {
-  const { data, error } = await db.rpc('marketing_claim_targets', { p_post: postId, p_limit: 20 });
-  if (error) throw error;
+  const startedAt = Date.now();
   const posts = new Map<string, Post>();
   const results = [];
-  for (const t of (data || []) as TargetRow[]) results.push(await processTarget(t, posts));
+  while (results.length < QUEUE_LIMIT && Date.now() - startedAt < QUEUE_BUDGET_MS) {
+    const { data, error } = await db.rpc('marketing_claim_targets', { p_post: postId, p_limit: 1 });
+    if (error) throw error;
+    const [target] = (data || []) as TargetRow[];
+    if (!target) break;
+    results.push(await processTarget(target, posts));
+  }
   return results;
 }
 

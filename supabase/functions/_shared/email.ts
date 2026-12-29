@@ -126,7 +126,9 @@ export async function sendEmailDetailed(to: string, email: RenderedEmail, option
 export async function sendEmailBatch(
   items: { to: string; email: RenderedEmail; options?: SendOptions }[],
   concurrency = 3,
-  onSent?: (index: number) => void,
+  onSent?: (index: number) => unknown,
+  // Envolve cada envio (ex.: sendOnce, para não repetir); devolve se saiu agora.
+  wrap: (index: number, send: () => Promise<boolean>) => Promise<boolean> = (_, send) => send(),
 ): Promise<number> {
   let sent = 0;
   let next = 0;
@@ -134,9 +136,9 @@ export async function sendEmailBatch(
     while (next < items.length) {
       const index = next++;
       const item = items[index];
-      if ((await sendEmail(item.to, item.email, item.options)) === 'sent') {
+      if (await wrap(index, async () => (await sendEmail(item.to, item.email, item.options)) === 'sent')) {
         sent++;
-        onSent?.(index);
+        await onSent?.(index);
       }
     }
   }

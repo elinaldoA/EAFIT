@@ -11,6 +11,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { isAuthorizedCronRequest } from '../_shared/cronAuth.ts';
 import { sendEmailBatch } from '../_shared/email.ts';
+import { sendOnce } from '../_shared/sendOnce.ts';
 import { type BulkEmailItem, bulkEmailItem, loadEmailUsers } from '../_shared/emailRecipients.ts';
 import { activationEmail } from '../_shared/emailTexts.ts';
 import { inboxFromEmail, type InboxItem, saveInbox } from '../_shared/inbox.ts';
@@ -87,7 +88,11 @@ Deno.serve(async (req) => {
   }
 
   const delivered: { userId: string; item: InboxItem }[] = [];
-  const sent = await sendEmailBatch(queue.slice(0, MAX_BULK_EMAILS), undefined, (index) => delivered.push(inbox[index]));
+  const sent = await sendEmailBatch(queue.slice(0, MAX_BULK_EMAILS), undefined, (index) => delivered.push(inbox[index]),
+    async (index, send) => {
+      const { id } = targets[index];
+      return (await sendOnce(supabase, `ativacao:${picked.get(id)}`, id, send)) === 'sent';
+    });
 
   // Quem recebeu o e-mail vê o mesmo aviso no app (melhor esforço).
   const byUser = new Map(delivered.map((r) => [r.userId, r.item]));

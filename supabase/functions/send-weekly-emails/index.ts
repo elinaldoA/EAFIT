@@ -16,6 +16,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { isAuthorizedCronRequest } from '../_shared/cronAuth.ts';
 import { sendEmailBatch } from '../_shared/email.ts';
+import { sendOnce } from '../_shared/sendOnce.ts';
 import { type BulkEmailItem, bulkEmailItem, loadEmailUsers } from '../_shared/emailRecipients.ts';
 import { bikeWeeklySummaryEmail, comebackEmail, inactivityEmail, runWeeklySummaryEmail, walkWeeklySummaryEmail, weeklySummaryEmail } from '../_shared/emailTexts.ts';
 import { inboxFromEmail, type InboxItem, saveInbox } from '../_shared/inbox.ts';
@@ -343,25 +344,23 @@ Deno.serve(async (req) => {
     console.error(`send-weekly-emails: ${queue.length} destinatários, enviando só ${MAX_BULK_EMAILS} (limite diário do Gmail)`);
   }
   const firstWhy = summaries.length + comebacks.length;
-  const asked: { user_id: string; segment: string; days_inactive: number; never_trained: boolean }[] = [];
+  const recipients = [...summaryInbox, ...comebackInbox, ...whys].map((r) => r.userId);
   const inboxRows: { userId: string; item: InboxItem }[] = [];
-  const sent = await sendEmailBatch(queue.slice(0, MAX_BULK_EMAILS), undefined, (index) => {
+  const sent = await sendEmailBatch(queue.slice(0, MAX_BULK_EMAILS), undefined, async (index) => {
     if (index < summaries.length) inboxRows.push(summaryInbox[index]);
     else if (index < firstWhy) inboxRows.push(comebackInbox[index - summaries.length]);
     if (index < firstWhy) return;
+    // É este registro que impede a pesquisa de sair de novo na semana seguinte:
+    // grava na hora, para não se perder se a função for interrompida no meio.
     const { userId, pick } = whys[index - firstWhy];
-    asked.push({ user_id: userId, segment: pick.segment, days_inactive: pick.days, never_trained: pick.neverTrained });
-  });
+    const { error } = await supabase.from('inactivity_surveys')
+      .insert({ user_id: userId, segment: pick.segment, days_inactive: pick.days, never_trained: pick.neverTrained });
+    if (error) console.error('inactivity_surveys insert error:', error.message);
+  }, async (index, send) => (await sendOnce(supabase, `semanal:${today}`, recipients[index], send)) === 'sent');
 
   // Quem recebeu o e-mail vê o mesmo aviso no app (melhor esforço).
   const byUser = new Map(inboxRows.map((r) => [r.userId, r.item]));
   if (byUser.size) await saveInbox(supabase, [...byUser.keys()], (userId) => byUser.get(userId)!);
-
-  // É este registro que impede a pesquisa de sair de novo na semana seguinte.
-  if (asked.length) {
-    const { error } = await supabase.from('inactivity_surveys').insert(asked);
-    if (error) console.error('inactivity_surveys insert error:', error.message);
-  }
 
   return json({ ...counts, sent });
 });

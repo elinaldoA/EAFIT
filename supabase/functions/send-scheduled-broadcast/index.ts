@@ -47,6 +47,15 @@ Deno.serve(async (req) => {
       ? { title: personalize(broadcast.title, vars.get(userId)), body: personalize(broadcast.body, vars.get(userId)) }
       : { title: broadcast.title, body: broadcast.body };
 
+    // Reserva antes de enviar: o cron roda a cada minuto e um disparo demorado
+    // seria repetido pela execução seguinte. Quem marca sent_at primeiro envia;
+    // um disparo interrompido no meio não é refeito (melhor do que repetir).
+    const { data: claimed, error: claimErr } = await supabase.from('scheduled_broadcasts')
+      .update({ sent_at: new Date().toISOString(), target_count: subs?.length || 0 })
+      .eq('id', broadcast.id).is('sent_at', null).select('id');
+    if (claimErr) console.error('scheduled_broadcasts claim error:', claimErr.message);
+    if (!claimed?.length) continue;
+
     // O id vai no push (o app avisa recebimento e clique: push_events) e na caixa do app.
     const campaign = crypto.randomUUID();
     let sent = 0;
@@ -56,12 +65,7 @@ Deno.serve(async (req) => {
       else if (result === 'stale') await supabase.rpc('push_drop_stale', { p_endpoints: [sub.endpoint] });
     }
 
-    // Marca sent_at antes de qualquer coisa poder falhar de novo nele: uma
-    // vez processado (mesmo com erro parcial de envio), não deve ser
-    // reprocessado no próximo minuto.
-    await supabase.from('scheduled_broadcasts')
-      .update({ sent_at: new Date().toISOString(), sent_count: sent, target_count: subs?.length || 0 })
-      .eq('id', broadcast.id);
+    await supabase.from('scheduled_broadcasts').update({ sent_count: sent }).eq('id', broadcast.id);
 
     const inboxIds = targeted ? broadcast.target_user_ids : await listAllUserIds(supabase);
     await saveInbox(supabase, inboxIds, (userId) => ({ kind: 'aviso', ...textFor(userId), campaign }));
