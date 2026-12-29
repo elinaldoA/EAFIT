@@ -49,10 +49,13 @@ jobs:
           fi
           printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/eafit-upload.p12"
 
-      - name: Build do app (modo nativo) e copia para o Android
+      # Lint e testes antes, como no deploy do site: app com teste quebrado nao vira pacote.
+      - name: Testa, faz o build do app (modo nativo) e copia para o Android
         working-directory: app-react
         run: |
           npm ci
+          npm run lint
+          npm test
           npm run build:native
           npx cap sync android
         env:
