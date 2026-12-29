@@ -23,6 +23,8 @@ import {
 import {
   ALERT_LABELS, type AlertRow, type DigestMetrics, alertEmail, digestEmail, dueAlerts, isDigestTime,
 } from '../_shared/adminDigest.ts';
+import { fetchAll } from '../_shared/paginate.ts';
+import { loadSubscriptions } from '../_shared/subscriptions.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY')!;
@@ -66,8 +68,7 @@ async function runAlerts() {
 
   // Push nos aparelhos dos admins que querem alertas.
   if (to.length) {
-    const { data: subs } = await admin.from('push_subscriptions').select('endpoint, p256dh, auth')
-      .in('user_id', to.map((r) => r.user_id));
+    const { data: subs } = await loadSubscriptions(admin, to.map((r) => r.user_id));
     const title = `⚠️ ${due.map((a) => ALERT_LABELS[a.ac_key] || a.ac_key).join(', ')}`;
     for (const sub of subs || []) {
       const result = await sendWebPush(sub, { title, body: due.map((a) => a.ac_detail).join(' · '), tag: 'admin-alert' });
@@ -100,7 +101,8 @@ async function runDigest(only?: { email: string }) {
 // e o cron deste job roda uma vez por hora. A marcação (admin_notified_at / user_notified_at)
 // só acontece depois do envio. Sem dado pessoal nos logs.
 async function runTrainerRequests(hour: number) {
-  const { data, error } = await admin.rpc('trainer_request_alert_candidates');
+  const { data, error } = await fetchAll((from, to) =>
+      admin.rpc('trainer_request_alert_candidates').order('rc_target').order('rc_id').range(from, to));
   if (error) {
     console.error('trainer_request_alert_candidates error:', error.message);
     return { admin: 0, users: 0 };
@@ -116,8 +118,7 @@ async function runTrainerRequests(hour: number) {
     if (to.length) {
       const email = renderEmail('pt', adminRequestsEmail(adminIds.length));
       const emails = await sendEmailBatch(to.map((r) => ({ to: r.email, email, options: { kind: 'alerta' } })));
-      const { data: subs } = await admin.from('push_subscriptions').select('endpoint, p256dh, auth')
-        .in('user_id', to.map((r) => r.user_id));
+      const { data: subs } = await loadSubscriptions(admin, to.map((r) => r.user_id));
       let pushed = 0;
       for (const sub of subs || []) {
         const result = await sendWebPush(sub, adminRequestsPush(adminIds.length));
@@ -137,8 +138,7 @@ async function runTrainerRequests(hour: number) {
     const quiet = new Map<string, Quiet>();
     const levels = new Map<string, NotifyLevel>();
     const langs = await loadLangs(admin, userIds, quiet, levels);
-    const { data: subsData } = await admin.from('push_subscriptions').select('user_id, endpoint, p256dh, auth')
-      .in('user_id', userIds);
+    const { data: subsData } = await loadSubscriptions(admin, userIds);
     const subsByUser = new Map<string, { endpoint: string; p256dh: string; auth: string }[]>();
     for (const s of subsData || []) {
       if (!subsByUser.has(s.user_id)) subsByUser.set(s.user_id, []);

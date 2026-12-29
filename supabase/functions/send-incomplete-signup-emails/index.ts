@@ -35,6 +35,8 @@ import {
   type SentStep,
 } from '../_shared/incompleteSignup.ts';
 import { MAX_BULK_EMAILS } from '../_shared/weeklyEmails.ts';
+import { fetchAll } from '../_shared/paginate.ts';
+import { loadSubscriptions } from '../_shared/subscriptions.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -70,17 +72,12 @@ type Sub = { user_id: string; endpoint: string; p256dh: string; auth: string };
 // Aparelhos cadastrados (push) das contas dadas.
 async function subsByUser(ids: string[]): Promise<Map<string, Sub[]>> {
   const out = new Map<string, Sub[]>();
-  for (let i = 0; i < ids.length; i += 200) {
-    const { data, error } = await supabase
-      .from('push_subscriptions')
-      .select('user_id, endpoint, p256dh, auth')
-      .in('user_id', ids.slice(i, i + 200));
-    if (error) throw new Error(`push_subscriptions: ${error.message}`);
-    for (const r of (data || []) as Sub[]) {
-      const list = out.get(r.user_id) || [];
-      list.push(r);
-      out.set(r.user_id, list);
-    }
+  const { data, error } = await loadSubscriptions(supabase, ids);
+  if (error) throw new Error(`push_subscriptions: ${error.message}`);
+  for (const r of (data || []) as Sub[]) {
+    const list = out.get(r.user_id) || [];
+    list.push(r);
+    out.set(r.user_id, list);
   }
   return out;
 }
@@ -97,7 +94,8 @@ Deno.serve(async (req) => {
 
   // Personal usa o app no modo Personal sem passar pelo onboarding de aluno (sem
   // peso), então não está com o cadastro incompleto.
-  const { data: trainers, error: trainersErr } = await supabase.from('trainers').select('user_id');
+  const { data: trainers, error: trainersErr } = await fetchAll((from, to) =>
+    supabase.from('trainers').select('user_id').order('user_id').range(from, to));
   if (trainersErr) return json({ error: trainersErr.message }, 500);
   for (const t of trainers || []) skipIds.add(t.user_id as string);
 

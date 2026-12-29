@@ -13,6 +13,8 @@ import { nowInSaoPaulo } from '../_shared/engagement.ts';
 import { buildReminderPush, canSendNow, type ReminderRow } from '../_shared/appointmentReminders.ts';
 import { levelAllows, type NotifyLevel } from '../_shared/notifyLevel.ts';
 import { loadLangs } from '../_shared/lang.ts';
+import { fetchAll } from '../_shared/paginate.ts';
+import { loadSubscriptions } from '../_shared/subscriptions.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -32,7 +34,8 @@ Deno.serve(async (req) => {
 
   const { hour } = nowInSaoPaulo();
 
-  const { data, error } = await supabase.rpc('appointment_reminder_candidates');
+  const { data, error } = await fetchAll((from, to) =>
+      supabase.rpc('appointment_reminder_candidates').order('ar_appt').order('ar_user').order('ar_kind').range(from, to));
   if (error) {
     console.error('appointment_reminder_candidates error:', error.message);
     return json({ error: error.message }, 500);
@@ -42,10 +45,7 @@ Deno.serve(async (req) => {
   if (!rows.length) return json({ hour, sent: 0 });
 
   const userIds = [...new Set(rows.map((r) => r.ar_user))];
-  const { data: subsData, error: subsErr } = await supabase
-    .from('push_subscriptions')
-    .select('user_id, endpoint, p256dh, auth')
-    .in('user_id', userIds);
+  const { data: subsData, error: subsErr } = await loadSubscriptions(supabase, userIds);
   if (subsErr) {
     console.error('push_subscriptions error:', subsErr.message);
     return json({ error: subsErr.message }, 500);

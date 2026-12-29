@@ -9,6 +9,7 @@ import { configureVapid, sendWebPush } from '../_shared/webpush.ts';
 import { isAuthorizedCronRequest } from '../_shared/cronAuth.ts';
 import { listAllUserIds, saveInbox } from '../_shared/inbox.ts';
 import { loadBroadcastVars, personalize, usesVars } from '../_shared/broadcastVars.ts';
+import { loadSubscriptions } from '../_shared/subscriptions.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -33,11 +34,7 @@ Deno.serve(async (req) => {
 
   for (const broadcast of due) {
     const targeted = Array.isArray(broadcast.target_user_ids) && broadcast.target_user_ids.length > 0;
-    let query = supabase.from('push_subscriptions').select('user_id, endpoint, p256dh, auth');
-    if (targeted) {
-      query = query.in('user_id', broadcast.target_user_ids);
-    }
-    const { data: subs, error: subsErr } = await query;
+    const { data: subs, error: subsErr } = await loadSubscriptions(supabase, targeted ? broadcast.target_user_ids : null);
     if (subsErr) {
       console.error('scheduled_broadcasts subs error:', subsErr.message);
       continue;

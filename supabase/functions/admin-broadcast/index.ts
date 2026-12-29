@@ -29,6 +29,8 @@ import { broadcastEmail, feedbackReplyEmail, firstNameOf } from '../_shared/emai
 import { langOf } from '../_shared/lang.ts';
 import { canReceiveBulkEmail, MAX_BULK_EMAILS } from '../_shared/weeklyEmails.ts';
 import { type BroadcastVars, loadBroadcastVars, personalize, usesVars } from '../_shared/broadcastVars.ts';
+import { loadSubscriptions } from '../_shared/subscriptions.ts';
+import { fetchAll } from '../_shared/paginate.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY')!;
@@ -80,12 +82,13 @@ Deno.serve(async (req) => {
   if (programKind === '') return json({ error: 'Público inválido.' }, 400);
   const toProgram = programKind !== null;
   if (toProgram) {
-    const { data: members, error: membersErr } = await admin
+    const { data: members, error: membersErr } = await fetchAll((from, to) => admin
       .from('ambassadors')
       .select('user_id')
       .eq('kind', programKind)
       .eq('active', true)
-      .not('user_id', 'is', null);
+      .not('user_id', 'is', null)
+      .order('user_id').range(from, to));
     if (membersErr) return json({ error: membersErr.message }, 500);
     targetUserIds = (members || []).map((r) => r.user_id as string);
     if (!targetUserIds.length) {
@@ -93,11 +96,7 @@ Deno.serve(async (req) => {
     }
   }
 
-  let query = admin.from('push_subscriptions').select('user_id, endpoint, p256dh, auth');
-  if (Array.isArray(targetUserIds) && targetUserIds.length > 0) {
-    query = query.in('user_id', targetUserIds);
-  }
-  const { data: subs, error: subsErr } = await query;
+  const { data: subs, error: subsErr } = await loadSubscriptions(admin, Array.isArray(targetUserIds) && targetUserIds.length > 0 ? targetUserIds : null);
   if (subsErr) return json({ error: subsErr.message }, 500);
 
   const targeted = Array.isArray(targetUserIds) && targetUserIds.length > 0;

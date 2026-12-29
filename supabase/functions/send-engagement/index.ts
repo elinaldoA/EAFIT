@@ -17,6 +17,8 @@ import {
 import { engagementKey, levelAllows, type NotifyLevel } from '../_shared/notifyLevel.ts';
 import { loadLangs, trVars } from '../_shared/lang.ts';
 import { isQuietHour, type Quiet } from '../_shared/quietHours.ts';
+import { fetchAll, fetchAllIn } from '../_shared/paginate.ts';
+import { loadSubscriptions } from '../_shared/subscriptions.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -53,11 +55,12 @@ Deno.serve(async (req) => {
     const missing = ids.filter((id) => !sentLast7.has(id));
     for (let i = 0; i < missing.length; i += 500) {
       const chunk = missing.slice(i, i + 500);
-      const { data, error } = await supabase
+      const { data, error } = await fetchAllIn(chunk, (some, from, to) => supabase
         .from('user_notifications')
         .select('user_id')
-        .in('user_id', chunk)
-        .gte('created_at', new Date(Date.now() - 7 * 86400000).toISOString());
+        .in('user_id', some)
+        .gte('created_at', new Date(Date.now() - 7 * 86400000).toISOString())
+        .order('id').range(from, to));
       if (error) {
         console.error('user_notifications (limite) error:', error.message);
         continue;
@@ -74,7 +77,8 @@ Deno.serve(async (req) => {
   for (const rule of (rules || []) as EngagementRule[]) {
     if (!isRuleDue(rule, hour, dow)) continue;
 
-    const { data: candidates, error: candErr } = await supabase.rpc('engagement_candidates', { rule_kind: rule.kind });
+    const { data: candidates, error: candErr } = await fetchAll((from, to) =>
+      supabase.rpc('engagement_candidates', { rule_kind: rule.kind }).order('user_id').range(from, to));
     if (candErr) {
       console.error(`engagement_candidates(${rule.kind}) error:`, candErr.message);
       summary.push({ kind: rule.kind, candidates: 0, sent: 0 });
@@ -88,10 +92,7 @@ Deno.serve(async (req) => {
       continue;
     }
 
-    const { data: subs, error: subsErr } = await supabase
-      .from('push_subscriptions')
-      .select('user_id, endpoint, p256dh, auth')
-      .in('user_id', list.map((c) => c.user_id));
+    const { data: subs, error: subsErr } = await loadSubscriptions(supabase, list.map((c) => c.user_id));
     if (subsErr) {
       console.error('push_subscriptions error:', subsErr.message);
       continue;

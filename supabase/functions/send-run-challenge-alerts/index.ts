@@ -15,6 +15,7 @@ import { loadLangs } from '../_shared/lang.ts';
 import { nowInSaoPaulo } from '../_shared/engagement.ts';
 import { inAlertWindow } from '../_shared/trainerAlerts.ts';
 import { buildRunChallengePush, type ChallengeSport, isKnownAlert, runChallengeTag } from '../_shared/runChallengeAlerts.ts';
+import { loadSubscriptions } from '../_shared/subscriptions.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -65,10 +66,7 @@ Deno.serve(async (req) => {
   const userIds = [...new Set(rows.map((r) => r.user))];
   const subsByUser = new Map<string, Sub[]>();
   for (let i = 0; i < userIds.length; i += 500) {
-    const { data: subsData, error: subsErr } = await supabase
-      .from('push_subscriptions')
-      .select('user_id, endpoint, p256dh, auth')
-      .in('user_id', userIds.slice(i, i + 500));
+    const { data: subsData, error: subsErr } = await loadSubscriptions(supabase, userIds.slice(i, i + 500));
     if (subsErr) {
       console.error('push_subscriptions error:', subsErr.message);
       continue;

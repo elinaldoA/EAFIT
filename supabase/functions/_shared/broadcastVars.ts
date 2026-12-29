@@ -5,6 +5,7 @@
 // ou vírgula sobrando). Texto sem variável segue o caminho de sempre.
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
 import { renderTemplate } from './engagement.ts';
+import { fetchAll } from './paginate.ts';
 
 export const BROADCAST_VARS = ['nome', 'treinos_mes', 'dias_sem_treinar'] as const;
 export type BroadcastVars = { nome: string | null; treinos_mes: number; dias_sem_treinar: number | null };
@@ -30,7 +31,8 @@ export function mapVarRows(rows: VarRow[]): Map<string, BroadcastVars> {
 
 // ids nulo = todos os usuários. Falha = mapa vazio (as variáveis somem do texto).
 export async function loadBroadcastVars(admin: SupabaseClient, ids: string[] | null): Promise<Map<string, BroadcastVars>> {
-  const { data, error } = await admin.rpc('ops_broadcast_vars', { p_users: ids && ids.length ? ids : null });
+  const { data, error } = await fetchAll<VarRow>((from, to) =>
+    admin.rpc('ops_broadcast_vars', { p_users: ids && ids.length ? ids : null }).order('bv_user').range(from, to));
   if (error) {
     console.error('ops_broadcast_vars error:', error.message);
     return new Map();

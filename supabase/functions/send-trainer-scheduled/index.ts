@@ -12,6 +12,7 @@ import { isAuthorizedCronRequest } from '../_shared/cronAuth.ts';
 import { levelAllows, type NotifyLevel } from '../_shared/notifyLevel.ts';
 import { loadLangs } from '../_shared/lang.ts';
 import { defaultMessageTitle, previewText } from '../_shared/trainerPush.ts';
+import { loadSubscriptions } from '../_shared/subscriptions.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -40,10 +41,7 @@ Deno.serve(async (req) => {
   if (!rows.length) return json({ dispatched: 0, pushed: 0 });
 
   const clientIds = [...new Set(rows.flatMap((r) => r.sd_clients))];
-  const { data: subsData, error: subsErr } = await supabase
-    .from('push_subscriptions')
-    .select('user_id, endpoint, p256dh, auth')
-    .in('user_id', clientIds);
+  const { data: subsData, error: subsErr } = await loadSubscriptions(supabase, clientIds);
   if (subsErr) console.error('push_subscriptions error:', subsErr.message);
 
   const subsByUser = new Map<string, Sub[]>();

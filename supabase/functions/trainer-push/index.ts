@@ -9,6 +9,8 @@ import { corsHeadersFor } from '../_shared/cors.ts';
 import { defaultMessageTitle, MAX_BODY, pickRecipients, previewText } from '../_shared/trainerPush.ts';
 import { levelAllows, type NotifyLevel } from '../_shared/notifyLevel.ts';
 import { loadLangs } from '../_shared/lang.ts';
+import { fetchAll } from '../_shared/paginate.ts';
+import { loadSubscriptions } from '../_shared/subscriptions.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY')!;
@@ -46,20 +48,18 @@ Deno.serve(async (req) => {
   if (!text || text.length > MAX_BODY) return json({ error: 'Mensagem inválida.' }, 400);
   const customTitle = typeof payload.title === 'string' && payload.title.trim() ? payload.title.trim().slice(0, 60) : null;
 
-  const { data: links, error: linksErr } = await admin
+  const { data: links, error: linksErr } = await fetchAll((from, to) => admin
     .from('trainer_clients')
     .select('client_id')
     .eq('trainer_id', callerId)
-    .eq('status', 'active');
+    .eq('status', 'active')
+    .order('client_id').range(from, to));
   if (linksErr) return json({ error: linksErr.message }, 500);
 
   const recipients = pickRecipients(payload.client_ids, (links || []).map((l) => l.client_id as string));
   if (recipients.length === 0) return json({ sent: 0 });
 
-  const { data: subs, error: subsErr } = await admin
-    .from('push_subscriptions')
-    .select('user_id, endpoint, p256dh, auth')
-    .in('user_id', recipients);
+  const { data: subs, error: subsErr } = await loadSubscriptions(admin, recipients);
   if (subsErr) return json({ error: subsErr.message }, 500);
 
   // título padrão no idioma de cada aluno (título digitado pelo personal vale pra todos)

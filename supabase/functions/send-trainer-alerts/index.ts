@@ -15,6 +15,8 @@ import { nowInSaoPaulo } from '../_shared/engagement.ts';
 import {
   buildAlertPush, buildWeeklyPush, groupBy, inAlertWindow, isWeeklySummaryTime, type AlertItem,
 } from '../_shared/trainerAlerts.ts';
+import { fetchAll } from '../_shared/paginate.ts';
+import { loadSubscriptions } from '../_shared/subscriptions.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -38,10 +40,7 @@ const json = (body: unknown, status = 200) =>
 async function subsByTrainer(trainerIds: string[]): Promise<Map<string, Sub[]>> {
   const out = new Map<string, Sub[]>();
   if (!trainerIds.length) return out;
-  const { data, error } = await supabase
-    .from('push_subscriptions')
-    .select('user_id, endpoint, p256dh, auth')
-    .in('user_id', trainerIds);
+  const { data, error } = await loadSubscriptions(supabase, trainerIds);
   if (error) {
     console.error('push_subscriptions error:', error.message);
     return out;
@@ -82,7 +81,8 @@ Deno.serve(async (req) => {
   let weeklySent = 0;
 
   // ---- alertas ------------------------------------------------------------
-  const { data: alerts, error: alertsErr } = await supabase.rpc('trainer_alert_candidates');
+  const { data: alerts, error: alertsErr } = await fetchAll((from, to) =>
+      supabase.rpc('trainer_alert_candidates').order('al_trainer').order('al_client').order('al_kind').order('al_ref').range(from, to));
   if (alertsErr) {
     console.error('trainer_alert_candidates error:', alertsErr.message);
   } else {
@@ -105,7 +105,8 @@ Deno.serve(async (req) => {
 
   // ---- resumo semanal -----------------------------------------------------
   if (isWeeklySummaryTime(hour, dow)) {
-    const { data: weekly, error: weeklyErr } = await supabase.rpc('trainer_weekly_candidates');
+    const { data: weekly, error: weeklyErr } = await fetchAll((from, to) =>
+      supabase.rpc('trainer_weekly_candidates').order('wk_trainer').range(from, to));
     if (weeklyErr) {
       console.error('trainer_weekly_candidates error:', weeklyErr.message);
     } else {
