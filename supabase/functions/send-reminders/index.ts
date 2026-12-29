@@ -59,7 +59,7 @@ const HISTORY_LOOKBACK_DAYS = 39; // cobre o badge de streak de 30 dias + a sema
 // Ausente em user_metadata = ligado (opt-out) — usuários que já tinham o switch mestre
 // ligado antes dessas preferências existirem continuam recebendo os novos tipos.
 // Central de notificações (notifyLevel): o nível decide; "tudo" é tudo.
-function isNotifyEnabled(meta, key) {
+function isNotifyEnabled(meta: Record<string, unknown>, key: string) {
   return levelAllows(notifyLevelOf(meta), key);
 }
 
@@ -71,31 +71,31 @@ function nowInSaoPaulo() {
     year: 'numeric', month: '2-digit', day: '2-digit',
     hour: '2-digit', minute: '2-digit', hour12: false,
   }).formatToParts(new Date());
-  const get = (type) => parts.find(p => p.type === type)?.value;
+  const get = (type: string) => parts.find(p => p.type === type)?.value;
   return { date: `${get('year')}-${get('month')}-${get('day')}`, time: `${get('hour')}:${get('minute')}` };
 }
 
 // Constrói a data a partir só dos componentes ano/mês/dia (sem hora), pra day-of-week
 // e diferença de dias não dependerem do timezone do runtime do Deno.
-function parseDateOnly(dateStr) {
+function parseDateOnly(dateStr: string) {
   const [y, m, d] = dateStr.split('-').map(Number);
   return new Date(y, m - 1, d);
 }
 
-function addDays(dateStr, days) {
+function addDays(dateStr: string, days: number) {
   const d = parseDateOnly(dateStr);
   d.setDate(d.getDate() + days);
   return d.toISOString().split('T')[0];
 }
 
-function daysBetween(fromStr, toStr) {
-  return Math.round((parseDateOnly(toStr) - parseDateOnly(fromStr)) / 86400000);
+function daysBetween(fromStr: string, toStr: string) {
+  return Math.round((parseDateOnly(toStr).getTime() - parseDateOnly(fromStr).getTime()) / 86400000);
 }
 
 // Porta de app-react/src/lib/utils.js:calcStreak, mas com a data de referência sendo
 // ontem em vez de hoje — usado só quando o usuário ainda não treinou hoje, pra saber
 // se ele tem uma sequência ativa que está prestes a quebrar.
-function calcStreakEndingYesterday(dates, todayStr) {
+function calcStreakEndingYesterday(dates: string[], todayStr: string) {
   const unique = [...new Set(dates)].sort().reverse();
   let streak = 0;
   let prev = addDays(todayStr, -1);
@@ -106,7 +106,7 @@ function calcStreakEndingYesterday(dates, todayStr) {
   return streak;
 }
 
-function daysSinceLastWorkout(dates, todayStr) {
+function daysSinceLastWorkout(dates: string[], todayStr: string) {
   if (!dates.length) return null;
   const mostRecent = [...dates].sort().reverse()[0];
   return daysBetween(mostRecent, todayStr);
@@ -304,7 +304,7 @@ Deno.serve(async (req) => {
     const userSubs = subs.filter((s) => s.user_id === userId);
     const lang = langOf(meta);
 
-    async function deliver(list) {
+    async function deliver(list: { title: string; body: string; tag: string }[]) {
       for (const payload of list) {
         for (const sub of userSubs) {
           // App Android: token FCM guardado como 'fcm:<token>' (ver _shared/fcm.ts).
@@ -321,7 +321,8 @@ Deno.serve(async (req) => {
             );
             sent++;
           } catch (err) {
-            if (err.statusCode === 404 || err.statusCode === 410) {
+            const status = (err as { statusCode?: number }).statusCode;
+            if (status === 404 || status === 410) {
               await supabase.rpc('push_drop_stale', { p_endpoints: [sub.endpoint] });
             } else {
               console.error('sendNotification error:', err);

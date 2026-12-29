@@ -53,35 +53,9 @@ jobs:
       - name: Testes (_shared)
         run: deno test supabase/functions/_shared/
 
-      # send-reminders e admin-users ainda têm erros de tipagem
-      # antigos (JS sem tipos / generics do supabase-js) — entram aqui quando
-      # forem tipados.
+      # Todas as funções: uma função nova entra sozinha na checagem.
       - name: Checagem de tipos
-        run: >
-          deno check
-          supabase/functions/admin-broadcast/index.ts
-          supabase/functions/admin-generate-plan/index.ts
-          supabase/functions/delete-account/index.ts
-          supabase/functions/send-scheduled-broadcast/index.ts
-          supabase/functions/send-engagement/index.ts
-          supabase/functions/trainer-push/index.ts
-          supabase/functions/reply-push/index.ts
-          supabase/functions/friend-nudge-push/index.ts
-          supabase/functions/run-social-push/index.ts
-          supabase/functions/send-appointment-reminders/index.ts
-          supabase/functions/send-trainer-alerts/index.ts
-          supabase/functions/send-push/index.ts
-          supabase/functions/send-welcome/index.ts
-          supabase/functions/send-weekly-emails/index.ts
-          supabase/functions/send-incomplete-signup-emails/index.ts
-          supabase/functions/email-unsubscribe/index.ts
-          supabase/functions/trainer-invite-optout/index.ts
-          supabase/functions/send-trainer-invites/index.ts
-          supabase/functions/inactivity-reason/index.ts
-          supabase/functions/resolve-geo/index.ts
-          supabase/functions/marketing/index.ts
-          supabase/functions/marketing-oauth/index.ts
-          supabase/functions/_shared/email.ts
+        run: deno check supabase/functions/*/index.ts supabase/functions/_shared/email.ts
 
   push-migrations:
     needs: test

@@ -4,7 +4,7 @@
 // delete-account/index.ts: cliente anon com o JWT de quem chamou pra
 // identificar o admin, cliente service role pra agir. Diferente dele, aqui
 // SEMPRE se confirma antes que quem chamou é admin (rpc is_admin, que exige 2ª etapa).
-import { createClient } from 'npm:@supabase/supabase-js@2';
+import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeadersFor } from '../_shared/cors.ts';
 import { refuseUserAction } from '../_shared/adminGuard.ts';
 import { deleteUserData } from '../_shared/deleteUserData.ts';
@@ -15,7 +15,7 @@ const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY')!;
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 
-async function logAudit(admin: ReturnType<typeof createClient>, adminId: string, targetUserId: string | null, action: string, details: unknown) {
+async function logAudit(admin: SupabaseClient, adminId: string, targetUserId: string | null, action: string, details: unknown) {
   await admin.from('admin_audit_log').insert({ admin_id: adminId, target_user_id: targetUserId, action, details });
 }
 
