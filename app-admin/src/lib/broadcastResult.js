@@ -3,7 +3,9 @@
 
 // Trecho acrescentado quando o envio também foi por e-mail.
 export function emailResult(data) {
-  return data?.emailTargetCount == null ? '' : ` E-mail: ${data.emailSent} de ${data.emailTargetCount}.`;
+  if (data?.emailTargetCount == null) return '';
+  const skipped = data.emailSkipped ? ` ${data.emailSkipped} já tinham recebido este comunicado hoje.` : '';
+  return ` E-mail: ${data.emailSent} de ${data.emailTargetCount}.${skipped}`;
 }
 
 // Resultado do "Enviar só para mim": diz separadamente o que houve com o push

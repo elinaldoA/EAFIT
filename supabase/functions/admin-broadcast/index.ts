@@ -16,6 +16,9 @@
 // 'influenciador' ou 'embaixador' (aba Recados do modo do programa,
 // app-react/src/program/) e o push abre essa aba. Sem e-mail.
 //
+// Repetir o mesmo comunicado no mesmo dia (ex.: depois de estourar o tempo) não
+// manda o e-mail de novo a quem já recebeu (send_claims, como nas automáticas).
+//
 // Título e texto podem ter {nome}, {treinos_mes} e {dias_sem_treinar}: cada
 // pessoa recebe com os próprios valores (push, caixa do app e e-mail).
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -31,12 +34,20 @@ import { canReceiveBulkEmail, MAX_BULK_EMAILS } from '../_shared/weeklyEmails.ts
 import { type BroadcastVars, loadBroadcastVars, personalize, usesVars } from '../_shared/broadcastVars.ts';
 import { loadSubscriptions } from '../_shared/subscriptions.ts';
 import { fetchAll } from '../_shared/paginate.ts';
+import { sendOnce } from '../_shared/sendOnce.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY')!;
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 
 configureVapid();
+
+// Mesmo título e texto no mesmo dia (horário de Brasília) = mesmo comunicado.
+async function broadcastKey(title: string, message: string): Promise<string> {
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify([title, message])));
+  const day = new Date(Date.now() - 3 * 3_600_000).toISOString().slice(0, 10);
+  return `aviso-manual:${day}:${Array.from(new Uint8Array(hash), (b) => b.toString(16).padStart(2, '0')).join('').slice(0, 32)}`;
+}
 
 Deno.serve(async (req) => {
   const corsHeaders = corsHeadersFor(req);
@@ -129,9 +140,12 @@ Deno.serve(async (req) => {
 
   let emailTargetCount: number | undefined;
   let emailSent: number | undefined;
+  let emailSkipped: number | undefined;
   if (!toProgram && (email === 'aviso' || email === 'resposta')) {
     const users = await loadEmailUsers(admin, targeted ? targetUserIds : undefined);
     let items: BulkEmailItem[];
+    // Dono de cada item, na mesma ordem: só os comunicados reservam envio.
+    let claimIds: string[] = [];
     if (email === 'resposta') {
       items = users.filter((u) => u.email).map((u) => {
         const lang = langOf(u.meta);
@@ -144,6 +158,9 @@ Deno.serve(async (req) => {
         const adminIds = new Set((admins || []).map((a) => a.id as string));
         recipients = recipients.filter((u) => !adminIds.has(u.id));
       }
+      // O teste "só para mim" precisa poder ser repetido.
+      const selfTest = targeted && targetUserIds!.every((id) => id === callerId);
+      if (!selfTest) claimIds = recipients.map((u) => u.id);
       const env = { supabaseUrl: SUPABASE_URL, secret: SERVICE_ROLE_KEY };
       items = await Promise.all(recipients.map((u) => {
         const text = textFor(u.id);
@@ -152,7 +169,15 @@ Deno.serve(async (req) => {
     }
     // Teto diário do Gmail: o que passar disso não é enviado (o admin vê a diferença nos números).
     emailTargetCount = items.length;
-    emailSent = await sendEmailBatch(items.slice(0, MAX_BULK_EMAILS));
+    const key = claimIds.length ? await broadcastKey(title, message) : '';
+    let skipped = 0;
+    emailSent = await sendEmailBatch(items.slice(0, MAX_BULK_EMAILS), undefined, undefined, async (index, send) => {
+      if (!claimIds.length) return send();
+      const result = await sendOnce(admin, key, claimIds[index], send);
+      if (result === 'taken') skipped++;
+      return result === 'sent';
+    });
+    emailSkipped = skipped;
   }
 
   await admin.from('admin_audit_log').insert({
@@ -160,13 +185,13 @@ Deno.serve(async (req) => {
     target_user_id: null,
     action: 'broadcastPush',
     details: {
-      title, body: message, campaign, targetCount: subs?.length || 0, sent, emailTargetCount, emailSent,
+      title, body: message, campaign, targetCount: subs?.length || 0, sent, emailTargetCount, emailSent, emailSkipped,
       ...(toProgram ? { audience, recipients: targetUserIds!.length } : {}),
     },
   });
 
   return json({
-    ok: true, targetCount: subs?.length || 0, sent, emailTargetCount, emailSent,
+    ok: true, targetCount: subs?.length || 0, sent, emailTargetCount, emailSent, emailSkipped,
     ...(toProgram ? { recipients: targetUserIds!.length } : {}),
   });
 });

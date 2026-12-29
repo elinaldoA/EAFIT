@@ -6,6 +6,12 @@ describe('emailResult', () => {
     expect(emailResult({ sent: 2, targetCount: 3 })).toBe('');
     expect(emailResult({ emailSent: 4, emailTargetCount: 5 })).toBe(' E-mail: 4 de 5.');
   });
+
+  it('diz quantos ficaram de fora por já terem recebido', () => {
+    expect(emailResult({ emailSent: 1, emailTargetCount: 5, emailSkipped: 4 }))
+      .toBe(' E-mail: 1 de 5. 4 já tinham recebido este comunicado hoje.');
+    expect(emailResult({ emailSent: 5, emailTargetCount: 5, emailSkipped: 0 })).toBe(' E-mail: 5 de 5.');
+  });
 });
 
 describe('testResult', () => {

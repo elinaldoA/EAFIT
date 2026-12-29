@@ -16,9 +16,9 @@ const account = (id: string) => ({
   created_at: '2026-01-01T00:00:00Z', user_metadata: {},
 });
 
-type World = { canSend?: boolean; targets?: string[] | null; members?: string[] };
+type World = { canSend?: boolean; targets?: string[] | null; members?: string[]; alreadySent?: boolean };
 
-function respond({ canSend = true, targets = null, members = [] }: World) {
+function respond({ canSend = true, targets = null, members = [], alreadySent = false }: World) {
   return (c: { method: string; path: string; query: string }) => {
     if (c.path === '/auth/v1/user') return reply({ id: CALLER, email: 'admin@teste.com' });
     if (c.path === '/rest/v1/rpc/is_admin') return reply(true);
@@ -31,6 +31,9 @@ function respond({ canSend = true, targets = null, members = [] }: World) {
         .map((id) => ({ user_id: id, endpoint: `fcm:${id}`, p256dh: '', auth: '' })));
     }
     if (c.path === '/rest/v1/profiles') return reply([]);
+    if (c.path === '/rest/v1/send_claims' && c.method === 'POST' && alreadySent) {
+      return reply({ code: '23505', message: 'duplicada' }, 409);
+    }
     if (c.path === '/rest/v1/scheduled_broadcasts') {
       if (c.method === 'GET') return reply([{ id: 'ag1', title: 'Oi', body: 'Texto', target_user_ids: targets, created_by: CALLER }]);
       return reply([{ id: 'ag1' }]);
@@ -99,3 +102,30 @@ handlerTest('send-scheduled-broadcast: coluna nula é todos, lista vazia é ning
     assert(on(r.calls, 'PATCH', '/rest/v1/scheduled_broadcasts').length > 0);
   }
 });
+
+// Sem os secrets do Gmail cada tentativa fica em email_log como 'skipped'.
+const claims = (calls: Calls) => on(calls, 'POST', '/rest/v1/send_claims').map((c) => c.body as { key: string; user_id: string });
+
+handlerTest('admin-broadcast: quem já recebeu o comunicado hoje não recebe de novo', async () => {
+  const r = await send({ targetUserIds: [ANA, BIA], email: 'aviso' }, { alreadySent: true });
+  assertEquals(r.data.emailSkipped, 2);
+  assertEquals(r.data.emailSent, 0);
+  assertEquals(on(r.calls, 'POST', '/rest/v1/email_log'), []);
+});
+
+handlerTest('admin-broadcast: a reserva é por texto e sai se o e-mail não for enviado', async () => {
+  const first = await send({ targetUserIds: [ANA], email: 'aviso' });
+  const other = await send({ targetUserIds: [ANA], email: 'aviso', body: 'Outro texto' });
+  assertEquals(claims(first.calls)[0].user_id, ANA);
+  assert(claims(first.calls)[0].key !== claims(other.calls)[0].key);
+  assertEquals(on(first.calls, 'DELETE', '/rest/v1/send_claims').length, 1);
+});
+
+handlerTest('admin-broadcast: teste só para mim e resposta não reservam envio', async () => {
+  for (const body of [{ targetUserIds: [CALLER], email: 'aviso' }, { targetUserIds: [ANA], email: 'resposta' }]) {
+    const r = await send(body);
+    assertEquals(on(r.calls, 'POST', '/rest/v1/email_log').length, 1, body.email);
+    assertEquals(claims(r.calls), []);
+  }
+});
+
