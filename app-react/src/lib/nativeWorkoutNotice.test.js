@@ -25,7 +25,7 @@ describe('showWorkoutNotice', () => {
     expect(ln.createChannel).toHaveBeenCalledTimes(1);
     expect(ln.createChannel.mock.calls[0][0].importance).toBe(2);
     const n = ln.schedule.mock.calls[1][0].notifications[0];
-    expect(n).toMatchObject({ id: 9300, body: 'Supino · 2/10', ongoing: true, autoCancel: false, channelId: 'workout-live' });
+    expect(n).toMatchObject({ id: 9250, body: 'Supino · 2/10', ongoing: true, autoCancel: false, channelId: 'workout-live' });
   });
 
   it('sem permissão ou fora do app: não posta', async () => {
@@ -40,7 +40,7 @@ describe('showWorkoutNotice', () => {
 describe('clearWorkoutNotice', () => {
   it('cancela só no app', async () => {
     await clearWorkoutNotice();
-    expect(ln.cancel).toHaveBeenCalledWith({ notifications: [{ id: 9300 }] });
+    expect(ln.cancel).toHaveBeenCalledWith({ notifications: [{ id: 9250 }] });
     native.on = false;
     await clearWorkoutNotice();
     expect(ln.cancel).toHaveBeenCalledTimes(1);

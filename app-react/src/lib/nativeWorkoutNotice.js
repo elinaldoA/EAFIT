@@ -7,7 +7,7 @@ import { requestNativeNotificationPermission } from './nativeReminders';
 // exercício e a série atuais (ou até que horas vai o descanso), e o toque volta
 // ao app. Canal próprio e silencioso: atualizar o texto a cada série não pode apitar
 // (o aviso de fim do descanso, em nativeRest.js, usa o canal padrão, com som).
-const ID = 9300;
+const ID = 9250; // fora da faixa dos suplementos (nativeReminders.js)
 const CHANNEL = 'workout-live';
 let channelReady = false;
 

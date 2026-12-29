@@ -76,7 +76,7 @@ export async function sendNativeNotification(title, options = {}) {
 // item, agendado no aparelho (funciona com o app fechado). Ids próprios, fora da
 // faixa da água (9100+). Cancela os antigos e agenda de novo a cada mudança.
 const SUPP_BASE_ID = 9300;
-const SUPP_MAX = 600;
+const SUPP_MAX = 400; // vai até 9699: a partir de 9700 são os outros lembretes
 
 async function cancelNativeSupplementReminders() {
   try {

@@ -1,13 +1,13 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const ln = vi.hoisted(() => ({
-  checkPermissions: vi.fn(), requestPermissions: vi.fn(), schedule: vi.fn(), cancel: vi.fn(),
+  checkPermissions: vi.fn(), requestPermissions: vi.fn(), schedule: vi.fn(), cancel: vi.fn(), getPending: vi.fn(),
 }));
 vi.mock('@capacitor/local-notifications', () => ({ LocalNotifications: ln }));
 
 import {
   WATER_TIMES, getNativeNotificationPermission, requestNativeNotificationPermission, scheduleNativeWaterReminders,
-  cancelNativeWaterReminders, sendNativeNotification,
+  cancelNativeWaterReminders, sendNativeNotification, scheduleNativeSupplementReminders,
 } from './nativeReminders';
 
 beforeEach(() => {
@@ -93,5 +93,22 @@ describe('sendNativeNotification', () => {
     ln.checkPermissions.mockResolvedValue({ display: 'denied' });
     await expect(sendNativeNotification('Oi')).rejects.toThrow();
     expect(ln.schedule).not.toHaveBeenCalled();
+  });
+});
+
+describe('faixa de ids dos suplementos', () => {
+  it('reagendar não cancela os avisos de treino, injetável, respiração e sono', async () => {
+    const outros = [9250, 9700, 9800, 9850, 9851];
+    ln.getPending.mockResolvedValue({ notifications: [9300, 9301, ...outros].map(id => ({ id })) });
+    await scheduleNativeSupplementReminders([]);
+    expect(ln.cancel).toHaveBeenCalledWith({ notifications: [{ id: 9300 }, { id: 9301 }] });
+  });
+
+  it('muitos lembretes não avançam sobre a faixa do injetável (9700)', async () => {
+    ln.getPending.mockResolvedValue({ notifications: [] });
+    const times = Array.from({ length: 500 }, () => '08:00');
+    await scheduleNativeSupplementReminders([{ id: 'a', name: 'Creatina', times }]);
+    const ids = ln.schedule.mock.calls[0][0].notifications.map(n => n.id);
+    expect(Math.max(...ids)).toBeLessThan(9700);
   });
 });
