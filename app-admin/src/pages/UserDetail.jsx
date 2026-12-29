@@ -23,6 +23,13 @@ import UserAppViewTab from './UserAppViewTab';
 import LoadError from '../components/LoadError';
 import { todaySp } from '../lib/geo';
 
+// O que a ficha diz que não carregou, na ordem da tela.
+const PARTS = {
+  plano: 'plano de treino', treinos: 'treinos', recordes: 'recordes', dor: 'dores', conquistas: 'conquistas',
+  fotos: 'fotos', peso: 'peso', agua: 'água', proteina: 'nutrição', refeicoes: 'diário', atalhos: 'alimentos próprios',
+  push: 'notificações', desativacao: 'situação da conta', personal: 'personal',
+};
+
 export default function UserDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -56,6 +63,8 @@ export default function UserDetail() {
   const [recoveryLink, setRecoveryLink] = useState('');
   const [form, setForm] = useState(null);
   const [trainerCode, setTrainerCode] = useState(null);
+  const [failed, setFailed] = useState({});
+  const [trainerFailed, setTrainerFailed] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -83,14 +92,24 @@ export default function UserDetail() {
       // Todas as séries concluídas do aluno, em páginas: um aluno antigo passa de 1.000
       // séries (o corte do servidor derrubava recordes) e a lista de ids de treino na URL
       // (.in) estourava o tamanho permitido.
+      let setsFailed = false;
       const allSets = await fetchAllRows(() => db
         .from('exercise_sets').select('exercise_name, carga, reps, workouts!inner(user_id)')
         .eq('workouts.user_id', id).eq('completed', true).not('carga', 'is', null)
-        .order('id'));
+        .order('id')).catch(() => { setsFailed = true; return []; });
       const personalRecordsComputed = computePersonalRecords(allSets);
       const row = userRows?.[0];
       if (!row) throw new Error('Usuário não encontrado.');
       setDetail(row);
+      // Cada consulta que falha é marcada: a tela não pode mostrar "sem registros" no lugar do erro.
+      const results = {
+        plano: plan, treinos: w, agua: wa, peso: we, dor: disc, conquistas: ach, fotos: photos,
+        push, desativacao: deact, proteina: pr, refeicoes: ne, atalhos: nf,
+      };
+      setFailed({
+        ...Object.fromEntries(Object.entries(results).map(([key, r]) => [key, !!r.error])),
+        recordes: setsFailed,
+      });
       const md = row.user_metadata || {};
       setForm({ ...profileFormFromMetadata(md), email: row.email || '' });
       const rawPlan = plan.data;
@@ -124,7 +143,8 @@ export default function UserDetail() {
   useEffect(() => { load(); }, [load]);
 
   const loadTrainer = useCallback(async () => {
-    const { data } = await db.from('trainers').select('code').eq('user_id', id).maybeSingle();
+    const { data, error: trainerErr } = await db.from('trainers').select('code').eq('user_id', id).maybeSingle();
+    setTrainerFailed(!!trainerErr);
     setTrainerCode(data?.code ?? null);
   }, [id]);
   useEffect(() => { loadTrainer(); }, [loadTrainer]);
@@ -207,6 +227,10 @@ export default function UserDetail() {
   // public.trainers (e encerra os vínculos ao remover). Não há como alguém se
   // tornar personal sozinho.
   async function handleToggleTrainer() {
+    if (trainerFailed) {
+      setActionMsg('Erro: não foi possível saber se esta conta já é personal. Tente carregar de novo.');
+      return;
+    }
     const makeTrainer = !trainerCode;
     if (!await confirm({
       title: makeTrainer ? 'Liberar Personal Trainer' : 'Remover Personal Trainer',
@@ -302,8 +326,8 @@ export default function UserDetail() {
 
   // Devolve true quando gravou (a aba fecha o resumo da importação).
   async function handleImportPlan(plan, activate) {
-    if (activate && activePlan
-      && !await confirm(`Ativar “${plan.name}” vai substituir o plano ativo atual (“${activePlan.name}”). Continuar?`)) return false;
+    const current = failed.plano ? 'o plano ativo, se houver (ele não carregou)' : activePlan && `o plano ativo atual (“${activePlan.name}”)`;
+    if (activate && current && !await confirm(`Ativar “${plan.name}” vai substituir ${current}. Continuar?`)) return false;
     setActionMsg('');
     try {
       await importPlanForUser(id, plan, { activate, adminId: adminUser?.id });
@@ -343,6 +367,9 @@ export default function UserDetail() {
   const md = detail.user_metadata || {};
   const hasProfile = Number(md.peso) > 0 && Number(md.altura) > 0;
   const fullName = [md.nome, md.sobrenome].filter(Boolean).join(' ').trim();
+  const missing = Object.keys(PARTS)
+    .filter(key => (key === 'personal' ? trainerFailed : failed[key]))
+    .map(key => PARTS[key]);
 
   return (
     <div>
@@ -352,7 +379,7 @@ export default function UserDetail() {
           {fullName && <p className="page-subtitle" style={{ margin: '2px 0 4px' }}>{detail.email}{md.apelido ? ` · "${md.apelido}"` : ''}</p>}
           <p className="user-detail__meta">
             Criado em {formatDate(detail.created_at)} · Último login {formatDate(detail.last_sign_in_at)}
-            {' · '}{pushCount > 0 ? `📲 ${pushCount} dispositivo(s) com push ativo` : '📴 sem push ativo'}
+            {' · '}{failed.push ? '⚠️ push não carregou' : pushCount > 0 ? `📲 ${pushCount} dispositivo(s) com push ativo` : '📴 sem push ativo'}
             {md.trainingHour !== undefined && md.trainingHour !== null && <>{' · '}⏰ treina por volta das {String(md.trainingHour).padStart(2, '0')}h</>}
             {' · '}{md.termsAcceptedAt ? `Aceitou os termos em ${formatDate(md.termsAcceptedAt)}` : 'Sem registro de aceite dos termos'}
             {md.pausedUntil && md.pausedUntil >= todaySp() && (
@@ -379,11 +406,15 @@ export default function UserDetail() {
 
       {!seesHealth && <HealthHidden />}
 
+      {missing.length > 0 && (
+        <LoadError message={`Não foi possível carregar: ${missing.join(', ')}.`} onRetry={() => { load(); loadTrainer(); }} />
+      )}
+
       {actionMsg && <p className={`form-msg ${actionMsg.startsWith('Erro') ? 'form-msg--error' : 'form-msg--ok'}`} role={actionMsg.startsWith('Erro') ? 'alert' : 'status'}>{actionMsg}</p>}
 
       {tab === 'perfil' && (
         <UserProfileTab
-          userId={id} detail={detail}
+          userId={id} detail={detail} failed={failed}
           form={form} setForm={setForm} busy={busy} onSaveProfile={handleSaveProfile}
           achievements={achievements} progressPhotos={progressPhotos}
           weightLogs={weightLogs} waterLogs={waterLogs} proteinLogs={proteinLogs} nutritionEntries={nutritionEntries} nutritionFoods={nutritionFoods}
@@ -392,7 +423,7 @@ export default function UserDetail() {
 
       {tab === 'treinos' && (
         <UserWorkoutsTab
-          activePlan={activePlan} workouts={workouts}
+          activePlan={activePlan} workouts={workouts} failed={failed}
           expandedWorkoutId={expandedWorkoutId} workoutSets={workoutSets} setsLoading={setsLoading}
           onToggleWorkoutDetail={toggleWorkoutDetail} onExportTreinos={exportTreinos}
           personalRecords={personalRecords} discomfortLogs={discomfortLogs}

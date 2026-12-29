@@ -10,8 +10,12 @@ import { METAS, NIVEIS, badgeLabel, formatDate } from '../lib/userDetailHelpers'
 import RequireArea from '../components/RequireArea';
 import { useAdminAccess } from '../context/useAdminAccess';
 
-export default function UserProfileTab({ userId, detail, form, setForm, busy, onSaveProfile, achievements, progressPhotos, weightLogs, waterLogs, proteinLogs = [], nutritionEntries = [], nutritionFoods = [] }) {
+export default function UserProfileTab({ userId, detail, form, setForm, busy, onSaveProfile, achievements, progressPhotos, weightLogs, waterLogs, proteinLogs = [], nutritionEntries = [], nutritionFoods = [], failed = {} }) {
   const seesHealth = useAdminAccess().can('users');
+  // Consulta que falhou não é lista vazia.
+  const empty = (key, icon, label) => (failed[key]
+    ? <EmptyState icon="⚠️" label="Não foi possível carregar." />
+    : <EmptyState icon={icon} label={label} />);
   return (
     <div className="stack">
       <form className="card form-grid" onSubmit={onSaveProfile}>
@@ -97,7 +101,7 @@ export default function UserProfileTab({ userId, detail, form, setForm, busy, on
 
       <section>
         <h2 className="section-title">Conquistas</h2>
-        {achievements.length === 0 && <EmptyState icon="🏅" label="Nenhuma conquista desbloqueada ainda." />}
+        {achievements.length === 0 && empty('conquistas', '🏅', 'Nenhuma conquista desbloqueada ainda.')}
         {achievements.length > 0 && (
           <div className="actions-row">
             {achievements.map(a => (
@@ -112,7 +116,7 @@ export default function UserProfileTab({ userId, detail, form, setForm, busy, on
       {seesHealth && (<>
         <section>
           <h2 className="section-title">Fotos de progresso</h2>
-          {progressPhotos.length === 0 && <EmptyState icon="📸" label="Sem fotos de progresso." />}
+          {progressPhotos.length === 0 && empty('fotos', '📸', 'Sem fotos de progresso.')}
           {progressPhotos.length > 0 && (
             <div className="actions-row" style={{ flexWrap: 'wrap' }}>
               {progressPhotos.map(p => (
@@ -141,7 +145,7 @@ export default function UserProfileTab({ userId, detail, form, setForm, busy, on
               {weightLogs.map(w => (
                 <tr key={w.id}><td data-label="Data">{w.log_date}</td><td data-label="Peso (kg)">{w.weight}</td></tr>
               ))}
-              {weightLogs.length === 0 && <tr><td colSpan={2}><EmptyState icon="⚖️" label="Sem registros." /></td></tr>}
+              {weightLogs.length === 0 && <tr><td colSpan={2}>{empty('peso', '⚖️', 'Sem registros.')}</td></tr>}
             </tbody>
           </table>
         </section>
@@ -154,7 +158,7 @@ export default function UserProfileTab({ userId, detail, form, setForm, busy, on
               {waterLogs.map(w => (
                 <tr key={w.id}><td data-label="Data">{w.log_date}</td><td data-label="ml">{w.amount_ml}</td></tr>
               ))}
-              {waterLogs.length === 0 && <tr><td colSpan={2}><EmptyState icon="💧" label="Sem registros." /></td></tr>}
+              {waterLogs.length === 0 && <tr><td colSpan={2}>{empty('agua', '💧', 'Sem registros.')}</td></tr>}
             </tbody>
           </table>
         </section>
@@ -170,7 +174,7 @@ export default function UserProfileTab({ userId, detail, form, setForm, busy, on
                   <td data-label="kcal">{w.kcal || '—'}</td><td data-label="Carbo (g)">{w.carbs_g || '—'}</td><td data-label="Gordura (g)">{w.fat_g || '—'}</td>
                 </tr>
               ))}
-              {proteinLogs.length === 0 && <tr><td colSpan={5}><EmptyState icon="🍎" label="Sem registros." /></td></tr>}
+              {proteinLogs.length === 0 && <tr><td colSpan={5}>{empty('proteina', '🍎', 'Sem registros.')}</td></tr>}
             </tbody>
           </table>
         </section>
@@ -186,7 +190,7 @@ export default function UserProfileTab({ userId, detail, form, setForm, busy, on
                   <td data-label="Alimento">{e.name}</td><td data-label="Proteína (g)">{e.protein_g}</td><td data-label="kcal">{e.kcal}</td>
                 </tr>
               ))}
-              {nutritionEntries.length === 0 && <tr><td colSpan={5}><EmptyState icon="🍽️" label="Sem registros por refeição." /></td></tr>}
+              {nutritionEntries.length === 0 && <tr><td colSpan={5}>{empty('refeicoes', '🍽️', 'Sem registros por refeição.')}</td></tr>}
             </tbody>
           </table>
         </section>
@@ -202,7 +206,7 @@ export default function UserProfileTab({ userId, detail, form, setForm, busy, on
                   <td data-label="kcal">{f.kcal}</td><td data-label="Carbo (g)">{f.carbs_g}</td><td data-label="Gordura (g)">{f.fat_g}</td>
                 </tr>
               ))}
-              {nutritionFoods.length === 0 && <tr><td colSpan={5}><EmptyState icon="🏷️" label="Nenhum atalho próprio." /></td></tr>}
+              {nutritionFoods.length === 0 && <tr><td colSpan={5}>{empty('atalhos', '🏷️', 'Nenhum atalho próprio.')}</td></tr>}
             </tbody>
           </table>
         </section>

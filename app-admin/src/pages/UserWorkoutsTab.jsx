@@ -121,10 +121,14 @@ function PlanImport({ onImportPlan }) {
 export default function UserWorkoutsTab({
   activePlan, workouts, expandedWorkoutId, workoutSets, setsLoading,
   onToggleWorkoutDetail, onExportTreinos, personalRecords, discomfortLogs, onFixSet, onDeleteWorkout,
-  onExportPlan, onImportPlan,
+  onExportPlan, onImportPlan, failed = {},
 }) {
   const customMedia = useCustomMedia();
   const seesHealth = useAdminAccess().can('users');
+  // Consulta que falhou não é lista vazia.
+  const empty = (key, icon, label) => (failed[key]
+    ? <EmptyState icon="⚠️" label="Não foi possível carregar." />
+    : <EmptyState icon={icon} label={label} />);
   return (
     <div className="stack">
       <section>
@@ -137,7 +141,7 @@ export default function UserWorkoutsTab({
           )}
         </div>
         {onImportPlan && <RequireArea area="users" quiet><PlanImport onImportPlan={onImportPlan} /></RequireArea>}
-        {!activePlan && <EmptyState icon="🏋️" label="Sem plano de treino ativo." />}
+        {!activePlan && empty('plano', '🏋️', 'Sem plano de treino ativo.')}
         {activePlan && (
           <div className="stack">
             {activePlan.start_date && (
@@ -216,7 +220,7 @@ export default function UserWorkoutsTab({
                 )}
               </Fragment>
             ))}
-            {workouts.length === 0 && <tr><td colSpan={5}><EmptyState icon="🏋️" label="Sem treinos registrados." /></td></tr>}
+            {workouts.length === 0 && <tr><td colSpan={5}>{empty('treinos', '🏋️', 'Sem treinos registrados.')}</td></tr>}
           </tbody>
         </table>
       </section>
@@ -233,7 +237,7 @@ export default function UserWorkoutsTab({
                 <td data-label="1RM estimado">{p.oneRm ? `${Math.round(p.oneRm)}kg` : '—'}</td>
               </tr>
             ))}
-            {personalRecords.length === 0 && <tr><td colSpan={3}><EmptyState icon="🏆" label="Sem recordes pessoais registrados." /></td></tr>}
+            {personalRecords.length === 0 && <tr><td colSpan={3}>{empty('recordes', '🏆', 'Sem recordes pessoais registrados.')}</td></tr>}
           </tbody>
         </table>
       </section>
@@ -252,7 +256,7 @@ export default function UserWorkoutsTab({
                   <td data-label="Nota">{d.note || '—'}</td>
                 </tr>
               ))}
-              {discomfortLogs.length === 0 && <tr><td colSpan={4}><EmptyState icon="🩹" label="Nenhum registro de dor ou desconforto." /></td></tr>}
+              {discomfortLogs.length === 0 && <tr><td colSpan={4}>{empty('dor', '🩹', 'Nenhum registro de dor ou desconforto.')}</td></tr>}
             </tbody>
           </table>
         </section>
