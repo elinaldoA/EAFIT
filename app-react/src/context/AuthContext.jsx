@@ -4,6 +4,7 @@ import { AuthContext } from './useAuth';
 import { translateAuthError, isEmailNotConfirmed, isSpecificAuthError } from '../lib/authErrors';
 import { trackAuthEvent } from '../lib/tracking';
 import { claimLocalData, clearUserLocalData } from '../lib/localData';
+import { releaseDeviceNotices } from '../lib/deviceNotices';
 import { isAdminAccount } from '../lib/adminGuard';
 import { isAccountDeactivated } from '../lib/accountStatus';
 import { takeEmailLink } from '../lib/emailLink';
@@ -138,6 +139,7 @@ export function AuthProvider({ children }) {
       if (isAdmin || deactivated) {
         // Antes do signOut: a tela de acesso monta no SIGNED_OUT e já lê o motivo.
         if (deactivated && active) setLinkError(t('Esta conta foi desativada. Fale com o suporte.'));
+        await releaseDeviceNotices();
         await db.auth.signOut();
         if (active) { setUser(null); setAuthLoading(false); }
         return;
@@ -246,6 +248,7 @@ export function AuthProvider({ children }) {
     async function check() {
       if (document.visibilityState !== 'visible' || !await isAccountDeactivated() || !active) return;
       setLinkError(t('Esta conta foi desativada. Fale com o suporte.'));
+      await releaseDeviceNotices();
       await db.auth.signOut();
       clearUserLocalData();
       setUser(null);
@@ -356,6 +359,8 @@ export function AuthProvider({ children }) {
   useEffect(() => { if (user) syncShareKinds(user.user_metadata); }, [user]);
 
   async function logout() {
+    // Antes do signOut: apagar o token no banco exige a sessão.
+    await releaseDeviceNotices();
     await db.auth.signOut();
     clearUserLocalData();
     setUser(null);
@@ -363,6 +368,7 @@ export function AuthProvider({ children }) {
 
   // Encerra a sessão em todos os aparelhos (escopo global do GoTrue), este inclusive.
   async function logoutEverywhere() {
+    await releaseDeviceNotices();
     const { error } = await db.auth.signOut({ scope: 'global' });
     if (error) return { error: translateAuthError(error) };
     clearUserLocalData();

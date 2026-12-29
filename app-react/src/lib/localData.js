@@ -6,6 +6,7 @@
 // biometria entra: é da conta que a ligou.
 import { clearQueueMirror } from './syncQueue';
 import { USER_DATA_EVENT } from './userDataEvent';
+import { releaseDeviceNotices } from './deviceNotices';
 
 const OWNER_KEY = 'eafit_data_owner';
 const PREFIXES = ['treino_', 'set_', 'carga_', 'profile_', 'warm_', 'hr_', 'onb_draft_'];
@@ -62,6 +63,7 @@ export function clearUserLocalData({ discard = false } = {}) {
     localStorage.removeItem(OWNER_KEY);
   });
   clearQueueMirror(); // a cópia da fila no IndexedDB também é da conta que saiu
+  releaseDeviceNotices(); // lembretes e push também (sessão vencida, conta desativada ou trocada)
   notify(true);
 }
 

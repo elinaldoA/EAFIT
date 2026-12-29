@@ -48,6 +48,21 @@ export async function unsubscribeFromPush() {
   await sub.unsubscribe();
 }
 
+// Saída da conta: apaga a inscrição no banco (se ainda há sessão) e desfaz a do
+// navegador mesmo que isso falhe. getRegistration em vez de ready: sem service
+// worker, ready nunca resolve.
+export async function releaseBrowserPush() {
+  if (!isPushSupported()) return;
+  const reg = await navigator.serviceWorker.getRegistration();
+  const sub = await reg?.pushManager.getSubscription();
+  if (!sub) return;
+  try {
+    await db.from('push_subscriptions').delete().eq('endpoint', sub.endpoint);
+  } finally {
+    await sub.unsubscribe();
+  }
+}
+
 // Push imediato (chega mesmo com o app fechado/em outro dispositivo), diferente de
 // sendNotification() em lib/notifications.js que só funciona com a aba aberta. Usado
 // pra eventos pontuais (PR, conquista) — a Edge Function send-push identifica o
