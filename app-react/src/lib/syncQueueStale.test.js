@@ -96,6 +96,17 @@ describe('fila offline não passa por cima de gravação nova', () => {
 });
 
 describe('item recusado pelo banco', () => {
+  it('sem permissão (treino apagado) também deixa de travar, depois de mais tentativas', async () => {
+    enqueue('water_log', water(500));
+    const denied = async () => { throw Object.assign(new Error('row-level security'), { code: '42501' }); };
+    for (let i = 0; i < 9; i++) await flushQueue({ water_log: denied });
+    expect(queueSize()).toBe(1); // uma sessão vencida dá o mesmo erro: não desiste cedo
+    await flushQueue({ water_log: denied });
+    expect(queueSize()).toBe(0);
+    await flushQueue(executors); // continua guardado e sobe se o acesso voltar
+    expect(net.calls.at(-1).row.amount_ml).toBe(500);
+  });
+
   const rejected = async () => { throw Object.assign(new Error('check'), { code: '23514' }); };
 
   it('depois de três recusas deixa de contar como pendente, sem ser apagado', async () => {

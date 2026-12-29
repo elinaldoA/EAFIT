@@ -224,7 +224,14 @@ export function queueSize() {
 // Dado inválido (classe 22) ou violação de regra do banco (classe 23): repetir
 // não adianta. Rede, sessão e erro do servidor não entram aqui.
 const MAX_REJECTIONS = 3;
-const isRejection = err => /^2[23]/.test(String(err?.code || ''));
+// Sem permissão (42501) é o que o banco responde para série de um treino já apagado,
+// mas também para sessão vencida: só desiste depois de muito mais tentativas.
+const MAX_DENIALS = 10;
+function rejectionLimit(err) {
+  const code = String(err?.code || '');
+  if (/^2[23]/.test(code)) return MAX_REJECTIONS;
+  return code === '42501' ? MAX_DENIALS : 0;
+}
 
 // executors: { [type]: async (payload) => void } — cada operação pendente é
 // reexecutada; só sai da fila se a execução não lançar erro.
@@ -245,7 +252,8 @@ export async function flushQueue(executors) {
       sent.set(op.id, op.rev || 0);
     } catch (err) {
       console.error('flushQueue:', op.type, err);
-      if (isRejection(err)) refused.set(op.id, op.rev || 0);
+      const limit = rejectionLimit(err);
+      if (limit) refused.set(op.id, { rev: op.rev || 0, limit });
     }
   }
 
@@ -253,9 +261,10 @@ export async function flushQueue(executors) {
   // itens que foram enfileirados enquanto os `await exec(...)` acima rodavam.
   const current = readQueue().filter(op => sent.get(op.id) !== (op.rev || 0));
   for (const op of current) {
-    if (refused.get(op.id) !== (op.rev || 0)) continue;
+    const refusal = refused.get(op.id);
+    if (refusal?.rev !== (op.rev || 0)) continue;
     op.fails = (op.fails || 0) + 1;
-    if (op.fails >= MAX_REJECTIONS) op.rejected = true;
+    if (op.fails >= refusal.limit) op.rejected = true;
   }
   writeQueue(current);
   return { flushed: sent.size, remaining: current.filter(op => !op.rejected).length };
