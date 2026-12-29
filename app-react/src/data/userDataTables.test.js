@@ -46,6 +46,9 @@ const ADMIN_AUTHORSHIP = new Set(['admin_audit_log.admin_id', 'scheduled_broadca
 // Ficam depois da exclusão da conta, por prazo certo. O lote é a prova do aceite do
 // personal (12 meses); a migration 20270424050000 tira o FK criado em 20270424030000.
 const RETAINED = new Set(['trainer_invite_batches.trainer_id']);
+// Só a reserva de envio (chave do e-mail + id): sai junto com o login, por on delete cascade,
+// que os dois fluxos de exclusão apagam logo depois de deleteUserData.
+const CASCADE_ONLY = new Set(['send_claims.user_id']);
 
 describe('exclusão de conta cobre todas as tabelas do usuário', () => {
   const fks = userForeignKeys();
@@ -59,7 +62,7 @@ describe('exclusão de conta cobre todas as tabelas do usuário', () => {
     const missing = fks
       .filter(([, , action]) => action !== 'set null')
       .map(([t, c]) => `${t}.${c}`)
-      .filter(k => !listed.has(k) && !HANDLED_ELSEWHERE.has(k) && !ADMIN_AUTHORSHIP.has(k) && !RETAINED.has(k));
+      .filter(k => !listed.has(k) && !HANDLED_ELSEWHERE.has(k) && !ADMIN_AUTHORSHIP.has(k) && !RETAINED.has(k) && !CASCADE_ONLY.has(k));
     expect(missing).toEqual([]);
   });
 
