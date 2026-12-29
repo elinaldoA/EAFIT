@@ -26,6 +26,8 @@ export default function ClientProfileEdit({ clientId, profile, onSaved }) {
   }));
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  // Sem a autorização de saúde o personal não vê nem altera lesões e restrições.
+  const healthShared = profile.healthShared !== false;
   const set = k => e => setF(p => ({ ...p, [k]: e.target.value }));
 
   async function handleSave() {
@@ -35,9 +37,10 @@ export default function ClientProfileEdit({ clientId, profile, onSaved }) {
     if (!PHONE_OK.test(f.emergenciaTel.trim())) { setError(t('Telefone de emergência: use só números, +, parênteses, espaço, ponto ou traço (até 20).')); return; }
     setBusy(true); setError('');
     try {
+      const { lesoes, restricoes, ...rest } = f;
       await updateClientProfile(clientId, {
-        ...f, nome: f.nome.trim(),
-        lesoes: f.lesoes.trim(), restricoes: f.restricoes.trim(),
+        ...rest, nome: f.nome.trim(),
+        ...(healthShared ? { lesoes: lesoes.trim(), restricoes: restricoes.trim() } : {}),
         emergenciaNome: f.emergenciaNome.trim(), emergenciaTel: f.emergenciaTel.trim(),
       });
       toast(t('✅ Dados do aluno atualizados'));
@@ -89,8 +92,8 @@ export default function ClientProfileEdit({ clientId, profile, onSaved }) {
       {select('nivel', t('Nível'), Object.entries(LEVELS))}
       {select('weeklyGoal', t('Treinos por semana (meta)'), WEEKLY.map(n => [String(n), String(n)]))}
       <p className="profile-field__label m-0">{t('Saúde e emergência')}</p>
-      {area('lesoes', t('Lesões'), { maxLength: 200, placeholder: t('Ex.: joelho direito (menisco)') })}
-      {area('restricoes', t('Restrições'), { maxLength: 200, placeholder: t('Ex.: evitar impacto, hipertensão') })}
+      {healthShared && area('lesoes', t('Lesões'), { maxLength: 200, placeholder: t('Ex.: joelho direito (menisco)') })}
+      {healthShared && area('restricoes', t('Restrições'), { maxLength: 200, placeholder: t('Ex.: evitar impacto, hipertensão') })}
       {text('emergenciaNome', t('Contato de emergência'), { maxLength: 80 })}
       {text('emergenciaTel', t('Telefone do contato'), { type: 'tel', inputMode: 'tel', maxLength: 20 })}
       {error && <p className="profile-field__hint text-error" role="alert">{error}</p>}

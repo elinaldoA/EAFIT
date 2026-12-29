@@ -9,6 +9,7 @@ const h = vi.hoisted(() => ({
   photos: { fetchSharePhotos: vi.fn(), setSharePhotos: vi.fn() },
   goals: { fetchMyGoals: vi.fn() },
   food: { fetchShareNutrition: vi.fn(), setShareNutrition: vi.fn() },
+  health: { fetchShareHealth: vi.fn(), setShareHealth: vi.fn() },
   notif: { supported: true, iosNotInstalled: false, sendNotification: vi.fn() },
 }));
 
@@ -19,6 +20,7 @@ vi.mock('../lib/trainerMessages', async orig => ({ ...(await orig()), ...h.msgs 
 vi.mock('../lib/trainerPhotos', () => h.photos);
 vi.mock('../lib/trainerInsights', () => h.goals);
 vi.mock('../lib/trainerNutrition', () => h.food);
+vi.mock('../lib/trainerHealth', () => h.health);
 vi.mock('../lib/notifications', async orig => ({
   ...(await orig()),
   isNotificationSupported: () => h.notif.supported,
@@ -58,6 +60,8 @@ beforeEach(() => {
   h.goals.fetchMyGoals.mockResolvedValue(null);
   h.food.fetchShareNutrition.mockResolvedValue(false);
   h.food.setShareNutrition.mockResolvedValue();
+  h.health.fetchShareHealth.mockResolvedValue(null);
+  h.health.setShareHealth.mockResolvedValue();
   h.notif.sendNotification.mockResolvedValue();
   vi.spyOn(console, 'error').mockImplementation(() => {});
 });
@@ -433,15 +437,28 @@ describe('ProfileTrainerSection', () => {
     expect(btn.disabled).toBe(true);
     fireEvent.change(screen.getByLabelText('Código do personal'), { target: { value: 'p1a2b3' } });
     expect(btn.disabled).toBe(true);
-    fireEvent.click(screen.getByRole('checkbox'));
+    fireEvent.click(screen.getByRole('checkbox', { name: /Autorizando/ }));
     expect(btn.disabled).toBe(false);
+  });
+
+  it('saúde é autorização à parte: desmarcada, e não libera o vínculo sozinha', async () => {
+    h.tr.fetchMyTrainer.mockResolvedValueOnce(null).mockResolvedValueOnce({ name: 'Carlos' });
+    render(<ProfileTrainerSection toast={toast} />);
+    const health = await screen.findByRole('checkbox', { name: /dados de saúde/ });
+    expect(health.checked).toBe(false);
+    fireEvent.change(screen.getByLabelText('Código do personal'), { target: { value: 'p1a2b3' } });
+    fireEvent.click(health);
+    expect(screen.getByText('Vincular ao personal').disabled).toBe(true);
+    fireEvent.click(screen.getByRole('checkbox', { name: /Autorizando/ }));
+    fireEvent.click(screen.getByText('Vincular ao personal'));
+    await waitFor(() => expect(h.health.setShareHealth).toHaveBeenCalledWith(true));
   });
 
   it('código curto demais mostra erro', async () => {
     render(<ProfileTrainerSection toast={toast} />);
     await screen.findByLabelText('Código do personal');
     fireEvent.change(screen.getByLabelText('Código do personal'), { target: { value: 'ab' } });
-    fireEvent.click(screen.getByRole('checkbox'));
+    fireEvent.click(screen.getByRole('checkbox', { name: /Autorizando/ }));
     fireEvent.click(screen.getByText('Vincular ao personal'));
     expect(screen.getByRole('alert').textContent).toBe('Digite o código do seu personal.');
     expect(h.tr.linkTrainer).not.toHaveBeenCalled();
@@ -453,7 +470,7 @@ describe('ProfileTrainerSection', () => {
     render(<ProfileTrainerSection toast={toast} onChange={onChange} />);
     await screen.findByLabelText('Código do personal');
     fireEvent.change(screen.getByLabelText('Código do personal'), { target: { value: ' p1a2b3 ' } });
-    fireEvent.click(screen.getByRole('checkbox'));
+    fireEvent.click(screen.getByRole('checkbox', { name: /Autorizando/ }));
     fireEvent.click(screen.getByText('Vincular ao personal'));
     await waitFor(() => expect(h.tr.linkTrainer).toHaveBeenCalledWith('P1A2B3'));
     expect(await screen.findByText('Carlos')).toBeTruthy();
@@ -466,7 +483,7 @@ describe('ProfileTrainerSection', () => {
     render(<ProfileTrainerSection toast={toast} />);
     await screen.findByLabelText('Código do personal');
     fireEvent.change(screen.getByLabelText('Código do personal'), { target: { value: 'ZZZZZZ' } });
-    fireEvent.click(screen.getByRole('checkbox'));
+    fireEvent.click(screen.getByRole('checkbox', { name: /Autorizando/ }));
     fireEvent.click(screen.getByText('Vincular ao personal'));
     expect(await screen.findByRole('alert')).toBeTruthy();
   });

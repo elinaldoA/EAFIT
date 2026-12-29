@@ -209,6 +209,9 @@ export default function ClientDetail({ client, onBack, onRemoved, initialTab }) 
             {[profile.idade && t('{n} anos', { n: profile.idade }), profile.peso && `${fmt(profile.peso)} kg`, profile.altura && `${profile.altura} cm`, profile.pesoAlvo && t('meta {kg} kg', { kg: fmt(profile.pesoAlvo) })].filter(Boolean).join(' · ')}
           </p>
         )}
+        {profile.healthShared === false && (
+          <p className="profile-field__hint m-0">{t('Dados de saúde não compartilhados pelo aluno. Pergunte sobre lesões e limitações antes de montar o treino.')}</p>
+        )}
         {(profile.lesoes || profile.restricoes) && (
           <p className="client-head__alert">
             <IconText>{[profile.lesoes && t('🦴 Lesões: {v}', { v: profile.lesoes }), profile.restricoes && t('⚠️ Restrições: {v}', { v: profile.restricoes })].filter(Boolean).join(' · ')}</IconText>

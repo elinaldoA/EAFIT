@@ -252,7 +252,6 @@ export default {
   'alunos que entraram pelo link': 'clients who joined via the link',
   'Quer treinar comigo pelo EAFIT? Crie sua conta por este link e autorize o acompanhamento: {url} (se já tem conta, vá em Perfil → Meu personal e digite o código {code})': 'Want to train with me on EAFIT? Create your account through this link and authorize me to follow your training: {url} (already have an account? Go to Profile → My trainer and enter the code {code})',
   '🤝 {name} quer acompanhar seu treino': '🤝 {name} wants to follow your training',
-  'Você chegou pelo convite do seu personal. Autorizando, ele passa a ver seus treinos, peso, medidas, check-ins e desconfortos, e pode enviar treinos e recados. Você pode encerrar o vínculo quando quiser em Perfil → Meu personal.': 'You came through your trainer’s invite. If you authorize, they will see your workouts, weight, measurements, check-ins and discomforts, and can send you workouts and messages. You can end the link anytime in Profile → My trainer.',
   'Autorizar': 'Authorize',
   '🤝 {name} convidou você para treinar com acompanhamento. Crie sua conta (ou entre) para aceitar.': '🤝 {name} invited you to train with coaching. Create your account (or log in) to accept.',
 
@@ -492,4 +491,16 @@ export default {
   'Nenhum personal consegue mais convidar este e-mail pelo EAFIT.': 'No personal trainer can invite this email through EAFIT anymore.',
   'Não foi possível registrar agora': 'Could not record it now',
   'O link pode estar incompleto ou a conexão falhou. Confira a internet e abra o link do e-mail de novo.': 'The link may be incomplete or the connection failed. Check your internet and open the email link again.',
+
+  // Autorização de saúde para o personal
+  'Você chegou pelo convite do seu personal.': 'You came through your trainer’s invite.',
+  'Autorizando, seu personal passa a ver seu nome, e-mail, dados do perfil, contato de emergência, treinos e cargas, peso, medidas, check-ins (energia, sono e humor) e relatos de dor ou desconforto. Também pode montar treinos, definir metas, enviar recados e registrar um contato de emergência. Você pode encerrar o vínculo quando quiser em Perfil → Meu personal.': 'If you authorize, your trainer will see your name, email, profile details, emergency contact, workouts and loads, weight, measurements, check-ins (energy, sleep and mood) and pain or discomfort reports. They can also build workouts, set goals, send messages and record an emergency contact. You can end the link anytime in Profile → My trainer.',
+  'Compartilhar meus dados de saúde': 'Share my health data',
+  'Seu personal passa a ver suas lesões, restrições, medicamentos e as respostas do questionário de saúde (PAR-Q), e pode registrar e corrigir lesões e restrições, para montar treinos mais seguros. É opcional, e você pode desligar quando quiser em Perfil → Meu personal.': 'Your trainer will see your injuries, restrictions, medications and health questionnaire (PAR-Q) answers, and can record and correct injuries and restrictions, to build safer workouts. This is optional, and you can turn it off anytime in Profile → My trainer.',
+  '🩺 Dados de saúde compartilhados com seu personal': '🩺 Health data shared with your trainer',
+  'Os dados de saúde deixaram de ser compartilhados': 'Health data is no longer shared',
+  'Seus dados de saúde agora dependem da sua autorização.': 'Your health data now requires your permission.',
+  'Antes, seu personal via suas lesões, restrições, medicamentos e respostas do PAR-Q junto com o vínculo. A partir de agora, só vê se você permitir.': 'Until now, your trainer could see your injuries, restrictions, medications and PAR-Q answers as part of the link. From now on, they can only see them if you allow it.',
+  'Não compartilhar': 'Don\'t share',
+  'Dados de saúde não compartilhados pelo aluno. Pergunte sobre lesões e limitações antes de montar o treino.': 'Health data not shared by the client. Ask about injuries and limitations before building the workout.',
 };

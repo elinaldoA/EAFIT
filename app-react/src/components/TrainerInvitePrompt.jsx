@@ -4,6 +4,8 @@ import { useToast } from '../context/useToast';
 import { useAuth } from '../context/useAuth';
 import { fetchMyTrainer, friendlyTrainerError } from '../lib/trainer';
 import { visibleInvite, clearPersonalInvite, fetchInviteName, acceptTrainerInvite } from '../lib/trainerInvite';
+import { setShareHealth } from '../lib/trainerHealth';
+import HealthShareConsent from './HealthShareConsent';
 
 import { t } from '../lib/i18n';
 
@@ -16,6 +18,7 @@ export default function TrainerInvitePrompt() {
   const [invite, setInvite] = useState(null); // { code, name }
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [health, setHealth] = useState(false);
 
   useEffect(() => {
     const code = visibleInvite(user);
@@ -43,6 +46,8 @@ export default function TrainerInvitePrompt() {
     setBusy(true); setError('');
     try {
       await acceptTrainerInvite(invite.code);
+      // Falhou: nada é compartilhado e o TrainerHealthPrompt pergunta depois.
+      await setShareHealth(health).catch(err => console.error('setShareHealth:', err));
       close();
       toast(t('🤝 Vinculado ao seu personal'));
     } catch (err) {
@@ -66,8 +71,9 @@ export default function TrainerInvitePrompt() {
           <button type="button" className="rating-modal__close" aria-label={t('Fechar')} onClick={close}>✕</button>
         </div>
         <p className="app-rating__text">
-          {t('Você chegou pelo convite do seu personal. Autorizando, ele passa a ver seus treinos, peso, medidas, check-ins e desconfortos, e pode enviar treinos e recados. Você pode encerrar o vínculo quando quiser em Perfil → Meu personal.')}
+          {t('Você chegou pelo convite do seu personal.')} {t('Autorizando, seu personal passa a ver seu nome, e-mail, dados do perfil, contato de emergência, treinos e cargas, peso, medidas, check-ins (energia, sono e humor) e relatos de dor ou desconforto. Também pode montar treinos, definir metas, enviar recados e registrar um contato de emergência. Você pode encerrar o vínculo quando quiser em Perfil → Meu personal.')}
         </p>
+        <HealthShareConsent checked={health} onChange={setHealth} />
         {error && <p className="profile-field__hint text-error" role="alert">{error}</p>}
         <button type="button" className="btn btn--primary btn--full" disabled={busy} onClick={handleAccept}>
           {busy ? t('Vinculando…') : t('Autorizar')}

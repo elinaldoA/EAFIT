@@ -5,6 +5,8 @@ import MyAppointments from './MyAppointments';
 import MyCharges from './MyCharges';
 import { fetchSharePhotos, setSharePhotos } from '../lib/trainerPhotos';
 import { fetchShareNutrition, setShareNutrition } from '../lib/trainerNutrition';
+import { fetchShareHealth, setShareHealth } from '../lib/trainerHealth';
+import HealthShareConsent from './HealthShareConsent';
 import { fetchMyGoals } from '../lib/trainerInsights';
 import {
   normalizeTrainerCode, friendlyTrainerError, fetchMyTrainer, linkTrainer, unlinkTrainer,
@@ -24,6 +26,9 @@ export default function ProfileTrainerSection({ toast, onChange }) {
   const [sharePhotos, setShare] = useState(false);
   const [shareFood, setShareFood] = useState(false);
   const foodTouched = useRef(false);
+  const [shareHealth, setHealth] = useState(false);
+  const healthTouched = useRef(false);
+  const [agreeHealth, setAgreeHealth] = useState(false);
   // A leitura do servidor pode chegar depois do primeiro toque: não sobrescreve a escolha.
   const shareTouched = useRef(false);
   const removal = useDeferredRemoval();
@@ -42,7 +47,10 @@ export default function ProfileTrainerSection({ toast, onChange }) {
     setBusy(true); setError('');
     try {
       await linkTrainer(c);
-      setCode(''); setAgree(false);
+      // Falhou: nada é compartilhado e o app pergunta de novo depois.
+      await setShareHealth(agreeHealth).catch(err => console.error('setShareHealth:', err));
+      healthTouched.current = true; setHealth(agreeHealth);
+      setCode(''); setAgree(false); setAgreeHealth(false);
       const tr = await fetchMyTrainer();
       setTrainer(tr); onChange?.(tr);
       toast(t('🤝 Vinculado ao seu personal'));
@@ -82,9 +90,17 @@ export default function ProfileTrainerSection({ toast, onChange }) {
     markMessagesRead().catch(() => { /* migration pendente */ });
     fetchSharePhotos().then(v => { if (active && !shareTouched.current) setShare(v); }).catch(() => { /* migration pendente */ });
     fetchShareNutrition().then(v => { if (active && !foodTouched.current) setShareFood(v); }).catch(() => { /* migration pendente */ });
+    fetchShareHealth().then(v => { if (active && !healthTouched.current) setHealth(v === true); }).catch(() => { /* migration pendente */ });
     fetchMyGoals().then(g => { if (active) setGoals(g); }).catch(() => { /* sem metas */ });
     return () => { active = false; };
   }, [trainer]);
+
+  async function handleShareHealth(next) {
+    healthTouched.current = true;
+    setHealth(next);
+    try { await setShareHealth(next); toast(next ? t('🩺 Dados de saúde compartilhados com seu personal') : t('Os dados de saúde deixaram de ser compartilhados')); }
+    catch { setHealth(!next); toast(t('❌ Não foi possível salvar')); }
+  }
 
   async function handleSharePhotos(next) {
     shareTouched.current = true;
@@ -119,6 +135,7 @@ export default function ProfileTrainerSection({ toast, onChange }) {
         )}
         <MyAppointments />
         <MyCharges />
+        <HealthShareConsent checked={shareHealth} onChange={handleShareHealth} />
         <label className="trainer-consent">
           <input type="checkbox" checked={sharePhotos} onChange={e => handleSharePhotos(e.target.checked)} />
           <span><strong>{t('Compartilhar minhas fotos de evolução')}</strong><br />{t('Seu personal passa a ver as fotos que você já tirou e as próximas. Desligado por padrão; você desliga quando quiser.')}</span>
@@ -148,8 +165,9 @@ export default function ProfileTrainerSection({ toast, onChange }) {
       </div>
       <label className="trainer-consent">
         <input type="checkbox" checked={agree} onChange={e => setAgree(e.target.checked)} />
-        <span>{t('Autorizo meu personal a ver meus treinos, peso, medidas, check-ins, desconfortos, lesões, restrições e contato de emergência. Posso encerrar quando quiser.')}</span>
+        <span>{t('Autorizando, seu personal passa a ver seu nome, e-mail, dados do perfil, contato de emergência, treinos e cargas, peso, medidas, check-ins (energia, sono e humor) e relatos de dor ou desconforto. Também pode montar treinos, definir metas, enviar recados e registrar um contato de emergência. Você pode encerrar o vínculo quando quiser em Perfil → Meu personal.')}</span>
       </label>
+      <HealthShareConsent checked={agreeHealth} onChange={setAgreeHealth} />
       {error && <p className="profile-field__hint text-error" role="alert">{error}</p>}
       <button type="button" className="btn btn--primary btn--full" disabled={busy || !agree || !code.trim()} onClick={handleLink}>
         {busy ? t('Vinculando…') : t('Vincular ao personal')}

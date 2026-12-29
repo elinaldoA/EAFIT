@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react';
 
 const h = vi.hoisted(() => ({
-  fetchInviteName: vi.fn(), acceptTrainerInvite: vi.fn(), fetchMyTrainer: vi.fn(), toast: vi.fn(),
+  setShareHealth: vi.fn(), fetchInviteName: vi.fn(), acceptTrainerInvite: vi.fn(), fetchMyTrainer: vi.fn(), toast: vi.fn(),
   auth: { user: { id: 'u1', user_metadata: {} } },
 }));
 vi.mock('../lib/supabase', () => ({ db: {} }));
@@ -14,6 +14,8 @@ vi.mock('../lib/trainerInvite', async orig => ({
 }));
 vi.mock('../lib/trainer', async orig => ({ ...(await orig()), fetchMyTrainer: h.fetchMyTrainer }));
 
+vi.mock('../lib/trainerHealth', () => ({ setShareHealth: h.setShareHealth }));
+
 import TrainerInvitePrompt from './TrainerInvitePrompt';
 import { capturePersonalInvite, pendingPersonalInvite } from '../lib/trainerInvite';
 
@@ -22,6 +24,7 @@ beforeEach(() => {
   sessionStorage.clear();
   [h.fetchInviteName, h.acceptTrainerInvite, h.fetchMyTrainer, h.toast].forEach(fn => fn.mockReset());
   h.auth = { user: { id: 'u1', user_metadata: {} } };
+  h.setShareHealth.mockReset().mockResolvedValue();
   h.fetchInviteName.mockResolvedValue('Ana');
   h.fetchMyTrainer.mockResolvedValue(null);
   capturePersonalInvite('?personal=P1A2B3');
@@ -60,7 +63,16 @@ describe('TrainerInvitePrompt', () => {
     await waitFor(() => expect(h.acceptTrainerInvite).toHaveBeenCalledWith('P1A2B3'));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(h.toast).toHaveBeenCalledWith('🤝 Vinculado ao seu personal');
+    expect(h.setShareHealth).toHaveBeenCalledWith(false); // saúde só com a caixa marcada
     expect(pendingPersonalInvite()).toBe('');
+  });
+
+  it('marcando a caixa, compartilha a saúde depois de vincular', async () => {
+    h.acceptTrainerInvite.mockResolvedValue('Ana');
+    render(<TrainerInvitePrompt />);
+    fireEvent.click(await screen.findByRole('checkbox', { name: /dados de saúde/ }));
+    fireEvent.click(screen.getByText('Autorizar'));
+    await waitFor(() => expect(h.setShareHealth).toHaveBeenCalledWith(true));
   });
 
   it('"Agora não" fecha sem vincular', async () => {

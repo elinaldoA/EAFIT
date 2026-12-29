@@ -42,6 +42,7 @@ import SeasonBanner, { SeasonDecor } from './components/SeasonBanner';
 import TermsUpdateScreen from './components/TermsUpdateScreen';
 import InstallScreen from './components/InstallScreen';
 import TrainerInvitePrompt from './components/TrainerInvitePrompt';
+import TrainerHealthPrompt from './components/TrainerHealthPrompt';
 import TrainerSignupPrompt from './components/TrainerSignupPrompt';
 import { useTrainerMode } from './hooks/useTrainerMode';
 import { useProgram } from './hooks/useProgram';
@@ -218,6 +219,7 @@ function Shell() {
             {sport.workoutPlan !== false && <ReminderScheduler />}
             {sport.Host && <Suspense fallback={null}><sport.Host /></Suspense>}
             <TrainerInvitePrompt />
+            <TrainerHealthPrompt />
             <TrainerSignupPrompt />
             <div className="app-screen" style={{ display: 'flex' }}>
               <header className="topbar">

@@ -30,6 +30,16 @@ describe('ClientProfileEdit', () => {
     expect(h.update.mock.calls[0][1]).not.toHaveProperty('email');
   });
 
+  it('sem autorização de saúde, não mostra nem envia lesões e restrições', async () => {
+    render(<ClientProfileEdit clientId="c1" profile={{ ...profile, healthShared: false }} />);
+    expect(screen.queryByLabelText('Lesões')).toBeNull();
+    expect(screen.queryByLabelText('Restrições')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar dados' }));
+    await waitFor(() => expect(h.update).toHaveBeenCalled());
+    expect(h.update.mock.calls[0][1]).not.toHaveProperty('lesoes');
+    expect(h.update.mock.calls[0][1]).not.toHaveProperty('restricoes');
+  });
+
   it('não salva sem nome', () => {
     render(<ClientProfileEdit clientId="c1" profile={profile} />);
     fireEvent.change(screen.getByLabelText('Nome'), { target: { value: '  ' } });
