@@ -8,8 +8,10 @@ import UserAppDataCard from '../components/UserAppDataCard';
 import { MEAL_LABELS } from '../lib/insights';
 import { METAS, NIVEIS, badgeLabel, formatDate } from '../lib/userDetailHelpers';
 import RequireArea from '../components/RequireArea';
+import { useAdminAccess } from '../context/useAdminAccess';
 
 export default function UserProfileTab({ userId, detail, form, setForm, busy, onSaveProfile, achievements, progressPhotos, weightLogs, waterLogs, proteinLogs = [], nutritionEntries = [], nutritionFoods = [] }) {
+  const seesHealth = useAdminAccess().can('users');
   return (
     <div className="stack">
       <form className="card form-grid" onSubmit={onSaveProfile}>
@@ -90,7 +92,7 @@ export default function UserProfileTab({ userId, detail, form, setForm, busy, on
       <UserAmbassadorCard userId={userId} />
       <UserTrainerInviteCard userId={userId} />
       <UserClientCard userId={userId} />
-      <UserWellbeingCard userId={userId} />
+      {seesHealth && <UserWellbeingCard userId={userId} />}
       <UserFriendsCard userId={userId} />
 
       <section>
@@ -107,102 +109,104 @@ export default function UserProfileTab({ userId, detail, form, setForm, busy, on
         )}
       </section>
 
-      <section>
-        <h2 className="section-title">Fotos de progresso</h2>
-        {progressPhotos.length === 0 && <EmptyState icon="📸" label="Sem fotos de progresso." />}
-        {progressPhotos.length > 0 && (
-          <div className="actions-row" style={{ flexWrap: 'wrap' }}>
-            {progressPhotos.map(p => (
-              <div key={p.id} style={{ width: 120 }}>
-                {p.image_data ? (
-                  <img
-                    src={p.image_data} alt={`Foto de progresso de ${p.photo_date}`}
-                    style={{ width: '100%', height: 120, objectFit: 'cover', borderRadius: 8 }}
-                  />
-                ) : (
-                  <div className="card" style={{ height: 120, display: 'grid', placeItems: 'center', fontSize: 12 }}>foto indisponível</div>
-                )}
-                <p className="user-detail__meta">{p.photo_date}</p>
-                {p.note && <p className="user-detail__meta">{p.note}</p>}
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
+      {seesHealth && (<>
+        <section>
+          <h2 className="section-title">Fotos de progresso</h2>
+          {progressPhotos.length === 0 && <EmptyState icon="📸" label="Sem fotos de progresso." />}
+          {progressPhotos.length > 0 && (
+            <div className="actions-row" style={{ flexWrap: 'wrap' }}>
+              {progressPhotos.map(p => (
+                <div key={p.id} style={{ width: 120 }}>
+                  {p.image_data ? (
+                    <img
+                      src={p.image_data} alt={`Foto de progresso de ${p.photo_date}`}
+                      style={{ width: '100%', height: 120, objectFit: 'cover', borderRadius: 8 }}
+                    />
+                  ) : (
+                    <div className="card" style={{ height: 120, display: 'grid', placeItems: 'center', fontSize: 12 }}>foto indisponível</div>
+                  )}
+                  <p className="user-detail__meta">{p.photo_date}</p>
+                  {p.note && <p className="user-detail__meta">{p.note}</p>}
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
 
-      <section>
-        <h2 className="section-title">Peso</h2>
-        <table className="resp-table" aria-label="Peso">
-          <thead><tr><th scope="col">Data</th><th scope="col">Peso (kg)</th></tr></thead>
-          <tbody>
-            {weightLogs.map(w => (
-              <tr key={w.id}><td data-label="Data">{w.log_date}</td><td data-label="Peso (kg)">{w.weight}</td></tr>
-            ))}
-            {weightLogs.length === 0 && <tr><td colSpan={2}><EmptyState icon="⚖️" label="Sem registros." /></td></tr>}
-          </tbody>
-        </table>
-      </section>
+        <section>
+          <h2 className="section-title">Peso</h2>
+          <table className="resp-table" aria-label="Peso">
+            <thead><tr><th scope="col">Data</th><th scope="col">Peso (kg)</th></tr></thead>
+            <tbody>
+              {weightLogs.map(w => (
+                <tr key={w.id}><td data-label="Data">{w.log_date}</td><td data-label="Peso (kg)">{w.weight}</td></tr>
+              ))}
+              {weightLogs.length === 0 && <tr><td colSpan={2}><EmptyState icon="⚖️" label="Sem registros." /></td></tr>}
+            </tbody>
+          </table>
+        </section>
 
-      <section>
-        <h2 className="section-title">Água</h2>
-        <table className="resp-table" aria-label="Água">
-          <thead><tr><th scope="col">Data</th><th scope="col">ml</th></tr></thead>
-          <tbody>
-            {waterLogs.map(w => (
-              <tr key={w.id}><td data-label="Data">{w.log_date}</td><td data-label="ml">{w.amount_ml}</td></tr>
-            ))}
-            {waterLogs.length === 0 && <tr><td colSpan={2}><EmptyState icon="💧" label="Sem registros." /></td></tr>}
-          </tbody>
-        </table>
-      </section>
+        <section>
+          <h2 className="section-title">Água</h2>
+          <table className="resp-table" aria-label="Água">
+            <thead><tr><th scope="col">Data</th><th scope="col">ml</th></tr></thead>
+            <tbody>
+              {waterLogs.map(w => (
+                <tr key={w.id}><td data-label="Data">{w.log_date}</td><td data-label="ml">{w.amount_ml}</td></tr>
+              ))}
+              {waterLogs.length === 0 && <tr><td colSpan={2}><EmptyState icon="💧" label="Sem registros." /></td></tr>}
+            </tbody>
+          </table>
+        </section>
 
-      <section>
-        <h2 className="section-title">Nutrição</h2>
-        <table className="resp-table" aria-label="Nutrição">
-          <thead><tr><th scope="col">Data</th><th scope="col">Proteína (g)</th><th scope="col">kcal</th><th scope="col">Carbo (g)</th><th scope="col">Gordura (g)</th></tr></thead>
-          <tbody>
-            {proteinLogs.map(w => (
-              <tr key={w.id}>
-                <td data-label="Data">{w.log_date}</td><td data-label="Proteína (g)">{w.amount_g}</td>
-                <td data-label="kcal">{w.kcal || '—'}</td><td data-label="Carbo (g)">{w.carbs_g || '—'}</td><td data-label="Gordura (g)">{w.fat_g || '—'}</td>
-              </tr>
-            ))}
-            {proteinLogs.length === 0 && <tr><td colSpan={5}><EmptyState icon="🍎" label="Sem registros." /></td></tr>}
-          </tbody>
-        </table>
-      </section>
+        <section>
+          <h2 className="section-title">Nutrição</h2>
+          <table className="resp-table" aria-label="Nutrição">
+            <thead><tr><th scope="col">Data</th><th scope="col">Proteína (g)</th><th scope="col">kcal</th><th scope="col">Carbo (g)</th><th scope="col">Gordura (g)</th></tr></thead>
+            <tbody>
+              {proteinLogs.map(w => (
+                <tr key={w.id}>
+                  <td data-label="Data">{w.log_date}</td><td data-label="Proteína (g)">{w.amount_g}</td>
+                  <td data-label="kcal">{w.kcal || '—'}</td><td data-label="Carbo (g)">{w.carbs_g || '—'}</td><td data-label="Gordura (g)">{w.fat_g || '—'}</td>
+                </tr>
+              ))}
+              {proteinLogs.length === 0 && <tr><td colSpan={5}><EmptyState icon="🍎" label="Sem registros." /></td></tr>}
+            </tbody>
+          </table>
+        </section>
 
-      <section>
-        <h2 className="section-title">Diário por refeição</h2>
-        <table className="resp-table" aria-label="Diário por refeição">
-          <thead><tr><th scope="col">Data</th><th scope="col">Refeição</th><th scope="col">Alimento</th><th scope="col">Proteína (g)</th><th scope="col">kcal</th></tr></thead>
-          <tbody>
-            {nutritionEntries.map(e => (
-              <tr key={e.id}>
-                <td data-label="Data">{e.log_date}</td><td data-label="Refeição">{MEAL_LABELS[e.meal] || e.meal}</td>
-                <td data-label="Alimento">{e.name}</td><td data-label="Proteína (g)">{e.protein_g}</td><td data-label="kcal">{e.kcal}</td>
-              </tr>
-            ))}
-            {nutritionEntries.length === 0 && <tr><td colSpan={5}><EmptyState icon="🍽️" label="Sem registros por refeição." /></td></tr>}
-          </tbody>
-        </table>
-      </section>
+        <section>
+          <h2 className="section-title">Diário por refeição</h2>
+          <table className="resp-table" aria-label="Diário por refeição">
+            <thead><tr><th scope="col">Data</th><th scope="col">Refeição</th><th scope="col">Alimento</th><th scope="col">Proteína (g)</th><th scope="col">kcal</th></tr></thead>
+            <tbody>
+              {nutritionEntries.map(e => (
+                <tr key={e.id}>
+                  <td data-label="Data">{e.log_date}</td><td data-label="Refeição">{MEAL_LABELS[e.meal] || e.meal}</td>
+                  <td data-label="Alimento">{e.name}</td><td data-label="Proteína (g)">{e.protein_g}</td><td data-label="kcal">{e.kcal}</td>
+                </tr>
+              ))}
+              {nutritionEntries.length === 0 && <tr><td colSpan={5}><EmptyState icon="🍽️" label="Sem registros por refeição." /></td></tr>}
+            </tbody>
+          </table>
+        </section>
 
-      <section>
-        <h2 className="section-title">Atalhos de alimentos próprios</h2>
-        <table className="resp-table" aria-label="Atalhos de alimentos próprios">
-          <thead><tr><th scope="col">Alimento</th><th scope="col">Proteína (g)</th><th scope="col">kcal</th><th scope="col">Carbo (g)</th><th scope="col">Gordura (g)</th></tr></thead>
-          <tbody>
-            {nutritionFoods.map(f => (
-              <tr key={f.id}>
-                <td data-label="Alimento">{f.name}</td><td data-label="Proteína (g)">{f.protein_g}</td>
-                <td data-label="kcal">{f.kcal}</td><td data-label="Carbo (g)">{f.carbs_g}</td><td data-label="Gordura (g)">{f.fat_g}</td>
-              </tr>
-            ))}
-            {nutritionFoods.length === 0 && <tr><td colSpan={5}><EmptyState icon="🏷️" label="Nenhum atalho próprio." /></td></tr>}
-          </tbody>
-        </table>
-      </section>
+        <section>
+          <h2 className="section-title">Atalhos de alimentos próprios</h2>
+          <table className="resp-table" aria-label="Atalhos de alimentos próprios">
+            <thead><tr><th scope="col">Alimento</th><th scope="col">Proteína (g)</th><th scope="col">kcal</th><th scope="col">Carbo (g)</th><th scope="col">Gordura (g)</th></tr></thead>
+            <tbody>
+              {nutritionFoods.map(f => (
+                <tr key={f.id}>
+                  <td data-label="Alimento">{f.name}</td><td data-label="Proteína (g)">{f.protein_g}</td>
+                  <td data-label="kcal">{f.kcal}</td><td data-label="Carbo (g)">{f.carbs_g}</td><td data-label="Gordura (g)">{f.fat_g}</td>
+                </tr>
+              ))}
+              {nutritionFoods.length === 0 && <tr><td colSpan={5}><EmptyState icon="🏷️" label="Nenhum atalho próprio." /></td></tr>}
+            </tbody>
+          </table>
+        </section>
+      </>)}
     </div>
   );
 }

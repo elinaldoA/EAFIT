@@ -16,6 +16,8 @@ import UserProfileTab from './UserProfileTab';
 import UserWorkoutsTab from './UserWorkoutsTab';
 import UserActionsTab from './UserActionsTab';
 import RequireArea from '../components/RequireArea';
+import HealthHidden from '../components/HealthHidden';
+import { useAdminAccess } from '../context/useAdminAccess';
 import UserNotesTab from './UserNotesTab';
 import UserAppViewTab from './UserAppViewTab';
 import LoadError from '../components/LoadError';
@@ -25,6 +27,7 @@ export default function UserDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { adminUser } = useAdminAuth();
+  const seesHealth = useAdminAccess().can('users');
   const confirm = useConfirm();
   const prompt = usePrompt();
 
@@ -373,6 +376,8 @@ export default function UserDetail() {
           </button>
         ))}
       </div>
+
+      {!seesHealth && <HealthHidden />}
 
       {actionMsg && <p className={`form-msg ${actionMsg.startsWith('Erro') ? 'form-msg--error' : 'form-msg--ok'}`} role={actionMsg.startsWith('Erro') ? 'alert' : 'status'}>{actionMsg}</p>}
 

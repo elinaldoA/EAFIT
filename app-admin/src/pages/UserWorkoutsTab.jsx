@@ -6,6 +6,7 @@ import Loading from '../components/Loading';
 import EmptyState from '../components/EmptyState';
 import { SEVERITY_BADGE, SEVERITY_LABEL, parseSetNumber } from '../lib/userDetailHelpers';
 import RequireArea from '../components/RequireArea';
+import { useAdminAccess } from '../context/useAdminAccess';
 
 // Linha de uma série, com correção de carga/reps pelo suporte (quando o admin
 // recebe onFix). Campo vazio apaga o valor.
@@ -123,6 +124,7 @@ export default function UserWorkoutsTab({
   onExportPlan, onImportPlan,
 }) {
   const customMedia = useCustomMedia();
+  const seesHealth = useAdminAccess().can('users');
   return (
     <div className="stack">
       <section>
@@ -236,23 +238,25 @@ export default function UserWorkoutsTab({
         </table>
       </section>
 
-      <section>
-        <h2 className="section-title">Registros de dor/desconforto</h2>
-        <table className="resp-table" aria-label="Registros de dor/desconforto">
-          <thead><tr><th scope="col">Data</th><th scope="col">Exercício</th><th scope="col">Severidade</th><th scope="col">Nota</th></tr></thead>
-          <tbody>
-            {discomfortLogs.map(d => (
-              <tr key={d.id}>
-                <td data-label="Data">{d.log_date}</td>
-                <td data-label="Exercício">{d.exercise_name}</td>
-                <td data-label="Severidade"><span className={`badge ${SEVERITY_BADGE[d.severity] || ''}`}>{SEVERITY_LABEL[d.severity] || d.severity}</span></td>
-                <td data-label="Nota">{d.note || '—'}</td>
-              </tr>
-            ))}
-            {discomfortLogs.length === 0 && <tr><td colSpan={4}><EmptyState icon="🩹" label="Nenhum registro de dor ou desconforto." /></td></tr>}
-          </tbody>
-        </table>
-      </section>
+      {seesHealth && (
+        <section>
+          <h2 className="section-title">Registros de dor/desconforto</h2>
+          <table className="resp-table" aria-label="Registros de dor/desconforto">
+            <thead><tr><th scope="col">Data</th><th scope="col">Exercício</th><th scope="col">Severidade</th><th scope="col">Nota</th></tr></thead>
+            <tbody>
+              {discomfortLogs.map(d => (
+                <tr key={d.id}>
+                  <td data-label="Data">{d.log_date}</td>
+                  <td data-label="Exercício">{d.exercise_name}</td>
+                  <td data-label="Severidade"><span className={`badge ${SEVERITY_BADGE[d.severity] || ''}`}>{SEVERITY_LABEL[d.severity] || d.severity}</span></td>
+                  <td data-label="Nota">{d.note || '—'}</td>
+                </tr>
+              ))}
+              {discomfortLogs.length === 0 && <tr><td colSpan={4}><EmptyState icon="🩹" label="Nenhum registro de dor ou desconforto." /></td></tr>}
+            </tbody>
+          </table>
+        </section>
+      )}
     </div>
   );
 }

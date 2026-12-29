@@ -4,6 +4,8 @@ import { db } from '../lib/supabase';
 import Loading from '../components/Loading';
 import EmptyState from '../components/EmptyState';
 import LoadError from '../components/LoadError';
+import HealthHidden from '../components/HealthHidden';
+import { useAdminAccess } from '../context/useAdminAccess';
 
 const PAGE_SIZE = 50;
 const SEVERITY_BADGE = { leve: 'badge--ok', moderada: 'badge--warning', forte: 'badge--danger', lesao: 'badge--danger' };
@@ -15,6 +17,7 @@ const SEVERITY_LABEL = { leve: 'Leve', moderada: 'Moderada', forte: 'Forte', les
 // Cada relato recebe na hora uma orientação automática na central de avisos
 // do aluno (supabase/migrations/20261130030000_discomfort_auto_reply.sql).
 export default function Safety() {
+  const seesHealth = useAdminAccess().can('users');
   const [onlySevere, setOnlySevere] = useState(true);
   const [rows, setRows] = useState([]);
   const [total, setTotal] = useState(0);
@@ -25,6 +28,7 @@ export default function Safety() {
   useEffect(() => { setPage(0); }, [onlySevere]);
 
   useEffect(() => {
+    if (!seesHealth) return undefined;
     let active = true;
     setLoading(true);
     setError('');
@@ -38,9 +42,18 @@ export default function Safety() {
       .catch(err => { if (active) setError(err.message); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [onlySevere, page]);
+  }, [onlySevere, page, seesHealth]);
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+
+  if (!seesHealth) {
+    return (
+      <div>
+        <div className="page-header"><h1 className="page-title">Segurança</h1></div>
+        <HealthHidden />
+      </div>
+    );
+  }
 
   return (
     <div>

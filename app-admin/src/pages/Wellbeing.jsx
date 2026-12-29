@@ -6,6 +6,8 @@ import {
 } from '../lib/insights';
 import Loading from '../components/Loading';
 import EmptyState from '../components/EmptyState';
+import HealthHidden from '../components/HealthHidden';
+import { useAdminAccess } from '../context/useAdminAccess';
 import LineChart from '../components/charts/LineChart';
 
 const PERIODS = [7, 14, 30];
@@ -31,6 +33,7 @@ function DayLine({ days, value, label, extra, ariaLabel }) {
 }
 
 export default function Wellbeing() {
+  const seesHealth = useAdminAccess().can('users');
   const [days, setDays] = useState(30);
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -48,12 +51,12 @@ export default function Wellbeing() {
       .catch(() => null);
     // Diário por refeição: migration admin_nutrition_diary, também opcional.
     const diary = fetchNutritionDiary(days).catch(() => null);
-    Promise.all([fetchWellbeingOverview(days), fetchWellbeingByDay(days), fetchLowCheckinUsers(days), protein, diary])
+    Promise.all([fetchWellbeingOverview(days), fetchWellbeingByDay(days), seesHealth ? fetchLowCheckinUsers(days) : null, protein, diary])
       .then(([overview, byDay, low, prot, dia]) => { if (active) setData({ overview, byDay, low, protein: prot, diary: dia }); })
       .catch(err => { if (active) setError(err.message); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [days]);
+  }, [days, seesHealth]);
 
   const o = data?.overview;
   const hitPct = o ? pct(o.waterHitDays, o.waterDays) : null;
@@ -119,7 +122,7 @@ export default function Wellbeing() {
               Quem fez 3 ou mais check-ins no período e ficou com média de energia ou de sono em 2 ou menos.
               Vale conferir se o plano está pesado demais.
             </p>
-            {data.low.length === 0 ? <EmptyState icon="🌤️" label="Ninguém com energia ou sono baixos no período." /> : (
+            {!seesHealth || !data.low ? <HealthHidden /> : data.low.length === 0 ? <EmptyState icon="🌤️" label="Ninguém com energia ou sono baixos no período." /> : (
               <div className="table-wrap">
                 <table className="resp-table" aria-label="Energia ou sono baixos">
                   <thead><tr><th scope="col">Usuário</th><th scope="col">Check-ins</th><th scope="col">Energia</th><th scope="col">Sono</th><th scope="col">Humor</th><th scope="col">Último</th></tr></thead>
