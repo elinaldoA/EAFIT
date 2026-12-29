@@ -4,8 +4,7 @@
 // age via service role e só aceita x-cron-secret.
 //
 // Quem avisar e o estado (desafio já anunciado, última posição) vêm de
-// run_challenge_alerts_collect(), walk_challenge_alerts_collect() e
-// ride_challenge_alerts_collect(), que avança o estado na própria chamada: o aviso
+// challenge_alerts_collect(esporte), que avança o estado na própria chamada: o aviso
 // sai no máximo uma vez. O sino do app guarda o texto mesmo sem push ativo.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { configureVapid, sendWebPush } from '../_shared/webpush.ts';
@@ -16,12 +15,15 @@ import { nowInSaoPaulo } from '../_shared/engagement.ts';
 import { inAlertWindow } from '../_shared/trainerAlerts.ts';
 import { buildRunChallengePush, type ChallengeSport, isKnownAlert, runChallengeTag } from '../_shared/runChallengeAlerts.ts';
 import { loadSubscriptions } from '../_shared/subscriptions.ts';
+import { chunks } from '../_shared/paginate.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const CRON_SECRET = Deno.env.get('CRON_SECRET');
 
 configureVapid();
+
+const PUSH_BATCH = 20; // pessoas avisadas ao mesmo tempo
 
 const supabase = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
 
@@ -41,24 +43,16 @@ Deno.serve(async (req) => {
   // Um módulo falhar não segura o outro: cada coleta avança o próprio estado.
   const rows: AlertRow[] = [];
   const errors: string[] = [];
-  for (const [sport, fn, prefix] of [['run', 'run_challenge_alerts_collect', 'rca'], ['walk', 'walk_challenge_alerts_collect', 'wca'], ['ride', 'ride_challenge_alerts_collect', 'bca']] as const) {
-    const { data, error } = await supabase.rpc(fn);
+  for (const sport of ['run', 'walk', 'ride'] as const) {
+    // Um valor só com todos os avisos: a resposta em linhas é cortada em 1.000.
+    const { data, error } = await supabase.rpc('challenge_alerts_collect', { p_sport: sport });
     if (error) {
-      console.error(`${fn} error:`, error.message);
+      console.error(`challenge_alerts_collect ${sport} error:`, error.message);
       errors.push(error.message);
       continue;
     }
-    for (const r of (data || []) as Record<string, unknown>[]) {
-      const kind = r[`${prefix}_kind`] as string;
-      if (!isKnownAlert(kind)) continue;
-      rows.push({
-        sport,
-        kind,
-        user: r[`${prefix}_user`] as string,
-        challenge: r[`${prefix}_challenge`] as string,
-        title: r[`${prefix}_title`] as string,
-        rank: r[`${prefix}_rank`] as number | null,
-      });
+    for (const r of (data || []) as Omit<AlertRow, 'sport'>[]) {
+      if (isKnownAlert(r.kind)) rows.push({ sport, ...r });
     }
   }
   if (!rows.length) return errors.length ? json({ error: errors.join('; ') }, 500) : json({ hour, alerts: 0, sent: 0 });
@@ -89,9 +83,9 @@ Deno.serve(async (req) => {
   }
 
   let sent = 0;
-  for (const r of rows) {
+  const pushOne = async (r: AlertRow) => {
     const subs = levelAllows(levels.get(r.user), 'notifyFriends') ? (subsByUser.get(r.user) || []) : [];
-    if (!subs.length) continue;
+    if (!subs.length) return;
     const push = pushFor(r);
     let delivered = false;
     for (const sub of subs) {
@@ -100,7 +94,8 @@ Deno.serve(async (req) => {
       else if (result === 'stale') await supabase.rpc('push_drop_stale', { p_endpoints: [sub.endpoint] });
     }
     if (delivered) sent++;
-  }
+  };
+  for (const batch of chunks(rows, PUSH_BATCH)) await Promise.all(batch.map(pushOne));
 
   return json({ hour, alerts: rows.length, sent });
 });
