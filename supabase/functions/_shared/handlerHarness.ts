@@ -6,7 +6,12 @@ export type Call = { method: string; path: string; query: string; body: Record<s
 export type Handler = (req: Request) => Promise<Response>;
 export type Responder = (call: Call, req: Request) => Response;
 
-const ENV: Record<string, string> = { SUPABASE_URL: URL_BASE, SUPABASE_ANON_KEY: 'anon', SUPABASE_SERVICE_ROLE_KEY: 'service' };
+const ENV: Record<string, string> = {
+  SUPABASE_URL: URL_BASE, SUPABASE_ANON_KEY: 'anon', SUPABASE_SERVICE_ROLE_KEY: 'service',
+  CRON_SECRET: 'cron',
+  // Só o formato precisa ser válido: nenhum teste envia web push.
+  VAPID_PUBLIC_KEY: `B${'A'.repeat(86)}`, VAPID_PRIVATE_KEY: 'A'.repeat(43),
+};
 
 export const reply = (data: unknown, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json' } });
@@ -52,7 +57,7 @@ export async function runHandler(handler: Handler, body: unknown, respond: Respo
   try {
     const res = await withEnv(() => handler(new Request(`${URL_BASE}/functions/v1/f`, {
       method,
-      headers: { Authorization: 'Bearer token' },
+      headers: { Authorization: 'Bearer token', 'x-cron-secret': 'cron' },
       body: body === undefined ? undefined : typeof body === 'string' ? body : JSON.stringify(body),
     })));
     const raw = await res.text();

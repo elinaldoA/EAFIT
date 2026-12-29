@@ -33,7 +33,8 @@ Deno.serve(async (req) => {
   }
 
   for (const broadcast of due) {
-    const targeted = Array.isArray(broadcast.target_user_ids) && broadcast.target_user_ids.length > 0;
+    // Só a coluna nula é "todos": lista vazia não envia para ninguém.
+    const targeted = Array.isArray(broadcast.target_user_ids);
     const { data: subs, error: subsErr } = await loadSubscriptions(supabase, targeted ? broadcast.target_user_ids : null);
     if (subsErr) {
       console.error('scheduled_broadcasts subs error:', subsErr.message);

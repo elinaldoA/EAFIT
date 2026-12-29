@@ -74,6 +74,13 @@ Deno.serve(async (req) => {
   };
   let { targetUserIds } = body as { targetUserIds?: string[] };
   if (!title || !message) return json({ error: 'Faltam "title" e "body".' }, 400);
+  // Sem a lista, o envio é para todos. Lista vazia ou malformada é erro de quem
+  // chamou e não pode virar envio para a base inteira.
+  if (targetUserIds != null && !(Array.isArray(targetUserIds) && targetUserIds.length > 0)) {
+    return json({ error: 'Nenhum destinatário.' }, 400);
+  }
+  // A resposta ignora o descadastro: só para quem abriu a conversa.
+  if (email === 'resposta' && !targetUserIds) return json({ error: 'A resposta precisa de um destinatário.' }, 400);
 
   const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
 
