@@ -6,7 +6,8 @@ export type Call = { method: string; path: string; query: string; body: Record<s
 export type Handler = (req: Request) => Promise<Response>;
 export type Responder = (call: Call, req: Request) => Response;
 
-const ENV: Record<string, string> = {
+// Teste que precisa de outra variável acrescenta aqui antes de carregar o handler.
+export const ENV: Record<string, string> = {
   SUPABASE_URL: URL_BASE, SUPABASE_ANON_KEY: 'anon', SUPABASE_SERVICE_ROLE_KEY: 'service',
   CRON_SECRET: 'cron', MARKETING_TOKEN_KEY: 'chave-de-teste',
   // Só o formato precisa ser válido: nenhum teste envia web push.
@@ -43,6 +44,12 @@ export async function loadHandler(load: () => Promise<unknown>): Promise<Handler
   return handler;
 }
 
+// O pedido de token do Google vai como formulário, não JSON.
+function parseBody(text: string) {
+  if (!text) return null;
+  try { return JSON.parse(text); } catch { return null; }
+}
+
 export async function runHandler(handler: Handler, body: unknown, respond: Responder, method = 'POST') {
   const calls: Call[] = [];
   const realFetch = globalThis.fetch;
@@ -50,7 +57,7 @@ export async function runHandler(handler: Handler, body: unknown, respond: Respo
     const req = new Request(input, init);
     const url = new URL(req.url);
     const text = await req.text();
-    const call = { method: req.method, path: url.pathname, query: decodeURIComponent(url.search), body: text ? JSON.parse(text) : null };
+    const call = { method: req.method, path: url.pathname, query: decodeURIComponent(url.search), body: parseBody(text) };
     calls.push(call);
     return respond(call, req);
   };
@@ -72,3 +79,29 @@ export const on = (calls: Call[], method: string, path: string) => calls.filter(
 // O cliente de auth do supabase-js deixa timers ligados.
 export const handlerTest = (name: string, fn: () => Promise<void>) =>
   Deno.test({ name, fn, sanitizeOps: false, sanitizeResources: false });
+
+// Liga o FCM com uma chave gerada na hora, para o teste ver quem recebe cada
+// push (nada sai: o fetch é simulado). Chame antes dos testes.
+export async function enableFakeFcm() {
+  const { privateKey } = await crypto.subtle.generateKey(
+    { name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' },
+    true, ['sign', 'verify'],
+  );
+  const der = new Uint8Array(await crypto.subtle.exportKey('pkcs8', privateKey));
+  const pem = `-----BEGIN PRIVATE KEY-----\n${btoa(String.fromCharCode(...der))}\n-----END PRIVATE KEY-----`;
+  ENV.FCM_SERVICE_ACCOUNT = JSON.stringify({ client_email: 'teste@teste', private_key: pem, project_id: 'p' });
+}
+
+// Resposta do Google às chamadas do FCM; null = a chamada não era dele.
+export function fcmReply(call: Call): Response | null {
+  if (call.path === '/token') return reply({ access_token: 'fcm-teste', expires_in: 3600 });
+  if (call.path === '/v1/projects/p/messages:send') return reply({ name: 'ok' });
+  return null;
+}
+
+export type Pushed = { token: string; title: string; body: string };
+export const pushed = (calls: Call[]): Pushed[] =>
+  on(calls, 'POST', '/v1/projects/p/messages:send').map((c) => {
+    const m = c.body!.message as { token: string; notification: { title: string; body: string } };
+    return { token: m.token, ...m.notification };
+  });
