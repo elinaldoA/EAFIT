@@ -13,6 +13,7 @@ import { levelAllows, type NotifyLevel } from '../_shared/notifyLevel.ts';
 import { loadLangs } from '../_shared/lang.ts';
 import { defaultMessageTitle, previewText } from '../_shared/trainerPush.ts';
 import { loadSubscriptions } from '../_shared/subscriptions.ts';
+import { GENERIC_ERROR } from '../_shared/errors.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -34,13 +35,19 @@ Deno.serve(async (req) => {
   const { data, error } = await supabase.rpc('trainer_dispatch_scheduled');
   if (error) {
     console.error('trainer_dispatch_scheduled error:', error.message);
-    return json({ error: error.message }, 500);
+    return json({ error: GENERIC_ERROR }, 500);
   }
 
   const rows = (data || []) as Dispatched[];
   if (!rows.length) return json({ dispatched: 0, pushed: 0 });
 
   const clientIds = [...new Set(rows.flatMap((r) => r.sd_clients))];
+  // Estes recados saem por aqui: marcados para o trainer-push não repetir.
+  for (const r of rows) {
+    const { error: markErr } = await supabase.from('trainer_messages').update({ pushed_at: new Date().toISOString() })
+      .eq('trainer_id', r.sd_trainer).eq('sender', 'trainer').eq('body', r.sd_body).in('client_id', r.sd_clients).is('pushed_at', null);
+    if (markErr) console.error('trainer_messages pushed_at:', markErr.message);
+  }
   const { data: subsData, error: subsErr } = await loadSubscriptions(supabase, clientIds);
   if (subsErr) console.error('push_subscriptions error:', subsErr.message);
 

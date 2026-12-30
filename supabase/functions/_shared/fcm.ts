@@ -11,6 +11,8 @@ export const FCM_PREFIX = 'fcm:';
 const SCOPE = 'https://www.googleapis.com/auth/firebase.messaging';
 // Canal de notificação criado pelo app (lib/nativePush.js): o mesmo id aqui.
 export const FCM_CHANNEL = 'eafit_default';
+// Cada chamada ao Google tem teto: sem isto, uma conexão travada segura a função.
+const FCM_TIMEOUT_MS = 10_000;
 
 export type FcmPayload = { title: string; body: string; tag?: string; url?: string; campaign?: string };
 type ServiceAccount = { client_email: string; private_key: string; project_id: string; token_uri?: string };
@@ -112,6 +114,7 @@ async function getAccessToken(sa: ServiceAccount, fetchFn: typeof fetch): Promis
   const assertion = await signServiceAccountJwt(sa, Math.floor(now / 1000));
   const res = await fetchFn(sa.token_uri || 'https://oauth2.googleapis.com/token', {
     method: 'POST',
+    signal: AbortSignal.timeout(FCM_TIMEOUT_MS),
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion }),
   });
@@ -136,16 +139,18 @@ export async function sendFcm(
     const accessToken = await getAccessToken(sa, fetchFn);
     const res = await fetchFn(`https://fcm.googleapis.com/v1/projects/${sa.project_id}/messages:send`, {
       method: 'POST',
+      signal: AbortSignal.timeout(FCM_TIMEOUT_MS),
       headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
       body: JSON.stringify(buildFcmMessage(fcmTokenOf(endpoint), payload)),
     });
     if (res.ok) return 'sent';
     const body = await res.json().catch(() => ({}));
     const kind = classifyFcmError(res.status, body);
-    if (kind === 'error') console.error('sendFcm error:', res.status, JSON.stringify(body));
+    // Só o código: a resposta do Google pode repetir o token do aparelho.
+    if (kind === 'error') console.error('sendFcm error:', res.status, (body as { error?: { status?: string } }).error?.status ?? '-');
     return kind;
   } catch (err) {
-    console.error('sendFcm error:', err);
+    console.error('sendFcm error:', (err as { name?: string })?.name ?? '-');
     return 'error';
   }
 }

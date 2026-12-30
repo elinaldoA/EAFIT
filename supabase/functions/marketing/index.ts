@@ -14,11 +14,13 @@
 //     { action: 'reply', commentId, text }      responde um comentário
 //     { action: 'hide', commentId, hidden }     oculta/mostra um comentário
 //     { action: 'delete', postId }              apaga o post nas redes e, dando tudo certo, do painel
+//                                               (post publicado pede o código do autenticador recente)
 //     { action: 'edit', postId, caption }       muda a legenda do post publicado (só o Facebook deixa)
 //     { action: 'deleteExternal', accountId, externalId }  apaga um post feito direto na rede (lista de Resultados)
 //     { action: 'editExternal', accountId, externalId, caption }  muda a legenda de um post do Facebook feito direto na rede
 //     { action: 'ads', days }                   anúncios (posts promovidos), só leitura
 //     (YouTube: publica e apaga; sem stories, comentários, métricas nem edição de legenda)
+//     { action: 'disconnect', accountId }       desconecta a conta (última Página: revoga o acesso na Meta)
 //     { action: 'tiktokCreator', accountId }    dados da conta TikTok para a tela de publicar (regra do TikTok)
 //
 // Verify JWT desligado por causa do cron; o admin é conferido aqui (JWT + admin_can).
@@ -27,13 +29,14 @@ import { corsHeadersFor } from '../_shared/cors.ts';
 import { CRON_SECRET_HEADER, isAuthorizedCronRequest } from '../_shared/cronAuth.ts';
 import {
   type Account, baseFor, checkPost, continuePublish, decryptToken, deletePublished, editPublished, encryptToken, fetchAds, fetchComments, fetchMetrics, GraphError, makeApi,
-  type Media, type Post, replyToComment, setCommentHidden, startPublish, type Step, tiktokVersion, trackedCaption,
+  type Media, type Post, replyToComment, setCommentHidden, startPublish, type Step, tiktokVersion, trackedCaption, safeFetch,
 } from '../_shared/marketing.ts';
 import { decide, type ReplyRule } from '../_shared/autoReply.ts';
 import { continueTikTok, creatorInfo, makeTikTokApi, oauthToken, parseToken, startTikTok, tokenFromOAuth } from '../_shared/tiktok.ts';
 import {
   deleteYouTube, oauthToken as youtubeOauthToken, parseToken as parseYouTubeToken, publishYouTube, tokenFromOAuth as youtubeTokenFromOAuth,
 } from '../_shared/youtube.ts';
+import { errorText, PublicError, publicMessage } from '../_shared/errors.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY')!;
@@ -57,16 +60,19 @@ const db = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
 type AccountRow = Account & { status: string; token_expires_at: string | null };
 type Loaded = { account: AccountRow; token: string };
 
-const errMsg = (err: unknown) => (err instanceof Error ? err.message : String(err)).slice(0, 500);
+// Sem tokens (ver _shared/errors.ts): vai para o log, o banco e o painel.
+const errMsg = errorText;
+// Chamadas às redes: erro de rede vira mensagem fixa.
+const net = safeFetch((input, init) => fetch(input, init));
 
 async function loadAccount(id: string): Promise<Loaded> {
   const { data, error } = await db.from('marketing_accounts')
     .select('id, platform, external_id, username, status, token_expires_at, marketing_tokens(token_enc)')
     .eq('id', id).single();
-  if (error || !data) throw new Error('Conta não encontrada (foi desconectada?).');
+  if (error || !data) throw new PublicError('Conta não encontrada (foi desconectada?).');
   const tok = data.marketing_tokens as unknown as { token_enc: string } | { token_enc: string }[] | null;
   const enc = Array.isArray(tok) ? tok[0]?.token_enc : tok?.token_enc;
-  if (!enc) throw new Error('Conta sem token: reconecte em Marketing → Contas.');
+  if (!enc) throw new PublicError('Conta sem token: reconecte em Marketing → Contas.');
   const account = data as unknown as AccountRow;
   const stored = await decryptToken(TOKEN_KEY, enc);
   if (account.platform === 'youtube') {
@@ -93,7 +99,7 @@ async function loadAccount(id: string): Promise<Loaded> {
 }
 
 async function renewTikTok(accountId: string, refresh: string): Promise<string> {
-  const r = await oauthToken(fetch, {
+  const r = await oauthToken(net, {
     client_key: TIKTOK_CLIENT_KEY, client_secret: TIKTOK_CLIENT_SECRET, grant_type: 'refresh_token', refresh_token: refresh,
   });
   const tok = tokenFromOAuth(r);
@@ -107,7 +113,7 @@ async function renewTikTok(accountId: string, refresh: string): Promise<string> 
 }
 
 async function renewYouTube(accountId: string, refresh: string): Promise<string> {
-  const r = await youtubeOauthToken(fetch, {
+  const r = await youtubeOauthToken(net, {
     client_id: YOUTUBE_CLIENT_ID, client_secret: YOUTUBE_CLIENT_SECRET, grant_type: 'refresh_token', refresh_token: refresh,
   });
   const tok = youtubeTokenFromOAuth(r, Date.now(), refresh);
@@ -170,12 +176,12 @@ async function processTarget(t: TargetRow, posts: Map<string, Post>): Promise<{ 
   try {
     let step: Step;
     if (account.platform === 'tiktok') {
-      const tk = makeTikTokApi(fetch, token);
+      const tk = makeTikTokApi(net, token);
       step = t.container_id
         ? await continueTikTok(tk, account.username, t.container_id, TIKTOK_PUBLIC_POSTS)
-        : await startTikTok(tk, fetch, tiktokVersion(post), TIKTOK_PUBLIC_POSTS);
+        : await startTikTok(tk, net, tiktokVersion(post), TIKTOK_PUBLIC_POSTS);
     } else if (account.platform === 'youtube') {
-      step = await publishYouTube(token, fetch, post, YOUTUBE_PUBLIC_POSTS);
+      step = await publishYouTube(token, net, post, YOUTUBE_PUBLIC_POSTS);
     } else {
       const api = makeApi(fetch, baseFor(account.platform), token);
       const out = { ...post, caption: trackedCaption(account.platform, post) };
@@ -231,13 +237,13 @@ type EditResult = { target: string; ok: boolean; error?: string };
 // as redes publicadas aceitaram; senão fica o antigo e o resultado diz quem não mudou.
 async function editPost(postId: string, caption: string): Promise<{ changed: boolean; results: EditResult[] }> {
   const { data: post, error: postErr } = await db.from('marketing_posts').select('id, media, format').eq('id', postId).single();
-  if (postErr || !post) throw new Error('Post não encontrado.');
-  if (post.format === 'story') throw new Error('Story não tem legenda.');
+  if (postErr || !post) throw new PublicError('Post não encontrado.');
+  if (post.format === 'story') throw new PublicError('Story não tem legenda.');
   const { data: targets, error } = await db.from('marketing_post_targets')
     .select('id, account_id, status, external_id').eq('post_id', postId).eq('status', 'published');
   if (error) throw error;
   const live = (targets || []).filter((t) => t.external_id);
-  if (!live.length) throw new Error('Este post ainda não foi publicado em nenhuma rede.');
+  if (!live.length) throw new PublicError('Este post ainda não foi publicado em nenhuma rede.');
   const isVideo = Array.isArray(post.media) && (post.media as Media[])[0]?.type === 'video';
 
   const results: EditResult[] = [];
@@ -260,7 +266,7 @@ async function editPost(postId: string, caption: string): Promise<{ changed: boo
 async function loadExternal(accountId: string, externalId: string) {
   const { data, error } = await db.from('marketing_post_metrics').select('kind')
     .eq('account_id', accountId).eq('external_id', externalId).single();
-  if (error || !data) throw new Error('Post não encontrado nos resultados. Atualize as métricas e tente de novo.');
+  if (error || !data) throw new PublicError('Post não encontrado nos resultados. Atualize as métricas e tente de novo.');
   return { kind: String(data.kind), ...(await loadAccount(accountId)) };
 }
 
@@ -269,7 +275,7 @@ async function deletePost(postId: string): Promise<{ removed: boolean; results: 
     .select('id, account_id, status, external_id, locked_until').eq('post_id', postId);
   if (error) throw error;
   if ((targets || []).some((t) => t.locked_until && new Date(t.locked_until) > new Date())) {
-    throw new Error('Este post está sendo publicado agora. Tente de novo em instantes.');
+    throw new PublicError('Este post está sendo publicado agora. Tente de novo em instantes.');
   }
 
   const results: DeleteResult[] = [];
@@ -288,7 +294,7 @@ async function deletePost(postId: string): Promise<{ removed: boolean; results: 
     }
     try {
       const { account, token } = await loadAccount(t.account_id);
-      if (account.platform === 'youtube') await deleteYouTube(token, fetch, t.external_id);
+      if (account.platform === 'youtube') await deleteYouTube(token, net, t.external_id);
       else await deletePublished(makeApi(fetch, baseFor(account.platform), token), t.external_id);
       await db.from('marketing_comments').delete().eq('account_id', t.account_id).eq('post_external_id', t.external_id);
       await db.from('marketing_post_targets').delete().eq('id', t.id);
@@ -467,7 +473,7 @@ async function loadAds(days: number) {
 
 async function loadComment(commentId: string) {
   const { data, error } = await db.from('marketing_comments').select('id, account_id, external_id').eq('id', commentId).single();
-  if (error || !data) throw new Error('Comentário não encontrado.');
+  if (error || !data) throw new PublicError('Comentário não encontrado.');
   return { comment: data, ...(await loadAccount(data.account_id)) };
 }
 
@@ -488,6 +494,41 @@ async function refreshTokens() {
     }
   }
   return { refreshed };
+}
+
+// ---------- desconexão ----------
+
+// Saindo a última Página, o acesso do app na Meta é revogado. Só o token de
+// usuário revoga, e ele só fica guardado nas contas de anúncios. null = esta
+// desconexão não é caso de revogar.
+async function metaUserTokensIfLastPage(accountId: string): Promise<string[] | null> {
+  const { data: pages, error } = await db.from('marketing_accounts').select('id').eq('platform', 'facebook');
+  if (error) throw error;
+  if (!pages?.length || pages.some((p) => p.id !== accountId)) return null;
+  const { data: ads, error: adsErr } = await db.from('marketing_ad_accounts').select('token_enc');
+  if (adsErr) throw adsErr;
+  const tokens = new Set<string>();
+  for (const a of ads || []) {
+    try {
+      tokens.add(await decryptToken(TOKEN_KEY, a.token_enc));
+    } catch (err) {
+      console.error('marketing disconnect:', errMsg(err));
+    }
+  }
+  return [...tokens];
+}
+
+async function revokeMeta(tokens: string[]): Promise<boolean> {
+  let revoked = false;
+  for (const token of tokens) {
+    try {
+      await makeApi(net, baseFor('facebook'), token).del('/me/permissions');
+      revoked = true;
+    } catch (err) {
+      console.error('marketing revoke:', errMsg(err));
+    }
+  }
+  return revoked;
 }
 
 // ---------- entrada ----------
@@ -512,8 +553,8 @@ Deno.serve(async (req) => {
       if (body.job === 'cleanup') return json(await cleanupPublished());
       return json({ error: 'Job inválido.' }, 400);
     } catch (err) {
-      console.error('marketing cron:', err);
-      return json({ error: errMsg(err) }, 500);
+      console.error('marketing cron:', errMsg(err));
+      return json({ error: publicMessage(err) }, 500);
     }
   }
 
@@ -586,6 +627,14 @@ Deno.serve(async (req) => {
       }
       case 'delete': {
         if (typeof body.postId !== 'string') return json({ error: 'Falta postId.' }, 400);
+        // Post que já saiu some das redes: mesma exigência do 'deleteExternal'.
+        const { data: live, error: liveErr } = await db.from('marketing_post_targets')
+          .select('id').eq('post_id', body.postId).eq('status', 'published').limit(1);
+        if (liveErr) throw liveErr;
+        if (live?.length) {
+          const { error: mfaErr } = await callerClient.rpc('require_recent_mfa');
+          if (mfaErr) return json({ error: 'reauth_required: confirme o código do autenticador e tente de novo' }, 403);
+        }
         const out = await deletePost(body.postId);
         await audit('marketingDeletePost', { post: body.postId, removed: out.removed, failed: out.results.filter((r) => !r.ok).length });
         return json(out);
@@ -620,11 +669,19 @@ Deno.serve(async (req) => {
         await audit(hidden ? 'marketingHideComment' : 'marketingShowComment', { comment: comment.id, platform: account.platform });
         return json({ ok: true });
       }
+      case 'disconnect': {
+        if (typeof body.accountId !== 'string') return json({ error: 'Falta accountId.' }, 400);
+        const tokens = await metaUserTokensIfLastPage(body.accountId);
+        // A RPC confere a área e grava a auditoria; o banco tira as contas de anúncios.
+        const { error } = await callerClient.rpc('marketing_disconnect', { p_account: body.accountId });
+        if (error) throw error;
+        return json({ ok: true, revoked: tokens === null ? null : await revokeMeta(tokens) });
+      }
       case 'tiktokCreator': {
         const { account, token } = await loadAccount(String(body.accountId || ''));
         if (account.platform !== 'tiktok') return json({ error: 'Conta não é do TikTok.' }, 400);
         try {
-          return json({ creator: await creatorInfo(makeTikTokApi(fetch, token)), publicPosts: TIKTOK_PUBLIC_POSTS });
+          return json({ creator: await creatorInfo(makeTikTokApi(net, token)), publicPosts: TIKTOK_PUBLIC_POSTS });
         } catch (err) {
           await handleGraphError(account.id, err);
           throw err;
@@ -634,7 +691,7 @@ Deno.serve(async (req) => {
         return json({ error: 'Ação inválida.' }, 400);
     }
   } catch (err) {
-    console.error('marketing:', err);
-    return json({ error: errMsg(err) }, 502);
+    console.error('marketing:', errMsg(err));
+    return json({ error: publicMessage(err) }, 502);
   }
 });

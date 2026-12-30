@@ -3,6 +3,9 @@ apply plugin: 'com.android.application'
 // Chave de envio da Play: só por variável de ambiente (secrets do CI), nunca no repositório.
 def releaseStore = System.getenv('EAFIT_UPLOAD_STORE_FILE')
 def releasePassword = System.getenv('EAFIT_UPLOAD_PASSWORD')
+// Chave do APK de teste: opcional e sempre de fora do repositório (ver README-android.md).
+def debugStore = System.getenv('EAFIT_DEBUG_STORE_FILE')
+def debugPassword = System.getenv('EAFIT_DEBUG_PASSWORD')
 def appVersion = new groovy.json.JsonSlurper().parse(file('../../package.json')).version
 
 android {
@@ -24,16 +27,18 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
-    // Chave de debug FIXA, só para o APK de teste. Sem ela, cada build do CI nasce com uma
-    // chave nova e o Android recusa instalar por cima (precisava desinstalar). Não é a
-    // chave da Play Store, e o APK de debug nunca vai para a loja.
+    // Sem EAFIT_DEBUG_STORE_FILE vale a chave de debug padrão do Android (a da máquina).
+    // O CI usa uma chave fixa vinda de secret, para o APK novo instalar por cima do anterior.
+    // Nenhuma das duas é a chave da Play Store, e o APK de debug nunca vai para a loja.
     signingConfigs {
-        debug {
-            storeFile file('eafit-debug.p12')
-            storeType 'pkcs12'
-            storePassword 'eafit-debug'
-            keyAlias 'eafitdebug'
-            keyPassword 'eafit-debug'
+        if (debugStore && debugPassword) {
+            debug {
+                storeFile file(debugStore)
+                storeType 'pkcs12'
+                storePassword debugPassword
+                keyAlias 'eafitdebug'
+                keyPassword debugPassword
+            }
         }
         if (releaseStore) {
             release {

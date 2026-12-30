@@ -13,7 +13,9 @@
 //  - prova nova: abre a página dela (data completa, largada, link do
 //    organizador), localiza a cidade (Open-Meteo geocoding) e grava. Entra JÁ
 //    APROVADA quando está completa (data, cidade, coordenadas, distância e
-//    link); incompleta fica em rascunho para o admin revisar.
+//    link https) e o domínio do link já aparece em alguma prova aprovada;
+//    incompleta, sem https ou de domínio novo fica em rascunho para o admin
+//    revisar (aprovar uma prova libera o domínio dela para as próximas).
 //  - prova que mudou (nome, dia/mês ou distâncias): atualiza os dados, sem
 //    mexer no status que o admin definiu.
 //  - prova que sumiu do calendário: conta uma falta; na 2ª seguida, uma
@@ -139,8 +141,18 @@ export function diffCalendar(list, existing, today = new Date()) {
   return { fresh, changed, same, missing };
 }
 
-// Entra aprovada só quando a prova está completa.
-export const isComplete = r => !!(r.event_date && r.city && r.lat != null && r.lng != null && r.distances.length && r.url);
+// Domínio de um link https (sem "www."); http, link quebrado ou vazio -> null.
+export function linkDomain(url) {
+  try {
+    const u = new URL(url);
+    return u.protocol === 'https:' ? u.hostname.replace(/^www\./, '') : null;
+  } catch { return null; }
+}
+
+export const isTrustedLink = (url, known) => known.has(linkDomain(url));
+
+// Entra aprovada só quando a prova está completa e o link é de um domínio conhecido.
+export const isComplete = (r, known = new Set()) => !!(r.event_date && r.city && r.lat != null && r.lng != null && r.distances.length && isTrustedLink(r.url, known));
 
 const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -173,11 +185,11 @@ async function geocode(city, uf) {
 const q = v => (v == null ? 'null' : `'${String(v).replace(/'/g, "''")}'`);
 const dist = list => `'{${list.join(',')}}'::numeric[]`;
 
-export function insertSql(rows) {
+export function insertSql(rows, known = new Set()) {
   if (!rows.length) return '';
   const values = rows.map(r => `(${[
     q(r.name), q(r.event_date), q(r.city), q(r.state), q(r.venue), r.lat ?? 'null', r.lng ?? 'null', dist(r.distances),
-    q(r.url), q(SOURCE), q(r.source_id), q(r.source_url), q(isComplete(r) ? 'approved' : 'draft'), 'now()',
+    q(r.url), q(SOURCE), q(r.source_id), q(r.source_url), q(isComplete(r, known) ? 'approved' : 'draft'), 'now()',
   ].join(', ')})`).join(',\n');
   return `insert into public.run_events (name, event_date, city, state, venue, lat, lng, distances, url, source, source_id, source_url, status, last_seen_at)
 values
@@ -186,9 +198,13 @@ on conflict (source, source_id) do nothing;`;
 }
 
 // Atualiza os dados de uma prova que mudou; status e coordenadas já salvas ficam.
-export function updateSql(r) {
+// Link não confiável só entra em rascunho: numa prova já no app, o link atual fica.
+export function updateSql(r, known = new Set()) {
+  const url = isTrustedLink(r.url, known)
+    ? `coalesce(${q(r.url)}, url)`
+    : `case when status = 'draft' then coalesce(${q(r.url)}, url) else url end`;
   return `update public.run_events set name = ${q(r.name)}, event_date = ${q(r.event_date)}, city = ${q(r.city)}, venue = coalesce(${q(r.venue)}, venue),
-  lat = coalesce(lat, ${r.lat ?? 'null'}), lng = coalesce(lng, ${r.lng ?? 'null'}), distances = ${dist(r.distances)}, url = coalesce(${q(r.url)}, url),
+  lat = coalesce(lat, ${r.lat ?? 'null'}), lng = coalesce(lng, ${r.lng ?? 'null'}), distances = ${dist(r.distances)}, url = ${url},
   source_url = ${q(r.source_url)}, last_seen_at = now(), missed_runs = 0
 where source = ${q(SOURCE)} and source_id = ${q(r.source_id)};`;
 }
@@ -251,12 +267,12 @@ async function syncState(uf, ctx) {
     (isNew ? inserts : updates).push(row);
   }
   stats.inserted += inserts.length;
-  stats.autoApproved += inserts.filter(isComplete).length;
+  stats.autoApproved += inserts.filter(r => isComplete(r, ctx.known)).length;
   stats.updated += updates.length;
   stats.missing += trustworthy ? missing.length : 0;
   if (opts.dry) return;
-  for (const part of chunks(inserts, 100)) await runSql(insertSql(part), db);
-  for (const part of chunks(updates, 50)) await runSql(part.map(updateSql).join('\n'), db);
+  for (const part of chunks(inserts, 100)) await runSql(insertSql(part, ctx.known), db);
+  for (const part of chunks(updates, 50)) await runSql(part.map(r => updateSql(r, ctx.known)).join('\n'), db);
   for (const part of chunks(seenIds, 200)) await runSql(seenSql(part), db);
   if (trustworthy) for (const part of chunks(missing.map(m => m.source_id), 200)) await runSql(missedSql(part), db);
 }
@@ -277,6 +293,9 @@ async function main() {
     process.exit(1);
   }
   const ctx = { opts, db: { token, project: process.env.SUPABASE_PROJECT_ID || DEFAULT_PROJECT }, stats: { details: 0, deferred: 0, inserted: 0, autoApproved: 0, updated: 0, missing: 0 } };
+  // Domínios já aceitos: os das provas aprovadas. Falhou a consulta, o script para (nada é aprovado às cegas).
+  const approved = await runSql("select distinct url from public.run_events where status = 'approved' and url is not null;", ctx.db);
+  ctx.known = new Set(approved.map(e => linkDomain(e.url)).filter(Boolean));
   let failed = 0;
   for (const uf of opts.ufs) {
     try { await syncState(uf, ctx); } catch (err) { failed += 1; console.error(`[${uf}] falhou: ${err.message}`); }

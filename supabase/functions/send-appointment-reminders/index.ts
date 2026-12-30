@@ -15,6 +15,7 @@ import { levelAllows, type NotifyLevel } from '../_shared/notifyLevel.ts';
 import { loadLangs } from '../_shared/lang.ts';
 import { fetchAll } from '../_shared/paginate.ts';
 import { loadSubscriptions } from '../_shared/subscriptions.ts';
+import { hidden } from '../_shared/errors.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -38,7 +39,7 @@ Deno.serve(async (req) => {
       supabase.rpc('appointment_reminder_candidates').order('ar_appt').order('ar_user').order('ar_kind').range(from, to));
   if (error) {
     console.error('appointment_reminder_candidates error:', error.message);
-    return json({ error: error.message }, 500);
+    return json({ error: hidden('send-appointment-reminders', error) }, 500);
   }
 
   const rows = ((data || []) as ReminderRow[]).filter((r) => canSendNow(r.ar_kind, hour));
@@ -48,7 +49,7 @@ Deno.serve(async (req) => {
   const { data: subsData, error: subsErr } = await loadSubscriptions(supabase, userIds);
   if (subsErr) {
     console.error('push_subscriptions error:', subsErr.message);
-    return json({ error: subsErr.message }, 500);
+    return json({ error: hidden('send-appointment-reminders', subsErr) }, 500);
   }
 
   const levels = new Map<string, NotifyLevel>();

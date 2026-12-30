@@ -3,7 +3,8 @@
 // do próprio chamador nos últimos 2 minutos que ainda não foi enviada e a marca como enviada
 // (uma cutucada, um push). Respeita o horário silencioso de quem recebe.
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { configureVapid, sendWebPush } from '../_shared/webpush.ts';
+import { configureVapid, sendWebPushAll } from '../_shared/webpush.ts';
+import { GENERIC_ERROR } from '../_shared/errors.ts';
 import { corsHeadersFor } from '../_shared/cors.ts';
 import { levelAllows, type NotifyLevel } from '../_shared/notifyLevel.ts';
 import { loadLangs } from '../_shared/lang.ts';
@@ -66,16 +67,15 @@ Deno.serve(async (req) => {
     .from('push_subscriptions')
     .select('endpoint, p256dh, auth')
     .eq('user_id', nudge.to_user);
-  if (subsErr) return json({ error: subsErr.message }, 500);
+  if (subsErr) {
+    console.error('friend-nudge-push:', subsErr.message);
+    return json({ error: GENERIC_ERROR }, 500);
+  }
 
   const { data: target } = await admin.auth.admin.getUserById(nudge.to_user);
   const sport = sportOf(target?.user?.user_metadata);
   const payload = { ...nudgePush(lang, nudgeName(caller.user_metadata, caller.email), sport), tag: nudgeTag(sport, caller.id) };
-  let sent = 0;
-  for (const sub of subs || []) {
-    const result = await sendWebPush(sub, payload);
-    if (result === 'sent') sent++;
-    else if (result === 'stale') await admin.rpc('push_drop_stale', { p_endpoints: [sub.endpoint] });
-  }
+  const { sent, stale } = await sendWebPushAll(subs || [], () => payload);
+  if (stale.length) await admin.rpc('push_drop_stale', { p_endpoints: stale });
   return json({ sent });
 });

@@ -3,6 +3,7 @@ import { addDays } from './pause';
 import { upsertWaterLog } from './waterLog';
 import { enqueue } from './syncQueue';
 import { t } from './i18n';
+import { userKey } from './userKey';
 
 // Hidratação, mais controle: meta do dia com bônus de treino, volume livre e garrafa própria,
 // bebidas (cafeína), dia anterior e janela dos lembretes. Tudo na conta (user_metadata) ou no
@@ -11,7 +12,7 @@ import { t } from './i18n';
 // ---- Meta com treino -------------------------------------------------------------------
 export const TRAINING_WATER_BONUS_ML = 500;
 
-const trainedKey = date => `workout_done_${date}`;
+const trainedKey = date => userKey(`workout_done_${date}`);
 export function markTrained(date) {
   try { localStorage.setItem(trainedKey(date), '1'); } catch { /* sem storage: só não entra o bônus */ }
 }
@@ -71,7 +72,7 @@ export function caffeineMg(beverageKey, ml) {
   return b ? Math.round((b.caffeinePer100 * ml) / 100) : 0;
 }
 
-const caffeineKey = date => `water_caffeine_${date}`;
+const caffeineKey = date => userKey(`water_caffeine_${date}`);
 export function readCaffeine(date) {
   try { return Number(localStorage.getItem(caffeineKey(date))) || 0; } catch { return 0; }
 }

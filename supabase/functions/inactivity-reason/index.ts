@@ -11,6 +11,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeadersFor } from '../_shared/cors.ts';
 import { cleanComment, isInactivityReason, verifySurveyToken } from '../_shared/inactivity.ts';
+import { linkSecrets } from '../_shared/linkSecret.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -26,7 +27,7 @@ Deno.serve(async (req) => {
   let body: { token?: unknown; reason?: unknown; comment?: unknown } = {};
   try { body = (await req.json()) ?? {}; } catch { /* sem corpo JSON: fica sem código */ }
 
-  const userId = await verifySurveyToken(body.token, SERVICE_ROLE_KEY);
+  const userId = await verifySurveyToken(body.token, linkSecrets(SERVICE_ROLE_KEY));
   if (!userId) return json({ error: 'Link inválido.' }, 400);
   if (!isInactivityReason(body.reason)) return json({ error: 'Motivo inválido.' }, 400);
 

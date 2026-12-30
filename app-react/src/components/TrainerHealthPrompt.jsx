@@ -49,7 +49,7 @@ export default function TrainerHealthPrompt() {
           <button type="button" className="rating-modal__close" aria-label={t('Fechar')} onClick={() => setAsk(false)}>✕</button>
         </div>
         <p className="app-rating__text">
-          {t('Antes, seu personal via suas lesões, restrições, medicamentos e respostas do PAR-Q junto com o vínculo. A partir de agora, só vê se você permitir.')}
+          {t('Seu personal só vê seu peso, altura, medidas, check-ins, relatos de dor, observações dos treinos, lesões, restrições, medicamentos e respostas do PAR-Q se você permitir.')}
         </p>
         {error && <p className="profile-field__hint text-error" role="alert">{error}</p>}
         <button type="button" className="btn btn--primary btn--full" disabled={busy} onClick={() => answer(true)}>{t('Compartilhar')}</button>

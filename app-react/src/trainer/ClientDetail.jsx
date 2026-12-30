@@ -210,7 +210,7 @@ export default function ClientDetail({ client, onBack, onRemoved, initialTab }) 
           </p>
         )}
         {profile.healthShared === false && (
-          <p className="profile-field__hint m-0">{t('Dados de saúde não compartilhados pelo aluno. Pergunte sobre lesões e limitações antes de montar o treino.')}</p>
+          <p className="profile-field__hint m-0">{t('O aluno não compartilhou os dados de saúde (peso, medidas, check-ins, dores e lesões). Pergunte sobre lesões e limitações antes de montar o treino.')}</p>
         )}
         {(profile.lesoes || profile.restricoes) && (
           <p className="client-head__alert">
@@ -290,7 +290,7 @@ export default function ClientDetail({ client, onBack, onRemoved, initialTab }) 
             </div>
           )}
 
-          <ClientGoals clientId={client.id} />
+          <ClientGoals clientId={client.id} hideWeight={profile?.healthShared === false} />
           <ClientNotes clientId={client.id} />
 
           <button type="button" className="btn btn--outline btn--full" disabled={removing} onClick={handleRemove}>{removing ? t('Encerrando…') : t('Encerrar acompanhamento')}</button>
@@ -315,6 +315,9 @@ export default function ClientDetail({ client, onBack, onRemoved, initialTab }) 
 
       {summary && tab === 'evolucao' && (
         <>
+          {profile.healthShared === false ? (
+            <p className="dash-empty">{t('Peso, medidas e check-ins aparecem aqui quando o aluno compartilhar os dados de saúde.')}</p>
+          ) : (
           <div className="dash-card">
             <div className="dash-card__title">
               {t('Peso')}{summary.weightDelta !== null && <span className="trainer-delta"> {t('· {v1}{v2} kg no período', { v1: summary.weightDelta > 0 ? '+' : '', v2: fmt(summary.weightDelta) })}</span>}
@@ -328,6 +331,7 @@ export default function ClientDetail({ client, onBack, onRemoved, initialTab }) 
               />
             </div>
           </div>
+          )}
 
           {Object.keys(summary.measureDeltas).length > 0 && (
             <div className="dash-card">

@@ -3,9 +3,10 @@ import { trackFeature } from './tracking';
 import { supersedeQueued } from './syncQueue';
 import { todayDate } from '../data/treinoData';
 import { normalizeTotals } from './nutritionTotals';
+import { userKey } from './userKey';
 
 export function proteinStorageKey() {
-  return `proteina_${todayDate()}`;
+  return userKey(`proteina_${todayDate()}`);
 }
 
 export async function fetchProteinLog(userId, date) {
@@ -33,7 +34,7 @@ export async function upsertProteinLog(userId, date, amountG) {
 // Totais do dia (proteína, kcal, carboidratos, gorduras) num único JSON local.
 // Sem ele, cai na chave antiga só de proteína (registros de antes dos macros).
 export function nutritionStorageKey() {
-  return `nutricao_${todayDate()}`;
+  return userKey(`nutricao_${todayDate()}`);
 }
 
 export function readLocalTotals() {

@@ -38,6 +38,8 @@ import {
 import { MAX_BULK_EMAILS } from '../_shared/weeklyEmails.ts';
 import { fetchAll } from '../_shared/paginate.ts';
 import { loadSubscriptions } from '../_shared/subscriptions.ts';
+import { linkSecret } from '../_shared/linkSecret.ts';
+import { hidden } from '../_shared/errors.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -90,14 +92,14 @@ Deno.serve(async (req) => {
   const { date: today, hour } = nowInSaoPaulo();
 
   const { data: admins, error: adminsErr } = await supabase.from('profiles').select('id').eq('is_admin', true);
-  if (adminsErr) return json({ error: adminsErr.message }, 500);
+  if (adminsErr) return json({ error: hidden('send-incomplete-signup-emails', adminsErr) }, 500);
   const skipIds = new Set((admins || []).map((a) => a.id as string));
 
   // Personal usa o app no modo Personal sem passar pelo onboarding de aluno (sem
   // peso), então não está com o cadastro incompleto.
   const { data: trainers, error: trainersErr } = await fetchAll((from, to) =>
     supabase.from('trainers').select('user_id').order('user_id').range(from, to));
-  if (trainersErr) return json({ error: trainersErr.message }, 500);
+  if (trainersErr) return json({ error: hidden('send-incomplete-signup-emails', trainersErr) }, 500);
   for (const t of trainers || []) skipIds.add(t.user_id as string);
 
   // Candidatas: cadastro incompleto, fora admin/personal/conta suspensa. Cada canal
@@ -152,7 +154,7 @@ Deno.serve(async (req) => {
   }
 
   const batch = targets.slice(0, MAX_BULK_EMAILS);
-  const env = { supabaseUrl: SUPABASE_URL, secret: SERVICE_ROLE_KEY };
+  const env = { supabaseUrl: SUPABASE_URL, secret: linkSecret(SERVICE_ROLE_KEY) };
 
   // E-mail.
   const emailTargets = batch.filter(canEmail);

@@ -21,6 +21,9 @@ const dayText = date => {
   };
 };
 
+// Domínio do link de inscrição, para a pessoa ver para onde vai antes de tocar.
+const linkHost = url => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return ''; } };
+
 const distLabel = km => (km === Math.round(km) ? `${km} km` : `${decimal(km)} km`);
 
 function EventRow({ event, picked, busy, onPick }) {
@@ -55,6 +58,7 @@ function EventRow({ event, picked, busy, onPick }) {
             <a className="btn btn--ghost btn--sm" href={event.url} target="_blank" rel="noopener noreferrer">{t('Inscrição ↗')}</a>
           )}
         </div>
+        {event.url && <span className="profile-field__hint">{linkHost(event.url)}</span>}
       </div>
     </li>
   );

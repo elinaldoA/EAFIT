@@ -1,4 +1,5 @@
 import { todayDate } from '../data/treinoData';
+import { userKey } from './userKey';
 
 // Carga automática: ao iniciar o treino, a Série 1 (e as demais, quando há alvo
 // de reps) já vem preenchida com a sugestão do app, em vez de esperar o toque em
@@ -15,7 +16,7 @@ export function pickAutoSuggestion({ suggestion, plateau, ex }) {
   return null;
 }
 
-const markKey = (dia, nome) => `auto_sug_${todayDate()}_${dia}_${nome}`;
+const markKey = (dia, nome) => userKey(`auto_sug_${todayDate()}_${dia}_${nome}`);
 
 // Cada exercício é preenchido uma vez por dia: se a pessoa apagar o valor, ele não volta sozinho.
 export function wasAutoFilled(dia, nome) {

@@ -10,6 +10,7 @@ import { isAuthorizedCronRequest } from '../_shared/cronAuth.ts';
 import { listAllUserIds, saveInbox } from '../_shared/inbox.ts';
 import { loadBroadcastVars, personalize, usesVars } from '../_shared/broadcastVars.ts';
 import { loadSubscriptions } from '../_shared/subscriptions.ts';
+import { hidden } from '../_shared/errors.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -27,7 +28,7 @@ Deno.serve(async (req) => {
     .select('id, title, body, target_user_ids, created_by')
     .is('sent_at', null)
     .lte('scheduled_at', new Date().toISOString());
-  if (dueErr) return new Response(JSON.stringify({ error: dueErr.message }), { status: 500 });
+  if (dueErr) return new Response(JSON.stringify({ error: hidden('send-scheduled-broadcast', dueErr) }), { status: 500 });
   if (!due || due.length === 0) {
     return new Response(JSON.stringify({ processed: 0 }), { status: 200, headers: { 'Content-Type': 'application/json' } });
   }

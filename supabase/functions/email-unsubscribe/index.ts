@@ -12,6 +12,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeadersFor } from '../_shared/cors.ts';
 import { APP_URL } from '../_shared/emailLayout.ts';
 import { verifyUnsubscribeToken } from '../_shared/emailPrefs.ts';
+import { linkSecrets } from '../_shared/linkSecret.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -34,7 +35,7 @@ Deno.serve(async (req) => {
     try { token = (await req.json())?.token; } catch { /* sem corpo JSON: fica sem código */ }
   }
 
-  const userId = await verifyUnsubscribeToken(token, SERVICE_ROLE_KEY);
+  const userId = await verifyUnsubscribeToken(token, linkSecrets(SERVICE_ROLE_KEY));
   if (!userId) return json({ error: 'Link inválido.' }, 400);
 
   const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);

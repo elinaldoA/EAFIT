@@ -6,6 +6,8 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeadersFor } from '../_shared/cors.ts';
 import { isLastSuperadmin } from '../_shared/adminGuard.ts';
+import { hasRecentLogin } from '../_shared/recentLogin.ts';
+import { errorText, GENERIC_ERROR } from '../_shared/errors.ts';
 import { deleteUserData } from '../_shared/deleteUserData.ts';
 import { countWorkouts, logAccountDeletion } from '../_shared/accountDeletion.ts';
 import { sendEmail } from '../_shared/email.ts';
@@ -23,6 +25,7 @@ Deno.serve(async (req) => {
     return new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
   }
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
+  if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
 
   const authHeader = req.headers.get('Authorization') || '';
   const callerClient = createClient(SUPABASE_URL, ANON_KEY, {
@@ -34,6 +37,10 @@ Deno.serve(async (req) => {
     return json({ error: 'Não autenticado.' }, 401);
   }
   const userId = userRes.user.id;
+  // Excluir não tem volta: sessão antiga (aparelho largado, token copiado) não basta.
+  if (!hasRecentLogin(authHeader)) {
+    return json({ error: 'reauth_required: saia, entre de novo e repita a exclusão.', code: 'reauth_required' }, 403);
+  }
 
   const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
 
@@ -60,7 +67,7 @@ Deno.serve(async (req) => {
     }
     return json({ ok: true });
   } catch (err) {
-    console.error('delete-account error:', err);
-    return json({ error: err instanceof Error ? err.message : String(err) }, 500);
+    console.error('delete-account error:', errorText(err));
+    return json({ error: GENERIC_ERROR }, 500);
   }
 });

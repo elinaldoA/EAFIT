@@ -1,6 +1,10 @@
 import { createClient } from '@supabase/supabase-js';
 import { createTimeoutFetch } from './fetchTimeout';
 import { isNative } from './native';
+import { holdForeignSession } from './urlSession';
+
+// Antes de criar o cliente: ele lê os códigos do endereço assim que nasce.
+holdForeignSession();
 
 export const db = createClient(
   import.meta.env.VITE_SUPABASE_URL,

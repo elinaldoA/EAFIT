@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Só o que o app entrega a outros apps: arquivos que vão para "Compartilhar"
+     (lib/nativeShare.js grava em cache/share/) e a foto tirada pelo input com
+     capture (o Capacitor grava em Android/data/<app>/files/Pictures/). -->
 <paths xmlns:android="http://schemas.android.com/apk/res/android">
-    <external-path name="my_images" path="." />
-    <cache-path name="my_cache_images" path="." />
+    <external-files-path name="camera" path="Pictures/" />
+    <cache-path name="share" path="share/" />
 </paths>

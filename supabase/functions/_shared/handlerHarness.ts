@@ -50,7 +50,7 @@ function parseBody(text: string) {
   try { return JSON.parse(text); } catch { return null; }
 }
 
-export async function runHandler(handler: Handler, body: unknown, respond: Responder, method = 'POST') {
+export async function runHandler(handler: Handler, body: unknown, respond: Responder, method = 'POST', token = 'token') {
   const calls: Call[] = [];
   const realFetch = globalThis.fetch;
   globalThis.fetch = async (input: string | URL | Request, init?: RequestInit) => {
@@ -64,8 +64,8 @@ export async function runHandler(handler: Handler, body: unknown, respond: Respo
   try {
     const res = await withEnv(() => handler(new Request(`${URL_BASE}/functions/v1/f`, {
       method,
-      headers: { Authorization: 'Bearer token', 'x-cron-secret': 'cron' },
-      body: body === undefined ? undefined : typeof body === 'string' ? body : JSON.stringify(body),
+      headers: { Authorization: `Bearer ${token}`, 'x-cron-secret': 'cron' },
+      body: body === undefined || method === 'GET' ? undefined : typeof body === 'string' ? body : JSON.stringify(body),
     })));
     const raw = await res.text();
     return { status: res.status, data: raw.startsWith('{') ? JSON.parse(raw) : raw, calls };

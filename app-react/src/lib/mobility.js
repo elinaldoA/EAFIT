@@ -1,6 +1,7 @@
 import { todayDate } from '../data/treinoData';
 import { exerciseFitsLimits } from '../data/planPersonalization';
 import { needsLowImpact } from '../data/workoutAdjustments';
+import { userKey } from './userKey';
 
 // Mobilidade e alongamento guiados, montados pelos músculos do dia.
 // Os movimentos são os de grupo "mobilidade" de public.exercise_library, com
@@ -155,7 +156,7 @@ export function buildRunRoutine(phase, minutes = 5, seed = dateSeed(), md = {}) 
   return [...fillByMuscle([RUN_OPENER].filter(fits), pool, RUN_MUSCLES, budget), ...drills];
 }
 
-const DONE_KEY = phase => `mobility_${todayDate()}_${phase}`;
+const DONE_KEY = phase => userKey(`mobility_${todayDate()}_${phase}`);
 
 export function isMobilityDone(phase) {
   try { return localStorage.getItem(DONE_KEY(phase)) === 'true'; } catch { return false; }

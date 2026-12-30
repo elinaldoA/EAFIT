@@ -20,7 +20,7 @@ function fakeFetch(routes: Record<string, (body: unknown) => Response>) {
 }
 const ok = (data: unknown) => new Response(JSON.stringify({ data, error: { code: 'ok', message: '' } }));
 const API = 'https://open.tiktokapis.com/v2';
-const VIDEO = { type: 'video' as const, url: 'https://cdn/v.mp4' };
+const VIDEO = { type: 'video' as const, url: 'https://eafit.com.br/img/marketing/v.mp4' };
 
 Deno.test('checkPost: TikTok só aceita um vídeo; story em vídeo passa (sai como vídeo comum)', () => {
   assertEquals(checkPost('tiktok', { id: 'p', caption: 'x', media: [{ type: 'image', url: 'https://a' }] }), 'TikTok pelo painel aceita só um vídeo por post.');
@@ -64,7 +64,7 @@ Deno.test('partes: até 64 MB numa só; acima, 10 MB e a última leva o resto', 
 Deno.test('publicar: baixa o vídeo, abre como privado sem auditoria e envia o arquivo', async () => {
   const bytes = new Uint8Array([1, 2, 3, 4, 5]);
   const { fn, calls } = fakeFetch({
-    'GET https://cdn/v.mp4': () => new Response(bytes),
+    'GET https://eafit.com.br/img/marketing/v.mp4': () => new Response(bytes),
     [`POST ${API}/post/publish/creator_info/query/`]: () => ok({ privacy_level_options: ['PUBLIC_TO_EVERYONE', 'SELF_ONLY'] }),
     [`POST ${API}/post/publish/video/init/`]: () => ok({ publish_id: 'PUB1', upload_url: 'https://up.tiktok/u1' }),
     'PUT https://up.tiktok/u1': () => new Response(null, { status: 201 }),
@@ -80,7 +80,7 @@ Deno.test('publicar: baixa o vídeo, abre como privado sem auditoria e envia o a
 
 Deno.test('publicar: com auditoria sai público', async () => {
   const { fn, calls } = fakeFetch({
-    'GET https://cdn/v.mp4': () => new Response(new Uint8Array([1])),
+    'GET https://eafit.com.br/img/marketing/v.mp4': () => new Response(new Uint8Array([1])),
     [`POST ${API}/post/publish/creator_info/query/`]: () => ok({ privacy_level_options: ['PUBLIC_TO_EVERYONE', 'SELF_ONLY'] }),
     [`POST ${API}/post/publish/video/init/`]: () => ok({ publish_id: 'PUB2', upload_url: 'https://up.tiktok/u2' }),
     'PUT https://up.tiktok/u2': () => new Response(null, { status: 201 }),

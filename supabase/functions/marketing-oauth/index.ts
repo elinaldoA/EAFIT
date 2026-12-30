@@ -7,7 +7,8 @@
 //          redireciona de volta para o painel (#/marketing-contas).
 //
 // Verify JWT desligado: o retorno do OAuth chega sem sessão; quem autoriza é
-// o state assinado (admin, validade de 10 min). O POST confere o JWT aqui.
+// o state assinado (admin, validade de 10 min, uso único) mais a reconferência
+// da área 'marketing' no retorno. O POST confere o JWT aqui.
 //
 // Configuração (uma vez):
 //   1. developers.facebook.com → Criar app (tipo Empresa) com os casos de uso
@@ -31,9 +32,10 @@
 //      Secrets YOUTUBE_CLIENT_ID e YOUTUBE_CLIENT_SECRET. Até o Google auditar o
 //      projeto os vídeos saem privados; aprovado, YOUTUBE_PUBLIC_POSTS=true.
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { corsHeadersFor } from '../_shared/cors.ts';
+import { allowedOrigins, ANDROID_APP_ORIGIN, corsHeadersFor } from '../_shared/cors.ts';
+import { errorText, PublicError, publicMessage } from '../_shared/errors.ts';
 import {
-  encryptToken, fetchAdAccounts, GRAPH_BASE, GRAPH_VERSION, makeApi, META_SCOPES, type OAuthState, request, signState, verifyState,
+  encryptToken, fetchAdAccounts, GRAPH_BASE, GRAPH_VERSION, makeApi, META_SCOPES, type OAuthState, request, safeFetch, signState, verifyState,
 } from '../_shared/marketing.ts';
 import { makeTikTokApi, oauthToken, TIKTOK_AUTHORIZE, TIKTOK_SCOPES, tokenFromOAuth } from '../_shared/tiktok.ts';
 import {
@@ -57,7 +59,16 @@ const YOUTUBE_CLIENT_SECRET = Deno.env.get('YOUTUBE_CLIENT_SECRET') || '';
 
 const REDIRECT_URI = `${SUPABASE_URL}/functions/v1/marketing-oauth`;
 // Para onde o retorno pode mandar o admin de volta (o painel fica em /admin/).
-const ADMIN_ORIGINS = ['https://eafit.com.br', 'http://localhost:5174'];
+// Em desenvolvimento, acrescente a origem em CORS_ALLOWED_ORIGINS.
+const ADMIN_ORIGINS = allowedOrigins().filter((o) => o !== ANDROID_APP_ORIGIN);
+const net = safeFetch((input, init) => fetch(input, init));
+
+// Troca de código/token: os segredos vão no corpo do POST, nunca na URL.
+const metaToken = (params: Record<string, string>) => request(net, `${GRAPH_BASE}/oauth/access_token`, {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+  body: new URLSearchParams(params),
+});
 
 const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
 
@@ -88,7 +99,7 @@ async function saveAccount(account: SavedAccount, token: string, adminId: string
 // aconteceu (e por que, quando não achou nenhuma conta).
 async function saveAdAccounts(userToken: string, adminId: string): Promise<string> {
   try {
-    const api = makeApi(fetch, GRAPH_BASE, userToken);
+    const api = makeApi(net, GRAPH_BASE, userToken);
     const perms = await api.get('/me/permissions').catch(() => null);
     const list = ((perms?.data as { permission: string; status: string }[]) || []);
     if (list.length && !list.some((p) => p.permission === 'ads_read' && p.status === 'granted')) {
@@ -110,7 +121,7 @@ async function saveAdAccounts(userToken: string, adminId: string): Promise<strin
         }
       }
     } catch (err) {
-      console.warn('marketing-oauth: contas de anúncios da empresa não lidas:', err);
+      console.warn('marketing-oauth: contas de anúncios da empresa não lidas:', errorText(err));
     }
     if (!accounts.length) return 'Anúncios: nenhuma conta de anúncios encontrada para este login';
     const token_enc = await encryptToken(TOKEN_KEY, userToken);
@@ -120,30 +131,27 @@ async function saveAdAccounts(userToken: string, adminId: string): Promise<strin
     if (error) throw error;
     return `Anúncios: ${accounts.length} conta(s)`;
   } catch (err) {
-    console.warn('marketing-oauth: contas de anúncios não salvas:', err);
-    return `Anúncios: não ligados (${(err instanceof Error ? err.message : String(err)).slice(0, 150)})`;
+    console.warn('marketing-oauth: contas de anúncios não salvas:', errorText(err));
+    return `Anúncios: não ligados (${publicMessage(err).slice(0, 150)})`;
   }
 }
 
 // Páginas que a pessoa administra + o Instagram profissional ligado a cada
 // uma. Token de Página tirado de um token de usuário de longa duração não expira.
 async function connectMeta(code: string, adminId: string): Promise<string[]> {
-  const short = await request(fetch, `${GRAPH_BASE}/oauth/access_token?${new URLSearchParams({
-    client_id: META_APP_ID, client_secret: META_APP_SECRET, redirect_uri: REDIRECT_URI, code,
-  })}`);
+  const short = await metaToken({ client_id: META_APP_ID, client_secret: META_APP_SECRET, redirect_uri: REDIRECT_URI, code });
   // Com configuração de token de usuário do sistema (Login para Empresas) o
   // token já não expira e a troca pode ser recusada: segue com o que veio.
   let userToken = String(short.access_token);
   try {
-    const long = await request(fetch, `${GRAPH_BASE}/oauth/access_token?${new URLSearchParams({
+    const long = await metaToken({
       grant_type: 'fb_exchange_token', client_id: META_APP_ID, client_secret: META_APP_SECRET, fb_exchange_token: userToken,
-    })}`);
+    });
     if (long.access_token) userToken = String(long.access_token);
   } catch (err) {
-    console.warn('marketing-oauth: troca por token longo recusada, usando o original:', err);
+    console.warn('marketing-oauth: troca por token longo recusada, usando o original:', errorText(err));
   }
-  const adsNote = await saveAdAccounts(userToken, adminId);
-  const pages = await makeApi(fetch, GRAPH_BASE, userToken).get('/me/accounts', {
+  const pages = await makeApi(net, GRAPH_BASE, userToken).get('/me/accounts', {
     fields: 'id,name,access_token,picture{url},instagram_business_account{id,username,name,profile_picture_url}',
     limit: 100,
   });
@@ -162,18 +170,20 @@ async function connectMeta(code: string, adminId: string): Promise<string[]> {
       names.push(`Instagram: @${ig.username}`);
     }
   }
-  if (names.length) names.push(adsNote);
+  // Só com Página conectada: sem isso o token de anúncios ficaria guardado sem
+  // nenhuma conta para desconectar depois.
+  if (names.length) names.push(await saveAdAccounts(userToken, adminId));
   return names;
 }
 
 // O que fica cifrado é o par acesso (24 h) + refresh (1 ano); token_expires_at
 // guarda o vencimento do refresh, que o cron renova antes de vencer.
 async function connectTikTok(code: string, adminId: string): Promise<string[]> {
-  const r = await oauthToken(fetch, {
+  const r = await oauthToken(net, {
     client_key: TIKTOK_CLIENT_KEY, client_secret: TIKTOK_CLIENT_SECRET, code, grant_type: 'authorization_code', redirect_uri: REDIRECT_URI,
   });
   const tok = tokenFromOAuth(r);
-  const info = await makeTikTokApi(fetch, tok.access).get('/user/info/', { fields: 'open_id,display_name,username,avatar_url' });
+  const info = await makeTikTokApi(net, tok.access).get('/user/info/', { fields: 'open_id,display_name,username,avatar_url' });
   const user = (info.user || {}) as Record<string, string>;
   await saveAccount({
     platform: 'tiktok', external_id: String(user.open_id || r.open_id), name: user.display_name || user.username || 'TikTok',
@@ -186,11 +196,11 @@ async function connectTikTok(code: string, adminId: string): Promise<string[]> {
 // YouTube: o Google só entrega o refresh token com access_type=offline + prompt=consent.
 // O refresh não vence sozinho, então token_expires_at fica vazio.
 async function connectYouTube(code: string, adminId: string): Promise<string[]> {
-  const r = await youtubeOauthToken(fetch, {
+  const r = await youtubeOauthToken(net, {
     client_id: YOUTUBE_CLIENT_ID, client_secret: YOUTUBE_CLIENT_SECRET, code, grant_type: 'authorization_code', redirect_uri: REDIRECT_URI,
   });
   const tok = youtubeTokenFromOAuth(r);
-  const channel = await myChannel(fetch, tok.access);
+  const channel = await myChannel(net, tok.access);
   await saveAccount({
     platform: 'youtube', external_id: channel.id, name: channel.title, username: channel.handle, picture_url: channel.pictureUrl,
     token_expires_at: null,
@@ -198,18 +208,35 @@ async function connectYouTube(code: string, adminId: string): Promise<string[]> 
   return [`YouTube: ${channel.handle ? `@${channel.handle}` : channel.title}`];
 }
 
+// Apaga o nonce e diz se ele ainda existia: o delete é atômico, então o mesmo
+// retorno não vale duas vezes.
+async function consumeNonce(state: OAuthState): Promise<boolean> {
+  if (!state.nonce) return false;
+  const { data, error } = await admin.from('marketing_oauth_nonces').delete()
+    .eq('nonce', state.nonce).eq('admin_id', state.admin).gte('expires_at', new Date().toISOString())
+    .select('nonce');
+  if (error) console.error('marketing-oauth nonce:', error.message);
+  return !!data?.length;
+}
+
 async function handleCallback(url: URL): Promise<Response> {
   // A Meta devolve erros de configuração (ex.: domínio do app) com error_code
-  // e sem state: volta para o painel de produção mostrando o motivo.
+  // e sem state. Nada do que vem na URL sem state válido é repetido na tela.
   const metaError = url.searchParams.get('error_description') || url.searchParams.get('error_message');
   const state = await verifyState(TOKEN_KEY, url.searchParams.get('state') || '');
   if (!state || !ADMIN_ORIGINS.includes(state.origin)) {
-    if (metaError || url.searchParams.get('error_code')) return back(ADMIN_ORIGINS[0], { erro: metaError || 'A Meta recusou a conexão.' });
+    if (metaError || url.searchParams.get('error_code')) {
+      return back(ADMIN_ORIGINS[0], { erro: 'A rede recusou a conexão. Confira a configuração do app e tente de novo.' });
+    }
     return new Response('Link de conexão inválido ou vencido.', { status: 400 });
   }
+  if (!await consumeNonce(state)) return back(state.origin, { erro: 'Este link de conexão já foi usado ou venceu. Conecte de novo.' });
   if (url.searchParams.get('error') || metaError) {
-    return back(state.origin, { erro: metaError || 'Conexão cancelada.' });
+    return back(state.origin, { erro: metaError ? metaError.slice(0, 200) : 'Conexão cancelada.' });
   }
+  const { data: allowed, error: roleErr } = await admin.rpc('marketing_admin_allowed', { p_admin: state.admin });
+  if (roleErr) console.error('marketing-oauth role:', roleErr.message);
+  if (allowed !== true) return back(state.origin, { erro: 'Seu perfil não tem a área Marketing.' });
   const code = url.searchParams.get('code') || '';
   if (!code) return back(state.origin, { erro: 'A rede não devolveu o código de acesso.' });
   try {
@@ -224,8 +251,8 @@ async function handleCallback(url: URL): Promise<Response> {
     if (!names.length) return back(state.origin, { erro: 'Nenhuma Página encontrada: confira se você é admin da Página e marcou ela no login.' });
     return back(state.origin, { conectado: names.join(' · ') });
   } catch (err) {
-    console.error('marketing-oauth:', err);
-    return back(state.origin, { erro: err instanceof Error ? err.message : 'Falha ao conectar.' });
+    console.error('marketing-oauth:', errorText(err));
+    return back(state.origin, { erro: err instanceof PublicError ? errorText(err) : 'Falha ao conectar.' });
   }
 }
 
@@ -263,7 +290,14 @@ Deno.serve(async (req) => {
   ].filter(Boolean);
   if (missing.length) return json({ error: `Falta configurar nas Edge Functions: ${missing.join(', ')}.`, missing }, 503);
 
-  const state: OAuthState = { admin: userRes.user.id, provider, origin, exp: Date.now() + 10 * 60_000 };
+  const state: OAuthState = { admin: userRes.user.id, provider, origin, exp: Date.now() + 10 * 60_000, nonce: crypto.randomUUID() };
+  await admin.from('marketing_oauth_nonces').delete().lt('expires_at', new Date().toISOString());
+  const { error: nonceErr } = await admin.from('marketing_oauth_nonces')
+    .insert({ nonce: state.nonce, admin_id: state.admin, expires_at: new Date(state.exp).toISOString() });
+  if (nonceErr) {
+    console.error('marketing-oauth nonce:', nonceErr.message);
+    return json({ error: 'Não foi possível iniciar a conexão agora.' }, 500);
+  }
   const signed = await signState(TOKEN_KEY, state);
   const loginUrl = provider === 'meta'
     ? `https://www.facebook.com/${GRAPH_VERSION}/dialog/oauth?${new URLSearchParams({

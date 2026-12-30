@@ -8,6 +8,7 @@ import Loading from '../components/Loading';
 import EmptyState from '../components/EmptyState';
 import { useConfirm } from '../context/confirmContext';
 import RequireArea from '../components/RequireArea';
+import { useAdminAccess } from '../context/useAdminAccess';
 
 const STATUS_FILTERS = [{ value: '', label: 'Todos' }, ...STATUS_OPTIONS];
 
@@ -65,6 +66,7 @@ function MessageCard({ item, onChanged }) {
 }
 
 export default function ContactMessages() {
+  const { can } = useAdminAccess();
   const [status, setStatus] = useState('novo');
   const [page, setPage] = useState(0);
   const [data, setData] = useState({ rows: [], total: 0 });
@@ -108,6 +110,7 @@ export default function ContactMessages() {
         </div>
       </div>
 
+      {!can('users') && <p className="form-msg" role="note">As mensagens ficam ocultas: seu perfil não tem a área “Usuários”.</p>}
       {error && <p className="form-msg form-msg--error" role="alert">{error}</p>}
       {loading && <Loading />}
 

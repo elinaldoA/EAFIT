@@ -5,6 +5,7 @@
 //
 // Tokens nunca saem do servidor: ficam em public.marketing_tokens cifrados com
 // AES-GCM (chave derivada do secret MARKETING_TOKEN_KEY).
+import { PublicError } from './errors.ts';
 
 // Cada versão da Graph API vale ~2 anos; ao trocar, conferir o changelog da Meta.
 export const GRAPH_VERSION = 'v23.0';
@@ -79,7 +80,8 @@ export async function decryptToken(secret: string, stored: string): Promise<stri
   return dec.decode(plain);
 }
 
-export type OAuthState = { admin: string; provider: 'meta' | 'tiktok' | 'youtube'; origin: string; exp: number };
+// nonce: registrado em marketing_oauth_nonces e apagado no retorno (uso único).
+export type OAuthState = { admin: string; provider: 'meta' | 'tiktok' | 'youtube'; origin: string; exp: number; nonce?: string };
 
 // state do OAuth: quem pediu, para onde voltar e validade (10 min), assinado
 // para ninguém forjar um retorno que conecte outra conta.
@@ -109,7 +111,7 @@ export async function verifyState(secret: string, value: string, now = Date.now(
 
 // ---------- cliente HTTP ----------
 
-export class GraphError extends Error {
+export class GraphError extends PublicError {
   code: number;
   constructor(message: string, code = 0) {
     super(message);
@@ -142,8 +144,20 @@ function toQuery(params: Params): URLSearchParams {
   return q;
 }
 
+// O erro do fetch traz a URL (que pode levar segredo ou id de upload): troca
+// por uma mensagem fixa.
+export function safeFetch(fetchFn: FetchFn): FetchFn {
+  return async (input: string | URL | Request, init?: RequestInit) => {
+    try {
+      return await fetchFn(input, init);
+    } catch {
+      throw new GraphError('Falha de conexão com a rede social. Tente de novo.');
+    }
+  };
+}
+
 export async function request(fetchFn: FetchFn, url: string, init?: RequestInit): Promise<Record<string, unknown>> {
-  const res = await fetchFn(url, init);
+  const res = await safeFetch(fetchFn)(url, init);
   let data: Record<string, unknown> = {};
   try {
     data = await res.json();
@@ -157,16 +171,22 @@ export async function request(fetchFn: FetchFn, url: string, init?: RequestInit)
   return data;
 }
 
+// O token vai sempre no cabeçalho: na URL ele acaba em log de servidor e proxy.
 export function makeApi(fetchFn: FetchFn, base: string, token: string): Api {
+  const auth = { Authorization: `Bearer ${token}` };
+  const url = (path: string, params: Params) => {
+    const q = toQuery(params).toString();
+    return `${base}${path}${q ? `?${q}` : ''}`;
+  };
   return {
-    get: (path, params = {}) => request(fetchFn, `${base}${path}?${toQuery({ ...params, access_token: token })}`),
+    get: (path, params = {}) => request(fetchFn, url(path, params), { headers: auth }),
     post: (path, params = {}) => request(fetchFn, `${base}${path}`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: toQuery({ ...params, access_token: token }),
+      headers: { ...auth, 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: toQuery(params),
     }),
-    del: (path) => request(fetchFn, `${base}${path}?${toQuery({ access_token: token })}`, { method: 'DELETE' }),
-    upload: (url, headers) => request(fetchFn, url, { method: 'POST', headers: { ...headers, Authorization: `OAuth ${token}` } }),
+    del: (path) => request(fetchFn, `${base}${path}`, { method: 'DELETE', headers: auth }),
+    upload: (target, headers) => request(fetchFn, target, { method: 'POST', headers: { ...headers, Authorization: `OAuth ${token}` } }),
   };
 }
 
@@ -310,7 +330,7 @@ export async function startPublish(api: Api, account: Account, post: Post): Prom
   if (account.platform === 'facebook') {
     return post.format === 'story' ? publishFacebookStory(api, account, post) : publishFacebook(api, account, post);
   }
-  if (account.platform !== 'instagram') throw new Error('Esta rede não publica por aqui.');
+  if (account.platform !== 'instagram') throw new PublicError('Esta rede não publica por aqui.');
   const containerId = await createInstagramContainer(api, account, post);
   return continuePublish(api, account, post, containerId);
 }
@@ -393,13 +413,13 @@ export async function fetchComments(api: Api, account: Account): Promise<Comment
 export async function replyToComment(api: Api, account: Account, commentId: string, text: string): Promise<string> {
   if (account.platform === 'facebook') return String((await api.post(`/${commentId}/comments`, { message: text })).id);
   if (account.platform === 'instagram') return String((await api.post(`/${commentId}/replies`, { message: text })).id);
-  throw new Error('Esta rede não tem comentários pelo painel.');
+  throw new PublicError('Esta rede não tem comentários pelo painel.');
 }
 
 export async function setCommentHidden(api: Api, account: Account, commentId: string, hidden: boolean): Promise<void> {
   if (account.platform === 'facebook') await api.post(`/${commentId}`, { is_hidden: hidden });
   else if (account.platform === 'instagram') await api.post(`/${commentId}`, { hide: hidden });
-  else throw new Error('Esta rede não tem comentários pelo painel.');
+  else throw new PublicError('Esta rede não tem comentários pelo painel.');
 }
 
 // ---------- exclusão ----------
@@ -539,9 +559,9 @@ export async function fetchMetrics(api: Api, account: Account, diag: { insightsE
 // caminho é apagar e publicar de novo.
 export async function editPublished(api: Api, account: Account, externalId: string, caption: string, isVideo: boolean): Promise<void> {
   if (account.platform === 'instagram') {
-    throw new Error('O Instagram não permite editar a legenda pela API. Exclua e publique de novo.');
+    throw new PublicError('O Instagram não permite editar a legenda pela API. Exclua e publique de novo.');
   }
-  if (account.platform !== 'facebook') throw new Error('Esta rede não permite editar pela API.');
+  if (account.platform !== 'facebook') throw new PublicError('Esta rede não permite editar pela API.');
   await api.post(`/${externalId}`, isVideo ? { description: caption } : { message: caption });
 }
 

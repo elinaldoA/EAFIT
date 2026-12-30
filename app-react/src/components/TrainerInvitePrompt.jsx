@@ -71,7 +71,7 @@ export default function TrainerInvitePrompt() {
           <button type="button" className="rating-modal__close" aria-label={t('Fechar')} onClick={close}>✕</button>
         </div>
         <p className="app-rating__text">
-          {t('Você chegou pelo convite do seu personal.')} {t('Autorizando, seu personal passa a ver seu nome, e-mail, dados do perfil, contato de emergência, treinos e cargas, peso, medidas, check-ins (energia, sono e humor) e relatos de dor ou desconforto. Também pode montar treinos, definir metas, enviar recados e registrar um contato de emergência. Você pode encerrar o vínculo quando quiser em Perfil → Meu personal.')}
+          {t('Você chegou pelo convite do seu personal.')} {t('Autorizando, seu personal passa a ver seu nome, e-mail, dados do perfil, contato de emergência, treinos e cargas. Também pode montar treinos, definir metas, enviar recados e registrar um contato de emergência. Peso, medidas, check-ins, relatos de dor e outras informações de saúde só são compartilhados se você marcar a opção abaixo. Você pode encerrar o vínculo quando quiser em Perfil → Meu personal.')}
         </p>
         <HealthShareConsent checked={health} onChange={setHealth} />
         {error && <p className="profile-field__hint text-error" role="alert">{error}</p>}

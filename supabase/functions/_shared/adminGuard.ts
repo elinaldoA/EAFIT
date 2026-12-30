@@ -24,6 +24,10 @@ const NEVER_ON_SELF = ['ban', 'deactivate', 'deleteUser'];
 // Contra outro admin, estas tiram o acesso ou permitem assumir a conta.
 const TAKEOVER = ['ban', 'deactivate', 'deleteUser', 'resetPassword', 'confirmUser'];
 
+// Permitem assumir a conta de qualquer pessoa (ou apagá-la): pedem o código
+// recente seja qual for o alvo, assim como a troca do e-mail de login.
+const ALWAYS_SENSITIVE = ['deleteUser', 'resetPassword', 'confirmUser'];
+
 export const REAUTH_ERROR = 'reauth_required: confirme o código do autenticador e tente de novo';
 
 export function refuseUserAction(c: UserActionContext): Refusal {
@@ -39,8 +43,9 @@ export function refuseUserAction(c: UserActionContext): Refusal {
     return { status: 403, error: 'Só um superadmin pode mexer na conta de outro admin.' };
   }
 
-  const sensitive = c.action === 'deleteUser'
-    || (otherAdmin && (TAKEOVER.includes(c.action) || (c.action === 'updateProfile' && c.changesEmail)));
+  const sensitive = ALWAYS_SENSITIVE.includes(c.action)
+    || (c.action === 'updateProfile' && c.changesEmail)
+    || (otherAdmin && TAKEOVER.includes(c.action));
   if (sensitive && !c.recentMfa) return { status: 403, error: REAUTH_ERROR };
 
   return null;

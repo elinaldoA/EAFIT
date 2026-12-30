@@ -23,7 +23,7 @@ function fakeFetch(routes: Record<string, (body: unknown) => Response>) {
 
 const UPLOAD = 'https://www.googleapis.com/upload/youtube/v3/videos';
 const SESSION = 'https://upload.youtube.example/session/abc';
-const VIDEO = { type: 'video' as const, url: 'https://cdn/v.mp4' };
+const VIDEO = { type: 'video' as const, url: 'https://eafit.com.br/img/marketing/v.mp4' };
 const POST = { id: 'p', caption: 'Treino de hoje\nVeja no app', media: [VIDEO] };
 
 Deno.test('checkPost: YouTube só aceita um vídeo e não tem story', () => {
@@ -86,7 +86,7 @@ Deno.test('metadados: privado até a auditoria, público depois; nunca "para cri
 
 Deno.test('publicar: baixa o vídeo, abre o upload resumível e envia o arquivo', async () => {
   const { fn, calls } = fakeFetch({
-    'GET https://cdn/v.mp4': () => new Response(new Uint8Array([1, 2, 3, 4])),
+    'GET https://eafit.com.br/img/marketing/v.mp4': () => new Response(new Uint8Array([1, 2, 3, 4])),
     [`POST ${UPLOAD}`]: () => new Response('{}', { headers: { Location: SESSION } }),
     [`PUT ${SESSION}`]: () => new Response(JSON.stringify({ id: 'vid123', status: { privacyStatus: 'private' } })),
   });
@@ -105,7 +105,7 @@ Deno.test('publicar: baixa o vídeo, abre o upload resumível e envia o arquivo'
 
 Deno.test('publicar: público não leva aviso, a menos que o YouTube trave', async () => {
   const route = (privacy: string) => fakeFetch({
-    'GET https://cdn/v.mp4': () => new Response(new Uint8Array([1])),
+    'GET https://eafit.com.br/img/marketing/v.mp4': () => new Response(new Uint8Array([1])),
     [`POST ${UPLOAD}`]: () => new Response('{}', { headers: { Location: SESSION } }),
     [`PUT ${SESSION}`]: () => new Response(JSON.stringify({ id: 'v', status: { privacyStatus: privacy } })),
   }).fn;
@@ -117,13 +117,13 @@ Deno.test('publicar: público não leva aviso, a menos que o YouTube trave', asy
 
 Deno.test('publicar: cota estourada vira mensagem clara; 401 pede reconexão', async () => {
   const quota = fakeFetch({
-    'GET https://cdn/v.mp4': () => new Response(new Uint8Array([1])),
+    'GET https://eafit.com.br/img/marketing/v.mp4': () => new Response(new Uint8Array([1])),
     [`POST ${UPLOAD}`]: () => new Response(JSON.stringify({ error: { code: 403, message: 'quota', errors: [{ reason: 'quotaExceeded' }] } }), { status: 403 }),
   });
   await assertRejects(() => publishYouTube('tok', quota.fn, POST, false), GraphError, 'cota diária');
 
   const expired = fakeFetch({
-    'GET https://cdn/v.mp4': () => new Response(new Uint8Array([1])),
+    'GET https://eafit.com.br/img/marketing/v.mp4': () => new Response(new Uint8Array([1])),
     [`POST ${UPLOAD}`]: () => new Response(JSON.stringify({ error: { code: 401, message: 'Invalid Credentials' } }), { status: 401 }),
   });
   const err = await assertRejects(() => publishYouTube('tok', expired.fn, POST, false), GraphError);

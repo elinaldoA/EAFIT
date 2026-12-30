@@ -44,6 +44,7 @@ import { recentFoods, usedNames, yesterdayMeal } from '../lib/recentFoods';
 import { HISTORY_DAYS, unloggedRest, dayMicros } from '../lib/nutritionDay';
 
 import { t, locale } from '../lib/i18n';
+import { userKey } from '../lib/userKey';
 const SPREAD_FROM_HOUR = 19;
 // Diário buscado para os "alimentos de sempre" (o hábito da refeição olha só os últimos 14 dias).
 const RECENT_DAYS = 60;
@@ -64,7 +65,7 @@ const MEAL_NAME = {
 };
 
 // O "Desfazer" sobrevive a fechar o app: a pilha do dia fica no aparelho.
-const undoKey = () => `nutricaoUndo_${todayDate()}`;
+const undoKey = () => userKey(`nutricaoUndo_${todayDate()}`);
 function readUndo() {
   try { return JSON.parse(localStorage.getItem(undoKey())) || []; } catch { return []; }
 }

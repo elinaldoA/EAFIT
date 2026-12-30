@@ -20,6 +20,8 @@ import { usesGym } from '../_shared/sport.ts';
 import { nowInSaoPaulo } from '../_shared/engagement.ts';
 import { type ActivationStep, activationStepFor } from '../_shared/activation.ts';
 import { canReceiveBulkEmail, isPaused, MAX_BULK_EMAILS } from '../_shared/weeklyEmails.ts';
+import { linkSecret } from '../_shared/linkSecret.ts';
+import { hidden } from '../_shared/errors.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -50,7 +52,7 @@ Deno.serve(async (req) => {
   const { date: today } = nowInSaoPaulo();
 
   const { data: admins, error: adminsErr } = await supabase.from('profiles').select('id').eq('is_admin', true);
-  if (adminsErr) return json({ error: adminsErr.message }, 500);
+  if (adminsErr) return json({ error: hidden('send-activation-emails', adminsErr) }, 500);
   const adminIds = new Set((admins || []).map((a) => a.id as string));
 
   const picked = new Map<string, ActivationStep>();
@@ -72,7 +74,7 @@ Deno.serve(async (req) => {
   }
   const targets = users.filter((u) => withPlan.has(u.id) && !trained.has(u.id));
 
-  const env = { supabaseUrl: SUPABASE_URL, secret: SERVICE_ROLE_KEY };
+  const env = { supabaseUrl: SUPABASE_URL, secret: linkSecret(SERVICE_ROLE_KEY) };
   const queue: BulkEmailItem[] = [];
   const inbox: { userId: string; item: InboxItem }[] = [];
   for (const u of targets) {

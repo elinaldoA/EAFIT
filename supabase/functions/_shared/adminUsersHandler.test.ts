@@ -114,7 +114,7 @@ handlerTest('admin-users: deleteUser mantém o login se a limpeza dos dados falh
 });
 
 handlerTest('admin-users: updateProfile troca o e-mail no login e no perfil', async () => {
-  const r = await call({ action: 'updateProfile', targetUserId: TARGET, email: ' Novo@Teste.com ', fields: { nome: 'Outro' } });
+  const r = await call({ action: 'updateProfile', targetUserId: TARGET, email: ' Novo@Teste.com ', fields: { nome: 'Outro' } }, { recentMfa: true });
   assertEquals(r.status, 200);
   assertEquals(on(r.calls, 'PUT', `/auth/v1/admin/users/${TARGET}`)[0].body, {
     user_metadata: { nome: 'Outro' }, email: 'novo@teste.com', email_confirm: true,
@@ -123,15 +123,16 @@ handlerTest('admin-users: updateProfile troca o e-mail no login e no perfil', as
 });
 
 handlerTest('admin-users: updateProfile com e-mail inválido não altera nada', async () => {
-  const r = await call({ action: 'updateProfile', targetUserId: TARGET, email: 'sem-arroba' });
+  const r = await call({ action: 'updateProfile', targetUserId: TARGET, email: 'sem-arroba' }, { recentMfa: true });
   assertEquals(r.status, 400);
   assertEquals(on(r.calls, 'PUT', `/auth/v1/admin/users/${TARGET}`), []);
 });
 
 handlerTest('admin-users: updateProfile avisa quando o e-mail do perfil não é gravado', async () => {
-  const r = await call({ action: 'updateProfile', targetUserId: TARGET, email: 'novo@teste.com' }, { failOn: ['PATCH /rest/v1/profiles'] });
+  const r = await call({ action: 'updateProfile', targetUserId: TARGET, email: 'novo@teste.com' }, { recentMfa: true, failOn: ['PATCH /rest/v1/profiles'] });
   assertEquals(r.status, 500);
-  assertEquals(r.data.error, 'falhou');
+  // O texto do banco não volta para o cliente.
+  assertEquals(r.data.error, 'Não foi possível concluir agora.');
   // O login já mudou: a troca fica registrada mesmo assim.
   assertEquals(audits(r.calls), ['updateProfile']);
 });
@@ -142,3 +143,29 @@ handlerTest('admin-users: updateProfile com o e-mail que o login já tem acerta 
   assertEquals(on(r.calls, 'PATCH', '/rest/v1/profiles')[0].body, { email: 'aluno@teste.com' });
 });
 
+
+handlerTest('admin-users: senha, confirmação e troca de e-mail pedem o código recente', async () => {
+  for (const body of [{ action: 'resetPassword' }, { action: 'confirmUser' }, { action: 'updateProfile', email: 'novo@teste.com' }]) {
+    const r = await call({ ...body, targetUserId: TARGET });
+    assertEquals(r.status, 403, body.action);
+    assert(String(r.data.error).startsWith('reauth_required'), body.action);
+    assertEquals(on(r.calls, 'PUT', `/auth/v1/admin/users/${TARGET}`), [], body.action);
+    assertEquals(on(r.calls, 'POST', '/auth/v1/recover'), [], body.action);
+  }
+});
+
+handlerTest('admin-users: resetPassword manda o link ao titular e não o devolve', async () => {
+  const r = await call({ action: 'resetPassword', targetUserId: TARGET }, { recentMfa: true });
+  assertEquals(r.status, 200);
+  assertEquals(r.data, { ok: true, emailSent: true });
+  assertEquals(on(r.calls, 'POST', '/auth/v1/recover')[0].body?.email, 'aluno@teste.com');
+  assertEquals(on(r.calls, 'POST', '/auth/v1/admin/generate_link'), []);
+  assertEquals(audits(r.calls), ['resetPassword']);
+});
+
+handlerTest('admin-users: troca de e-mail avisa o endereço antigo', async () => {
+  const r = await call({ action: 'updateProfile', targetUserId: TARGET, email: 'novo@teste.com' }, { recentMfa: true });
+  assertEquals(r.status, 200);
+  // Sem os secrets do Gmail o envio é pulado, mas fica registrado.
+  assertEquals(on(r.calls, 'POST', '/rest/v1/email_log')[0].body, { kind: 'email-alterado', status: 'skipped' });
+});

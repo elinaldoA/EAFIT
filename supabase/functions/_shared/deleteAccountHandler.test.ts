@@ -8,11 +8,18 @@ const ME = '00000000-0000-0000-0000-00000000000a';
 const OTHER = '00000000-0000-0000-0000-00000000000b';
 const AUTH_DELETE = `/auth/v1/admin/users/${ME}`;
 
+// Token com o horário do login nesta sessão (claim amr); o getUser é simulado.
+const tokenLoggedAt = (ageSec: number) =>
+  `h.${btoa(JSON.stringify({ amr: [{ method: 'password', timestamp: Math.floor(Date.now() / 1000) - ageSec }] }))}.s`;
+
 const handler = await loadHandler(() => import('../delete-account/index.ts'));
 
 type World = { loggedIn?: boolean; superadmins?: string[]; failOn?: string[] };
 
-async function call({ loggedIn = true, superadmins = [OTHER], failOn = [] }: World = {}, body: unknown = undefined) {
+async function call(
+  { loggedIn = true, superadmins = [OTHER], failOn = [] }: World = {}, body: unknown = undefined,
+  token = tokenLoggedAt(60), method = 'POST',
+) {
   return await runHandler(handler, body, (c) => {
     if (failOn.includes(`${c.method} ${c.path}`)) return reply({ message: 'falhou', msg: 'falhou' }, 400);
     if (c.path === '/auth/v1/user') {
@@ -22,7 +29,7 @@ async function call({ loggedIn = true, superadmins = [OTHER], failOn = [] }: Wor
     }
     if (c.path === '/rest/v1/profiles' && c.method === 'GET') return reply(superadmins.map((id) => ({ id })));
     return reply([]);
-  });
+  }, method, token);
 }
 
 const deletions = (calls: Awaited<ReturnType<typeof call>>['calls']) => calls.filter((c) => c.method === 'DELETE');
@@ -75,4 +82,19 @@ handlerTest('delete-account: se o login não é excluído, não confirma a exclu
 handlerTest('delete-account: falha no registro estatístico não vira erro', async () => {
   const r = await call({ failOn: ['POST /rest/v1/account_deletions'] });
   assertEquals(r.status, 200);
+});
+
+handlerTest('delete-account: só POST', async () => {
+  const r = await call({}, undefined, tokenLoggedAt(60), 'GET');
+  assertEquals(r.status, 405);
+  assertEquals(r.calls, []);
+});
+
+handlerTest('delete-account: sessão sem login recente não apaga nada', async () => {
+  for (const token of [tokenLoggedAt(16 * 60), 'token', `h.${btoa('{}')}.s`]) {
+    const r = await call({}, undefined, token);
+    assertEquals(r.status, 403);
+    assertEquals(r.data.code, 'reauth_required');
+    assertEquals(deletions(r.calls), []);
+  }
 });

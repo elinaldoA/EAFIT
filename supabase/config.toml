@@ -1,0 +1,99 @@
+# Configuração do Supabase CLI. Só o Verify JWT de cada Edge Function: o mesmo
+# que o deploy de .github/workflows/supabase.yml usa (--no-verify-jwt). Função
+# nova entra nos dois lugares.
+project_id = "eafit"
+
+# Cron (x-cron-secret), links assinados, retorno do OAuth e service worker: sem sessão.
+[functions.send-reminders]
+verify_jwt = false
+
+[functions.send-scheduled-broadcast]
+verify_jwt = false
+
+[functions.send-engagement]
+verify_jwt = false
+
+[functions.send-trainer-alerts]
+verify_jwt = false
+
+[functions.send-appointment-reminders]
+verify_jwt = false
+
+[functions.send-weekly-emails]
+verify_jwt = false
+
+[functions.resolve-geo]
+verify_jwt = false
+
+[functions.email-unsubscribe]
+verify_jwt = false
+
+[functions.trainer-invite-optout]
+verify_jwt = false
+
+[functions.inactivity-reason]
+verify_jwt = false
+
+[functions.push-event]
+verify_jwt = false
+
+[functions.marketing]
+verify_jwt = false
+
+[functions.marketing-oauth]
+verify_jwt = false
+
+[functions.send-activation-emails]
+verify_jwt = false
+
+[functions.send-incomplete-signup-emails]
+verify_jwt = false
+
+[functions.send-trainer-invites]
+verify_jwt = false
+
+[functions.send-admin-digest]
+verify_jwt = false
+
+[functions.send-ambassador-alerts]
+verify_jwt = false
+
+[functions.send-charge-reminders]
+verify_jwt = false
+
+[functions.send-run-challenge-alerts]
+verify_jwt = false
+
+[functions.send-trainer-scheduled]
+verify_jwt = false
+
+# Chamadas com a sessão do usuário.
+[functions.send-push]
+verify_jwt = true
+
+[functions.send-welcome]
+verify_jwt = true
+
+[functions.delete-account]
+verify_jwt = true
+
+[functions.admin-users]
+verify_jwt = true
+
+[functions.admin-broadcast]
+verify_jwt = true
+
+[functions.admin-generate-plan]
+verify_jwt = true
+
+[functions.trainer-push]
+verify_jwt = true
+
+[functions.reply-push]
+verify_jwt = true
+
+[functions.friend-nudge-push]
+verify_jwt = true
+
+[functions.run-social-push]
+verify_jwt = true

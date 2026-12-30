@@ -48,7 +48,8 @@ const ADMIN_AUTHORSHIP = new Set(['admin_audit_log.admin_id', 'scheduled_broadca
 const RETAINED = new Set(['trainer_invite_batches.trainer_id']);
 // Só a reserva de envio (chave do e-mail + id): sai junto com o login, por on delete cascade,
 // que os dois fluxos de exclusão apagam logo depois de deleteUserData.
-const CASCADE_ONLY = new Set(['send_claims.user_id']);
+// Idem para o nonce do OAuth do painel (vale 10 minutos).
+const CASCADE_ONLY = new Set(['send_claims.user_id', 'marketing_oauth_nonces.admin_id']);
 
 describe('exclusão de conta cobre todas as tabelas do usuário', () => {
   const fks = userForeignKeys();

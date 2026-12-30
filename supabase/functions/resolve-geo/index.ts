@@ -10,6 +10,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { isAuthorizedCronRequest } from '../_shared/cronAuth.ts';
 import { lookupIp } from '../_shared/geoip.ts';
+import { hidden } from '../_shared/errors.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -28,7 +29,7 @@ Deno.serve(async (req) => {
   if (!isAuthorizedCronRequest(req, CRON_SECRET)) return new Response('Unauthorized', { status: 401 });
 
   const { data, error } = await supabase.rpc('geo_pending', { max_rows: BATCH });
-  if (error) return json({ error: error.message }, 500);
+  if (error) return json({ error: hidden('resolve-geo', error) }, 500);
   const queue = ((data || []) as { ip: string }[]).map(r => r.ip);
 
   let located = 0;

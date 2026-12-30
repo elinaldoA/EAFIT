@@ -23,7 +23,8 @@ export async function startConnect(provider) {
   window.location.assign(url);
 }
 
-export async function disconnectAccount(id) {
-  const { error } = await db.rpc('marketing_disconnect', { p_account: id });
-  if (error) throw error;
+// Passa pela Edge Function: saindo a última Página, ela também revoga o acesso na Meta.
+// `revoked` false = a Meta não foi avisada (não havia como); null = não era o caso.
+export function disconnectAccount(id) {
+  return invoke('marketing', { action: 'disconnect', accountId: id });
 }

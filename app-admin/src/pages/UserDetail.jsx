@@ -60,7 +60,6 @@ export default function UserDetail() {
   const [tab, setTab] = useState('perfil');
   const [busy, setBusy] = useState(false);
   const [actionMsg, setActionMsg] = useState('');
-  const [recoveryLink, setRecoveryLink] = useState('');
   const [form, setForm] = useState(null);
   const [trainerCode, setTrainerCode] = useState(null);
   const [failed, setFailed] = useState({});
@@ -149,33 +148,31 @@ export default function UserDetail() {
   }, [id]);
   useEffect(() => { loadTrainer(); }, [loadTrainer]);
 
-  // Excluir sempre pede o código; contra outro admin, também o que tira o acesso
-  // ou permite assumir a conta. O servidor confere o mesmo (admin-users).
+  // Excluir, redefinir senha, confirmar e trocar o e-mail sempre pedem o código;
+  // contra outro admin, também o que tira o acesso. O servidor confere o mesmo (admin-users).
   function needsReauth(action, extra) {
-    if (action === 'deleteUser') return true;
+    if (['deleteUser', 'resetPassword', 'confirmUser'].includes(action)) return true;
+    if (action === 'updateProfile') return !!extra?.email && extra.email.toLowerCase() !== (detail?.email || '').toLowerCase();
     if (!detail?.is_admin || id === adminUser?.id) return false;
-    if (action === 'updateProfile') return !!extra?.email && extra.email.toLowerCase() !== (detail.email || '').toLowerCase();
-    return ['ban', 'deactivate', 'resetPassword', 'confirmUser'].includes(action);
+    return ['ban', 'deactivate'].includes(action);
   }
 
   async function runAction(action, extra, confirmMsg) {
     if (needsReauth(action, extra)) {
-      const message = confirmMsg || `Esta ação mexe na conta de um administrador (${detail.email}). Continuar?`;
+      const message = confirmMsg || (action === 'resetPassword'
+        ? `Enviar para ${detail.email} o link de redefinição de senha?`
+        : `Esta ação mexe no acesso da conta ${detail.email}. Continuar?`);
       if (!await confirm({ title: 'Confirmar', message, danger: true, reauth: true })) return;
     } else if (confirmMsg && !await confirm(confirmMsg)) return;
     setBusy(true);
     setActionMsg('');
-    setRecoveryLink('');
     try {
       const result = await callAdminAction(action, id, extra);
       if (action === 'deleteUser') {
         navigate('/users');
         return;
       }
-      if (action === 'resetPassword' && result?.actionLink) {
-        setRecoveryLink(result.actionLink);
-      }
-      setActionMsg('Ação concluída.');
+      setActionMsg(result?.emailSent ? 'Link de redefinição enviado para o e-mail do usuário.' : 'Ação concluída.');
       await load();
     } catch (err) {
       setActionMsg(`Erro: ${err.message}`);
@@ -379,7 +376,7 @@ export default function UserDetail() {
           {fullName && <p className="page-subtitle" style={{ margin: '2px 0 4px' }}>{detail.email}{md.apelido ? ` · "${md.apelido}"` : ''}</p>}
           <p className="user-detail__meta">
             Criado em {formatDate(detail.created_at)} · Último login {formatDate(detail.last_sign_in_at)}
-            {' · '}{failed.push ? '⚠️ push não carregou' : pushCount > 0 ? `📲 ${pushCount} dispositivo(s) com push ativo` : '📴 sem push ativo'}
+            {seesHealth && <>{' · '}{failed.push ? '⚠️ push não carregou' : pushCount > 0 ? `📲 ${pushCount} dispositivo(s) com push ativo` : '📴 sem push ativo'}</>}
             {md.trainingHour !== undefined && md.trainingHour !== null && <>{' · '}⏰ treina por volta das {String(md.trainingHour).padStart(2, '0')}h</>}
             {' · '}{md.termsAcceptedAt ? `Aceitou os termos em ${formatDate(md.termsAcceptedAt)}` : 'Sem registro de aceite dos termos'}
             {md.pausedUntil && md.pausedUntil >= todaySp() && (
@@ -438,7 +435,7 @@ export default function UserDetail() {
 
       {tab === 'acoes' && (
         <RequireArea area="users"><UserActionsTab
-          detail={detail} adminUser={adminUser} busy={busy} recoveryLink={recoveryLink}
+          detail={detail} adminUser={adminUser} busy={busy}
           isBanned={isBanned} hasProfile={hasProfile}
           onRunAction={runAction} onToggleAdmin={handleToggleAdmin} onGeneratePlan={handleGeneratePlan}
           trainerCode={trainerCode} onToggleTrainer={handleToggleTrainer}

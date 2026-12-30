@@ -19,6 +19,7 @@ import { loadLangs, trVars } from '../_shared/lang.ts';
 import { isQuietHour, type Quiet } from '../_shared/quietHours.ts';
 import { fetchAll, fetchAllIn } from '../_shared/paginate.ts';
 import { loadSubscriptions } from '../_shared/subscriptions.ts';
+import { hidden } from '../_shared/errors.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -44,7 +45,7 @@ Deno.serve(async (req) => {
     .select('kind, send_hour, weekdays, per_user_hour, title, body, title_en, body_en')
     .eq('enabled', true)
     .order('priority', { ascending: true });
-  if (rulesErr) return json({ error: rulesErr.message }, 500);
+  if (rulesErr) return json({ error: hidden('send-engagement', rulesErr) }, 500);
 
   const { data: capRow } = await supabase.from('app_settings').select('value').eq('key', 'push_cap').maybeSingle();
   const cap = weeklyCap(capRow?.value);

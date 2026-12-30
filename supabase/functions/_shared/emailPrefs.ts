@@ -4,8 +4,7 @@
 //
 // O link de descadastro funciona sem login: carrega o id do usuário assinado
 // (HMAC-SHA256), então ninguém consegue descadastrar outra pessoa adivinhando
-// o endereço. A chave da assinatura é a service role, que só as Edge
-// Functions conhecem.
+// o endereço. A chave da assinatura fica em linkSecret.ts.
 import { APP_URL } from './emailLayout.ts';
 
 export function emailOptedIn(meta: unknown): boolean {
@@ -25,25 +24,29 @@ export async function signedUserToken(purpose: string, userId: string, secret: s
   return `${userId}.${await sign(purpose, userId, secret)}`;
 }
 
-// Devolve o id do usuário se o código for válido; senão, null.
-export async function verifyUserToken(purpose: string, token: unknown, secret: string): Promise<string | null> {
+// Devolve o id do usuário se o código for válido; senão, null. Com mais de um
+// segredo, vale a assinatura de qualquer um (links antigos continuam abrindo).
+export async function verifyUserToken(purpose: string, token: unknown, secret: string | string[]): Promise<string | null> {
   if (typeof token !== 'string') return null;
   const dot = token.indexOf('.');
   if (dot <= 0) return null;
   const userId = token.slice(0, dot);
   const given = token.slice(dot + 1);
-  const expected = await sign(purpose, userId, secret);
-  if (given.length !== expected.length) return null;
-  let diff = 0;
-  for (let i = 0; i < expected.length; i++) diff |= given.charCodeAt(i) ^ expected.charCodeAt(i);
-  return diff === 0 ? userId : null;
+  for (const key of Array.isArray(secret) ? secret : [secret]) {
+    const expected = await sign(purpose, userId, key);
+    if (given.length !== expected.length) continue;
+    let diff = 0;
+    for (let i = 0; i < expected.length; i++) diff |= given.charCodeAt(i) ^ expected.charCodeAt(i);
+    if (diff === 0) return userId;
+  }
+  return null;
 }
 
 export function unsubscribeToken(userId: string, secret: string): Promise<string> {
   return signedUserToken('email-unsubscribe', userId, secret);
 }
 
-export function verifyUnsubscribeToken(token: unknown, secret: string): Promise<string | null> {
+export function verifyUnsubscribeToken(token: unknown, secret: string | string[]): Promise<string | null> {
   return verifyUserToken('email-unsubscribe', token, secret);
 }
 

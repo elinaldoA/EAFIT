@@ -1,4 +1,5 @@
 import { BODY_LIMITS } from './profileValidation';
+import { userKey } from './userKey';
 
 // Meta principal quando a conta não tem uma salva (a mesma do cadastro).
 export const DEFAULT_META = 'massa';
@@ -146,7 +147,7 @@ export function withTrainingBonus(goals, bonus) {
 }
 
 // As calorias queimadas no treino do dia ficam no aparelho (a Nutrição lê de lá).
-const burnedKey = date => `workout_kcal_${date}`;
+const burnedKey = date => userKey(`workout_kcal_${date}`);
 export function saveWorkoutKcal(date, kcal) {
   try {
     if (kcal > 0) localStorage.setItem(burnedKey(date), String(Math.round(kcal)));

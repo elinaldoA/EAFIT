@@ -10,6 +10,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { configureVapid, sendWebPush } from '../_shared/webpush.ts';
 import { corsHeadersFor } from '../_shared/cors.ts';
+import { GENERIC_ERROR } from '../_shared/errors.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SUPABASE_ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY')!;
@@ -54,7 +55,10 @@ Deno.serve(async (req) => {
     .from('push_subscriptions')
     .select('endpoint, p256dh, auth')
     .eq('user_id', user.id);
-  if (subsErr) return json({ error: subsErr.message }, 500);
+  if (subsErr) {
+    console.error('send-push:', subsErr.message);
+    return json({ error: GENERIC_ERROR }, 500);
+  }
 
   // Em paralelo: um aparelho lento não atrasa os outros do mesmo usuário.
   const results = await Promise.all((subs || []).map(async (sub) => ({

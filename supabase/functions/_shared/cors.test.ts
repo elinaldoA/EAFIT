@@ -12,14 +12,26 @@ Deno.test('corsHeadersFor ecoa a origem quando está na allowlist (produção)',
   assertEquals(headers['Access-Control-Allow-Origin'], 'https://eafit.com.br');
 });
 
-Deno.test('corsHeadersFor ainda aceita o endereço antigo (app instalado que não migrou)', () => {
-  const headers = corsHeadersFor(reqWithOrigin('https://elinaldoa.github.io'));
-  assertEquals(headers['Access-Control-Allow-Origin'], 'https://elinaldoa.github.io');
+Deno.test('corsHeadersFor aceita a origem do app Android', () => {
+  assertEquals(corsHeadersFor(reqWithOrigin('https://localhost'))['Access-Control-Allow-Origin'], 'https://localhost');
 });
 
-Deno.test('corsHeadersFor ecoa localhost de dev do app-react e do app-admin', () => {
-  assertEquals(corsHeadersFor(reqWithOrigin('http://localhost:5173'))['Access-Control-Allow-Origin'], 'http://localhost:5173');
-  assertEquals(corsHeadersFor(reqWithOrigin('http://localhost:5174'))['Access-Control-Allow-Origin'], 'http://localhost:5174');
+Deno.test('corsHeadersFor recusa localhost de dev e o endereço antigo sem CORS_ALLOWED_ORIGINS', () => {
+  for (const origin of ['http://localhost:5173', 'http://localhost:5174', 'https://elinaldoa.github.io']) {
+    assertEquals(corsHeadersFor(reqWithOrigin(origin))['Access-Control-Allow-Origin'], 'https://eafit.com.br');
+  }
+});
+
+Deno.test('corsHeadersFor aceita as origens extras do CORS_ALLOWED_ORIGINS', () => {
+  const realGet = Deno.env.get;
+  Deno.env.get = (name: string) => name === 'CORS_ALLOWED_ORIGINS' ? ' http://localhost:5173, https://elinaldoa.github.io ' : undefined;
+  try {
+    for (const origin of ['http://localhost:5173', 'https://elinaldoa.github.io']) {
+      assertEquals(corsHeadersFor(reqWithOrigin(origin))['Access-Control-Allow-Origin'], origin);
+    }
+  } finally {
+    Deno.env.get = realGet;
+  }
 });
 
 Deno.test('corsHeadersFor cai pro domínio de produção quando a origem não está na allowlist', () => {

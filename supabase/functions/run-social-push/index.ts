@@ -3,7 +3,8 @@
 // eventos do próprio chamador nos últimos 2 minutos que ainda não foram enviados e marca como enviados
 // (um evento, um push). Respeita o nível de avisos e o horário silencioso de quem recebe.
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { configureVapid, sendWebPush } from '../_shared/webpush.ts';
+import { configureVapid, sendWebPushAll } from '../_shared/webpush.ts';
+import { GENERIC_ERROR } from '../_shared/errors.ts';
 import { corsHeadersFor } from '../_shared/cors.ts';
 import { levelAllows, type NotifyLevel } from '../_shared/notifyLevel.ts';
 import { loadLangs } from '../_shared/lang.ts';
@@ -48,7 +49,10 @@ Deno.serve(async (req) => {
     .is('pushed_at', null)
     .gte('created_at', since)
     .select('id, kind, run_id, comment_id, to_user');
-  if (eventsErr) return json({ error: eventsErr.message }, 500);
+  if (eventsErr) {
+    console.error('run_social_events:', eventsErr.message);
+    return json({ error: GENERIC_ERROR }, 500);
+  }
 
   const name = nudgeName(caller.user_metadata, caller.email);
   const hourBrt = new Date(Date.now() - 3 * 3600_000).getUTCHours();
@@ -78,11 +82,9 @@ Deno.serve(async (req) => {
       console.error('push_subscriptions:', subsErr.message);
       return;
     }
-    for (const sub of subs || []) {
-      const result = await sendWebPush(sub, payload);
-      if (result === 'sent') sent++;
-      else if (result === 'stale') await admin.rpc('push_drop_stale', { p_endpoints: [sub.endpoint] });
-    }
+    const result = await sendWebPushAll(subs || [], () => payload);
+    sent += result.sent;
+    if (result.stale.length) await admin.rpc('push_drop_stale', { p_endpoints: result.stale });
   }
 
   for (const ev of (clubEvents || []) as ClubEvent[]) {

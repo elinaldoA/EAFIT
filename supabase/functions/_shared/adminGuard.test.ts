@@ -13,19 +13,25 @@ Deno.test('papel sem a área Usuários (ex.: só leitura) não faz nada', () => 
   }
 });
 
-Deno.test('com a área, mexe em aluno; excluir ainda pede o código', () => {
-  for (const action of ['ban', 'unban', 'deactivate', 'resetPassword', 'updateProfile']) {
+Deno.test('com a área, mexe em aluno; o que toma a conta pede o código', () => {
+  for (const action of ['ban', 'unban', 'deactivate', 'updateProfile']) {
     assertEquals(status({ action }), 200, action);
   }
-  assertEquals(status({ action: 'deleteUser' }), 403);
-  assertEquals(status({ action: 'deleteUser', recentMfa: true }), 200);
+  for (const action of ['deleteUser', 'resetPassword', 'confirmUser']) {
+    assertEquals(status({ action }), 403, action);
+    assertEquals(status({ action, recentMfa: true }), 200, action);
+  }
+  assertEquals(status({ action: 'updateProfile', changesEmail: true }), 403);
+  assertEquals(status({ action: 'updateProfile', changesEmail: true, recentMfa: true }), 200);
 });
 
 Deno.test('ninguém bane, desativa ou exclui a própria conta', () => {
   for (const action of ['ban', 'deactivate', 'deleteUser']) {
     assertEquals(status({ action, targetId: 'eu', targetIsAdmin: true, canAdmins: true, recentMfa: true }), 400, action);
   }
-  assertEquals(status({ action: 'updateProfile', targetId: 'eu', targetIsAdmin: true, changesEmail: true }), 200);
+  const self = { action: 'updateProfile', targetId: 'eu', targetIsAdmin: true, changesEmail: true };
+  assertEquals(status(self), 403);
+  assertEquals(status({ ...self, recentMfa: true }), 200);
 });
 
 Deno.test('conta de outro admin: só superadmin, com código nas ações que tomam a conta', () => {

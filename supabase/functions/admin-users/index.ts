@@ -9,6 +9,11 @@ import { corsHeadersFor } from '../_shared/cors.ts';
 import { refuseUserAction } from '../_shared/adminGuard.ts';
 import { deleteUserData } from '../_shared/deleteUserData.ts';
 import { countWorkouts, logAccountDeletion } from '../_shared/accountDeletion.ts';
+import { sendEmail } from '../_shared/email.ts';
+import { APP_URL, renderEmail } from '../_shared/emailLayout.ts';
+import { emailChangedEmail, firstNameOf } from '../_shared/emailTexts.ts';
+import { langOf } from '../_shared/lang.ts';
+import { errorText, GENERIC_ERROR } from '../_shared/errors.ts';
 import { BAN_FOREVER, deactivateAccount, normalizeReason, reactivateAccount } from '../_shared/accountDeactivation.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
@@ -69,7 +74,13 @@ Deno.serve(async (req) => {
     const failed = canUsers.error || canAdmins.error || recent.error || targetProfile.error;
     if (failed) throw failed;
     const typedEmail = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
-    const currentEmail = String(targetProfile.data?.email || '').toLowerCase();
+    // O e-mail que vale é o do login: o do perfil pode estar desatualizado.
+    let currentEmail = String(targetProfile.data?.email || '').toLowerCase();
+    if (action === 'updateProfile' && typedEmail) {
+      const { data: target, error: getErr } = await admin.auth.admin.getUserById(targetUserId);
+      if (getErr || !target?.user) throw getErr || new Error('Usuário não encontrado.');
+      currentEmail = (target.user.email || '').toLowerCase();
+    }
     const refusal = refuseUserAction({
       action, callerId, targetId: targetUserId,
       targetIsAdmin: targetProfile.data?.is_admin === true,
@@ -118,13 +129,14 @@ Deno.serve(async (req) => {
       case 'resetPassword': {
         const { data: target, error: getErr } = await admin.auth.admin.getUserById(targetUserId);
         if (getErr || !target?.user?.email) throw getErr || new Error('Usuário sem e-mail.');
-        const { data: link, error: linkErr } = await admin.auth.admin.generateLink({
-          type: 'recovery',
-          email: target.user.email,
-        });
-        if (linkErr) throw linkErr;
+        // O link vai só para o titular: quem está no painel não o vê nem o usa.
+        const { error: sendErr } = await admin.auth.resetPasswordForEmail(target.user.email, { redirectTo: APP_URL });
+        if (sendErr) {
+          console.error('admin-users resetPassword:', errorText(sendErr));
+          return json({ error: 'Não foi possível enviar o e-mail de redefinição agora. Tente de novo em instantes.' }, 502);
+        }
         await logAudit(admin, callerId, targetUserId, 'resetPassword', null);
-        return json({ ok: true, actionLink: link.properties?.action_link });
+        return json({ ok: true, emailSent: true });
       }
 
       case 'updateProfile': {
@@ -142,12 +154,21 @@ Deno.serve(async (req) => {
           attrs.email_confirm = true;
         }
         const { error: updErr } = await admin.auth.admin.updateUserById(targetUserId, attrs);
-        if (updErr) throw updErr;
+        if (updErr) {
+          if ((updErr as { code?: string }).code === 'email_exists') return json({ error: 'Este e-mail já está em uso.' }, 409);
+          throw updErr;
+        }
         await logAudit(admin, callerId, targetUserId, 'updateProfile', emailChanged ? { ...fields, email: newEmail } : fields);
         // Grava mesmo sem troca no login: se esta parte falhou antes, salvar de novo acerta o perfil.
         if (newEmail) {
           const { error: profErr } = await admin.from('profiles').update({ email: newEmail }).eq('id', targetUserId);
           if (profErr) throw profErr;
+        }
+        // Aviso ao endereço antigo (melhor esforço): se a troca não foi pedida
+        // pela pessoa, é por ele que ela fica sabendo.
+        if (emailChanged && target.user.email) {
+          const lang = langOf(target.user.user_metadata);
+          await sendEmail(target.user.email, renderEmail(lang, emailChangedEmail(lang, newEmail, firstNameOf(target.user.user_metadata))), { kind: 'email-alterado' });
         }
         return json({ ok: true });
       }
@@ -169,8 +190,7 @@ Deno.serve(async (req) => {
         return json({ error: `Ação desconhecida: ${action}` }, 400);
     }
   } catch (err) {
-    console.error('admin-users error:', err);
-    // Erro do banco vem como objeto simples, não como Error: String() daria "[object Object]".
-    return json({ error: (err as { message?: string })?.message || String(err) }, 500);
+    console.error('admin-users error:', errorText(err));
+    return json({ error: GENERIC_ERROR }, 500);
   }
 });

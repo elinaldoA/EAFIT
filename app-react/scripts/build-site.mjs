@@ -357,6 +357,35 @@ export function stampHtml(html, versions) {
     : acc), html);
 }
 
+// CSP das páginas estáticas (site e legal). Entra só em dist, depois do build:
+// o hash de cada <script> inline é calculado aqui, então mudar um script não
+// quebra a página. Estilo inline fica liberado (há style="" e <style> no HTML).
+const SUPABASE = 'https://btzdetvoneyhzthsmdrp.supabase.co';
+
+export function cspHtml(html) {
+  if (html.includes('Content-Security-Policy')) return html;
+  // o navegador calcula o hash sobre o texto com quebras de linha normalizadas (LF)
+  const hashes = [...new Set([...html.replace(/\r\n?/g, '\n').matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+    .filter(([, attrs]) => !/\bsrc=|ld\+json/i.test(attrs))
+    .map(([, , code]) => `'sha256-${createHash('sha256').update(code).digest('base64')}'`))];
+  const policy = [
+    "default-src 'self'", ["script-src 'self'", ...hashes].join(' '), "style-src 'self' 'unsafe-inline'",
+    `img-src 'self' data: ${SUPABASE}`, `connect-src 'self' ${SUPABASE}`, "font-src 'self'",
+    "object-src 'none'", "base-uri 'self'", "form-action 'self'",
+  ].join('; ');
+  return html.replace(/<meta charset=[^>]*>/i, m => `${m}\n<meta http-equiv="Content-Security-Policy" content="${policy}" />`);
+}
+
+export function addCsp(dir) {
+  let count = 0;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) count += addCsp(full);
+    else if (entry.name.endsWith('.html')) { fs.writeFileSync(full, cspHtml(fs.readFileSync(full, 'utf8'))); count++; }
+  }
+  return count;
+}
+
 // Minifica o site.css de dist (106 kB -> 82 kB) com o lightningcss que o Vite
 // já traz. Sem ele (ou se falhar) o arquivo segue como está.
 export function minifyCss(file) {
@@ -390,6 +419,7 @@ export function stamp(distLanding) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   if (process.argv[2] === '--stamp') {
     console.log(`site: versão dos assets carimbada em ${stamp(path.join(APP, 'dist/landing'))} páginas de dist/landing/`);
+    console.log(`site: CSP em ${addCsp(path.join(APP, 'dist/landing')) + addCsp(path.join(APP, 'dist/legal'))} páginas de dist/landing/ e dist/legal/`);
   } else {
     console.log(`site: biblioteca pesquisável com ${build()} exercícios + sitemap em public/landing/`);
   }

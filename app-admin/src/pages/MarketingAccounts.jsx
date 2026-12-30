@@ -53,8 +53,11 @@ export default function MarketingAccounts() {
     const extra = a.platform === 'facebook' && accounts.some(x => x.parent_id === a.id) ? ' O Instagram ligado a ela sai junto.' : '';
     if (!await ask(`Desconectar ${PLATFORMS[a.platform].label} ${accountLabel(a)}? Posts agendados para ela deixam de sair.${extra}`)) return;
     try {
-      await disconnectAccount(a.id);
-      setMsg(`Desconectado: ${accountLabel(a)}.`);
+      const res = await disconnectAccount(a.id);
+      const manual = res?.revoked === false
+        ? ' Para tirar também o acesso do app na Meta, remova o EAFIT em facebook.com > Configurações > Integrações comerciais.'
+        : '';
+      setMsg(`Desconectado: ${accountLabel(a)}.${manual}`);
       await load();
     } catch (err) {
       setMsg(`Erro: ${err.message}`);

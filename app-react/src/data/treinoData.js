@@ -1,3 +1,4 @@
+import { userKey } from '../lib/userKey';
 export const DAY_NAMES = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 // Data "de hoje" no fuso de Brasília (America/Sao_Paulo). Usar toISOString()
 // devolveria a data em UTC, que já vira o dia seguinte às 21:00 no horário local
@@ -20,7 +21,7 @@ export function todayName() {
   return DAY_NAMES[new Date(todayDate() + 'T12:00:00').getDay()];
 }
 export function waterStorageKey() {
-  return `agua_${todayDate()}`;
+  return userKey(`agua_${todayDate()}`);
 }
 
 export const treinoData = [

@@ -1,6 +1,7 @@
 import { db } from './supabase';
 import { enqueue, queueSize, supersedeQueued } from './syncQueue';
 import { cleanMicros } from './micronutrients';
+import { userKey } from './userKey';
 
 // Diário por refeição: o detalhe de cada alimento do dia. Os totais continuam
 // em protein_logs (nutritionTotals/proteinLog); a tela mantém os dois juntos.
@@ -17,7 +18,7 @@ export function mealForHour(hour) {
 }
 
 const COLS = 'id, log_date, meal, name, icon, protein_g, kcal, carbs_g, fat_g, fiber_g, sodium_mg, sugar_g, sat_fat_g, micros';
-const cacheKey = date => `nutricaoEntries_${date}`;
+const cacheKey = date => userKey(`nutricaoEntries_${date}`);
 
 export function entryFromRow(r) {
   return {

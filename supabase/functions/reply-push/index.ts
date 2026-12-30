@@ -1,8 +1,9 @@
 // Push para o personal quando o aluno responde a um recado. A resposta já foi
 // gravada pelo RPC client_send_reply (feito pelo app antes desta chamada). O
-// texto e o destinatário NÃO vêm do corpo da requisição: a função lê a última
-// resposta que o próprio chamador gravou (nos últimos 2 minutos) e envia ao
-// personal do vínculo ativo dele. Assim ninguém consegue disparar push com
+// texto e o destinatário NÃO vêm do corpo da requisição: a função pega a última
+// resposta que o próprio chamador gravou (nos últimos 2 minutos) e ainda não foi
+// enviada, marca como enviada (uma resposta, um push) e manda ao personal do
+// vínculo ativo dele. Assim ninguém consegue disparar push com
 // texto arbitrário nem para quem não é o seu personal.
 //
 // Com `appointment_id` no corpo, avisa o personal da resposta do aluno a uma
@@ -10,7 +11,8 @@
 // que ele respondeu há pouco e que o vínculo está ativo; texto e destino saem
 // do banco, nunca do corpo.
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { configureVapid, sendWebPush } from '../_shared/webpush.ts';
+import { configureVapid, sendWebPushAll } from '../_shared/webpush.ts';
+import { GENERIC_ERROR } from '../_shared/errors.ts';
 import { corsHeadersFor } from '../_shared/cors.ts';
 import { previewText, replyTitle } from '../_shared/trainerPush.ts';
 import { loadLangs } from '../_shared/lang.ts';
@@ -47,13 +49,12 @@ Deno.serve(async (req) => {
       .from('push_subscriptions')
       .select('endpoint, p256dh, auth')
       .eq('user_id', trainerId);
-    if (subsErr) return json({ error: subsErr.message }, 500);
-    let sent = 0;
-    for (const sub of subs || []) {
-      const result = await sendWebPush(sub, payload);
-      if (result === 'sent') sent++;
-      else if (result === 'stale') await admin.rpc('push_drop_stale', { p_endpoints: [sub.endpoint] });
+    if (subsErr) {
+      console.error('reply-push:', subsErr.message);
+      return json({ error: GENERIC_ERROR }, 500);
     }
+    const { sent, stale } = await sendWebPushAll(subs || [], () => payload);
+    if (stale.length) await admin.rpc('push_drop_stale', { p_endpoints: stale });
     return json({ sent });
   }
 
@@ -79,21 +80,36 @@ Deno.serve(async (req) => {
       .maybeSingle();
     if (!apptLink) return json({ sent: 0 });
 
+    // Um aviso por resposta: repetir a mesma não envia de novo, e trocar de
+    // ideia em sequência sai no máximo um por minuto.
+    const now = Date.now();
+    const { data: claimed, error: claimErr } = await admin
+      .from('trainer_appointments')
+      .update({ response_pushed_status: appt.status, response_pushed_at: new Date(now).toISOString() })
+      .eq('id', payload.appointment_id)
+      .eq('client_id', caller.id)
+      .or(`response_pushed_status.is.null,response_pushed_status.neq.${appt.status}`)
+      .or(`response_pushed_at.is.null,response_pushed_at.lt."${new Date(now - 60_000).toISOString()}"`)
+      .select('id');
+    if (claimErr) console.error('reply-push claim:', claimErr.message);
+    if (!claimed?.length) return json({ sent: 0 });
+
     const trainerLang = (await loadLangs(admin, [appt.trainer_id])).get(appt.trainer_id) ?? 'pt';
     const push = buildResponsePush(appt.status as 'confirmed' | 'declined', name, appt.starts_at, trainerLang);
     return await pushToTrainer(appt.trainer_id, { ...push, tag: `appt-response-${payload.appointment_id}` });
   }
 
   const since = new Date(Date.now() - 2 * 60_000).toISOString();
-  const { data: reply } = await admin
+  const { data: replies, error: replyErr } = await admin
     .from('trainer_messages')
-    .select('trainer_id, body')
+    .update({ pushed_at: new Date().toISOString() })
     .eq('client_id', caller.id)
     .eq('sender', 'client')
+    .is('pushed_at', null)
     .gte('created_at', since)
-    .order('created_at', { ascending: false })
-    .limit(1)
-    .maybeSingle();
+    .select('trainer_id, body, created_at');
+  if (replyErr) console.error('reply-push claim:', replyErr.message);
+  const reply = (replies || []).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))[0];
   if (!reply) return json({ sent: 0 });
 
   const { data: link } = await admin

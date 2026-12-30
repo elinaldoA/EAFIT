@@ -37,7 +37,7 @@ export function surveyToken(userId: string, secret: string): Promise<string> {
   return signedUserToken(PURPOSE, userId, secret);
 }
 
-export function verifySurveyToken(token: unknown, secret: string): Promise<string | null> {
+export function verifySurveyToken(token: unknown, secret: string | string[]): Promise<string | null> {
   return verifyUserToken(PURPOSE, token, secret);
 }
 

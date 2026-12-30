@@ -13,6 +13,7 @@ import { corsHeadersFor } from '../_shared/cors.ts';
 import { computeImcBracket, applyImcAdjustment, applyLevelAdjustment, type Day } from '../_shared/workoutAdjustments.ts';
 import { withLibraryExercises, type LibraryClient } from '../_shared/exerciseLibrary.ts';
 import { applyDaysPerWeek, applyAgeAdjustment, applyCardioLast, applySafeCardio, applySafePos, applyVolumeLimits } from '../_shared/planPersonalization.ts';
+import { hidden } from '../_shared/errors.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY')!;
@@ -110,7 +111,6 @@ Deno.serve(async (req) => {
     await admin.from('admin_audit_log').insert({ admin_id: callerId, target_user_id: targetUserId, action: 'generateWorkout', details: { meta, nivel, local } });
     return json({ ok: true, planId: plan.id });
   } catch (err) {
-    console.error('admin-generate-plan error:', err);
-    return json({ error: err instanceof Error ? err.message : String(err) }, 500);
+    return json({ error: hidden('admin-generate-plan', err) }, 500);
   }
 });

@@ -36,7 +36,7 @@ beforeEach(() => {
 describe('UserActionsTab', () => {
   const base = {
     detail: { id: 'u1', email_confirmed_at: '2026-01-01', is_admin: false },
-    adminUser: { id: 'adm1' }, busy: false, recoveryLink: '', isBanned: false, hasProfile: true,
+    adminUser: { id: 'adm1' }, busy: false, isBanned: false, hasProfile: true,
     onRunAction: vi.fn(), onToggleAdmin: vi.fn(), onGeneratePlan: vi.fn(), trainerCode: null, onToggleTrainer: vi.fn(),
   };
   const renderTab = (over = {}) => render(<UserActionsTab {...base} {...over} />);
@@ -98,10 +98,9 @@ describe('UserActionsTab', () => {
     expect(screen.getByText('Remover admin')).toBeTruthy();
   });
 
-  it('mostra o código do personal e o link de redefinição', () => {
-    renderTab({ trainerCode: 'ABC123', recoveryLink: 'https://x/reset' });
+  it('mostra o código do personal', () => {
+    renderTab({ trainerCode: 'ABC123' });
     expect(screen.getByText('Remover personal (código ABC123)')).toBeTruthy();
-    expect(screen.getByDisplayValue('https://x/reset')).toBeTruthy();
   });
 
   it('desabilita geração de plano sem peso/altura', () => {
@@ -482,13 +481,14 @@ describe('UserDetail', () => {
     expect(mockInvoke).not.toHaveBeenCalled();
   });
 
-  it('aba Ações: redefinição de senha mostra o link', async () => {
-    mockInvoke.mockResolvedValue({ data: { actionLink: 'https://x/recover' }, error: null });
+  it('aba Ações: redefinição de senha é enviada ao titular, sem mostrar o link', async () => {
+    mockInvoke.mockResolvedValue({ data: { ok: true, emailSent: true }, error: null });
     renderPage();
     await screen.findByRole('heading', { name: 'Ana' });
     goTab('Ações');
-    fireEvent.click(screen.getByText('Gerar link de redefinição de senha'));
-    expect(await screen.findByDisplayValue('https://x/recover')).toBeTruthy();
+    fireEvent.click(screen.getByText('Enviar link de redefinição de senha'));
+    expect(await screen.findByText('Link de redefinição enviado para o e-mail do usuário.')).toBeTruthy();
+    expect(window.confirm).toHaveBeenCalled();
   });
 
   it('aba Ações: excluir conta volta para a lista', async () => {

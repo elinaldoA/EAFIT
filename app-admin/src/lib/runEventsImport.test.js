@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { decodeEntities, parseDistances, inferDate, parseCalendar, parseDetail, diffCalendar, isComplete, insertSql, missedSql, parseArgs } from '../../scripts/run-events-import.mjs';
+import { decodeEntities, parseDistances, inferDate, parseCalendar, parseDetail, diffCalendar, isComplete, insertSql, updateSql, linkDomain, missedSql, parseArgs } from '../../scripts/run-events-import.mjs';
 
 const CAL = `<table>
 <tr align="center"><td width="40">20.11</span></td>
@@ -42,16 +42,28 @@ describe('importação do CorridasBR', () => {
   const row = (over = {}) => ({ name: "Corrida D'Água", event_date: '2026-12-06', city: 'Vila Velha', state: 'ES', venue: null, lat: -20.3, lng: -40.2, distances: [5, 10], url: 'https://x.com/i', source_id: '1', source_url: 'https://x.com/a', ...over });
 
   it('só entra aprovada a prova completa; o resto vai para rascunho', () => {
-    expect(isComplete(row())).toBe(true);
-    expect(isComplete(row({ url: null }))).toBe(false);
-    expect(isComplete(row({ lat: null }))).toBe(false);
-    expect(isComplete(row({ distances: [] }))).toBe(false);
-    const sql = insertSql([row(), row({ source_id: '2', url: null })]);
+    const known = new Set(['x.com']);
+    expect(isComplete(row(), known)).toBe(true);
+    expect(isComplete(row({ url: null }), known)).toBe(false);
+    expect(isComplete(row({ lat: null }), known)).toBe(false);
+    expect(isComplete(row({ distances: [] }), known)).toBe(false);
+    const sql = insertSql([row(), row({ source_id: '2', url: null })], known);
     expect(sql).toContain("'Corrida D''Água'");
     expect(sql).toContain("'{5,10}'::numeric[]");
     expect(sql).toContain("'approved'");
     expect(sql).toContain("'draft'");
     expect(sql).toContain('on conflict (source, source_id) do nothing');
+  });
+
+  it('link sem https ou de domínio novo vai para revisão e não troca o de prova no app', () => {
+    const known = new Set(['x.com']);
+    expect(linkDomain('https://www.X.com/i')).toBe('x.com');
+    expect(linkDomain('http://x.com/i')).toBeNull();
+    expect(isComplete(row({ url: 'http://x.com/i' }), known)).toBe(false);
+    expect(isComplete(row({ url: 'https://x.com@novo.com/i' }), known)).toBe(false);
+    expect(insertSql([row({ url: 'https://novo.com/i' })], known)).toContain("'draft'");
+    expect(updateSql(row({ url: 'https://novo.com/i' }), known)).toContain("case when status = 'draft'");
+    expect(updateSql(row(), known)).toContain("url = coalesce('https://x.com/i', url)");
   });
 
   it('sumida: conta a falta e só esconde a aprovada na 2ª seguida', () => {

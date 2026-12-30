@@ -2,7 +2,7 @@ import { formatDate } from '../lib/userDetailHelpers';
 import RequireArea from '../components/RequireArea';
 
 export default function UserActionsTab({
-  detail, adminUser, busy, recoveryLink, isBanned, hasProfile,
+  detail, adminUser, busy, isBanned, hasProfile,
   onRunAction, onToggleAdmin, onGeneratePlan, trainerCode, onToggleTrainer, onExportData,
   deactivation, onDeactivate,
 }) {
@@ -10,13 +10,6 @@ export default function UserActionsTab({
 
   return (
     <div className="card stack">
-      {recoveryLink && (
-        <div className="field">
-          <span className="field__label">Link de redefinição de senha (copie e envie ao usuário)</span>
-          <input className="input" readOnly value={recoveryLink} onFocus={e => e.target.select()} />
-        </div>
-      )}
-
       {deactivation && (
         <p className="form-msg" role="status">
           Conta desativada em {formatDate(deactivation.deactivated_at)}
@@ -37,7 +30,7 @@ export default function UserActionsTab({
             <button className="btn btn--danger" disabled={busy} onClick={() => onRunAction('ban', {}, 'Banir este usuário?')}>Banir usuário</button>
           </>
         )}
-        <button className="btn" disabled={busy} onClick={() => onRunAction('resetPassword')}>Gerar link de redefinição de senha</button>
+        <button className="btn" disabled={busy} onClick={() => onRunAction('resetPassword')}>Enviar link de redefinição de senha</button>
         {!detail.email_confirmed_at && (
           <button className="btn" disabled={busy} onClick={() => onRunAction('confirmUser', {}, 'Confirmar o e-mail deste usuário manualmente?')}>Confirmar e-mail</button>
         )}

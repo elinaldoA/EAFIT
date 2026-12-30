@@ -209,7 +209,8 @@ export default function MarketingPublish() {
     const question = live
       ? `Excluir este post? Ele será apagado em ${live} rede(s), com curtidas e comentários. Não dá para desfazer.`
       : 'Remover este post do painel?';
-    if (!await ask(question)) return;
+    // Apagar o que já saiu pede o código do autenticador (o servidor confere).
+    if (!await ask(live ? { title: 'Excluir post', message: question, confirmLabel: 'Excluir', danger: true, reauth: true } : question)) return;
     setDeleting(post.id);
     setMsg('');
     try {
@@ -248,7 +249,8 @@ export default function MarketingPublish() {
     const accountIds = post.targets.map(t => t.account_id).filter(id => byId.get(id) && byId.get(id).status === 'ok' && byId.get(id).platform !== 'tiktok');
     if (!accountIds.length) { setMsg('Erro: nenhuma conta conectada para republicar.'); return; }
     const live = post.targets.filter(t => t.status === 'published').length;
-    if (!await ask(`Excluir este post em ${live} rede(s) e publicar de novo com a legenda nova? Curtidas, comentários e visualizações do post atual serão perdidos. Não dá para desfazer.`)) return;
+    const message = `Excluir este post em ${live} rede(s) e publicar de novo com a legenda nova? Curtidas, comentários e visualizações do post atual serão perdidos. Não dá para desfazer.`;
+    if (!await ask(live ? { title: 'Excluir e publicar de novo', message, danger: true, reauth: true } : message)) return;
     setEditBusy(true);
     setMsg('');
     try {

@@ -16,11 +16,23 @@ type World = {
   students?: string[];
   meta?: Record<string, unknown>;
   reply?: { trainer_id: string; body: string } | null;
+  /** recado do personal ainda não enviado */
+  message?: { body: string; kind: string } | null;
   appointment?: Record<string, unknown> | null;
   linked?: boolean;
 };
 
-function respond({ isTrainer = true, students = [ANA], meta = {}, reply: message = null, appointment = null, linked = true }: World) {
+function respond({
+  isTrainer = true, students = [ANA], meta = {}, reply: answer = null, message = { body: 'Oi', kind: 'recado' },
+  appointment = null, linked = true,
+}: World) {
+  // O banco só devolve cada registro uma vez: o update marca pushed_at.
+  const claimed = new Set<string>();
+  const once = (key: string, rows: unknown[]) => {
+    if (claimed.has(key)) return reply([]);
+    claimed.add(key);
+    return reply(rows);
+  };
   return (c: Call) => {
     const fcm = fcmReply(c);
     if (fcm) return fcm;
@@ -31,8 +43,17 @@ function respond({ isTrainer = true, students = [ANA], meta = {}, reply: message
       if (c.query.includes('select=client_id')) return reply(students.map((client_id) => ({ client_id })));
       return reply(linked ? [{ trainer_id: ANA }] : []);
     }
-    if (c.path === '/rest/v1/trainer_messages') return reply(message ? [message] : []);
-    if (c.path === '/rest/v1/trainer_appointments') return reply(appointment ? [appointment] : []);
+    if (c.path === '/rest/v1/trainer_messages') {
+      if (c.query.includes('sender=eq.client')) return once('reply', answer ? [{ ...answer, created_at: new Date().toISOString() }] : []);
+      return once('message', message
+        ? [ANA, BIA].filter((id) => c.query.includes(id)).map((client_id) => ({ ...message, client_id, created_at: new Date().toISOString() }))
+        : []);
+    }
+    if (c.path === '/rest/v1/trainer_appointments') {
+      if (c.method === 'GET') return reply(appointment ? [appointment] : []);
+      if (c.query.includes('client_id=eq.')) return once('response', [{ id: 'aula1' }]);
+      return reply([]);
+    }
     if (c.path === '/rest/v1/push_subscriptions') {
       return reply([ANA, BIA].filter((id) => c.query.includes(id)).map((id) => ({ user_id: id, endpoint: `fcm:${id}`, p256dh: '', auth: '' })));
     }
@@ -63,12 +84,23 @@ handlerTest('trainer-push: aluno com notificações desligadas não recebe', asy
   assertEquals(tokens(r.calls), []);
 });
 
-handlerTest('trainer-push: mensagem vazia ou longa demais é recusada', async () => {
-  for (const body of ['', '   ', 'a'.repeat(501), 7]) {
-    const r = await runHandler(trainerPush, { client_ids: [ANA], body }, respond({}));
-    assertEquals(r.status, 400, String(body).slice(0, 10));
-    assertEquals(tokens(r.calls), []);
-  }
+handlerTest('trainer-push: título e texto vêm do banco, nunca do pedido', async () => {
+  const r = await runHandler(trainerPush, { client_ids: [ANA], title: 'Falso', body: 'forjado' }, respond({ message: { body: 'Treino novo', kind: 'treino' } }));
+  assertEquals(pushed(r.calls), [{ token: ANA, title: 'Novo treino do seu personal', body: 'Treino novo' }]);
+});
+
+handlerTest('trainer-push: sem nada gravado agora, ou repetindo a chamada, nada sai', async () => {
+  const world = respond({});
+  assertEquals(tokens((await runHandler(trainerPush, { client_ids: [ANA], body: 'Oi' }, world)).calls), [ANA]);
+  assertEquals(tokens((await runHandler(trainerPush, { client_ids: [ANA], body: 'Oi' }, world)).calls), []);
+  const vazio = await runHandler(trainerPush, { client_ids: [ANA], body: 'Oi' }, respond({ message: null }));
+  assertEquals(tokens(vazio.calls), []);
+});
+
+handlerTest('reply-push: a mesma resposta não é enviada duas vezes', async () => {
+  const world = respond({ reply: { trainer_id: ANA, body: 'Fechado!' } });
+  assertEquals(tokens((await runHandler(replyPush, {}, world)).calls), [ANA]);
+  assertEquals(tokens((await runHandler(replyPush, {}, world)).calls), []);
 });
 
 handlerTest('reply-push: texto e destino vêm do banco, não do pedido', async () => {

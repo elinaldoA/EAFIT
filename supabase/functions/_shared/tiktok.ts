@@ -11,6 +11,7 @@
 // Enquanto o app não passa pela auditoria do TikTok, ele só posta como privado
 // (SELF_ONLY); com TIKTOK_PUBLIC_POSTS=true os posts saem públicos.
 import { GraphError, type Post, type Step } from './marketing.ts';
+import { downloadMedia } from './mediaFetch.ts';
 
 export const TIKTOK_API = 'https://open.tiktokapis.com/v2';
 export const TIKTOK_AUTHORIZE = 'https://www.tiktok.com/v2/auth/authorize/';
@@ -34,7 +35,7 @@ export function tokenFromOAuth(r: Obj, now = Date.now()): TikTokToken {
 
 export function parseToken(stored: string): TikTokToken {
   const t = JSON.parse(stored) as TikTokToken;
-  if (!t.access || !t.refresh) throw new Error('Acesso do TikTok incompleto: reconecte em Marketing → Contas.');
+  if (!t.access || !t.refresh) throw new GraphError('Acesso do TikTok incompleto: reconecte em Marketing → Contas.');
   return t;
 }
 
@@ -120,11 +121,11 @@ export function postInfo(post: Post, creator: TikTokCreator, publicPosts: boolea
   let privacy = 'SELF_ONLY';
   if (publicPosts) {
     if (creator.privacyOptions.includes(wanted)) privacy = wanted;
-    else if (s) throw new Error(`A conta do TikTok não permite essa visibilidade (${wanted}).`);
+    else if (s) throw new GraphError(`A conta do TikTok não permite essa visibilidade (${wanted}).`);
   }
   const brandContent = s ? s.brand_content : false;
   if (brandContent && privacy === 'SELF_ONLY') {
-    throw new Error('Conteúdo de marca não pode sair como "Somente eu" no TikTok (o app ainda não foi auditado).');
+    throw new GraphError('Conteúdo de marca não pode sair como "Somente eu" no TikTok (o app ainda não foi auditado).');
   }
   return {
     title: post.caption,
@@ -141,9 +142,7 @@ export function postInfo(post: Post, creator: TikTokCreator, publicPosts: boolea
 // processa depois: o publish_id faz o papel do container da Meta.
 export async function startTikTok(api: TikTokApi, fetchFn: FetchFn, post: Post, publicPosts: boolean): Promise<Step> {
   const media = post.media[0];
-  const file = await fetchFn(media.url);
-  if (!file.ok) throw new Error(`Não deu para baixar o vídeo da biblioteca (HTTP ${file.status}).`);
-  const bytes = new Uint8Array(await file.arrayBuffer());
+  const bytes = await downloadMedia(fetchFn, media.url);
 
   const info = postInfo(post, await creatorInfo(api), publicPosts);
   const { chunkSize, count } = chunkPlan(bytes.length);
@@ -160,7 +159,7 @@ export async function startTikTok(api: TikTokApi, fetchFn: FetchFn, post: Post, 
       headers: { 'Content-Type': 'video/mp4', 'Content-Range': `bytes ${start}-${end - 1}/${bytes.length}` },
       body: bytes.slice(start, end),
     });
-    if (!res.ok) throw new Error(`O TikTok recusou o envio do vídeo (parte ${i + 1}, HTTP ${res.status}).`);
+    if (!res.ok) throw new GraphError(`O TikTok recusou o envio do vídeo (parte ${i + 1}, HTTP ${res.status}).`);
   }
   return { state: 'processing', containerId: String(init.publish_id), retryInSec: 15 };
 }

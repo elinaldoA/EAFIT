@@ -13,6 +13,7 @@
 //   - sem a auditoria do projeto pelo Google, todo vídeo enviado pela API fica
 //     travado como privado. Com YOUTUBE_PUBLIC_POSTS=true saem públicos.
 import { GraphError, type Post, type Step } from './marketing.ts';
+import { downloadMedia } from './mediaFetch.ts';
 
 export const YOUTUBE_AUTHORIZE = 'https://accounts.google.com/o/oauth2/v2/auth';
 export const YOUTUBE_TOKEN_URL = 'https://oauth2.googleapis.com/token';
@@ -43,7 +44,7 @@ export function tokenFromOAuth(r: Obj, now = Date.now(), previousRefresh = ''): 
 
 export function parseToken(stored: string): YouTubeToken {
   const t = JSON.parse(stored) as YouTubeToken;
-  if (!t.access || !t.refresh) throw new Error('Acesso do YouTube incompleto: reconecte em Marketing → Contas.');
+  if (!t.access || !t.refresh) throw new GraphError('Acesso do YouTube incompleto: reconecte em Marketing → Contas.');
   return t;
 }
 
@@ -123,9 +124,7 @@ export function snippetAndStatus(post: Post, publicPosts: boolean): Obj {
 // bucket limita o arquivo a 100 MB). O videoId volta na hora.
 export async function publishYouTube(accessToken: string, fetchFn: FetchFn, post: Post, publicPosts: boolean): Promise<Step> {
   const media = post.media[0];
-  const file = await fetchFn(media.url);
-  if (!file.ok) throw new Error(`Não deu para baixar o vídeo da biblioteca (HTTP ${file.status}).`);
-  const bytes = new Uint8Array(await file.arrayBuffer());
+  const bytes = await downloadMedia(fetchFn, media.url);
 
   const init = await fetchFn(`${YOUTUBE_UPLOAD}?${new URLSearchParams({ uploadType: 'resumable', part: 'snippet,status' })}`, {
     method: 'POST',
@@ -139,7 +138,7 @@ export async function publishYouTube(accessToken: string, fetchFn: FetchFn, post
   });
   if (!init.ok) throw await parseError(init);
   const location = init.headers.get('Location');
-  if (!location) throw new Error('O YouTube não devolveu o endereço de envio do vídeo.');
+  if (!location) throw new GraphError('O YouTube não devolveu o endereço de envio do vídeo.');
 
   const up = await fetchFn(location, {
     method: 'PUT',
@@ -148,7 +147,7 @@ export async function publishYouTube(accessToken: string, fetchFn: FetchFn, post
   });
   if (!up.ok) throw await parseError(up);
   const video = await up.json().catch(() => ({})) as { id?: string; status?: { privacyStatus?: string } };
-  if (!video.id) throw new Error('O YouTube recebeu o vídeo mas não devolveu o id.');
+  if (!video.id) throw new GraphError('O YouTube recebeu o vídeo mas não devolveu o id.');
 
   let note: string | undefined;
   if (!publicPosts) note = 'Saiu como privado (o projeto do Google ainda não foi auditado): abra o vídeo no YouTube Studio e mude para Público.';

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { db } from '../lib/supabase';
 import { AuthContext } from './useAuth';
 import { translateAuthError, isEmailNotConfirmed, isSpecificAuthError } from '../lib/authErrors';
@@ -8,6 +8,9 @@ import { releaseDeviceNotices } from '../lib/deviceNotices';
 import { isAdminAccount } from '../lib/adminGuard';
 import { isAccountDeactivated } from '../lib/accountStatus';
 import { takeEmailLink } from '../lib/emailLink';
+import { storedUser, takeHeldSession } from '../lib/urlSession';
+import { verifyLinkApart } from '../lib/linkSession';
+import SwitchAccountDialog from '../components/SwitchAccountDialog';
 import { takeOAuthError } from '../lib/oauthError';
 import { isNative } from '../lib/native';
 import { syncShareKinds } from '../lib/friends';
@@ -125,6 +128,52 @@ export function AuthProvider({ children }) {
   // Link de e-mail que não valeu (expirado ou já usado) ou conta desativada:
   // a tela de acesso abre mostrando o motivo.
   const [linkError, setLinkError] = useState('');
+  // Pergunta "Entrar como x?" aberta por um link de outra conta.
+  const [switchAsk, setSwitchAsk] = useState(null);
+  // Enquanto a pergunta espera, os avisos de sessão não mexem na tela.
+  const asking = useRef(false);
+
+  // Aplica a sessão trazida por um link; com outra conta aberta, só depois de
+  // confirmada. Devolve false quando a pessoa fica na conta atual.
+  async function adoptSession(incoming, { recovery } = {}) {
+    const { data: { session: current } } = await db.auth.getSession();
+    const switching = !!current && current.user.id !== incoming.user.id;
+    if (switching) {
+      asking.current = true;
+      const ok = await new Promise(resolve => setSwitchAsk({ email: incoming.user.email, currentEmail: current.user.email, resolve }));
+      setSwitchAsk(null);
+      asking.current = false;
+      if (!ok) return false;
+      setAuthLoading(true);
+      await releaseDeviceNotices(); // ainda com a sessão da conta que sai
+    }
+    const { error } = await db.auth.setSession({ access_token: incoming.access_token, refresh_token: incoming.refresh_token });
+    if (error) {
+      setLinkError(translateAuthError(error));
+      setAuthLoading(false);
+      return false;
+    }
+    if (recovery) setRecoveryMode(true);
+    return true;
+  }
+
+  // Link de e-mail (?token_hash=...). Sem conta aberta, troca direto no cliente
+  // do app; com conta aberta, confere antes de quem é a sessão do link.
+  async function openEmailLink(link) {
+    if (!storedUser()) return db.auth.verifyOtp(link);
+    const { error, session, discard } = await verifyLinkApart(link);
+    if (error || !session) return { error };
+    const adopted = await adoptSession(session, { recovery: link.type === 'recovery' });
+    if (!adopted) discard();
+    return { error: null, declined: !adopted };
+  }
+
+  // Sessão do endereço retida por lib/urlSession.js.
+  async function openHeldSession(held) {
+    const { data, error } = await db.auth.getUser(held.access_token);
+    if (error || !data?.user) { setLinkError(translateAuthError(error || {})); return; }
+    await adoptSession({ ...held, user: data.user }, { recovery: held.type === 'recovery' });
+  }
 
   useEffect(() => {
     let active = true;
@@ -167,15 +216,18 @@ export function AuthProvider({ children }) {
     }
 
     const link = takeEmailLink();
+    const held = takeHeldSession();
     const verified = link
-      ? db.auth.verifyOtp(link)
-        .then(({ error }) => {
+      ? openEmailLink(link)
+        .then(({ error, declined }) => {
           if (error) { if (active) setLinkError(translateAuthError(error)); return; }
           // Cadastro com confirmação por e-mail: a conta só passa a valer aqui.
-          if (link.type === 'signup') sendWelcomeEmail();
+          if (link.type === 'signup' && !declined) sendWelcomeEmail();
         })
         .catch(err => console.error('verifyOtp:', err))
-      : Promise.resolve();
+      : held
+        ? openHeldSession(held).catch(err => console.error('held session:', err))
+        : Promise.resolve();
 
     // Sem .catch(), uma falha aqui (comum logo após o reload forçado pelo
     // service worker no update do PWA, quando rede/sessão ainda estão se
@@ -193,7 +245,8 @@ export function AuthProvider({ children }) {
       if (event === 'PASSWORD_RECOVERY') setRecoveryMode(true);
       // Com link de e-mail, quem libera a tela é o getSession depois do
       // verifyOtp — senão a tela de acesso piscava antes da de nova senha.
-      if (link && event === 'INITIAL_SESSION') return;
+      if ((link || held) && event === 'INITIAL_SESSION') return;
+      if (asking.current && session) return;
       if (!session) {
         if (event === 'SIGNED_OUT') clearUserLocalData();
         setUser(null);
@@ -205,6 +258,7 @@ export function AuthProvider({ children }) {
     });
 
     return () => { active = false; subscription.unsubscribe(); };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- só na abertura do app
   }, []);
 
   // App Android: o retorno do Google e os links de e-mail chegam como endereço
@@ -217,15 +271,16 @@ export function AuthProvider({ children }) {
       closeAuthBrowser();
       try {
         if (auth.kind === 'error') { trackAuthEvent('google_error', 'retorno_app'); setLinkError(t('Não foi possível entrar com o Google. Tente de novo.')); return; }
-        const { error } = auth.kind === 'oauth'
+        const { error, declined } = auth.kind === 'oauth'
           ? await db.auth.exchangeCodeForSession(auth.code)
-          : await db.auth.verifyOtp({ token_hash: auth.token_hash, type: auth.type });
+          : await openEmailLink({ token_hash: auth.token_hash, type: auth.type });
         if (error) { setLinkError(translateAuthError(error)); return; }
-        if (auth.kind === 'email' && auth.type === 'signup') sendWelcomeEmail();
+        if (auth.kind === 'email' && auth.type === 'signup' && !declined) sendWelcomeEmail();
       } catch (err) {
         console.error('native auth url:', err);
       }
     });
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- um ouvinte só
   }, []);
 
   const userId = user?.id;
@@ -399,7 +454,15 @@ export function AuthProvider({ children }) {
   async function deleteAccount() {
     if (!user) return { error: t('Não autenticado.') };
     const { error } = await db.functions.invoke('delete-account');
-    if (error) return { error: t('Não foi possível excluir a conta agora. Tente de novo em instantes.') };
+    if (error) {
+      // A exclusão pede um login feito há pouco (Edge Function delete-account).
+      const code = await error.context?.json?.().then((b) => b?.code, () => undefined);
+      return {
+        error: code === 'reauth_required'
+          ? t('Por segurança, saia da conta, entre de novo e exclua em até 15 minutos.')
+          : t('Não foi possível excluir a conta agora. Tente de novo em instantes.'),
+      };
+    }
     // Antes do signOut: o aviso de saída guardaria a atividade da conta excluída.
     clearUserLocalData({ discard: true });
     await db.auth.signOut();
@@ -414,6 +477,7 @@ export function AuthProvider({ children }) {
       updateProfile, updateEmail, updatePassword, deleteAccount,
     }}>
       {children}
+      {switchAsk && <SwitchAccountDialog email={switchAsk.email} currentEmail={switchAsk.currentEmail} onAnswer={switchAsk.resolve} />}
     </AuthContext.Provider>
   );
 }

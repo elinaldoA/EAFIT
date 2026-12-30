@@ -254,4 +254,9 @@ export default {
   'Importar {n} treinos': 'Import {n} workouts',
   'Modo personal': 'Trainer mode',
   'Programa': 'Program',
+  // Troca de conta por link
+  'Entrar como {email}?': 'Sign in as {email}?',
+  'Este link abre outra conta e encerra a de {atual} neste aparelho. Se não foi você que pediu o link, continue na conta atual.': 'This link opens another account and signs {atual} out on this device. If you did not request the link, stay on your current account.',
+  'Continuar na conta atual': 'Stay on current account',
+  'Entrar como {email}': 'Sign in as {email}',
 };

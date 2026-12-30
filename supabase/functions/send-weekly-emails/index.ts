@@ -27,6 +27,8 @@ import { surveyLink, surveyToken } from '../_shared/inactivity.ts';
 import {
   type ActivityState, canReceiveBulkEmail, isPaused, MAX_BULK_EMAILS, weeklyEmailFor, type WhyEmail,
 } from '../_shared/weeklyEmails.ts';
+import { linkSecret } from '../_shared/linkSecret.ts';
+import { hidden } from '../_shared/errors.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -142,7 +144,7 @@ Deno.serve(async (req) => {
   if (dow !== 1 && !dry) return json({ skipped: 'só às segundas' });
 
   const { data: admins, error: adminsErr } = await supabase.from('profiles').select('id').eq('is_admin', true);
-  if (adminsErr) return json({ error: adminsErr.message }, 500);
+  if (adminsErr) return json({ error: hidden('send-weekly-emails', adminsErr) }, 500);
   const adminIds = new Set((admins || []).map((a) => a.id as string));
 
   const users = (await loadEmailUsers(supabase))
@@ -158,7 +160,7 @@ Deno.serve(async (req) => {
       .gte('workout_date', addDays(today, -HISTORY_LOOKBACK_DAYS))
       .order('id')
       .range(from, from + PAGE - 1);
-    if (error) return json({ error: error.message }, 500);
+    if (error) return json({ error: hidden('send-weekly-emails', error) }, 500);
     workouts.push(...((data || []) as Workout[]));
     if (!data || data.length < PAGE) break;
   }
@@ -191,7 +193,7 @@ Deno.serve(async (req) => {
         .not('carga', 'is', null)
         .order('id')
         .range(from, from + PAGE - 1);
-      if (error) return json({ error: error.message }, 500);
+      if (error) return json({ error: hidden('send-weekly-emails', error) }, 500);
       for (const s of (data || []) as SetRow[]) {
         const uid = weekWorkoutUser.get(s.workout_id);
         const carga = parseFloat(String(s.carga));
@@ -252,7 +254,7 @@ Deno.serve(async (req) => {
   const walkWeeks = await loadWalkWeeks();
   const rideWeeks = await loadRideWeeks();
 
-  const env = { supabaseUrl: SUPABASE_URL, secret: SERVICE_ROLE_KEY };
+  const env = { supabaseUrl: SUPABASE_URL, secret: linkSecret(SERVICE_ROLE_KEY) };
   const summaries: BulkEmailItem[] = [];
   const comebacks: BulkEmailItem[] = [];
   // Cópia no app (sino de avisos) do resumo e do convite pra voltar, por
@@ -321,7 +323,7 @@ Deno.serve(async (req) => {
       comebacks.push(await bulkEmailItem(u, (lang, name) => comebackEmail(lang, pick.days, pick.neverTrained, name), env, 'volta'));
       comebackInbox.push({ userId: u.id, item: inboxFromEmail('comeback', comebackEmail(langOf(u.meta), pick.days, pick.neverTrained)) });
     } else {
-      const token = await surveyToken(u.id, SERVICE_ROLE_KEY);
+      const token = await surveyToken(u.id, linkSecret(SERVICE_ROLE_KEY));
       const item = await bulkEmailItem(u, (lang, name) => inactivityEmail(lang, pick, (reason) => surveyLink(token, reason), name), env, 'pesquisa');
       whys.push({ userId: u.id, pick, item });
     }

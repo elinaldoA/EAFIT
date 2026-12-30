@@ -8,7 +8,7 @@ const WEEKLY = [1, 2, 3, 4, 5, 6, 7];
 
 // Metas que o personal combina com o aluno: treinos por semana e peso alvo.
 // O aluno vê no Perfil (Meu personal) e as metas dele passam a valer no app.
-export default function ClientGoals({ clientId, onSaved }) {
+export default function ClientGoals({ clientId, onSaved, hideWeight = false }) {
   const toast = useToast();
   const [loaded, setLoaded] = useState(false);
   const [weekly, setWeekly] = useState('');
@@ -30,7 +30,7 @@ export default function ClientGoals({ clientId, onSaved }) {
   }, [clientId]);
 
   async function handleSave() {
-    const w = weight.trim() === '' ? null : Number(weight.replace(',', '.'));
+    const w = hideWeight || weight.trim() === '' ? null : Number(weight.replace(',', '.'));
     if (w !== null && !Number.isFinite(w)) { setError(t('Peso alvo inválido.')); return; }
     if (!weekly && w === null) { setError(t('Defina ao menos uma meta.')); return; }
     setBusy(true); setError('');
@@ -57,10 +57,12 @@ export default function ClientGoals({ clientId, onSaved }) {
           {WEEKLY.map(n => <option key={n} value={n}>{n}</option>)}
         </select>
       </div>
-      <div className="profile-field">
-        <label className="profile-field__label" htmlFor="goalWeight">{t('Peso alvo (kg)')}</label>
-        <input id="goalWeight" className="input input--sm" inputMode="decimal" placeholder={t('Ex: 78')} value={weight} onChange={e => setWeight(e.target.value)} />
-      </div>
+      {!hideWeight && (
+        <div className="profile-field">
+          <label className="profile-field__label" htmlFor="goalWeight">{t('Peso alvo (kg)')}</label>
+          <input id="goalWeight" className="input input--sm" inputMode="decimal" placeholder={t('Ex: 78')} value={weight} onChange={e => setWeight(e.target.value)} />
+        </div>
+      )}
       <div className="profile-field">
         <label className="profile-field__label" htmlFor="goalNote">{t('Recado sobre a meta (opcional)')}</label>
         <input id="goalNote" className="input input--sm" maxLength={300} placeholder={t('Ex: foco em constância neste ciclo')} value={note} onChange={e => setNote(e.target.value)} />

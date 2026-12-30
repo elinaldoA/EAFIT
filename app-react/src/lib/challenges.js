@@ -33,6 +33,7 @@ export function teamProgress(c) {
 
 const ERRORS = {
   invalid_code: t('Código não encontrado. Confira com quem te convidou.'),
+  too_many_attempts: t('Muitas tentativas com código errado. Tente de novo mais tarde.'),
   challenge_ended: t('Esse desafio já terminou.'),
   no_recipients: t('Nenhum aluno vinculado para participar.'),
   not_authorized: t('Sem permissão para essa ação.'),

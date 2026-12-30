@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { db } from '../lib/supabase';
 import { AdminAuthContext } from './useAdminAuth';
 import { takeEmailLink } from '../lib/emailLink';
+import { storedUser, takeHeldSession } from '../lib/urlSession';
+import { verifyLinkApart } from '../lib/linkSession';
+import SwitchAccountDialog from '../components/SwitchAccountDialog';
 import { markStaffDevice } from '../lib/staffDevice';
 
 // O login usa o mesmo Supabase Auth do
@@ -35,6 +38,48 @@ export function AdminAuthProvider({ children }) {
   // trocaria o QR code na frente da pessoa).
   const pendingUser = useRef(null);
   const mfaOpenedFor = useRef(null);
+  // Pergunta "Entrar como x?" aberta por um link de outra conta; enquanto ela
+  // espera, os avisos de sessão não mexem na tela.
+  const [switchAsk, setSwitchAsk] = useState(null);
+  const asking = useRef(false);
+
+  // Aplica a sessão trazida por um link; com outra conta aberta, só depois de
+  // confirmada. Devolve false quando a pessoa fica na conta atual.
+  async function adoptSession(incoming, { recovery } = {}) {
+    const { data: { session: current } } = await db.auth.getSession();
+    if (current && current.user.id !== incoming.user.id) {
+      asking.current = true;
+      const ok = await new Promise(resolve => setSwitchAsk({ email: incoming.user.email, currentEmail: current.user.email, resolve }));
+      setSwitchAsk(null);
+      asking.current = false;
+      if (!ok) return false;
+      pendingUser.current = null;
+      mfaOpenedFor.current = null;
+      setMfa(null);
+      setAdminUser(null);
+    }
+    const { error } = await db.auth.setSession({ access_token: incoming.access_token, refresh_token: incoming.refresh_token });
+    if (error) { setLinkError('Este link expirou ou já foi usado. Peça um novo.'); return false; }
+    if (recovery) setRecoveryMode(true);
+    return true;
+  }
+
+  // Link de e-mail: sem conta aberta, troca direto; com conta aberta, confere
+  // antes de quem é a sessão do link.
+  async function openEmailLink(link) {
+    if (!storedUser()) return db.auth.verifyOtp(link);
+    const { error, session, discard } = await verifyLinkApart(link);
+    if (error || !session) return { error };
+    if (!await adoptSession(session, { recovery: link.type === 'recovery' })) discard();
+    return { error: null };
+  }
+
+  // Sessão do endereço retida por lib/urlSession.js.
+  async function openHeldSession(held) {
+    const { data, error } = await db.auth.getUser(held.access_token);
+    if (error || !data?.user) { setLinkError('Este link expirou ou já foi usado. Peça um novo.'); return; }
+    await adoptSession({ ...held, user: data.user }, { recovery: held.type === 'recovery' });
+  }
 
   useEffect(() => {
     let active = true;
@@ -58,11 +103,14 @@ export function AdminAuthProvider({ children }) {
     // o código pela sessão antes de olhar a sessão guardada. Dando certo, o
     // supabase-js dispara PASSWORD_RECOVERY no listener abaixo.
     const link = takeEmailLink();
+    const held = takeHeldSession();
     const verified = link
-      ? db.auth.verifyOtp(link)
+      ? openEmailLink(link)
         .then(({ error }) => { if (error && active) setLinkError('Este link expirou ou já foi usado. Peça um novo.'); })
         .catch(err => console.error('verifyOtp:', err))
-      : Promise.resolve();
+      : held
+        ? openHeldSession(held).catch(err => console.error('held session:', err))
+        : Promise.resolve();
 
     verified.then(() => db.auth.getSession())
       .then(({ data: { session } }) => resolveSession(session))
@@ -73,7 +121,8 @@ export function AdminAuthProvider({ children }) {
       if (event === 'PASSWORD_RECOVERY') setRecoveryMode(true);
       // Com link de e-mail, quem libera a tela é o getSession depois do
       // verifyOtp — senão o login piscava antes da tela de nova senha.
-      if (link && event === 'INITIAL_SESSION') return;
+      if ((link || held) && event === 'INITIAL_SESSION') return;
+      if (asking.current && session) return;
       resolveSession(session).finally(() => { if (active) setAuthLoading(false); });
     });
 
@@ -81,6 +130,7 @@ export function AdminAuthProvider({ children }) {
       active = false;
       subscription.unsubscribe();
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- só na abertura do painel
   }, []);
 
   async function requireSecondFactor(user) {
@@ -194,6 +244,7 @@ export function AdminAuthProvider({ children }) {
       mfa, verifySecondFactor,
     }}>
       {children}
+      {switchAsk && <SwitchAccountDialog email={switchAsk.email} currentEmail={switchAsk.currentEmail} onAnswer={switchAsk.resolve} />}
     </AdminAuthContext.Provider>
   );
 }

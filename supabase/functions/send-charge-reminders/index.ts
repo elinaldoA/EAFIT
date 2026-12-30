@@ -16,6 +16,7 @@ import { inAlertWindow, groupBy } from '../_shared/trainerAlerts.ts';
 import { buildClientPush, buildLatePush, type ChargeRow } from '../_shared/chargeReminders.ts';
 import { fetchAll } from '../_shared/paginate.ts';
 import { loadSubscriptions } from '../_shared/subscriptions.ts';
+import { hidden } from '../_shared/errors.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -51,7 +52,7 @@ Deno.serve(async (req) => {
       supabase.rpc('trainer_charge_candidates').order('cr_charge').order('cr_user').order('cr_kind').range(from, to));
   if (error) {
     console.error('trainer_charge_candidates error:', error.message);
-    return json({ error: error.message }, 500);
+    return json({ error: hidden('send-charge-reminders', error) }, 500);
   }
 
   const rows = (data || []) as ChargeRow[];
@@ -61,7 +62,7 @@ Deno.serve(async (req) => {
   const { data: subsData, error: subsErr } = await loadSubscriptions(supabase, userIds);
   if (subsErr) {
     console.error('push_subscriptions error:', subsErr.message);
-    return json({ error: subsErr.message }, 500);
+    return json({ error: hidden('send-charge-reminders', subsErr) }, 500);
   }
 
   const subsByUser = new Map<string, Sub[]>();

@@ -12,8 +12,9 @@
 // ReminderScheduler.jsx do navegador geraria notificação duplicada no minuto
 // exato em que os dois baterem o mesmo horário.
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import webpush from 'npm:web-push@3.6.7';
-import { isFcmEndpoint, sendFcm } from '../_shared/fcm.ts';
+import { configureVapid, sendWebPushAll } from '../_shared/webpush.ts';
+import { mapPool } from '../_shared/pool.ts';
+import { GENERIC_ERROR } from '../_shared/errors.ts';
 import { isAuthorizedCronRequest } from '../_shared/cronAuth.ts';
 import { langOf } from '../_shared/lang.ts';
 import { usesGym } from '../_shared/sport.ts';
@@ -32,11 +33,12 @@ import { breathReminderAt, breathText, sleepLogReminderAt, sleepLogText, sleepRe
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-const VAPID_PUBLIC_KEY = Deno.env.get('VAPID_PUBLIC_KEY')!;
-const VAPID_PRIVATE_KEY = Deno.env.get('VAPID_PRIVATE_KEY')!;
 const CRON_SECRET = Deno.env.get('CRON_SECRET');
 
-webpush.setVapidDetails('mailto:contato.eafit@gmail.com', VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
+configureVapid();
+
+// Pessoas atendidas ao mesmo tempo (cada uma com poucas consultas e envios).
+const USER_CONCURRENCY = 8;
 
 const supabase = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
 
@@ -112,6 +114,12 @@ function daysSinceLastWorkout(dates: string[], todayStr: string) {
   return daysBetween(mostRecent, todayStr);
 }
 
+// O motivo fica no log; quem chamou recebe só o genérico.
+function fail(err: { message: string }) {
+  console.error('send-reminders:', err.message);
+  return new Response(JSON.stringify({ error: GENERIC_ERROR }), { status: 500 });
+}
+
 Deno.serve(async (req) => {
   if (!isAuthorizedCronRequest(req, CRON_SECRET)) return new Response('Unauthorized', { status: 401 });
 
@@ -120,7 +128,7 @@ Deno.serve(async (req) => {
 
   const { data: subs, error: subsErr } = await fetchAll((from, to) =>
     supabase.from('push_subscriptions').select('*').order('id').range(from, to));
-  if (subsErr) return new Response(JSON.stringify({ error: subsErr.message }), { status: 500 });
+  if (subsErr) return fail(subsErr);
   if (!subs || subs.length === 0) {
     return new Response(JSON.stringify({ sent: 0 }), { status: 200, headers: { 'Content-Type': 'application/json' } });
   }
@@ -133,7 +141,7 @@ Deno.serve(async (req) => {
   const metaById = new Map();
   for (let page = 1; ; page++) {
     const { data: usersPage, error: usersErr } = await supabase.auth.admin.listUsers({ page, perPage: 1000 });
-    if (usersErr) return new Response(JSON.stringify({ error: usersErr.message }), { status: 500 });
+    if (usersErr) return fail(usersErr);
     for (const u of usersPage.users) metaById.set(u.id, u.user_metadata || {});
     if (usersPage.users.length < 1000) break;
   }
@@ -165,7 +173,7 @@ Deno.serve(async (req) => {
       .in('user_id', ids)
       .gte('log_date', addDays(date, -DIARY_LOOKBACK_DAYS))
       .order('id').range(from, to));
-    if (entriesErr) return new Response(JSON.stringify({ error: entriesErr.message }), { status: 500 });
+    if (entriesErr) return fail(entriesErr);
 
     const daysByUser = new Map();
     const mealDaySets = new Map();
@@ -192,7 +200,7 @@ Deno.serve(async (req) => {
       .in('user_id', ids)
       .gte('log_date', isNutritionSummarySlot ? addDays(date, -7) : date)
       .order('id').range(from, to));
-    if (logsErr) return new Response(JSON.stringify({ error: logsErr.message }), { status: 500 });
+    if (logsErr) return fail(logsErr);
 
     for (const l of logs || []) {
       if (l.log_date === date) proteinTodayByUser.set(l.user_id, l.amount_g || 0);
@@ -212,7 +220,7 @@ Deno.serve(async (req) => {
       .eq('completed', true)
       .gte('workout_date', historyStart)
       .order('id').range(from, to));
-    if (historyErr) return new Response(JSON.stringify({ error: historyErr.message }), { status: 500 });
+    if (historyErr) return fail(historyErr);
 
     for (const w of history || []) {
       if (!historyByUser.has(w.user_id)) historyByUser.set(w.user_id, []);
@@ -238,7 +246,7 @@ Deno.serve(async (req) => {
           .eq('completed', true)
           .not('carga', 'is', null)
           .order('id').range(from, to));
-        if (setsErr) return new Response(JSON.stringify({ error: setsErr.message }), { status: 500 });
+        if (setsErr) return fail(setsErr);
         (sets || []).forEach((s) => {
           const uid = workoutIdToUser.get(s.workout_id);
           const carga = parseFloat(s.carga);
@@ -259,7 +267,7 @@ Deno.serve(async (req) => {
       .gte('log_date', windowStart)
       .lte('log_date', windowEnd)
       .order('id').range(from, to));
-    if (discomfortErr) return new Response(JSON.stringify({ error: discomfortErr.message }), { status: 500 });
+    if (discomfortErr) return fail(discomfortErr);
 
     for (const d of discomfort || []) {
       if (!discomfortByUser.has(d.user_id)) discomfortByUser.set(d.user_id, []);
@@ -295,40 +303,21 @@ Deno.serve(async (req) => {
     for (const n of nights || []) sleptLogged.add(n.user_id);
   }
 
-  for (const userId of userIds) {
+  await mapPool(userIds, USER_CONCURRENCY, async (userId) => {
     const meta = metaById.get(userId) || {};
     // Quem está no módulo de corrida ou de caminhada não tem água, nutrição nem treino
     // no app: os avisos dele vêm de send-engagement (regras do esporte) e do e-mail semanal.
-    if (!usesGym(meta)) continue;
+    if (!usesGym(meta)) return;
     const macroAgua = Number(meta.macroAgua) > 0 ? Number(meta.macroAgua) : DEFAULT_MACRO_AGUA;
     const userSubs = subs.filter((s) => s.user_id === userId);
     const lang = langOf(meta);
 
+    // Um aviso de cada vez (a ordem importa); os aparelhos da pessoa em paralelo.
     async function deliver(list: { title: string; body: string; tag: string }[]) {
       for (const payload of list) {
-        for (const sub of userSubs) {
-          // App Android: token FCM guardado como 'fcm:<token>' (ver _shared/fcm.ts).
-          if (isFcmEndpoint(sub.endpoint)) {
-            const result = await sendFcm(sub.endpoint, { title: payload.title, body: payload.body, tag: payload.tag });
-            if (result === 'sent') sent++;
-            else if (result === 'stale') await supabase.rpc('push_drop_stale', { p_endpoints: [sub.endpoint] });
-            continue;
-          }
-          try {
-            await webpush.sendNotification(
-              { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
-              JSON.stringify({ title: payload.title, body: payload.body, tag: payload.tag })
-            );
-            sent++;
-          } catch (err) {
-            const status = (err as { statusCode?: number }).statusCode;
-            if (status === 404 || status === 410) {
-              await supabase.rpc('push_drop_stale', { p_endpoints: [sub.endpoint] });
-            } else {
-              console.error('sendNotification error:', err);
-            }
-          }
-        }
+        const result = await sendWebPushAll(userSubs, () => ({ title: payload.title, body: payload.body, tag: payload.tag }));
+        sent += result.sent;
+        if (result.stale.length) await supabase.rpc('push_drop_stale', { p_endpoints: result.stale });
       }
     }
 
@@ -349,7 +338,7 @@ Deno.serve(async (req) => {
     await deliver(wellbeing);
 
     // Horário silencioso da pessoa (Perfil → Notificações): nenhum outro lembrete sai agora.
-    if (isQuietHour(readQuiet(meta), Number(time.slice(0, 2)))) continue;
+    if (isQuietHour(readQuiet(meta), Number(time.slice(0, 2)))) return;
 
     const payloads = [];
 
@@ -433,7 +422,7 @@ Deno.serve(async (req) => {
     const toSend = paused ? payloads.filter((p) => NUTRITION_TAGS.some((t) => String(p.tag).startsWith(t))) : payloads;
 
     await deliver(toSend);
-  }
+  });
 
   return new Response(JSON.stringify({ sent }), { status: 200, headers: { 'Content-Type': 'application/json' } });
 });

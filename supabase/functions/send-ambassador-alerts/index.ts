@@ -16,6 +16,7 @@ import { inAlertWindow } from '../_shared/trainerAlerts.ts';
 import { alertsKind, buildSignupPush, signupTag } from '../_shared/ambassadorAlerts.ts';
 import { fetchAll } from '../_shared/paginate.ts';
 import { loadSubscriptions } from '../_shared/subscriptions.ts';
+import { hidden } from '../_shared/errors.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -48,7 +49,7 @@ Deno.serve(async (req) => {
       supabase.rpc('ambassador_signup_candidates').order('as_id').order('as_kind').range(from, to));
   if (error) {
     console.error('ambassador_signup_candidates error:', error.message);
-    return json({ error: error.message }, 500);
+    return json({ error: hidden('send-ambassador-alerts', error) }, 500);
   }
   const all = (data || []) as CandidateRow[];
   for (const r of all.filter((x) => !alertsKind(x.as_kind))) await markNotified(r);
@@ -59,7 +60,7 @@ Deno.serve(async (req) => {
   const { data: subsData, error: subsErr } = await loadSubscriptions(supabase, userIds);
   if (subsErr) {
     console.error('push_subscriptions error:', subsErr.message);
-    return json({ error: subsErr.message }, 500);
+    return json({ error: hidden('send-ambassador-alerts', subsErr) }, 500);
   }
   const subsByUser = new Map<string, Sub[]>();
   for (const s of (subsData || []) as Sub[]) {

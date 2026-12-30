@@ -118,6 +118,8 @@ function PlanImport({ onImportPlan }) {
   );
 }
 
+const HIDDEN = 'Oculto: seu perfil não tem a área “Usuários”.';
+
 export default function UserWorkoutsTab({
   activePlan, workouts, expandedWorkoutId, workoutSets, setsLoading,
   onToggleWorkoutDetail, onExportTreinos, personalRecords, discomfortLogs, onFixSet, onDeleteWorkout,
@@ -220,7 +222,7 @@ export default function UserWorkoutsTab({
                 )}
               </Fragment>
             ))}
-            {workouts.length === 0 && <tr><td colSpan={5}>{empty('treinos', '🏋️', 'Sem treinos registrados.')}</td></tr>}
+            {workouts.length === 0 && <tr><td colSpan={5}>{empty('treinos', '🏋️', seesHealth ? 'Sem treinos registrados.' : HIDDEN)}</td></tr>}
           </tbody>
         </table>
       </section>
@@ -237,7 +239,7 @@ export default function UserWorkoutsTab({
                 <td data-label="1RM estimado">{p.oneRm ? `${Math.round(p.oneRm)}kg` : '—'}</td>
               </tr>
             ))}
-            {personalRecords.length === 0 && <tr><td colSpan={3}>{empty('recordes', '🏆', 'Sem recordes pessoais registrados.')}</td></tr>}
+            {personalRecords.length === 0 && <tr><td colSpan={3}>{empty('recordes', '🏆', seesHealth ? 'Sem recordes pessoais registrados.' : HIDDEN)}</td></tr>}
           </tbody>
         </table>
       </section>

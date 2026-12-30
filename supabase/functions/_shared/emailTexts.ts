@@ -622,3 +622,37 @@ export function shouldSendWelcome(
   if (!since.length) return false;
   return now.getTime() - Math.max(...since) <= WELCOME_WINDOW_MS;
 }
+
+// Vai para o endereço ANTIGO quando o painel troca o e-mail de login. O novo
+// aparece escondido: basta para a pessoa reconhecer (ou não).
+export function maskEmail(email: string): string {
+  const [user = '', domain = ''] = email.split('@');
+  return `${user.slice(0, 2)}***@${domain}`;
+}
+
+export function emailChangedEmail(lang: Lang, newEmail: string, name?: string): EmailContent {
+  const masked = maskEmail(newEmail);
+  return greet(lang, name, lang === 'en'
+    ? {
+      subject: 'The email on your EAFIT account was changed',
+      preheader: 'Your sign-in email was changed.',
+      eyebrow: 'Account',
+      heading: 'Your sign-in email was changed',
+      paragraphs: [
+        `Our team changed the sign-in email of your EAFIT account to ${masked}. From now on, use the new address to sign in.`,
+      ],
+      footnote: 'Did you not ask for this? Reply to this email as soon as possible and we will help.',
+      reason: 'You are receiving this email because this address was on an EAFIT account.',
+    }
+    : {
+      subject: 'O e-mail da sua conta no EAFIT mudou',
+      preheader: 'Seu e-mail de entrada foi alterado.',
+      eyebrow: 'Conta',
+      heading: 'Seu e-mail de entrada mudou',
+      paragraphs: [
+        `Nossa equipe alterou o e-mail de entrada da sua conta no EAFIT para ${masked}. A partir de agora, entre com o novo endereço.`,
+      ],
+      footnote: 'Não foi você que pediu? Responda a este e-mail o quanto antes que a gente te ajuda.',
+      reason: 'Você está recebendo este e-mail porque este endereço estava em uma conta do EAFIT.',
+    });
+}

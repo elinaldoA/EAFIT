@@ -97,6 +97,9 @@
   padding: max(20px, env(safe-area-inset-top, 0px)) 20px max(20px, env(safe-area-inset-bottom, 0px));
 }
 
+/* Pergunta de troca de conta: acima da tela de carregamento e do bloqueio. */
+.rating-modal--top { z-index: 10002; }
+
 .rating-modal__backdrop {
   position: absolute;
   inset: 0;

@@ -22,7 +22,8 @@
 // Título e texto podem ter {nome}, {treinos_mes} e {dias_sem_treinar}: cada
 // pessoa recebe com os próprios valores (push, caixa do app e e-mail).
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { configureVapid, sendWebPush } from '../_shared/webpush.ts';
+import { configureVapid, sendWebPushAll } from '../_shared/webpush.ts';
+import { GENERIC_ERROR } from '../_shared/errors.ts';
 import { corsHeadersFor } from '../_shared/cors.ts';
 import { listAllUserIds, saveInbox } from '../_shared/inbox.ts';
 import { sendEmailBatch } from '../_shared/email.ts';
@@ -30,6 +31,7 @@ import { renderEmail } from '../_shared/emailLayout.ts';
 import { type BulkEmailItem, bulkEmailItem, loadEmailUsers } from '../_shared/emailRecipients.ts';
 import { broadcastEmail, feedbackReplyEmail, firstNameOf } from '../_shared/emailTexts.ts';
 import { langOf } from '../_shared/lang.ts';
+import { linkSecret } from '../_shared/linkSecret.ts';
 import { canReceiveBulkEmail, MAX_BULK_EMAILS } from '../_shared/weeklyEmails.ts';
 import { type BroadcastVars, loadBroadcastVars, personalize, usesVars } from '../_shared/broadcastVars.ts';
 import { loadSubscriptions } from '../_shared/subscriptions.ts';
@@ -107,7 +109,10 @@ Deno.serve(async (req) => {
       .eq('active', true)
       .not('user_id', 'is', null)
       .order('user_id').range(from, to));
-    if (membersErr) return json({ error: membersErr.message }, 500);
+    if (membersErr) {
+      console.error('admin-broadcast:', membersErr.message);
+      return json({ error: GENERIC_ERROR }, 500);
+    }
     targetUserIds = (members || []).map((r) => r.user_id as string);
     if (!targetUserIds.length) {
       return json({ error: programKind === 'embaixador' ? 'Nenhum embaixador ativo.' : 'Nenhum influenciador ativo.' }, 400);
@@ -115,7 +120,10 @@ Deno.serve(async (req) => {
   }
 
   const { data: subs, error: subsErr } = await loadSubscriptions(admin, Array.isArray(targetUserIds) && targetUserIds.length > 0 ? targetUserIds : null);
-  if (subsErr) return json({ error: subsErr.message }, 500);
+  if (subsErr) {
+    console.error('admin-broadcast:', subsErr.message);
+    return json({ error: GENERIC_ERROR }, 500);
+  }
 
   const targeted = Array.isArray(targetUserIds) && targetUserIds.length > 0;
   const vars: Map<string, BroadcastVars> | null = usesVars(title, message)
@@ -127,13 +135,11 @@ Deno.serve(async (req) => {
 
   // O id vai no push (o app avisa recebimento e clique: push_events) e na caixa do app.
   const campaign = crypto.randomUUID();
-  let sent = 0;
-  for (const sub of subs || []) {
-    const text = { ...textFor(sub.user_id as string), campaign };
-    const result = await sendWebPush(sub, toProgram ? { ...text, tag: 'program-message' } : text);
-    if (result === 'sent') sent++;
-    else if (result === 'stale') await admin.rpc('push_drop_stale', { p_endpoints: [sub.endpoint] });
-  }
+  const { sent, stale } = await sendWebPushAll(subs || [], (sub) => {
+    const text = { ...textFor(sub.user_id), campaign };
+    return toProgram ? { ...text, tag: 'program-message' } : text;
+  });
+  if (stale.length) await admin.rpc('push_drop_stale', { p_endpoints: stale });
 
   const inboxIds = targeted ? targetUserIds : await listAllUserIds(admin);
   await saveInbox(admin, inboxIds!, (userId) => ({ kind: programKind ?? 'aviso', ...textFor(userId), campaign }));
@@ -161,7 +167,7 @@ Deno.serve(async (req) => {
       // O teste "só para mim" precisa poder ser repetido.
       const selfTest = targeted && targetUserIds!.every((id) => id === callerId);
       if (!selfTest) claimIds = recipients.map((u) => u.id);
-      const env = { supabaseUrl: SUPABASE_URL, secret: SERVICE_ROLE_KEY };
+      const env = { supabaseUrl: SUPABASE_URL, secret: linkSecret(SERVICE_ROLE_KEY) };
       items = await Promise.all(recipients.map((u) => {
         const text = textFor(u.id);
         return bulkEmailItem(u, (lang, name) => broadcastEmail(lang, text.title, text.body, name), env, 'aviso');
@@ -182,10 +188,12 @@ Deno.serve(async (req) => {
 
   await admin.from('admin_audit_log').insert({
     admin_id: callerId,
-    target_user_id: null,
+    // Resposta a um feedback é conversa com uma pessoa: o registro aponta para ela
+    // (a exclusão da conta limpa os detalhes) e não guarda o texto.
+    target_user_id: email === 'resposta' && targetUserIds!.length === 1 ? targetUserIds![0] : null,
     action: 'broadcastPush',
     details: {
-      title, body: message, campaign, targetCount: subs?.length || 0, sent, emailTargetCount, emailSent, emailSkipped,
+      title, ...(email === 'resposta' ? { reply: true } : { body: message }), campaign, targetCount: subs?.length || 0, sent, emailTargetCount, emailSent, emailSkipped,
       ...(toProgram ? { audience, recipients: targetUserIds!.length } : {}),
     },
   });

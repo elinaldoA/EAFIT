@@ -7,6 +7,7 @@ import { buildCheckinInsights } from './checkin';
 import { t, locale } from './i18n';
 const ERRORS = {
   invalid_code: t('Código não encontrado. Confira com o seu personal.'),
+  too_many_attempts: t('Muitas tentativas com código errado. Tente de novo mais tarde.'),
   self_link: t('Você não pode se vincular a si mesmo.'),
   already_linked: t('Você já está vinculado a um personal. Encerre o vínculo atual antes de entrar em outro.'),
   not_authorized: t('Sem permissão para essa ação.'),

@@ -3,7 +3,6 @@ import { useToast } from '../context/useToast';
 import { updateClientProfile, friendlyTrainerError } from '../lib/trainer';
 
 import { t } from '../lib/i18n';
-import { ageError } from '../lib/profileValidation';
 import IconText from '../components/IconText';
 const GOALS = {
   massa: t('Ganho de massa'), forca: t('Aumento de força'), emagrecer: t('Emagrecimento'),
@@ -26,21 +25,20 @@ export default function ClientProfileEdit({ clientId, profile, onSaved }) {
   }));
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  // Sem a autorização de saúde o personal não vê nem altera lesões e restrições.
+  // Sem a autorização de saúde o personal não vê nem altera peso, altura, lesões e restrições.
   const healthShared = profile.healthShared !== false;
   const set = k => e => setF(p => ({ ...p, [k]: e.target.value }));
 
   async function handleSave() {
     if (!f.nome.trim()) { setError(t('Informe o nome do aluno.')); return; }
-    // Só cobra a idade que o personal mudou: cadastro antigo fora da faixa não trava os outros campos.
-    if (f.idade.trim() && f.idade !== num(profile.idade) && ageError(f.idade)) { setError(ageError(f.idade)); return; }
     if (!PHONE_OK.test(f.emergenciaTel.trim())) { setError(t('Telefone de emergência: use só números, +, parênteses, espaço, ponto ou traço (até 20).')); return; }
     setBusy(true); setError('');
     try {
-      const { lesoes, restricoes, ...rest } = f;
+      // A idade é só leitura: quem altera é o próprio aluno.
+      const { lesoes, restricoes, peso, pesoAlvo, altura, idade, ...rest } = f;
       await updateClientProfile(clientId, {
         ...rest, nome: f.nome.trim(),
-        ...(healthShared ? { lesoes: lesoes.trim(), restricoes: restricoes.trim() } : {}),
+        ...(healthShared ? { peso, pesoAlvo, altura, lesoes: lesoes.trim(), restricoes: restricoes.trim() } : {}),
         emergenciaNome: f.emergenciaNome.trim(), emergenciaTel: f.emergenciaTel.trim(),
       });
       toast(t('✅ Dados do aluno atualizados'));
@@ -77,17 +75,17 @@ export default function ClientProfileEdit({ clientId, profile, onSaved }) {
   return (
     <div className="dash-card">
       <div className="dash-card__title"><IconText>{t('✏️ Dados do aluno')}</IconText></div>
-      <p className="profile-field__hint m-0">{t('Você pode corrigir o cadastro do aluno. O e-mail de login só o próprio aluno troca.')}</p>
+      <p className="profile-field__hint m-0">{t('Você pode corrigir o cadastro do aluno. O e-mail de login e a idade só o próprio aluno altera.')}</p>
       {text('nome', t('Nome'), { maxLength: 80 })}
       <div className="profile-field">
         <label className="profile-field__label" htmlFor="cp-email">{t('E-mail')}</label>
         <input id="cp-email" className="input input--sm" type="email" value={profile.email || ''} readOnly />
       </div>
       {select('sexo', t('Sexo biológico'), [['M', t('Masculino')], ['F', t('Feminino')]])}
-      {text('peso', t('Peso (kg)'), { inputMode: 'decimal' })}
-      {text('pesoAlvo', t('Peso alvo (kg)'), { inputMode: 'decimal' })}
-      {text('altura', t('Altura (cm)'), { inputMode: 'decimal' })}
-      {text('idade', t('Idade'), { inputMode: 'numeric' })}
+      {healthShared && text('peso', t('Peso (kg)'), { inputMode: 'decimal' })}
+      {healthShared && text('pesoAlvo', t('Peso alvo (kg)'), { inputMode: 'decimal' })}
+      {healthShared && text('altura', t('Altura (cm)'), { inputMode: 'decimal' })}
+      {text('idade', t('Idade'), { readOnly: true })}
       {select('meta', t('Objetivo'), Object.entries(GOALS))}
       {select('nivel', t('Nível'), Object.entries(LEVELS))}
       {select('weeklyGoal', t('Treinos por semana (meta)'), WEEKLY.map(n => [String(n), String(n)]))}

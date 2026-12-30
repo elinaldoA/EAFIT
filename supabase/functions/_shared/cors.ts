@@ -12,16 +12,28 @@
 // função — CORS sozinho não protege nada —, mas restringir a origem evita
 // que um site qualquer consiga ao menos tentar a chamada a partir do
 // navegador de um usuário/admin logado.
-const ALLOWED_ORIGINS = [
-  'https://eafit.com.br', // produção (landing na raiz, app-react em /app/, app-admin em /admin/)
-  'https://elinaldoa.github.io', // endereço antigo: app instalado que ainda não migrou (remover depois da transição)
-  'http://localhost:5173', // app-react em dev (porta padrão do Vite)
-  'http://localhost:5174', // app-admin em dev (vite.config.js define essa porta)
-];
+// Produção: landing na raiz, app-react em /app/, app-admin em /admin/.
+const PRODUCTION_ORIGIN = 'https://eafit.com.br';
+// Origem da WebView do app Android (Capacitor): não é máquina de desenvolvimento.
+export const ANDROID_APP_ORIGIN = 'https://localhost';
+
+// Origens extras (desenvolvimento, endereço antigo) vêm do secret
+// CORS_ALLOWED_ORIGINS, separadas por vírgula. Sem ele, só produção.
+function extraOrigins(): string[] {
+  try {
+    return (Deno.env.get('CORS_ALLOWED_ORIGINS') || '').split(',').map((o) => o.trim()).filter(Boolean);
+  } catch {
+    return []; // sem permissão de ler variáveis (testes)
+  }
+}
+
+export function allowedOrigins(): string[] {
+  return [PRODUCTION_ORIGIN, ANDROID_APP_ORIGIN, ...extraOrigins()];
+}
 
 export function corsHeadersFor(req: Request): Record<string, string> {
   const origin = req.headers.get('origin') || '';
-  const allowOrigin = ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
+  const allowOrigin = allowedOrigins().includes(origin) ? origin : PRODUCTION_ORIGIN;
   return {
     'Access-Control-Allow-Origin': allowOrigin,
     'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',

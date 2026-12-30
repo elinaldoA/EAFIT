@@ -106,7 +106,12 @@ export default function ProfileTrainerSection({ toast, onChange }) {
     shareTouched.current = true;
     setShare(next);
     try { await setSharePhotos(next); toast(next ? t('📸 Fotos compartilhadas com seu personal') : t('Fotos deixaram de ser compartilhadas')); }
-    catch { setShare(!next); toast(t('❌ Não foi possível salvar')); }
+    catch (err) {
+      setShare(!next);
+      toast(String(err?.message || '').includes('minor_not_allowed')
+        ? t('Menores de 18 anos não podem compartilhar fotos.')
+        : t('❌ Não foi possível salvar'));
+    }
   }
 
   async function handleShareFood(next) {
@@ -122,7 +127,7 @@ export default function ProfileTrainerSection({ toast, onChange }) {
     return (
       <>
         <p className="profile-field__hint">
-          {t('Você é aluno de')} <strong>{trainer.name}</strong>{t('. Ele acompanha seus treinos, peso, medidas, check-ins e desconfortos. Você pode encerrar o vínculo quando quiser.')}
+          {t('Você é aluno de')} <strong>{trainer.name}</strong>{t('. Ele acompanha seus treinos e cargas; peso, medidas, check-ins e dores só se você compartilhar os dados de saúde. Você pode encerrar o vínculo quando quiser.')}
         </p>
         {goals && (
           <div className="personal-goals">
@@ -165,7 +170,7 @@ export default function ProfileTrainerSection({ toast, onChange }) {
       </div>
       <label className="trainer-consent">
         <input type="checkbox" checked={agree} onChange={e => setAgree(e.target.checked)} />
-        <span>{t('Autorizando, seu personal passa a ver seu nome, e-mail, dados do perfil, contato de emergência, treinos e cargas, peso, medidas, check-ins (energia, sono e humor) e relatos de dor ou desconforto. Também pode montar treinos, definir metas, enviar recados e registrar um contato de emergência. Você pode encerrar o vínculo quando quiser em Perfil → Meu personal.')}</span>
+        <span>{t('Autorizando, seu personal passa a ver seu nome, e-mail, dados do perfil, contato de emergência, treinos e cargas. Também pode montar treinos, definir metas, enviar recados e registrar um contato de emergência. Peso, medidas, check-ins, relatos de dor e outras informações de saúde só são compartilhados se você marcar a opção abaixo. Você pode encerrar o vínculo quando quiser em Perfil → Meu personal.')}</span>
       </label>
       <HealthShareConsent checked={agreeHealth} onChange={setAgreeHealth} />
       {error && <p className="profile-field__hint text-error" role="alert">{error}</p>}

@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
+import { createHash } from 'node:crypto';
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import { GROUPS, loadExercises, loadShell, summarize, renderIndex, buildDictionary, buildSitemap, stampHtml } from './build-site.mjs';
+import { GROUPS, loadExercises, loadShell, summarize, renderIndex, buildDictionary, buildSitemap, stampHtml, cspHtml } from './build-site.mjs';
 
 const dir = path.resolve(process.cwd(), 'public/landing');
 const read = rel => fs.readFileSync(path.join(dir, rel), 'utf8');
@@ -158,5 +159,18 @@ describe('biblioteca de exercícios em números', () => {
     const stamped = stampHtml(html, versions);
     expect(stamped).toContain('src="/exercicios/i18n-en.js?v=ddd"');
     expect(stampHtml(stamped, {})).toBe(stamped);
+  });
+});
+
+describe('CSP das páginas estáticas', () => {
+  const html = '<head>\r\n<meta charset="UTF-8" />\r\n<script>\r\nvar a;\r\n</script>\r\n<script src="/assets/site.js" defer></script>\r\n<script type="application/ld+json">{}</script>\r\n</head>';
+
+  it('libera só o script inline pelo hash (calculado com LF) e restringe os formulários', () => {
+    const out = cspHtml(html);
+    expect(out.match(/'sha256-/g)).toHaveLength(1);
+    expect(out).toContain(`'sha256-${createHash('sha256').update('\nvar a;\n').digest('base64')}'`);
+    expect(out).toContain("form-action 'self'");
+    expect(out).not.toContain("script-src 'self' 'unsafe-inline'");
+    expect(cspHtml(out)).toBe(out);
   });
 });

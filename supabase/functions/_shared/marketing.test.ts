@@ -61,7 +61,7 @@ Deno.test('Facebook: foto única sai direto com link', async () => {
   });
   const step = await startPublish(makeApi(fn, 'https://graph.facebook.com/v23.0', 'tok'), PAGE, { id: 'p', caption: 'Bora!', media: [IMG(1)] });
   assertEquals(step, { state: 'published', externalId: 'P1_9', permalink: 'https://www.facebook.com/eafit/posts/9' });
-  assertEquals(calls[0].params, { url: 'https://x.com/1.jpg', message: 'Bora!', access_token: 'tok' });
+  assertEquals(calls[0].params, { url: 'https://x.com/1.jpg', message: 'Bora!' });
 });
 
 Deno.test('Facebook: várias fotos viram um post com attached_media', async () => {
@@ -121,7 +121,7 @@ Deno.test('Instagram: story cria container STORIES sem legenda', async () => {
   const step = await startPublish(makeApi(fn, 'https://graph.facebook.com/v23.0', 'tok'), IG,
     { id: 'p', caption: '', media: [IMG(1)], format: 'story' });
   assertEquals(step, { state: 'published', externalId: 'M2', permalink: null });
-  assertEquals(calls[0].params, { media_type: 'STORIES', image_url: 'https://x.com/1.jpg', access_token: 'tok' });
+  assertEquals(calls[0].params, { media_type: 'STORIES', image_url: 'https://x.com/1.jpg' });
 });
 
 Deno.test('Facebook: story de foto sobe a foto sem publicar e usa photo_stories', async () => {
@@ -149,7 +149,7 @@ Deno.test('Facebook: story de vídeo abre o upload, manda a URL e fecha', async 
     { id: 'p', caption: '', media: [{ type: 'video', url: 'https://x.com/v.mp4' }], format: 'story' });
   assertEquals(step.state === 'published' && step.externalId, 'ST2');
   assertEquals(calls.map((c) => c.path), ['/P1/video_stories', '/video-upload/v23.0/V1', '/P1/video_stories', '/ST2']);
-  assertEquals(calls[2].params, { upload_phase: 'finish', video_id: 'V1', access_token: 'tok' });
+  assertEquals(calls[2].params, { upload_phase: 'finish', video_id: 'V1' });
 });
 
 Deno.test('token inválido (190) pede reconexão', async () => {
@@ -208,7 +208,7 @@ Deno.test('responder e ocultar usam o endpoint de cada rede', async () => {
 Deno.test('excluir: DELETE no id do post; já apagado na rede conta como apagado', async () => {
   const { fn, calls } = fakeFetch({ 'DELETE /P1_9': { success: true } });
   await deletePublished(makeApi(fn, 'https://graph.facebook.com/v23.0', 't'), 'P1_9');
-  assertEquals([calls[0].method, calls[0].path, calls[0].params.access_token], ['DELETE', '/P1_9', 't']);
+  assertEquals([calls[0].method, calls[0].path, calls[0].params.access_token], ['DELETE', '/P1_9', undefined]);
 
   const gone = (async () => new Response(JSON.stringify({
     error: { message: "Unsupported delete request. Object with ID 'X' does not exist", code: 100 },
@@ -383,4 +383,23 @@ Deno.test('métricas do Facebook: usa as métricas novas de views e cai na antig
   });
   const b = await fetchMetrics(makeApi(velho.fn, 'https://graph.facebook.com/v23.0', 'tok'), PAGE);
   assertEquals([b[0].reach, b[0].insights_ok], [80, true]);
+});
+
+Deno.test('makeApi: o token vai no cabeçalho, nunca na URL nem no corpo', async () => {
+  const seen: string[] = [];
+  const fn = ((url: string, init: RequestInit) => {
+    seen.push(`${url}|${String(init.body ?? '')}|${(init.headers as Record<string, string>).Authorization}`);
+    return Promise.resolve(new Response('{}'));
+  }) as unknown as typeof fetch;
+  const api = makeApi(fn, 'https://g', 'segredo');
+  await api.get('/me', { fields: 'id' });
+  await api.post('/x', { a: 1 });
+  await api.del('/y');
+  assertEquals(seen, ['https://g/me?fields=id||Bearer segredo', 'https://g/x|a=1|Bearer segredo', 'https://g/y||Bearer segredo']);
+});
+
+Deno.test('erro de rede vira mensagem fixa, sem a URL', async () => {
+  const fn = (() => Promise.reject(new TypeError('falhou em https://g/?client_secret=abc'))) as typeof fetch;
+  const err = await assertRejects(() => makeApi(fn, 'https://g', 't').get('/me'), GraphError);
+  assertEquals(err.message, 'Falha de conexão com a rede social. Tente de novo.');
 });
