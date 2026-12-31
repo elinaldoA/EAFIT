@@ -438,8 +438,10 @@ describe('correr de novo (fantasma)', () => {
   const loop = (lat, lon) => [[[lat, lon], [lat + 300, lon], [lat + 300, lon + 300], [lat, lon + 300]]];
   // A tela Você é dividida em seções; abre no Resumo.
   const openSection = async name => fireEvent.click(await screen.findByRole('tab', { name }, { timeout: 3000 }));
+  const recent = new Date(Date.now() - 20 * 86400000); // sempre dentro do filtro de 90 dias, qualquer que seja o dia do teste
+  const recentDate = `${recent.getFullYear()}-${String(recent.getMonth() + 1).padStart(2, '0')}-${String(recent.getDate()).padStart(2, '0')}`;
   const past = (client_id, duration_s, lat) => ({
-    client_id, title: client_id === 'slow' ? 'Parque lento' : 'Parque rápido', run_date: '2026-10-01', started_at: '2026-10-01T10:00:00.000Z',
+    client_id, title: client_id === 'slow' ? 'Parque lento' : 'Parque rápido', run_date: recentDate, started_at: `${recentDate}T10:00:00.000Z`,
     duration_s, distance_m: 5000, splits: [duration_s / 5, duration_s / 5, duration_s / 5, duration_s / 5, duration_s / 5],
     route: loop(lat, -4000000), kind: 'livre', visibility: 'amigos', gps: true, intervals: [],
   });
