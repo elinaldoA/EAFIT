@@ -2,7 +2,7 @@
 // O link vai com ?origem=youtube, então os cadastros aparecem como "YouTube" na contagem de visitas.
 //
 //   node app-admin/scripts/youtube-qr.mjs                      → app-admin/music/../youtube-qr.png
-//   URL="https://eafit.com.br/app/?origem=youtube" OUT="qr.png" node app-admin/scripts/youtube-qr.mjs
+//   URL="https://eafit.com.br/?origem=youtube" OUT="qr.png" node app-admin/scripts/youtube-qr.mjs
 //
 // PNG preto sobre branco, com margem de 4 módulos (exigida pelos leitores), sem serviço externo.
 import { createRequire } from 'node:module';
@@ -15,7 +15,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 // A biblioteca já é dependência do app (app-react/src/lib/qr.js).
 const qrcode = createRequire(join(root, 'app-react', 'package.json'))('qrcode-generator');
 
-export const YOUTUBE_URL = 'https://eafit.com.br/app/?origem=youtube';
+export const YOUTUBE_URL = 'https://eafit.com.br/?origem=youtube';
 
 export function qrMatrix(text) {
   const qr = qrcode(0, 'M');

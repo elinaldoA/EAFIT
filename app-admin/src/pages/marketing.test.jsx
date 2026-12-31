@@ -345,9 +345,9 @@ describe('MarketingComments', () => {
     expect(await screen.findByText('Como baixo o app?')).toBeTruthy();
     expect(lib.fetchComments).toHaveBeenCalledWith({ filter: 'open', platform: '' });
     fireEvent.click(screen.getByRole('button', { name: /^Valeu, bia!/ }));
-    expect(screen.getByLabelText('Resposta para @bia').value).toBe('Valeu, bia! 💪 Comece agora: eafit.com.br/app');
+    expect(screen.getByLabelText('Resposta para @bia').value).toBe('Valeu, bia! 💪 Comece agora: eafit.com.br');
     fireEvent.click(screen.getByRole('button', { name: 'Responder' }));
-    await waitFor(() => expect(lib.replyComment).toHaveBeenCalledWith('c1', 'Valeu, bia! 💪 Comece agora: eafit.com.br/app'));
+    await waitFor(() => expect(lib.replyComment).toHaveBeenCalledWith('c1', 'Valeu, bia! 💪 Comece agora: eafit.com.br'));
     expect(await screen.findByText('Resposta publicada para @bia.')).toBeTruthy();
   });
 

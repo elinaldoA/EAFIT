@@ -18,7 +18,7 @@ const RATE = 16000;
 const oi = 'Oi, eu sou a Duda, do EAFIT App.';
 const t = (say, kicker, title, print) => ({ say, kicker, title, print });
 const g = (say, gif, label) => ({ say, gif, label });
-const fim = print => ({ say: 'Crie sua conta e compartilhe!', title: 'Crie sua conta', sub: 'eafit.com.br/app', print });
+const fim = print => ({ say: 'Crie sua conta e compartilhe!', title: 'Crie sua conta', sub: 'eafit.com.br', print });
 const natal = (say, title) => ({ say, title, sub: 'EAFIT App', print: 'historico' });
 
 const REELS = [
@@ -405,7 +405,7 @@ ${groups.map((g, i) => {
     const to = i < groups.length - 1 ? groups[i + 1][0].from : total;
     return `<div id="c${i}" class="clip cap" data-start="${from.toFixed(3)}" data-duration="${(to - from - 0.001).toFixed(3)}" data-track-index="40"><p>${g.map((x, j) => `<span id="w${i}-${j}">${x.w}</span>`).join('')}</p></div>`;
   }).join('\n')}
-${quiet ? '' : '<div class="url">eafit.com.br/app</div>'}
+${quiet ? '' : '<div class="url">eafit.com.br</div>'}
 </div><script>
 window.__timelines = {};
 const tl = gsap.timeline({ paused: true });

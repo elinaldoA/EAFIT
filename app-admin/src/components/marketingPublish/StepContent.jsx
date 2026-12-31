@@ -18,7 +18,7 @@ export default function StepContent({
             <label className="field">
               <span className="field__label">Legenda</span>
               <textarea className="input" rows={6} value={caption} maxLength={5000} onChange={e => setCaption(e.target.value)}
-                placeholder="Conte a novidade, chame para baixar: eafit.com.br/app  #treino #academia" />
+                placeholder="Conte a novidade, chame para baixar: eafit.com.br  #treino #academia" />
             </label>
             <div className="mkt-counters">
               {platforms.map(p => (
