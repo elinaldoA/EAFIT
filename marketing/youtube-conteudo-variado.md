@@ -73,6 +73,45 @@ Duração: ~2 min · Horizontal e Short · Pilar: Mito · Ponte: evolução medi
 
 ---
 
+## Vídeo H1: Como começar a treinar do zero (primeiro horizontal da nova direção)
+Duração: ~7 min · Só horizontal (o Short de entrada sai separado, ver no fim) · Pilar: Treino/Rotina · Ponte: plano montado pelo objetivo e local
+
+**Palavra-chave de busca:** como começar a treinar do zero, treino para iniciantes.
+
+| Tempo | Na tela | Narração |
+|---|---|---|
+| 0:00 | Cartão: "Começar a treinar do zero" + QR no canto | "Se você nunca treinou, ou está voltando depois de muito tempo, este vídeo é para você. Em sete minutos eu te mostro o passo a passo para começar sem se perder, sem se machucar e sem desistir na segunda semana. E no final eu te mostro como não precisar decidir o treino de cada dia." |
+| 0:20 | Logo + "EAFIT App" | "Oi! Esse é o canal do EAFIT App. Aqui eu falo de treino de um jeito simples e que funciona." |
+| 0:30 | Cartão: "Passo 0: se cuide antes" | "Passo zero: se você tem alguma doença, sente dor no peito ou tontura ao se esforçar, ou está há muito tempo parado e com dúvida, converse com um médico antes de começar. É rápido e te deixa tranquilo." |
+| 0:55 | Cartão: "Passo 1: 3 dias por semana" | "Passo um: três dias por semana são suficientes para quem está começando. Por exemplo segunda, quarta e sexta. Dá tempo de o corpo descansar entre os treinos, que é quando ele se adapta. Mais dias não significa mais resultado no começo." |
+| 1:30 | Cartão: "Passo 2: treino de corpo inteiro" | "Passo dois: em cada treino, trabalhe o corpo inteiro. Um exercício para as pernas, um de empurrar, como flexão ou supino, um de puxar, como remada, e um para o abdômen. De seis a oito exercícios bastam." |
+| 2:15 | Cartão: "Passo 3: 2 a 3 séries de 8 a 12" | "Passo três: faça duas a três séries de oito a doze repetições, e descanse de um a dois minutos entre elas. Termine a série sentindo que ainda dava para fazer mais uma ou duas repetições. Treinar até a exaustão não é necessário agora." |
+| 3:00 | Cartão: "Passo 4: técnica antes de carga" | "Passo quatro, o mais importante: aprenda o movimento antes de pesar. Comece com carga leve, preste atenção na postura e, se puder, peça para um profissional da academia conferir a sua execução. Carga você aumenta depois." |
+| 3:50 | Cartão: "Passo 5: aumente aos poucos" | "Passo cinco: quando você completar todas as repetições com boa postura, aumente um pouco a carga ou faça uma repetição a mais no treino seguinte. É assim que se evolui: pouco, mas toda semana." |
+| 4:35 | Cartão: "Passo 6: aquecimento e descanso" | "Passo seis: aqueça uns cinco minutos antes, com uma caminhada leve e movimentos de mobilidade. E cuide do que acontece fora da academia: durma bem, beba água e coma o suficiente. O músculo se constrói no descanso." |
+| 5:20 | Cartão: "O erro que faz todo mundo desistir" | "Agora o erro que mais derruba iniciante: querer fazer tudo perfeito. Treino perfeito que você não repete perde para treino simples que você faz toda semana. Constância ganha de intensidade nas primeiras semanas." |
+| 5:50 | Ponte: telas de objetivo, plano e treino do dia | "Só que, no começo, a dúvida de todo dia é: o que eu faço hoje? E quanto de carga eu usei da última vez? O EAFIT App resolve isso. Você diz seu objetivo e onde treina, ele monta o plano, mostra o treino do dia com a demonstração de cada exercício e guarda as suas cargas para você evoluir sem anotar nada à parte." |
+| 6:30 | Tela final com QR | "Crie a sua conta em eafit ponto com ponto br barra app, ou aponte a câmera do celular para o QR Code na tela. Leva menos de um minuto, e o link também está na descrição e no comentário fixado. Se inscreva para não perder o próximo vídeo. Bons treinos!" |
+
+**Aviso de cuidado:** o passo 0 já traz o aviso de saúde; repetir "converse com um médico" na descrição.
+
+**Título:** Como começar a treinar do zero: passo a passo para iniciantes
+
+**Miniatura (1280x720):** fundo escuro, texto laranja grande "COMEÇAR DO ZERO", subtítulo "6 passos", logo EAFIT no canto. Salvar em `thumbs/thumb-h1.png`.
+
+**Descrição:**
+> 👉 Crie sua conta agora: https://eafit.com.br/app/?origem=youtube
+>
+> Nunca treinou, ou está voltando depois de um tempo? Neste vídeo: o passo a passo para começar a treinar do zero, com frequência, quantidade de exercícios, séries, repetições, técnica, progressão e o erro que faz iniciante desistir. Se tiver qualquer condição de saúde ou dúvida, converse com um médico antes de começar.
+>
+> 00:00 Introdução · 00:30 Passo 0: se cuide antes · 00:55 3 dias por semana · 01:30 Treino de corpo inteiro · 02:15 Séries e repetições · 03:00 Técnica antes de carga · 03:50 Aumente aos poucos · 04:35 Aquecimento e descanso · 05:20 O erro que faz desistir · 05:50 Como o app ajuda
+>
+> #treinoparainiciantes #comecartreinar #musculacao
+
+**Comentário fixado:** Há quanto tempo você está parado, ou é a sua primeira vez? Conta aqui que eu respondo. E para ter o treino do dia montado para o seu objetivo, crie sua conta: https://eafit.com.br/app/?origem=youtube 💪
+
+**Short de entrada (sai em outro dia, ≤ 40 s, título sem marca):** "Primeira vez na academia? Faça só isto" (3 dias por semana, corpo inteiro, carga leve, técnica primeiro). Fecha com "o passo a passo completo está no vídeo do canal", comentário fixado com o link do horizontal.
+
 ## Próximos roteiros (escrevo um por vez, depois da aprovação)
 - B (Dica): quanto descansar entre as séries. Ponte: descanso cronometrado.
 - C (Técnica): 3 erros no agachamento. Ponte: plano montado pelo objetivo.
@@ -80,6 +119,18 @@ Duração: ~2 min · Horizontal e Short · Pilar: Mito · Ponte: evolução medi
 
 
 ---
+
+## Nova direção dos horizontais (decisão de 2026-12-09)
+
+**Por quê:** em 09/12 os 9 horizontais tinham mediana de 9 views; os Shorts, cerca de 46 (os melhores, 231 e 238). Canal com 3 inscritos: o horizontal depende de busca e o canal ainda não tem tráfego de busca. Os Shorts de pergunta curta, sem "(EAFIT App)" no título, foram os que alcançaram público novo.
+
+**O que muda daqui pra frente** (os 9 horizontais atuais ficam como estão):
+1. **Fim do par horizontal + Short do mesmo tema.** Short é o motor do canal; o horizontal só sai quando o tema merece.
+2. **Horizontal = tema de busca real**, o que a pessoa digita no YouTube: "treino de peito em casa", "como montar treino de hipertrofia", "treino de 20 minutos sem equipamento", "como começar a treinar do zero". Mais longo e útil por si só (5 a 10 min), com a sequência completa.
+3. **Título em forma de pergunta ou promessa**, palavra-chave no começo, **sem "(EAFIT App)" no título**. A marca fica na descrição, na logo e na ponte.
+4. **Miniatura própria obrigatória** (1280x720) em todo horizontal.
+5. **Short como porta de entrada**: o Short curto do mesmo assunto aponta para o horizontal (comentário fixado e playlist).
+6. A técnica de conversão e a ponte para o app continuam valendo.
 
 ## Técnicas de marketing aplicadas a todo vídeo (decisão de 2026-11-27)
 
@@ -115,3 +166,38 @@ O vídeo A (mito da dor) já está no ar (horizontal). Os próximos tutoriais do
 
 ### Estado do agendamento (27/11)
 Agendados no YouTube Studio: B (H e Short), C (H e Short) e D (H e Short). F (H sex 04/12 18:30 e Short sáb 05/12 10:00) ficou pendente porque o Studio atingiu o limite diário de envios (libera com a verificação do canal por telefone ou após 24 h). Miniaturas personalizadas e links clicáveis na descrição também dependem dessa verificação.
+
+## Calendário 10 a 31/12/2026 (montado em 09/12)
+
+Regras: 1 Short por dia (motor do canal); horizontal só de tema de busca, no máximo 1 por semana, em dia sem outro lançamento grande; Short de entrada na véspera do horizontal que ele aponta; cada horizontal novo entra na playlist "Vídeos completos de treino" (PLXe7EwQmLa0A).
+
+| Data | Dia | Short (já programado, salvo onde indicado) | Horizontal |
+|---|---|---|---|
+| 10/12 | qui | Anote o treino: sem registro, a evolução vira chute | Quando aumentar a carga? (estilo antigo, já programado) |
+| 11/12 | sex | Suou muito, queimou gordura? Mito do suor | |
+| 12/12 | sáb | Proteína só no jantar? | |
+| 13/12 | dom | Aquecimento em 5 minutos | |
+| 14/12 | seg | Beber água só quando a sede aperta? | Academia, condomínio ou casa (estilo antigo, já programado) |
+| 15/12 | ter | Treino nas festas | |
+| 16/12 | qua | Quando aumentar a carga? A regra simples | |
+| 17/12 | qui | Prancha: tempo ou postura? | |
+| 18/12 | sex | Alongar antes ou depois do treino? | |
+| 19/12 | sáb | Abdominal tira barriga? | |
+| 20/12 | dom | NOVO: "Primeira vez na academia? Faça só isto" (aponta para H1) | |
+| 21/12 | seg | NOVO: Dormir pouco atrapalha o resultado do treino? | |
+| 22/12 | ter | NOVO: entrada do H2 ("Full body, AB ou ABC? Escolha rápida") | |
+| 23/12 | qua | NOVO: Treino de perna: por que não pular | **H2: Divisão de treino: full body, AB ou ABC? Qual escolher** |
+| 24/12 | qui | NOVO: Treinar doente? Quando é melhor descansar | |
+| 25/12 | sex | NOVO: Natal, treino curto para depois da ceia | |
+| 26/12 | sáb | NOVO: Primeira vez no supino: que peso usar? | |
+| 27/12 | dom | NOVO: Treinar em jejum queima mais gordura? | |
+| 28/12 | seg | NOVO: Voltei a treinar depois de parar: por onde recomeçar | |
+| 29/12 | ter | NOVO: entrada do H3 ("Em quanto tempo aparece resultado?") | |
+| 30/12 | qua | NOVO: Meta de ano novo sem pressão (antecipa a virada) | **H3: Em quanto tempo aparecem os resultados do treino?** |
+| 31/12 | qui | NOVO: Balanço do ano: o que manter em 2027 | |
+
+Os Shorts novos (20 a 31/12) ainda não existem: 12 roteiros a escrever e gerar. Pendente: H2 e H3 ainda sem roteiro.
+
+Conferido contra o que já saiu (horizontais: criar conta, treino ao vivo, evolução, dor muscular, descanso entre séries, 3 erros do agachamento, músculo cresce, quantas vezes por semana, lembretes, H1 do zero, progressão de carga, academia/condomínio/casa; Shorts: respiração, horário, caminhada, cardio, anotar treino, suor, proteína, aquecimento, água, festas, carga, prancha, alongar, abdominal). H2 e H3 foram trocados porque séries/repetições e treino em casa já eram tocados pelo H1, pela progressão e pelo vídeo de local de treino.
+
+Roteiros e calendário de 20/12/2026 a 31/01/2027: ver youtube-roteiros-dez-jan.md.
