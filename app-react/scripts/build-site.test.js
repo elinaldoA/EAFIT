@@ -50,10 +50,13 @@ describe('casca do site', () => {
     expect(actions).toEqual(['Entrar', 'Teste grátis']);
   });
 
-  it('o Walk fica em breve, com contagem até a abertura e sem teste grátis do Walk', () => {
+  it('o Walk já abriu: sem lista de espera nem contagem, com entrada pelo app', () => {
     const walk = read('walk/index.html');
-    expect(walk).toContain('walk-waitlist-form');
-    expect(walk).toContain('data-launch="2027-01-01T10:00:00-03:00"');
+    expect(walk).toContain('O EAFIT Walk já abriu');
+    expect(walk).not.toContain('walk-waitlist-form');
+    expect(walk).not.toContain('data-launch');
+    expect(walk).toContain('href="/app/"');
+    expect(read('index.html')).not.toContain('data-launch');
   });
 
   it('os números da biblioteca são os mesmos em todo o site (total e com demonstração)', () => {
